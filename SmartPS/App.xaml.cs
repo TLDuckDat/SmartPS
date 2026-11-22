@@ -179,6 +179,11 @@ public partial class App : Application
         var services = new ServiceCollection();
 
         services.AddSingleton<IConfiguration>(configuration);
+        var engineWatchdogOptions = SmartPS.Services.OcrLisencePlate.EngineWatchdogOptions
+            .FromConfiguration(configuration);
+        services.AddSingleton(engineWatchdogOptions);
+        services.AddSingleton<SmartPS.Services.OcrLisencePlate.IEngineWatchdogService,
+            SmartPS.Services.OcrLisencePlate.EngineWatchdogService>();
 
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? DbConnectionHelper.DefaultConnectionString;
@@ -349,32 +354,37 @@ public partial class App : Application
         loginView.Show();
     }
 
-    protected override async void OnExit(ExitEventArgs e)
+    protected override void OnExit(ExitEventArgs e)
     {
         try
         {
-            var webhookServer = ServiceProvider?.GetService<PaymentWebhookServer>();
-            if (webhookServer != null)
+            // WPF's OnExit is synchronous: async void would return at the first await and
+            // could leave an OCR child process alive after SmartPS has exited.
+            Task.Run(async () =>
             {
-                await webhookServer.StopAsync();
-            }
+                try
+                {
+                    var webhookServer = ServiceProvider?.GetService<PaymentWebhookServer>();
+                    if (webhookServer != null)
+                        await webhookServer.StopAsync();
+                }
+                catch { }
+
+                try
+                {
+                    var ocrService = ServiceProvider?.GetService<SmartPS.Services.OcrLisencePlate.IOcrLicensePlateService>();
+                    if (ocrService != null)
+                        await ocrService.StopEngineAsync();
+                }
+                catch { }
+
+                if (ServiceProvider is IAsyncDisposable asyncDisposable)
+                    await asyncDisposable.DisposeAsync();
+                else if (ServiceProvider is IDisposable disposable)
+                    disposable.Dispose();
+            }).GetAwaiter().GetResult();
         }
         catch { }
-
-        try
-        {
-            var ocrService = ServiceProvider?.GetService<SmartPS.Services.OcrLisencePlate.IOcrLicensePlateService>();
-            if (ocrService != null)
-            {
-                await ocrService.StopEngineAsync();
-            }
-        }
-        catch { }
-
-        if (ServiceProvider is IDisposable disposable)
-        {
-            disposable.Dispose();
-        }
 
         base.OnExit(e);
     }
