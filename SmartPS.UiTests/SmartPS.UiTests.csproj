@@ -28,6 +28,8 @@
     <Compile Include="..\SmartPS.Tests\TestSupport\FakeAuthService.cs" Link="TestSupport\FakeAuthService.cs" />
     <Compile Include="..\SmartPS.Tests\TestSupport\FakeDialogService.cs" Link="TestSupport\FakeDialogService.cs" />
     <Compile Include="..\SmartPS.Tests\TestSupport\FakeLocalizationService.cs" Link="TestSupport\FakeLocalizationService.cs" />
+    <Compile Include="..\SmartPS.Tests\TestSupport\AppTextBootstrap.cs" Link="TestSupport\AppTextBootstrap.cs" />
+    <Compile Include="..\SmartPS.Tests\TestSupport\RepoPaths.cs" Link="TestSupport\RepoPaths.cs" />
     <Compile Include="..\SmartPS.Tests\TestSupport\TestUsers.cs" Link="TestSupport\TestUsers.cs" />
     <Compile Include="..\SmartPS.Tests\TestSupport\ReportResults.cs" Link="TestSupport\ReportResults.cs" />
     <Compile Include="..\SmartPS.Tests\GlobalUsings.cs" Link="GlobalUsings.cs" />
