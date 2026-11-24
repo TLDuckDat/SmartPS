@@ -33,10 +33,15 @@ internal static class UiHost
         if (previous != null) merged.Remove(previous);
         var next = new ResourceDictionary { Source = new Uri($"pack://application:,,,/SmartPS;component/Resources/Languages/Strings.{culture}.xaml", UriKind.Absolute) };
         merged.Insert(index, next);
+        SmartPS.Services.Localization.AppText.Load(next);
         return new Restore(() =>
         {
             merged.Remove(next);
-            if (previous != null) merged.Insert(Math.Min(index, merged.Count), previous);
+            if (previous != null)
+            {
+                merged.Insert(Math.Min(index, merged.Count), previous);
+                SmartPS.Services.Localization.AppText.Load(previous);
+            }
         });
     }
 
