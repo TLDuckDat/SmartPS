@@ -34,9 +34,10 @@ internal sealed class DashboardHarness
         services.AddSingleton<IAuditService>(Audit);
         var provider = services.BuildServiceProvider();
 
-        Context.SetUser(null);
+        // Dựng khi chưa có người dùng để gắn nhà máy ViewModel giả trước, rồi đăng nhập và áp quyền như sau khi đăng nhập thật
         Vm = ActivatorUtilities.CreateInstance<DashboardViewModel>(provider);
         Vm.ViewModelFactory = type => new StubTab(type);
         Context.SetUser(user);
+        Vm.ApplyRolePermissions();
     }
 }
