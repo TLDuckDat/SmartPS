@@ -1,0 +1,61 @@
+:host {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.title {
+  font-size: 1.4rem;
+  margin: 4px 0 0;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+
+dt {
+  opacity: 0.75;
+}
+
+dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.intro {
+  line-height: 1.5;
+  margin-top: 0;
+}
+
+.form {
+  display: grid;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.error {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--sps-danger);
+}
+
+.ok {
+  margin: 0;
+  color: var(--sps-success);
+}
+
+.danger {
+  color: var(--sps-danger);
+}

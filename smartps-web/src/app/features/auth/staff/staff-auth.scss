@@ -1,0 +1,85 @@
+form {
+  display: grid;
+  gap: 4px;
+}
+
+.field {
+  width: 100%;
+}
+
+.intro {
+  margin: 0 0 var(--sps-space);
+  line-height: 1.5;
+}
+
+.hint {
+  margin: -4px 0 8px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.error {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--sps-danger);
+  font-size: 0.9rem;
+}
+
+.submit {
+  width: 100%;
+  height: 44px;
+}
+
+.link {
+  justify-self: center;
+}
+
+.qr {
+  display: block;
+  margin: 0 auto var(--sps-space);
+  border: 1px solid var(--sps-border);
+  border-radius: 8px;
+}
+
+.secret {
+  word-break: break-all;
+  font-family: ui-monospace, monospace;
+  background: var(--sps-surface);
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, monospace;
+  font-size: 1rem;
+}
+
+.notice {
+  margin: 0 0 var(--sps-space);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e3f4e5;
+  color: #1b5e20;
+}
+
+.switch {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.consent {
+  margin: 4px 0;
+  line-height: 1.4;
+}
+
+.back {
+  display: block;
+  margin: 8px auto 0;
+  width: fit-content;
+}

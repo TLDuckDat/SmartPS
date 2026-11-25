@@ -20,9 +20,6 @@
     <None Update="appsettings.local.json" Condition="Exists('appsettings.local.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="seed_data.sql">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <!-- Hướng dẫn sử dụng mở bằng F1 / Trợ giúp. Sửa nội dung ở Docs/source/HuongDanSuDung.html rồi in lại ra PDF. -->
     <None Update="Docs\HuongDanSuDung.pdf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -32,24 +29,22 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.11">
+    <!-- Lõi nghiệp vụ dùng chung với cổng web (Models, Data/EF, Migrations, Services) – xem docs/web/ARCHITECTURE.md -->
+    <ProjectReference Include="..\SmartPS.Core\SmartPS.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.12" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.11" />
-    <PackageReference Include="QRCoder" Version="1.8.0" />
-    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.5" NoWarn="NU1701" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" NoWarn="NU1701" />
     <!-- Transitive packages of LiveCharts that only ship .NET Framework assets: pinned at the resolved versions so NU1701 can be scoped to them. -->
-    <PackageReference Include="OpenTK" Version="3.3.1" NoWarn="NU1701" />
-    <PackageReference Include="OpenTK.GLWpfControl" Version="3.3.0" NoWarn="NU1701" />
-    <PackageReference Include="QuestPDF" Version="2026.9.1" />
-    <PackageReference Include="SkiaSharp.Views.WPF" Version="3.119.0" NoWarn="NU1701" />
-    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="OpenTK" NoWarn="NU1701" />
+    <PackageReference Include="OpenTK.GLWpfControl" NoWarn="NU1701" />
+    <PackageReference Include="SkiaSharp.Views.WPF" NoWarn="NU1701" />
   </ItemGroup>
 
 </Project>

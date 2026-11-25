@@ -350,6 +350,8 @@
     <sys:String x:Key="Str_Perm_Module_Audit">監査ログ</sys:String>
     <sys:String x:Key="Str_Perm_Module_Settings">設定</sys:String>
     <sys:String x:Key="Str_Perm_Module_Incident">インシデント</sys:String>
+    <sys:String x:Key="Str_Perm_Module_Web">Webポータル</sys:String>
+    <sys:String x:Key="Str_Perm_Module_Registration">オンライン申込み</sys:String>
 
     <!-- PERMISSION NAMES -->
     <sys:String x:Key="Str_Perm_User_View">ユーザーの閲覧</sys:String>
@@ -375,6 +377,11 @@
     <sys:String x:Key="Str_Perm_Audit_Verify">監査ログの整合性検証</sys:String>
     <sys:String x:Key="Str_Perm_Settings_Manage">システム設定の管理</sys:String>
     <sys:String x:Key="Str_Perm_Incident_Manage">インシデントの処理</sys:String>
+    <sys:String x:Key="Str_Perm_Web_AdminPortal">Web管理画面へのサインイン</sys:String>
+    <sys:String x:Key="Str_Perm_Web_ManageCustomerAccounts">顧客のWebアカウント管理</sys:String>
+    <sys:String x:Key="Str_Perm_Web_ViewIdentityCard">身分証番号の全桁表示</sys:String>
+    <sys:String x:Key="Str_Perm_Registration_View">オンライン月極券申込みの閲覧</sys:String>
+    <sys:String x:Key="Str_Perm_Registration_Review">オンライン月極券申込みの承認・却下</sys:String>
 
     <!-- AUDIT LOG SCREEN -->
     <sys:String x:Key="Str_Audit_Title">システム監査ログ</sys:String>
@@ -497,6 +504,31 @@
     <sys:String x:Key="Str_AuditAction_SLOT_CREATE">区画を追加</sys:String>
     <sys:String x:Key="Str_AuditAction_SLOT_STATUS_UPDATE">区画の状態を変更</sys:String>
     <sys:String x:Key="Str_AuditAction_SLOT_DELETE">区画を削除</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_LOCKED_OUT">連続失敗によるサインインのロック</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_PASSWORD_CHANGED">パスワード変更</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_MFA_ENABLED">二要素認証を有効化</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_MFA_RESET">スタッフの二要素認証をリセット</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_RECOVERY_CODES_REGENERATED">リカバリーコードを再発行</sys:String>
+    <sys:String x:Key="Str_AuditAction_USER_UNLOCKED">スタッフのログインロック解除</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_REGISTERED">顧客Webアカウント登録</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_PROFILE_LINKED">顧客プロフィールの連携</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_PASSWORD_RESET">顧客パスワード再設定</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_EMAIL_CHANGED">顧客メールアドレス変更</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_SESSIONS_REVOKED">顧客の全端末ログアウト</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_LOCKED">顧客Webアカウントを停止</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_UNLOCKED">顧客Webアカウントの停止解除</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_UNLINKED">顧客Webアカウントの連携解除</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_ERASED">依頼による顧客Webアカウントの削除</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_IDENTITY_VIEWED">身分証番号の全桁を表示</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_SUBMITTED">オンライン申込み受付</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_APPROVED">オンライン申込み承認</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_REJECTED">オンライン申込み却下</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_INFO_REQUESTED">申込みの追加情報依頼</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_RESUBMITTED">申込みの再提出</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_CANCELLED">申込みの取消</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_EXPIRED">申込みの支払期限切れ</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_PAID">申込みの入金</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_COMPLETED">オンライン申込みから発券</sys:String>
 
     <!-- REPORTS &amp; BI -->
     <sys:String x:Key="Str_Rpt_Title">レポートと分析</sys:String>
@@ -1518,6 +1550,7 @@
     <sys:String x:Key="Str_Customers_DlgExternalOption">-- 外部利用者 --</sys:String>
     <sys:String x:Key="Str_Customers_DlgEditTitle">顧客の編集</sys:String>
     <sys:String x:Key="Msg_Customers_DlgNameRequired">顧客名を入力してください</sys:String>
+    <sys:String x:Key="Msg_Customers_IdentityKeysMissing">この端末には身分証番号の暗号鍵がないため、身分証番号を保存できません。管理者に連絡してください。</sys:String>
     <sys:String x:Key="Msg_Customers_DlgPlateTooLong">ナンバーは 20 文字以内にしてください！</sys:String>
     <sys:String x:Key="Msg_Customers_DlgPlateInvalid">ナンバーが正しくないか空です！</sys:String>
     <sys:String x:Key="Msg_Customers_DlgChooseOwner">車両の所有者を選択してください</sys:String>

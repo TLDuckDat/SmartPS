@@ -10,13 +10,13 @@ namespace SmartPS.Tests.Unit;
 public class ResidentVisitorConstantsTests
 {
     [Fact]
-    public void Permission_catalogue_is_the_23_RBAC_permissions_without_customer_or_blacklist_entries()
+    public void Permission_catalogue_is_the_28_RBAC_permissions_without_customer_or_blacklist_entries()
     {
         var all = Permissions.GetAll();
 
-        Assert.Equal(23, all.Count);
+        Assert.Equal(28, all.Count);
         Assert.Equal(
-            TestUsers.LegacyPermissions.Concat(TestUsers.NewPermissions).OrderBy(p => p, StringComparer.Ordinal),
+            TestUsers.LegacyPermissions.Concat(TestUsers.NewPermissions).Concat(TestUsers.WebPermissions).OrderBy(p => p, StringComparer.Ordinal),
             all.OrderBy(p => p, StringComparer.Ordinal));
         Assert.DoesNotContain(all, p => p.StartsWith("Customer.", StringComparison.Ordinal));
         Assert.DoesNotContain(all, p => p.StartsWith("Blacklist.", StringComparison.Ordinal));
@@ -32,9 +32,11 @@ public class ResidentVisitorConstantsTests
     }
 
     [Fact]
-    public void ModuleOrder_ends_with_Incident()
+    public void ModuleOrder_ends_with_Incident_then_the_web_modules()
     {
-        Assert.Equal("Incident", Permissions.ModuleOrder[^1]);
+        Assert.Equal("Incident", Permissions.ModuleOrder[^3]);
+        Assert.Equal("Web", Permissions.ModuleOrder[^2]);
+        Assert.Equal("Registration", Permissions.ModuleOrder[^1]);
         Assert.DoesNotContain("Customer", Permissions.ModuleOrder);
         Assert.DoesNotContain("Blacklist", Permissions.ModuleOrder);
     }

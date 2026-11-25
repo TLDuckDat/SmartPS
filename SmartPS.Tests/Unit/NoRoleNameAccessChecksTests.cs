@@ -24,7 +24,9 @@ public partial class NoRoleNameAccessChecksTests
 
     private static IEnumerable<(string File, int Line, string Text)> ScanCode(Regex pattern)
     {
-        var files = RepoPaths.CSharpFiles(RepoPaths.ViewModels).Concat(RepoPaths.CSharpFiles(RepoPaths.Services));
+        var files = RepoPaths.CSharpFiles(RepoPaths.ViewModels)
+            .Concat(RepoPaths.CSharpFiles(RepoPaths.Services))
+            .Concat(RepoPaths.CSharpFiles(RepoPaths.AppServices));
         foreach (var file in files)
         {
             if (AllowList.Contains(Path.GetFileName(file), StringComparer.OrdinalIgnoreCase))

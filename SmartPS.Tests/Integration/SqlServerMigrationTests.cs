@@ -59,13 +59,19 @@ public class SqlServerMigrationTests : IClassFixture<SqlServerDatabaseFixture>
         using var ctx = SqlServerDatabaseFixture.CreateContext(SqlServerDatabaseFixture.DefaultConnectionString);
         var migrations = ctx.Database.GetMigrations().ToList();
 
-        Assert.Equal(6, migrations.Count);
+        Assert.Equal(12, migrations.Count);
         Assert.EndsWith("_ConfigureSqlServerDatabase", migrations[0], StringComparison.Ordinal);
         Assert.EndsWith("_InitialSqlServer", migrations[1], StringComparison.Ordinal);
         Assert.EndsWith("_AddMonthlyTicketHistory", migrations[2], StringComparison.Ordinal);
         Assert.EndsWith("_AddPricingPolicyAndSnapshot", migrations[3], StringComparison.Ordinal);
         Assert.EndsWith("_DA7UserProfile", migrations[4], StringComparison.Ordinal);
         Assert.EndsWith("_AddShiftCode", migrations[5], StringComparison.Ordinal);
+        Assert.EndsWith("_AddWebStaffSecurity", migrations[6], StringComparison.Ordinal);
+        Assert.EndsWith("_AddIdentityCardEncryption", migrations[7], StringComparison.Ordinal);
+        Assert.EndsWith("_AddCustomerPortal", migrations[8], StringComparison.Ordinal);
+        Assert.EndsWith("_AddCustomerNotifications", migrations[9], StringComparison.Ordinal);
+        Assert.EndsWith("_AddOnlineRegistration", migrations[10], StringComparison.Ordinal);
+        Assert.EndsWith("_AddRegistrationAttachments", migrations[11], StringComparison.Ordinal);
         Assert.False(ctx.Database.HasPendingModelChanges(), "dotnet ef migrations has-pending-model-changes must report none");
     }
 
@@ -168,10 +174,10 @@ public class SqlServerMigrationTests : IClassFixture<SqlServerDatabaseFixture>
 
         await using (var ctx = _db.CreateContext())
         {
-            Assert.Equal(23, await ctx.Permissions.CountAsync());
+            Assert.Equal(28, await ctx.Permissions.CountAsync());
         }
 
-        Assert.Equal(23, (await GrantsAsync(cs, "Admin")).Count);
+        Assert.Equal(28, (await GrantsAsync(cs, "Admin")).Count);
         Assert.Equal(TestUsers.ManagerDefaultPermissions.ToHashSet(StringComparer.Ordinal), await GrantsAsync(cs, "Manager"));
         Assert.Equal(TestUsers.OperatorSeedPermissions.ToHashSet(StringComparer.Ordinal), await GrantsAsync(cs, "Operator"));
         Assert.Equal("Quản trị viên Hệ thống", await SqlServerDatabaseFixture.ScalarAsync<string>(cs,
@@ -216,7 +222,37 @@ public class SqlServerMigrationTests : IClassFixture<SqlServerDatabaseFixture>
 
         Assert.DoesNotContain("Report.View", await GrantsAsync(cs, "Operator"));
         Assert.DoesNotContain("Audit.View", await GrantsAsync(cs, "Manager"));
-        Assert.Equal(23, (await GrantsAsync(cs, "Admin")).Count);
+        Assert.Equal(28, (await GrantsAsync(cs, "Admin")).Count);
+    }
+
+    [Fact]
+    public async Task Web_admin_portal_is_granted_to_manager_but_not_operator_and_a_removal_is_not_restored()
+    {
+        // Cổng web: Manager được vào khu quản trị web mặc định, Operator thì không (Q5); gỡ quyền rồi khởi động lại không bị seed cấp lại.
+        _db.RequireAvailable();
+        var cs = await _db.CreateSiblingDatabaseAsync("webperm");
+        await using (var ctx = SqlServerDatabaseFixture.CreateContext(cs))
+        {
+            await DbInitializer.InitializeAsync(ctx);
+        }
+
+        Assert.Contains(Permissions.WebAdminPortal, await GrantsAsync(cs, "Manager"));
+        Assert.DoesNotContain(Permissions.WebAdminPortal, await GrantsAsync(cs, "Operator"));
+        Assert.Contains(Permissions.WebAdminPortal, await GrantsAsync(cs, "Admin"));
+
+        await ExecAsync(cs, """
+            DELETE rp FROM "RolePermissions" rp
+            JOIN "Roles" r ON rp."RoleId" = r."RoleId"
+            JOIN "Permissions" p ON rp."PermissionId" = p."PermissionId"
+            WHERE r."RoleName" = 'Manager' AND p."PermissionName" = 'Web.AdminPortal';
+            """);
+
+        await using (var ctx = SqlServerDatabaseFixture.CreateContext(cs))
+        {
+            await DbInitializer.InitializeAsync(ctx);
+        }
+
+        Assert.DoesNotContain(Permissions.WebAdminPortal, await GrantsAsync(cs, "Manager"));
     }
 
     // ---- empty database / down and up ---------------------------------------------------------------------------------
@@ -244,7 +280,7 @@ public class SqlServerMigrationTests : IClassFixture<SqlServerDatabaseFixture>
         await using (var ctx = SqlServerDatabaseFixture.CreateContext(cs))
         {
             Assert.Empty(await ctx.Database.GetPendingMigrationsAsync());
-            Assert.Equal(23, await ctx.Permissions.CountAsync());
+            Assert.Equal(28, await ctx.Permissions.CountAsync());
         }
     }
 

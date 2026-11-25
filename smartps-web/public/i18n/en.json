@@ -1,0 +1,922 @@
+{
+  "app": {
+    "name": "SmartPS",
+    "tagline": "Smart parking"
+  },
+  "common": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "continue": "Continue",
+    "loading": "Loading…",
+    "language": "Language",
+    "menu": "Open menu",
+    "back": "Back",
+    "search": "Search",
+    "all": "All",
+    "from": "From",
+    "to": "To",
+    "status": "Status",
+    "details": "Details",
+    "close": "Close",
+    "empty": "No data.",
+    "export": "Export to Excel",
+    "apply": "Show",
+    "yes": "Yes",
+    "no": "No",
+    "activeOnly": "Active only",
+    "notes": "Notes",
+    "phone": "Phone",
+    "email": "Email",
+    "identityCard": "ID card",
+    "plate": "Plate",
+    "vehicleType": "Vehicle type",
+    "customer": "Customer",
+    "createdAt": "Created",
+    "amount": "Amount",
+    "time": "Time",
+    "user": "User",
+    "loadError": "Could not load the data."
+  },
+  "nav": {
+    "dashboard": "Overview",
+    "parkingMap": "Parking map",
+    "sessions": "Parking sessions",
+    "customers": "Customers",
+    "households": "Households",
+    "tickets": "Monthly passes",
+    "blacklist": "Blacklist",
+    "shifts": "Shifts",
+    "incidents": "Incidents",
+    "reports": "Reports",
+    "audit": "Audit log",
+    "registrations": "Online applications",
+    "customerAccounts": "Customer accounts",
+    "users": "Staff",
+    "roles": "Permissions",
+    "pricing": "Prices",
+    "settings": "Settings",
+    "myAccount": "My account"
+  },
+  "home": {
+    "title": "SmartPS – Smart parking",
+    "subtitle": "See prices and live availability, look up a parking visit and keep track of your monthly passes.",
+    "staffSignIn": "Staff sign-in",
+    "register": "Create an account",
+    "lookup": "Look up a visit",
+    "availability": "Available spaces",
+    "allVehicles": "All vehicles",
+    "pricing": "Prices",
+    "price": {
+      "block4h": "Per 4 hours",
+      "daily": "Full day",
+      "overnight": "Overnight surcharge",
+      "monthly1": "1-month pass",
+      "monthly3": "3-month pass",
+      "monthly6": "6-month pass",
+      "grace": "First {{minutes}} minutes free."
+    }
+  },
+  "auth": {
+    "staff": {
+      "title": "Admin sign-in",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Sign in",
+      "changePassword": {
+        "title": "Change password",
+        "intro": "This is your first sign-in on the web. Choose a new password that only you know.",
+        "current": "Current password",
+        "new": "New password",
+        "hint": "At least 12 characters. A long passphrase works best.",
+        "submit": "Change password"
+      },
+      "mfaSetup": {
+        "title": "Turn on two-step verification",
+        "intro": "Scan the QR code with Google Authenticator or Microsoft Authenticator, then enter the 6-digit code shown in the app.",
+        "qrAlt": "QR code to add SmartPS to your authenticator app",
+        "secretLabel": "Cannot scan? Enter this key in the app:",
+        "code": "6-digit code",
+        "submit": "Confirm",
+        "recoveryTitle": "Save your recovery codes",
+        "recoveryIntro": "Each code works once if you lose your phone. Print or copy them somewhere safe – they will not be shown again.",
+        "recoveryDone": "I saved the codes, continue"
+      },
+      "mfaVerify": {
+        "title": "Two-step verification",
+        "intro": "Enter the 6-digit code from your authenticator app.",
+        "code": "6-digit code",
+        "recoveryCode": "Recovery code",
+        "useRecovery": "Use a recovery code",
+        "useCode": "Use the app code",
+        "submit": "Confirm"
+      }
+    },
+    "customer": {
+      "loginTitle": "Customer sign in",
+      "resetDone": "Your password has been reset. Sign in with the new password.",
+      "password": "Password",
+      "forgot": "Forgot password?",
+      "noAccount": "No account yet?",
+      "registerLink": "Register",
+      "registerTitle": "Create an account",
+      "codeSent": "If {{email}} can be used to register, we have sent a 6-digit code to it. The code is valid for 5 minutes.",
+      "code": "Verification code",
+      "verify": "Verify",
+      "changeEmail": "Use another email",
+      "displayName": "Full name",
+      "phoneHint": "Vietnamese mobile number, e.g. 0912 345 678.",
+      "passwordHint": "At least {{min}} characters. A long, memorable phrase works best.",
+      "consentBefore": "I have read and agree to the",
+      "consentAnd": "and the",
+      "register": "Register",
+      "haveAccount": "Already have an account?",
+      "forgotTitle": "Forgot password",
+      "forgotIntro": "Enter your registered email. We will send a 6-digit code so you can set a new password.",
+      "sendCode": "Send code",
+      "resetCodeSent": "If {{email}} has an account, a 6-digit code has been sent to it. The code is valid for 5 minutes.",
+      "newPassword": "New password",
+      "resetSubmit": "Reset password"
+    }
+  },
+  "admin": {
+    "dashboard": {
+      "title": "Overview",
+      "welcome": "Hello, {{name}}",
+      "comingSoon": "Operational figures will appear here in the next phase.",
+      "occupancy": "Occupancy",
+      "available": "Free spaces",
+      "checkIns": "Check-ins today",
+      "checkOuts": "Check-outs today",
+      "revenue": "Revenue today",
+      "parkedNow": "Vehicles parked now",
+      "residents": "Residents",
+      "monthlyPass": "Monthly pass",
+      "visitors": "Visitors",
+      "recent": "Recent sessions",
+      "byVehicleType": "Parked by vehicle type"
+    },
+    "sessions": {
+      "title": "Parking sessions",
+      "ticketCode": "Ticket",
+      "slot": "Slot",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "duration": "Duration",
+      "fee": "Fee",
+      "payment": "Payment",
+      "monthlyPass": "Monthly pass",
+      "createdBy": "Handled by",
+      "feeBreakdown": "Fee breakdown",
+      "payments": "Payments",
+      "inLot": "In the lot"
+    },
+    "customers": {
+      "title": "Customers",
+      "type": "Customer type",
+      "apartment": "Apartment",
+      "vehicles": "Vehicles",
+      "activeTickets": "Valid passes",
+      "tickets": "Monthly passes",
+      "recentSessions": "Recent sessions",
+      "brand": "Brand",
+      "color": "Colour",
+      "searchHint": "Name, phone, email, plate, apartment or full ID number"
+    },
+    "households": {
+      "title": "Households",
+      "apartment": "Apartment",
+      "maxVehicles": "Vehicle limit",
+      "residents": "Members",
+      "vehicles": "Registered vehicles"
+    },
+    "tickets": {
+      "title": "Monthly passes",
+      "code": "Pass code",
+      "period": "Valid",
+      "months": "Months",
+      "price": "Price",
+      "expiringSoon": "Expiring soon (7 days)",
+      "history": "Pass history",
+      "action": "Action",
+      "change": "Change",
+      "performedBy": "By",
+      "reason": "Reason"
+    },
+    "blacklist": {
+      "title": "Blacklist",
+      "reason": "Reason"
+    },
+    "shifts": {
+      "title": "Shifts",
+      "code": "Shift",
+      "openedBy": "Opened by",
+      "openedAt": "Opened",
+      "closedAt": "Closed",
+      "beginningCash": "Opening cash",
+      "expectedCash": "Expected cash",
+      "actualCash": "Counted cash",
+      "difference": "Difference",
+      "reviewedBy": "Reviewed by",
+      "review": "Review",
+      "reviewTitle": "Review shift {{code}}",
+      "reviewIntro": "After review the shift can no longer be adjusted.",
+      "adjust": "Adjust",
+      "adjustTitle": "Adjust shift {{code}}",
+      "direction": "Adjustment",
+      "increase": "Increase",
+      "decrease": "Decrease",
+      "reference": "Reference"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "code": "Report no.",
+      "type": "Type",
+      "description": "Description",
+      "reportedBy": "Reported by",
+      "resolvedBy": "Resolved by",
+      "resolution": "Resolution",
+      "report": "Report incident",
+      "resolve": "Resolve",
+      "resolveTitle": "Resolve incident {{code}}"
+    },
+    "map": {
+      "title": "Parking map",
+      "free": "free",
+      "occupied": "occupied",
+      "maintenance": "maintenance"
+    },
+    "reports": {
+      "title": "Reports",
+      "period": "Period",
+      "zone": "Zone",
+      "customerGroup": "Customer group",
+      "netRevenue": "Net revenue",
+      "cash": "Cash",
+      "vietQr": "VietQR",
+      "card": "Card",
+      "checkIns": "Check-ins",
+      "checkOuts": "Check-outs",
+      "freeCheckOuts": "Free check-outs",
+      "avgDuration": "Average stay (min)",
+      "peakHour": "Peak hour",
+      "refunds": "Refunds",
+      "daily": "By day",
+      "byVehicleType": "By vehicle type",
+      "topPlates": "Most frequent plates",
+      "visits": "Visits",
+      "day": "Day",
+      "vsPrevious": "vs previous period",
+      "noActivity": "No activity in this period.",
+      "exporting": "Creating file…",
+      "monthlyTickets": "Monthly pass revenue",
+      "monthlyCounter": "Issued/renewed at the counter",
+      "monthlyOnline": "Online applications",
+      "monthlyCount": "{{count}} item(s)"
+    },
+    "audit": {
+      "title": "Audit log",
+      "action": "Action",
+      "outcome": "Outcome",
+      "entity": "Entity",
+      "machine": "Machine",
+      "searchHint": "Plate, entity id or content",
+      "verify": "Verify integrity",
+      "verifyOk": "Audit log intact: {{count}} records checked.",
+      "verifyFailed": "A modified record was found (ID {{id}}). Notify an administrator now."
+    },
+    "registrations": {
+      "title": "Online monthly pass applications",
+      "searchHint": "Code, plate, customer name",
+      "code": "Code",
+      "type": "Type",
+      "submittedAt": "Submitted",
+      "detailTitle": "Application {{code}}",
+      "request": "Application",
+      "autoApproved": "auto-approved",
+      "ticket": "Monthly pass",
+      "payment": "Payment",
+      "payBy": "Pay by",
+      "customerNote": "Customer note",
+      "reviewNote": "Review note",
+      "reason": "Rejection reason",
+      "reasonHint": "Required to reject",
+      "resultTicket": "Issued pass",
+      "applicant": "Applicant",
+      "newCustomer": "new customer",
+      "apartment": "Apartment code",
+      "checks": "Automatic checks",
+      "checkCodes": {
+        "Blacklisted": "Plate is blacklisted",
+        "PlateOwnedByAnotherCustomer": "Plate belongs to another customer",
+        "VehicleHasValidTicket": "Vehicle already has a valid monthly pass",
+        "TicketNotRenewable": "Pass is suspended or cancelled – no online renewal",
+        "IdentityMatchesExistingCustomer": "Citizen ID matches an existing customer – the pass will be added to that profile",
+        "PhoneMatchesExistingCustomer": "Phone matches an existing customer – check whether it is the same person",
+        "HouseholdQuotaExceeded": "Household vehicle limit exceeded",
+        "DuplicateOpenRequest": "Another open application exists for this vehicle/pass"
+      },
+      "issued": "Pass {{ticket}} issued/renewed.",
+      "review": "Review",
+      "note": "Note to customer",
+      "approve": "Approve",
+      "requestInfo": "Ask for information",
+      "reject": "Reject",
+      "counterPayment": "Payment at the counter",
+      "counterPaymentIntro": "The customer pays {{amount}} in cash at the counter. Confirming issues/renews the pass immediately.",
+      "confirmPayment": "Payment received – issue pass",
+      "pending": "{{count}} applications awaiting review"
+    },
+    "actions": {
+      "save": "Save",
+      "confirm": "Confirm",
+      "delete": "Delete",
+      "reason": "Reason",
+      "ticketLabel": "The reason is recorded in the pass history and the audit log.",
+      "addCustomer": "Add customer",
+      "deleteCustomer": "Delete customer",
+      "deleteCustomerConfirm": "Delete this customer? Customers with parking history or passes cannot be deleted.",
+      "addVehicle": "Add vehicle",
+      "deleteVehicleConfirm": "Delete vehicle {{plate}}?",
+      "issueTicket": "Issue monthly pass",
+      "renew": "Renew",
+      "renewTitle": "Renew pass {{code}}",
+      "lock": "Suspend",
+      "unlock": "Unsuspend",
+      "changePlate": "Change plate",
+      "changePlateTitle": "Change plate of pass {{code}}",
+      "cancelTicket": "Cancel pass",
+      "noHousehold": "No household",
+      "addHousehold": "Add household",
+      "maxVehicles": "Vehicle limit",
+      "deleteHouseholdConfirm": "Delete household {{code}}?",
+      "addBlacklist": "Add to blacklist",
+      "deleteBlacklistConfirm": "Remove {{plate}} from the blacklist?",
+      "viewIdentity": "Show full number",
+      "viewIdentityIntro": "Only view it to check documents. This view is recorded in the audit log with your reason."
+    },
+    "users": {
+      "add": "Add staff",
+      "edit": "Edit",
+      "role": "Role",
+      "active": "Active",
+      "inactive": "Deactivated",
+      "locked": "Sign-in locked",
+      "noMfa": "No MFA",
+      "mustChange": "Must change password",
+      "lastWebLogin": "Last web sign-in",
+      "resetPassword": "Set temporary password",
+      "resetPasswordTitle": "Set a temporary password for {{name}}",
+      "tempPassword": "Temporary password",
+      "tempPasswordHint": "At least 12 characters; it must be changed at the next web sign-in.",
+      "resetMfa": "Reset MFA",
+      "resetMfaTitle": "Reset two-factor authentication for {{name}}",
+      "reauthIntro": "Confirm with your password and the 6-digit code from your authenticator app.",
+      "yourPassword": "Your password",
+      "deleteConfirm": "Delete staff member {{name}}?"
+    },
+    "roles": {
+      "intro": "The Admin role always has every permission. Saving signs out members of the changed roles.",
+      "permission": "Permission",
+      "saved": "Permissions saved."
+    },
+    "accounts": {
+      "unlink": "Unlink",
+      "erase": "Erase data",
+      "lockTitle": "Lock account {{email}}",
+      "unlockTitle": "Unlock account {{email}}",
+      "unlinkTitle": "Unlink the profile of {{email}}",
+      "eraseTitle": "Erase the data of {{email}}",
+      "eraseWarning": "Sign-in and contact details will be permanently erased at the customer's request. The parking profile is kept."
+    },
+    "pricing": {
+      "intro": "Every saved change creates a new price version; submitted online applications keep their price.",
+      "saved": "Prices saved.",
+      "block4hPrice": "Per 4 hours",
+      "dailyPrice": "Full day",
+      "overnightSurcharge": "Overnight",
+      "overQuotaDailyPrice": "Over quota/day",
+      "monthly1Price": "1-month pass",
+      "monthly3Price": "3-month pass",
+      "monthly6Price": "6-month pass",
+      "gracePeriodMinutes": "Free minutes",
+      "maxVehicles": "Vehicles per household"
+    },
+    "settings": {
+      "operational": "Operations",
+      "overstayHours": "Overstay alert (hours)",
+      "portal": "Customer portal",
+      "allowOnline": "Accept online applications",
+      "autoApprove": "Auto-approve eligible renewals",
+      "payAtCounter": "Allow payment at the counter",
+      "holdHours": "Hold approved applications for payment (hours)"
+    },
+    "myAccount": {
+      "recoveryTitle": "Recovery codes",
+      "recoveryIntro": "Create 10 new codes if you lost the old set; the old codes stop working.",
+      "regenerate": "Regenerate recovery codes"
+    }
+  },
+  "errors": {
+    "Auth": {
+      "InvalidCredentials": "The username or password is incorrect.",
+      "LockedOut": "Sign-in is temporarily locked after too many attempts. Try again later.",
+      "NoWebAccess": "This account may not use the web admin area.",
+      "InvalidMfaCode": "The verification code is not valid.",
+      "MfaAlreadyEnabled": "Two-step verification is already on.",
+      "MfaNotStarted": "Start the two-step verification setup again.",
+      "SessionExpired": "Your session has expired. Please sign in again.",
+      "MfaCodeOrRecoveryCode": "Enter an app code or a recovery code.",
+      "InvalidOtp": "The verification code is wrong or has expired.",
+      "ConsentRequired": "You must accept the privacy policy to continue.",
+      "ReauthenticationFailed": "The password or authenticator code is incorrect."
+    },
+    "Password": {
+      "TooShort": "The password is too short.",
+      "TooLong": "The password is too long.",
+      "ContainsUsername": "The password must not contain the username.",
+      "RepeatedCharacter": "The password is too simple.",
+      "SameAsCurrent": "The new password must differ from the current one.",
+      "Breached": "This password has appeared in a data breach. Choose another one."
+    },
+    "Security": {
+      "AntiforgeryFailed": "The request could not be verified. Reload the page and try again.",
+      "RateLimited": "Too many attempts. Please wait a moment.",
+      "Forbidden": "You do not have permission to do this.",
+      "CaptchaFailed": "We could not verify that you are not a robot. Please try again."
+    },
+    "Server": {
+      "Unexpected": "Something went wrong. Please try again."
+    },
+    "Validation": "Some information is not valid.",
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "required": "This field is required.",
+    "codeFormat": "The code has exactly 6 digits.",
+    "Range": {
+      "Invalid": "The date range is not valid (at most 366 days)."
+    },
+    "Report": {
+      "RangeMissing": "Choose both a start and an end date.",
+      "RangeFromAfterTo": "The start date must be before the end date.",
+      "RangeTooLong": "The date range is too long.",
+      "RangeOutOfBounds": "The date range is outside the allowed period.",
+      "ExportFailed": "The report file could not be created."
+    },
+    "Customer": {
+      "NotFound": "Customer not found."
+    },
+    "Ticket": {
+      "NotFound": "Monthly pass not found."
+    },
+    "Session": {
+      "NotFound": "Parking session not found."
+    },
+    "Contact": {
+      "InvalidEmail": "The email address is not valid.",
+      "InvalidPhone": "The mobile number is not valid.",
+      "InvalidIdentityCard": "The citizen ID must have 12 digits.",
+      "DisposableEmail": "Temporary email addresses are not accepted. Please use your regular mailbox.",
+      "SameEmail": "The new email is the same as the current one."
+    },
+    "Portal": {
+      "LinkNoMatch": "No profile matches the details you entered.",
+      "LinkAmbiguous": "Several profiles match. Please contact the counter for help.",
+      "LinkLocked": "Too many wrong attempts. Try again in 24 hours or contact the counter.",
+      "AlreadyLinked": "This profile is already linked to another account."
+    },
+    "Lookup": {
+      "NotFound": "No visit matches that ticket code and plate."
+    },
+    "Notification": {
+      "NotFound": "Notification not found."
+    },
+    "Registration": {
+      "Disabled": "Online applications are not open at the moment.",
+      "NotLinked": "Link your parking profile first, or apply as a new customer.",
+      "AlreadyLinked": "Your account is already linked – choose a new pass instead.",
+      "VehicleNotFound": "Vehicle not found.",
+      "TicketNotFound": "Monthly pass not found.",
+      "TicketNotRenewable": "This pass can't be renewed or changed online. Please contact the counter.",
+      "DuplicateOpen": "There is already an open application for this vehicle/pass.",
+      "ChecksFailed": "The application failed the automatic checks.",
+      "NoPrice": "No monthly price is set for this vehicle type.",
+      "NotFound": "Application not found.",
+      "InvalidTransition": "The application no longer allows this action.",
+      "Conflict": "Someone else just updated this application. The page was reloaded; please try again.",
+      "PayAtCounterDisabled": "This payment option is not available.",
+      "IdentityKeysMissing": "Citizen ID encryption is not configured. Please contact the counter.",
+      "InvalidPlate": "Invalid licence plate.",
+      "InvalidVehicleType": "Invalid vehicle type.",
+      "VehicleTypeMismatch": "The new vehicle must be the same type as the pass."
+    },
+    "Receipt": {
+      "NotFound": "There is no receipt for this application yet."
+    },
+    "Payment": {
+      "OnlineUnavailable": "Online payment is not available yet.",
+      "GatewayFailed": "The payment could not be created. Please try again or pay at the counter."
+    },
+    "Attachment": {
+      "TooLarge": "Each file must be at most 5 MB.",
+      "TooMany": "At most 3 files per application.",
+      "InvalidType": "Only JPG, PNG or PDF files are accepted.",
+      "Rejected": "The file was rejected by the security scan.",
+      "NotFound": "File not found."
+    },
+    "Operation": {
+      "Rejected": "The action is not allowed.",
+      "NotFound": "Record not found.",
+      "Failed": "The action could not be completed."
+    }
+  },
+  "enums": {
+    "CustomerType": {
+      "Resident": "Resident",
+      "External": "External"
+    },
+    "PaymentMethod": {
+      "Cash": "Cash",
+      "VietQR": "VietQR",
+      "Card": "Card",
+      "Free": "Free"
+    },
+    "SessionStatus": {
+      "Active": "Parked",
+      "Completed": "Left",
+      "Cancelled": "Cancelled"
+    },
+    "ShiftStatus": {
+      "Active": "Open",
+      "Locked": "Closed",
+      "Reviewed": "Reviewed"
+    },
+    "IncidentStatus": {
+      "Open": "Open",
+      "Resolved": "Resolved"
+    },
+    "IncidentType": {
+      "LostTicket": "Lost ticket",
+      "UnreadablePlate": "Unreadable plate",
+      "Overstay": "Overstay",
+      "VehicleDamage": "Vehicle damage",
+      "Security": "Security",
+      "Equipment": "Equipment",
+      "Other": "Other"
+    },
+    "MonthlyTicketStatus": {
+      "Active": "Valid",
+      "Expired": "Expired",
+      "Suspended": "Suspended",
+      "Cancelled": "Cancelled"
+    },
+    "TicketHistoryAction": {
+      "Issue": "Issued",
+      "Renew": "Renewed",
+      "ChangePlate": "Plate changed",
+      "Lock": "Locked",
+      "Unlock": "Unlocked",
+      "Cancel": "Cancelled"
+    },
+    "AuditOutcome": {
+      "Success": "Success",
+      "Denied": "Denied",
+      "Failed": "Failed"
+    },
+    "ZoneAudience": {
+      "Mixed": "Shared",
+      "ResidentOnly": "Residents only",
+      "VisitorOnly": "Visitors only"
+    },
+    "SlotStatus": {
+      "Available": "Free",
+      "Occupied": "Occupied",
+      "Maintenance": "Maintenance"
+    },
+    "ReportCustomerGroup": {
+      "All": "All",
+      "Resident": "Residents",
+      "MonthlyPass": "Monthly pass",
+      "Visitor": "Visitors"
+    },
+    "PaymentStatus": {
+      "Created": "Created",
+      "Pending": "Pending",
+      "Paid": "Paid",
+      "Failed": "Failed",
+      "Cancelled": "Cancelled",
+      "Expired": "Expired",
+      "Refunded": "Refunded"
+    },
+    "ReportPeriodPreset": {
+      "Today": "Today",
+      "Yesterday": "Yesterday",
+      "Last7Days": "Last 7 days",
+      "Last30Days": "Last 30 days",
+      "ThisMonth": "This month",
+      "LastMonth": "Last month",
+      "Custom": "Custom"
+    },
+    "RegistrationStatus": {
+      "Submitted": "Pending review",
+      "UnderReview": "Under review",
+      "NeedsMoreInfo": "Needs information",
+      "AwaitingPayment": "Awaiting payment",
+      "Paid": "Paid",
+      "Completed": "Completed",
+      "Rejected": "Rejected",
+      "Cancelled": "Cancelled",
+      "Expired": "Payment expired"
+    },
+    "RegistrationType": {
+      "NewCustomer": "New customer",
+      "NewTicket": "New pass",
+      "Renew": "Renewal",
+      "ChangePlate": "Change plate"
+    },
+    "PaymentPreference": {
+      "AtCounter": "At the counter",
+      "Online": "Online"
+    },
+    "RejectReason": {
+      "Blacklisted": "Vehicle blacklisted",
+      "InvalidInformation": "Incorrect information",
+      "PlateConflict": "Plate conflict",
+      "QuotaExceeded": "Household vehicle limit",
+      "Duplicate": "Duplicate application",
+      "Other": "Other reason"
+    },
+    "RegistrationCheckLevel": {
+      "Info": "Info",
+      "Warning": "Warning",
+      "Blocking": "Blocking"
+    },
+    "CustomerAccountStatus": {
+      "PendingVerification": "Unverified",
+      "Active": "Active",
+      "Locked": "Locked",
+      "Disabled": "Erased"
+    }
+  },
+  "paginator": {
+    "itemsPerPage": "Rows per page:",
+    "next": "Next page",
+    "previous": "Previous page",
+    "first": "First page",
+    "last": "Last page",
+    "range": "{{start}} – {{end}} of {{total}}"
+  },
+  "public": {
+    "nav": {
+      "label": "Main navigation",
+      "home": "Home",
+      "lookup": "Look up",
+      "portal": "Customer portal",
+      "privacy": "Privacy policy",
+      "terms": "Terms of use"
+    }
+  },
+  "lookup": {
+    "title": "Look up a parking visit",
+    "intro": "Enter the code printed on your ticket and the last 4 characters of the plate.",
+    "ticketCode": "Ticket code",
+    "ticketCodeHint": "For example: VL-261121-0098",
+    "plateLast4": "Last 4 characters of plate",
+    "plateLast4Hint": "Enter exactly 4 letters or digits.",
+    "submit": "Look up",
+    "result": "Result",
+    "checkIn": "Entry time",
+    "checkOut": "Exit time",
+    "fee": "Parking fee",
+    "estimatedFee": "Estimated fee",
+    "monthlyPass": "Monthly pass",
+    "estimateNote": "Estimated up to now; the exact amount is calculated at exit.",
+    "kind": "Lookup type",
+    "kindSession": "Parking visit",
+    "kindTicket": "Monthly pass",
+    "introTicket": "Enter the monthly pass code and the last 4 characters of the registered plate.",
+    "ticketCodeHintMonthly": "For example: VT-2026-0001",
+    "daysRemaining": "Remaining",
+    "days": "{{count}} day(s)"
+  },
+  "portal": {
+    "nav": {
+      "label": "Customer portal",
+      "dashboard": "Overview",
+      "tickets": "Monthly passes",
+      "vehicles": "My vehicles",
+      "sessions": "Parking history",
+      "account": "Account",
+      "notifications": "Notifications",
+      "registrations": "Applications"
+    },
+    "dashboard": {
+      "hello": "Hello, {{name}}",
+      "linkTitle": "Link to your parking profile",
+      "linkIntro": "To see your monthly passes, vehicles and parking history, link this account to the profile staff created for you at the counter.",
+      "linkAction": "Link now",
+      "activeTickets": "Active passes",
+      "expiringTickets": "Expiring (7 days)",
+      "inLot": "Vehicles in the lot",
+      "since": "since {{time}}",
+      "applyAsNew": "Apply for a monthly pass (new customer)"
+    },
+    "tickets": {
+      "period": "Valid",
+      "package": "Plan",
+      "months": "{{count}} month(s)",
+      "showHistory": "Show history",
+      "hideHistory": "Hide history",
+      "none": "You have no monthly passes yet.",
+      "counterNote": "Passes are currently issued and renewed at the counter; online registration is coming soon.",
+      "renew": "Renew"
+    },
+    "vehicles": {
+      "counterNote": "To add or change a vehicle, please contact the parking office."
+    },
+    "account": {
+      "profile": "Account details",
+      "linkedTo": "Parking profile",
+      "linkIntro": "Enter your full citizen ID number (12 digits) or a plate registered at the counter. The phone number on this account must match the profile. After 5 wrong attempts linking is locked for 24 hours.",
+      "proofType": "Verification method",
+      "identityNumber": "Citizen ID number",
+      "identityHint": "Used only for matching and stored encrypted.",
+      "linkSubmit": "Link",
+      "changePassword": "Change password",
+      "passwordChanged": "Password changed. Your other devices have been signed out.",
+      "emailLanguage": "Email language",
+      "notifyByEmail": "Receive notifications by email",
+      "save": "Save",
+      "saved": "Changes saved.",
+      "changeEmail": "Change sign-in email",
+      "newEmail": "New email",
+      "emailCodeSent": "If {{email}} can be used, a 6-digit code has been sent to it. Enter it to confirm.",
+      "emailChanged": "Sign-in email changed. Your other devices have been signed out.",
+      "security": "Security",
+      "logoutAll": "Sign out of every device",
+      "logoutAllIntro": "Use this if you lost your phone or signed in on a device you don't trust. You will need to sign in again everywhere, including here."
+    },
+    "notifications": {
+      "markAll": "Mark all as read",
+      "markRead": "Mark read",
+      "unread": "{{count}} unread notifications",
+      "types": {
+        "ProfileLinked": "Your account is now linked to your parking profile.",
+        "PasswordChanged": "Your password was changed. If this wasn't you, reset it now.",
+        "EmailChanged": "Your sign-in email was changed to {{email}}.",
+        "SessionsRevoked": "You signed out of every device.",
+        "TicketExpiring": "Monthly pass {{ticketCode}} expires on {{endDate}}.",
+        "RegistrationApproved": "Application {{requestCode}} approved – please pay at the counter within 24 hours.",
+        "RegistrationRejected": "Application {{requestCode}} was not approved.",
+        "RegistrationNeedsInfo": "Application {{requestCode}} needs more information.",
+        "RegistrationCompleted": "Application {{requestCode}} is complete – your pass is active.",
+        "RegistrationExpired": "Application {{requestCode}} expired before payment."
+      }
+    },
+    "registrations": {
+      "new": "Apply for a monthly pass",
+      "intro": "Applications take effect only after staff approval and payment at the counter.",
+      "newCustomerIntro": "You don't have a parking profile yet. Fill in the details below; staff will check your documents when you come to pay.",
+      "apartmentHint": "Only if you live in the building.",
+      "vehicle": "Vehicle",
+      "newVehicle": "New vehicle (enter plate)",
+      "note": "Note for staff",
+      "estimate": "Estimated price",
+      "payAtCounter": "Pay at the parking office after approval (held for 24 hours).",
+      "submit": "Submit application",
+      "payBy": "Please pay before {{time}}.",
+      "staffNote": "Staff note",
+      "reply": "Additional information",
+      "resubmit": "Resubmit",
+      "cancel": "Cancel application",
+      "next": {
+        "Submitted": "Submitted – waiting for staff review.",
+        "UnderReview": "Staff are reviewing your application.",
+        "NeedsMoreInfo": "Staff need more information – see the note below.",
+        "AwaitingPayment": "Approved. Please pay at the parking office.",
+        "Paid": "Paid – your pass is being issued.",
+        "Completed": "Complete – pass {{ticket}} is active.",
+        "Rejected": "The application was not approved.",
+        "Cancelled": "You cancelled this application.",
+        "Expired": "Payment expired. You can submit a new application."
+      },
+      "receipt": "Download receipt (PDF)",
+      "payOnline": "Once approved, you can pay by VietQR right on the application page (held for 24 hours)."
+    },
+    "payment": {
+      "title": "Pay online",
+      "intro": "Scan the VietQR code with your banking app to pay now.",
+      "start": "Pay with VietQR",
+      "qrAlt": "VietQR code for the transfer",
+      "amount": "Amount",
+      "openBank": "Open payment page",
+      "waiting": "Waiting for the bank to confirm… This page updates automatically."
+    }
+  },
+  "legal": {
+    "privacy": {
+      "title": "Privacy policy",
+      "updated": "Version 2026-11 (draft pending approval)",
+      "sections": [
+        {
+          "heading": "1. Data controller",
+          "paragraphs": [
+            "smartps.2dtech.id.vn is operated by SmartPS by 2DTech for parking customers. This policy explains how we process personal data under Vietnam's Decree 13/2023/ND-CP."
+          ]
+        },
+        {
+          "heading": "2. Data we collect",
+          "paragraphs": [
+            "Account data: name, email, phone number and password (stored only as a hash).",
+            "Parking profile: citizen ID number (encrypted, only the last 4 digits are shown), vehicle plates and types, monthly passes, parking and payment history.",
+            "Technical data: IP address, sign-in times and security logs."
+          ]
+        },
+        {
+          "heading": "3. Purposes",
+          "paragraphs": [
+            "Managing monthly passes and parking visits, verifying identity when linking a profile, sending verification codes and notices by email, keeping the system secure and complying with the law. We do not use data for advertising and never sell it."
+          ]
+        },
+        {
+          "heading": "4. Sharing",
+          "paragraphs": [
+            "Only authorised parking staff can access your data. Some infrastructure providers process data on our behalf: Cloudflare (website protection and delivery) and our email delivery provider. We disclose data to authorities only when required by law."
+          ]
+        },
+        {
+          "heading": "5. Storage and security",
+          "paragraphs": [
+            "Data is stored on a server in Vietnam and all connections are encrypted (HTTPS). Citizen ID numbers are encrypted and can only be decrypted by the server. Important actions are logged. Data is kept while you use the service and for the retention periods required for accounting records."
+          ]
+        },
+        {
+          "heading": "6. Your rights",
+          "paragraphs": [
+            "Under Decree 13/2023/ND-CP you may be informed, give or withdraw consent, access, correct, request deletion, restrict or object to processing, and lodge complaints. Withdrawing consent may close your web account but does not affect processing carried out lawfully before."
+          ]
+        },
+        {
+          "heading": "7. Contact",
+          "paragraphs": [
+            "To exercise these rights or report an incident, please contact the parking office. We respond within the time limits set by law."
+          ]
+        },
+        {
+          "heading": "8. Changes",
+          "paragraphs": [
+            "If this policy changes materially we will announce it on the website and ask for your consent again before you continue."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "updated": "Version 2026-11 (draft pending approval)",
+      "sections": [
+        {
+          "heading": "1. Service",
+          "paragraphs": [
+            "The website lets you see prices and availability, look up parking visits and, with an account, view your monthly passes, vehicles and parking history at SmartPS."
+          ]
+        },
+        {
+          "heading": "2. Accounts",
+          "paragraphs": [
+            "You are responsible for keeping your password secret and providing accurate information. An account may only be linked to your own profile. We may lock accounts showing signs of abuse or unauthorised access."
+          ]
+        },
+        {
+          "heading": "3. Monthly passes and payment",
+          "paragraphs": [
+            "Online pass applications take effect only after staff approval, at the price in force when the application was submitted. Payment is currently made at the counter."
+          ]
+        },
+        {
+          "heading": "4. Prohibited use",
+          "paragraphs": [
+            "Do not probe other people's information, send automated bulk requests, interfere with the system or use the website unlawfully."
+          ]
+        },
+        {
+          "heading": "5. Limitation of liability",
+          "paragraphs": [
+            "Availability and estimated fees are for reference only; exact figures are determined at the exit gate. We aim to keep the website available but it may be paused for maintenance."
+          ]
+        },
+        {
+          "heading": "6. Governing law",
+          "paragraphs": [
+            "These terms are governed by the laws of Vietnam. We may update them and will announce changes on the website."
+          ]
+        }
+      ]
+    }
+  },
+  "attachments": {
+    "title": "Vehicle registration papers",
+    "hint": "Upload a photo (JPG, PNG) or PDF of the vehicle registration, up to 3 files of 5 MB each. Do not upload your citizen ID.",
+    "none": "No files attached.",
+    "file": "File {{n}}",
+    "remove": "Remove",
+    "add": "Add file"
+  }
+}

@@ -136,7 +136,8 @@ public class CustomerDialogViewModel : ViewModelBase
             IsEditing = true;
             FullName = existing.FullName;
             PhoneNumber = existing.PhoneNumber;
-            IdentityCard = existing.IdentityCard;
+            // CCCD lưu mã hoá: desktop chỉ hiển thị dạng che, không giải mã được (ADR-017)
+            IdentityCard = existing.HasIdentityCard ? SmartPS.Services.Security.IdentityCardProtector.Mask(existing.IdentityCardLast4) : null;
 
             if (existing.HouseholdId.HasValue)
             {

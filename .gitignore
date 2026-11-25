@@ -101,3 +101,19 @@ SmartPS/Services/OcrLisencePlate/*/
 # Tài liệu .md chỉ dùng nội bộ, không đưa lên GitHub
 *.md
 !README.md
+
+# Angular / Node (cổng web smartps-web)
+node_modules/
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Bản build Angular chép vào API khi publish/chạy thử
+SmartPS.Web.Api/wwwroot/
+
+# Bản sao lưu database (chứa dữ liệu khách hàng) – không bao giờ đưa lên git
+backups/
+*.bak

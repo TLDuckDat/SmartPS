@@ -15,7 +15,7 @@ public class NoOverlapSourceScanTests
 {
     /// <summary>Application sources (.cs/.xaml/.sql) outside Migrations/, bin/ and obj/.</summary>
     private static IEnumerable<string> AppSources()
-        => Directory.EnumerateFiles(RepoPaths.AppProject, "*.*", SearchOption.AllDirectories)
+        => RepoPaths.SourceProjects.SelectMany(project => Directory.EnumerateFiles(project, "*.*", SearchOption.AllDirectories))
             .Where(p => p.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
                         || p.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)
                         || p.EndsWith(".sql", StringComparison.OrdinalIgnoreCase))
@@ -23,7 +23,7 @@ public class NoOverlapSourceScanTests
                         && !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
                         && !p.Contains($"{Path.DirectorySeparatorChar}Migrations{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase));
 
-    private static string MigrationsFolder => Path.Combine(RepoPaths.AppProject, "Migrations");
+    private static string MigrationsFolder => Path.Combine(RepoPaths.CoreProject, "Migrations");
 
     [Theory]
     [InlineData("CustomerVehicle")]
@@ -55,7 +55,7 @@ public class NoOverlapSourceScanTests
     public void Application_sources_do_not_mention_removed_overlap(string token)
     {
         var hits = AppSources().Where(p => File.ReadAllText(p).Contains(token, StringComparison.Ordinal))
-            .Select(p => Path.GetRelativePath(RepoPaths.AppProject, p))
+            .Select(p => Path.GetRelativePath(RepoPaths.Root, p))
             .ToList();
 
         Assert.True(hits.Count == 0, $"'{token}' still appears in: {string.Join(", ", hits)}");

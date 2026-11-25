@@ -100,11 +100,11 @@ public class LocalizationKeyParityTests
     }
 
     [Fact]
-    public void Permission_label_keys_cover_all_23_permissions()
+    public void Permission_label_keys_cover_all_28_permissions()
     {
         var expected = Permissions.GetAll().Select(p => $"Str_Perm_{p.Replace('.', '_')}").ToList();
 
-        Assert.Equal(23, expected.Count);
+        Assert.Equal(28, expected.Count);
         Assert.Contains("Str_Perm_Audit_View", expected);
         Assert.Contains("Str_Perm_Payment_Refund", expected);
         foreach (var culture in Cultures)

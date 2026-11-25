@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    Cấu hình build chung. Các project cổng web (SmartPS.Web.*) áp dụng quy ước chặt (docs/web/CONVENTIONS.md §2.1):
+    analyzer mức latest-recommended, cảnh báo là lỗi, kiểm tra code style khi build.
+    Project cũ (SmartPS, SmartPS.Core, test cũ) giữ nguyên để không chặn việc tách Core.
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('SmartPS.Web'))">
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!--
+      CS1591: thiếu XML doc cho member public – không bắt buộc với mọi member.
+      CA1716: tên trùng từ khoá của ngôn ngữ khác (vd kiểu "Error" trong VB) – solution chỉ dùng C#.
+      CS1573: chỉ ghi chú những tham số cần giải thích, không bắt buộc ghi đủ mọi tham số của record.
+    -->
+    <NoWarn>$(NoWarn);CS1591;CA1716;CS1573</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -229,6 +229,35 @@ public class CustomersAndTicketsIntegrationTests : IClassFixture<SqlServerDataba
         Assert.Equal(MonthlyTicketStatus.Active, unlockedTicket.Status);
     }
 
+    /// <summary>ADR-014: gia hạn kéo dài hạn vé nhưng không được mở khoá vé đang tạm khoá; mở khoá phải làm riêng.</summary>
+    [Fact]
+    public async Task Case05b_RenewTicket_SuspendedTicket_ExtendsEndDateButStaysSuspended()
+    {
+        var (sp, tickets, _, _) = await SetupServicesAsync();
+        using var scope = sp;
+        await using var db = await _db.Factory.CreateDbContextAsync();
+
+        var customer = new Customer { FullName = "Nguyễn Văn Test 5b", PhoneNumber = "0912345615" };
+        db.Customers.Add(customer);
+        await db.SaveChangesAsync();
+
+        var vehicle = new Vehicle { LicensePlate = UniquePlate(), VehicleTypeId = 1, OwnerCustomerId = customer.CustomerId, IsActive = true };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync();
+
+        await tickets.IssueTicketAsync(new IssueTicketRequest(customer.CustomerId, vehicle.VehicleId, 1, PaymentMethod.Cash));
+        var ticket = await db.MonthlyTickets.AsNoTracking().FirstAsync(t => t.VehicleId == vehicle.VehicleId);
+        Assert.True((await tickets.ToggleLockTicketAsync(ticket.TicketId, "Tạm khóa do nghi vấn")).Success);
+
+        var renew = await tickets.RenewTicketAsync(new RenewTicketRequest(ticket.TicketId, 1, PaymentMethod.Cash));
+        Assert.True(renew.Success, renew.Message);
+
+        await using var verifyDb = await _db.Factory.CreateDbContextAsync();
+        var renewed = await verifyDb.MonthlyTickets.AsNoTracking().FirstAsync(t => t.TicketId == ticket.TicketId);
+        Assert.Equal(MonthlyTicketStatus.Suspended, renewed.Status);
+        Assert.True(renewed.EndDate > ticket.EndDate);
+    }
+
     [Fact]
     public async Task Case06_CancelTicket_SoftDelete_PreservesRecordAndLogsHistory()
     {

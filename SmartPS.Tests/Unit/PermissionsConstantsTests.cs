@@ -4,11 +4,11 @@ namespace SmartPS.Tests.Unit;
 public class PermissionsConstantsTests
 {
     [Fact]
-    public void GetAll_returns_23_distinct_permissions_including_the_5_new_ones()
+    public void GetAll_returns_28_distinct_permissions_including_web_ones()
     {
         var all = Permissions.GetAll();
 
-        Assert.Equal(23, all.Count);
+        Assert.Equal(28, all.Count);
         Assert.Equal(all.Count, all.Distinct(StringComparer.Ordinal).Count());
         foreach (var p in TestUsers.LegacyPermissions.Concat(TestUsers.NewPermissions))
         {
@@ -30,7 +30,7 @@ public class PermissionsConstantsTests
     public void ModuleOrder_is_the_R9_grouping()
     {
         Assert.Equal(
-            new[] { "User", "Role", "Parking", "Pricing", "Report", "Shift", "Payment", "Audit", "Settings", "Incident" },
+            new[] { "User", "Role", "Parking", "Pricing", "Report", "Shift", "Payment", "Audit", "Settings", "Incident", "Web", "Registration" },
             Permissions.ModuleOrder);
     }
 
@@ -82,7 +82,15 @@ public class PermissionsConstantsTests
             "TICKET_ISSUE", "TICKET_RENEW", "TICKET_CHANGE_PLATE", "TICKET_LOCK_TOGGLE", "TICKET_CANCEL",
             "BLACKLIST_ADD", "BLACKLIST_TOGGLE", "BLACKLIST_DELETE",
             // Sơ đồ bãi: tạo khu, thêm / bảo trì / xoá ô
-            "ZONE_CREATE", "SLOT_CREATE", "SLOT_STATUS_UPDATE", "SLOT_DELETE"
+            "ZONE_CREATE", "SLOT_CREATE", "SLOT_STATUS_UPDATE", "SLOT_DELETE",
+            // Cổng web – đăng nhập nhân viên
+            "AUTH_LOCKED_OUT", "AUTH_PASSWORD_CHANGED", "AUTH_MFA_ENABLED", "AUTH_MFA_RESET", "AUTH_RECOVERY_CODES_REGENERATED", "USER_UNLOCKED",
+            // Cổng khách hàng
+            "CUSTOMER_REGISTERED", "CUSTOMER_PROFILE_LINKED", "CUSTOMER_PASSWORD_RESET",
+            "CUSTOMER_EMAIL_CHANGED", "CUSTOMER_SESSIONS_REVOKED",
+            "CUSTOMER_ACCOUNT_LOCKED", "CUSTOMER_ACCOUNT_UNLOCKED", "CUSTOMER_ACCOUNT_UNLINKED", "CUSTOMER_ACCOUNT_ERASED", "CUSTOMER_IDENTITY_VIEWED",
+            // Đơn đăng ký online
+            "REGISTRATION_SUBMITTED", "REGISTRATION_APPROVED", "REGISTRATION_REJECTED", "REGISTRATION_INFO_REQUESTED", "REGISTRATION_RESUBMITTED", "REGISTRATION_CANCELLED", "REGISTRATION_EXPIRED", "REGISTRATION_PAID", "REGISTRATION_COMPLETED"
         }, AuditActions.All);
     }
 

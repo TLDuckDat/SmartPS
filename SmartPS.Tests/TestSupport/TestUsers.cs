@@ -29,7 +29,15 @@ public static class TestUsers
         Permissions.ReportView, Permissions.ReportExport, Permissions.PricingManage,
         Permissions.ParkingView, Permissions.ParkingCheckIn, Permissions.ParkingCheckOut, Permissions.ParkingConfigure,
         Permissions.ShiftView, Permissions.ShiftOpen, Permissions.ShiftClose, Permissions.ShiftReview, Permissions.ShiftAdjust,
-        Permissions.PaymentRefund, Permissions.UserView, Permissions.RoleView, Permissions.AuditView, Permissions.IncidentManage
+        Permissions.PaymentRefund, Permissions.UserView, Permissions.RoleView, Permissions.AuditView, Permissions.IncidentManage,
+        Permissions.WebAdminPortal, Permissions.RegistrationView, Permissions.RegistrationReview, Permissions.WebViewIdentityCard
+    };
+
+    /// <summary>Quyền của cổng web (đăng nhập khu quản trị, đơn đăng ký online).</summary>
+    public static readonly IReadOnlyList<string> WebPermissions = new[]
+    {
+        Permissions.WebAdminPortal, Permissions.WebManageCustomerAccounts, Permissions.WebViewIdentityCard,
+        Permissions.RegistrationView, Permissions.RegistrationReview
     };
 
     /// <summary>The 18 permissions that existed before this task (fb7303a).</summary>

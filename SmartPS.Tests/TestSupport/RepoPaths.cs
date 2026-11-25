@@ -11,10 +11,20 @@ public static class RepoPaths
     /// <summary>Repository root (folder that contains SmartPS.slnx).</summary>
     public static string Root => s_root.Value;
 
-    /// <summary>The WPF application project folder (SmartPS/).</summary>
+    /// <summary>The WPF application project folder (SmartPS/): views, view models and desktop-only services.</summary>
     public static string AppProject => Path.Combine(Root, "SmartPS");
 
-    public static string Services => Path.Combine(AppProject, "Services");
+    /// <summary>The shared core project (SmartPS.Core/): models, data, migrations and business services.</summary>
+    public static string CoreProject => Path.Combine(Root, "SmartPS.Core");
+
+    /// <summary>Both source projects that make up the application (core + WPF).</summary>
+    public static IReadOnlyList<string> SourceProjects => [CoreProject, AppProject];
+
+    /// <summary>Business services shared by desktop and web (SmartPS.Core/Services).</summary>
+    public static string Services => Path.Combine(CoreProject, "Services");
+
+    /// <summary>Desktop-only services that stay in the WPF project (dialogs, audio, OCR, camera...).</summary>
+    public static string AppServices => Path.Combine(AppProject, "Services");
 
     public static string ViewModels => Path.Combine(AppProject, "ViewModels");
 

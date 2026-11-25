@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Use case của cổng web (Clean Architecture – docs/web/ARCHITECTURE.md §2).
+    Không tham chiếu ASP.NET Core / HTTP: mọi thứ bên ngoài đi qua port trong Abstractions/.
+  -->
+  <PropertyGroup>
+    <RootNamespace>SmartPS.Web.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SmartPS.Web.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartPS.Core\SmartPS.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+  </ItemGroup>
+
+</Project>

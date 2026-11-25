@@ -22,7 +22,7 @@ public class ReportHouseholdModelScanTests
                 Path.Combine(RepoPaths.Services, "Reports"),
                 Path.Combine(RepoPaths.ViewModels, "Reports"),
                 Path.Combine(RepoPaths.ViewModels, "Overview"),
-                Path.Combine(RepoPaths.AppProject, "Models", "Reports"),
+                Path.Combine(RepoPaths.CoreProject, "Models", "Reports"),
             }
             .SelectMany(RepoPaths.CSharpFiles)
             .Concat(new[] { Path.Combine(Views, "Reports"), Path.Combine(Views, "Overview") }
@@ -76,7 +76,7 @@ public class ReportHouseholdModelScanTests
     public void Removed_monthly_ticket_revenue_files_do_not_exist()
     {
         Assert.False(File.Exists(Path.Combine(RepoPaths.Services, "Reports", "MonthlyTicketRevenueQuery.cs")));
-        Assert.False(File.Exists(Path.Combine(RepoPaths.AppProject, "Models", "Reports", "MonthlyTicketSales.cs")));
+        Assert.False(File.Exists(Path.Combine(RepoPaths.CoreProject, "Models", "Reports", "MonthlyTicketSales.cs")));
         Assert.Null(typeof(ReportKpis).Assembly.GetTypes().FirstOrDefault(t => t.Name is "MonthlyTicketSales" or "MonthlyTicketRevenueQuery" or "TicketKindRow"));
     }
 
@@ -167,7 +167,7 @@ public class ReportHouseholdModelScanTests
     [Fact]
     public void No_app_source_or_dictionary_mentions_the_zone_not_applicable_key()
     {
-        var offenders = Directory.EnumerateFiles(RepoPaths.AppProject, "*.*", SearchOption.AllDirectories)
+        var offenders = RepoPaths.SourceProjects.SelectMany(project => Directory.EnumerateFiles(project, "*.*", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
             .Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))

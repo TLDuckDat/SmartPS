@@ -1,0 +1,26 @@
+.value.small {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Thanh có độ dài cố định; phần tô màu tỉ lệ với doanh thu cao nhất trong kỳ
+.bar-track {
+  width: 160px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--sps-surface);
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--sps-brand);
+}

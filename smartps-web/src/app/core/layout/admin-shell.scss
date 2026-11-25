@@ -1,0 +1,56 @@
+.container {
+  min-height: 100dvh;
+}
+
+.nav {
+  width: 240px;
+  padding: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 16px;
+  color: var(--sps-brand-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.toolbar {
+  gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid var(--sps-border);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user {
+  font-size: 0.9rem;
+}
+
+.content {
+  padding: var(--sps-space);
+  max-width: 1280px;
+}
+
+@media (max-width: 600px) {
+  .user {
+    display: none;
+  }
+}
+
+.badge {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sps-brand-strong);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+}

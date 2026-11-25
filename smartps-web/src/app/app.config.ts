@@ -1,0 +1,46 @@
+import { provideHttpClient, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+  provideZonelessChangeDetection,
+} from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideTransloco } from '@jsverse/transloco';
+import { routes } from './app.routes';
+import { SessionStore } from './core/auth/session.store';
+import { sessionExpiredInterceptor } from './core/http/session-expired.interceptor';
+import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
+import { DEFAULT_LANGUAGE, LANGUAGES } from './core/i18n/languages';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideZonelessChangeDetection(),
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(
+      withInterceptors([sessionExpiredInterceptor]),
+      // Chống CSRF (SEC-30): Angular đọc cookie XSRF do API cấp và gửi lại trong header cho mọi lệnh ghi cùng origin
+      withXsrfConfiguration({ cookieName: '__Host-XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+    ),
+    provideTransloco({
+      config: {
+        availableLangs: LANGUAGES.map((l) => l.code),
+        defaultLang: DEFAULT_LANGUAGE,
+        fallbackLang: DEFAULT_LANGUAGE,
+        reRenderOnLangChange: true,
+        prodMode: !isDevMode(),
+        missingHandler: { useFallbackTranslation: true },
+      },
+      loader: TranslocoHttpLoader,
+    }),
+    // Nạp phiên hiện tại (và token XSRF) trước khi điều hướng để guard có thông tin đúng
+    provideAppInitializer(() =>
+      inject(SessionStore)
+        .load()
+        .catch(() => undefined),
+    ),
+  ],
+};

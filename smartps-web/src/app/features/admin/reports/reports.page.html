@@ -1,0 +1,229 @@
+<ng-container *transloco="let t">
+  <header class="sps-page-header">
+    <h1>{{ t('admin.reports.title') }}</h1>
+    @if (canExport()) {
+      <button mat-stroked-button type="button" [disabled]="exporting()" (click)="export()">
+        {{ exporting() ? t('admin.reports.exporting') : t('common.export') }}
+      </button>
+    }
+  </header>
+
+  <form class="sps-filters" [formGroup]="form" (ngSubmit)="show()">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('admin.reports.period') }}</mat-label>
+      <mat-select formControlName="preset">
+        @for (p of presets; track p) {
+          <mat-option [value]="p">{{ t('enums.ReportPeriodPreset.' + p) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (form.controls.preset.value === 'Custom') {
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('common.from') }}</mat-label>
+        <input matInput type="date" formControlName="from" />
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('common.to') }}</mat-label>
+        <input matInput type="date" formControlName="to" />
+      </mat-form-field>
+    }
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('common.vehicleType') }}</mat-label>
+      <mat-select formControlName="vehicleTypeId">
+        <mat-option [value]="0">{{ t('common.all') }}</mat-option>
+        @for (v of options.value()?.vehicleTypes ?? []; track v.id) {
+          <mat-option [value]="v.id">{{ v.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('admin.reports.zone') }}</mat-label>
+      <mat-select formControlName="zoneId">
+        <mat-option [value]="0">{{ t('common.all') }}</mat-option>
+        @for (z of options.value()?.zones ?? []; track z.id) {
+          <mat-option [value]="z.id">{{ z.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('admin.reports.customerGroup') }}</mat-label>
+      <mat-select formControlName="customerGroup">
+        @for (g of groups; track g) {
+          <mat-option [value]="g">{{ t('enums.ReportCustomerGroup.' + g) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button mat-flat-button type="submit">{{ t('common.apply') }}</button>
+  </form>
+
+  @if (exportError(); as e) {
+    <p class="sps-error" role="alert">{{ errorText.message(e) }}</p>
+  }
+
+  <sps-list-status [loading]="report.isLoading()" [error]="report.error()" />
+
+  @if (report.value(); as r) {
+    <p class="sps-muted">
+      {{ r.filter.range.fromVn | vnDate }} – {{ r.filter.range.toVn | vnDate }} ({{
+        t('admin.reports.vsPrevious')
+      }}
+      {{ r.previousRange.fromVn | vnDate }} – {{ r.previousRange.toVn | vnDate }})
+    </p>
+
+    <section class="sps-tiles" aria-label="KPI">
+      <div class="sps-tile">
+        <div class="label">{{ t('admin.reports.netRevenue') }}</div>
+        <div class="value">{{ r.kpis.netRevenue.current | money }}</div>
+        <div class="sub">{{ change(r.kpis.netRevenue) }}</div>
+      </div>
+      <div class="sps-tile">
+        <div class="label">{{ t('admin.reports.checkIns') }}</div>
+        <div class="value">{{ r.kpis.checkIns.current }}</div>
+        <div class="sub">{{ change(r.kpis.checkIns) }}</div>
+      </div>
+      <div class="sps-tile">
+        <div class="label">{{ t('admin.reports.checkOuts') }}</div>
+        <div class="value">{{ r.kpis.checkOuts.current }}</div>
+        <div class="sub">{{ change(r.kpis.checkOuts) }}</div>
+      </div>
+      <div class="sps-tile">
+        <div class="label">
+          {{ t('admin.reports.cash') }} / {{ t('admin.reports.vietQr') }} /
+          {{ t('admin.reports.card') }}
+        </div>
+        <div class="value small">
+          {{ r.kpis.cashRevenue.current | money }}<br />{{ r.kpis.vietQrRevenue.current | money
+          }}<br />{{ r.kpis.cardRevenue.current | money }}
+        </div>
+      </div>
+      <div class="sps-tile">
+        <div class="label">{{ t('admin.reports.avgDuration') }}</div>
+        <div class="value">
+          {{
+            r.kpis.averageDurationMinutes
+              ? (r.kpis.averageDurationMinutes.current | number: '1.0-0')
+              : '—'
+          }}
+        </div>
+      </div>
+      <div class="sps-tile">
+        <div class="label">{{ t('admin.reports.peakHour') }}</div>
+        <div class="value">{{ r.kpis.peakHour !== null ? r.kpis.peakHour + ':00' : '—' }}</div>
+      </div>
+      <div class="sps-tile">
+        <div class="label">{{ t('admin.reports.refunds') }}</div>
+        <div class="value">{{ r.kpis.refundTotal | money }}</div>
+      </div>
+    </section>
+
+    @if (monthlyTickets.value(); as m) {
+      <h2 class="sps-section">{{ t('admin.reports.monthlyTickets') }}</h2>
+      <section class="sps-tiles" [attr.aria-label]="t('admin.reports.monthlyTickets')">
+        <div class="sps-tile">
+          <div class="label">{{ t('admin.reports.monthlyCounter') }}</div>
+          <div class="value">{{ m.counterTotal | money }}</div>
+          <div class="sub">{{ t('admin.reports.monthlyCount', { count: m.counterCount }) }}</div>
+        </div>
+        <div class="sps-tile">
+          <div class="label">{{ t('admin.reports.monthlyOnline') }}</div>
+          <div class="value">{{ m.onlineTotal | money }}</div>
+          <div class="sub">{{ t('admin.reports.monthlyCount', { count: m.onlineCount }) }}</div>
+        </div>
+      </section>
+    }
+
+    @if (!r.daily.length) {
+      <p class="sps-muted">{{ t('admin.reports.noActivity') }}</p>
+    } @else {
+      <h2 class="sps-section">{{ t('admin.reports.daily') }}</h2>
+      <div class="sps-table-wrap">
+        <table mat-table [dataSource]="r.daily">
+          <ng-container matColumnDef="day">
+            <th mat-header-cell *matHeaderCellDef>{{ t('admin.reports.day') }}</th>
+            <td mat-cell *matCellDef="let d">{{ d.dayVn | vnDate }}</td>
+          </ng-container>
+          <ng-container matColumnDef="checkIns">
+            <th mat-header-cell *matHeaderCellDef class="sps-num">
+              {{ t('admin.reports.checkIns') }}
+            </th>
+            <td mat-cell *matCellDef="let d" class="sps-num">{{ d.checkIns }}</td>
+          </ng-container>
+          <ng-container matColumnDef="checkOuts">
+            <th mat-header-cell *matHeaderCellDef class="sps-num">
+              {{ t('admin.reports.checkOuts') }}
+            </th>
+            <td mat-cell *matCellDef="let d" class="sps-num">{{ d.checkOuts }}</td>
+          </ng-container>
+          <ng-container matColumnDef="revenue">
+            <th mat-header-cell *matHeaderCellDef>{{ t('admin.reports.netRevenue') }}</th>
+            <td mat-cell *matCellDef="let d">
+              <div class="bar-cell">
+                <span class="bar-track" aria-hidden="true"
+                  ><span class="bar" [style.width]="barWidth(d.netRevenue)"></span
+                ></span>
+                <span>{{ d.netRevenue | money }}</span>
+              </div>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['day', 'checkIns', 'checkOuts', 'revenue']"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: ['day', 'checkIns', 'checkOuts', 'revenue']"
+          ></tr>
+        </table>
+      </div>
+
+      <h2 class="sps-section">{{ t('admin.reports.byVehicleType') }}</h2>
+      <div class="sps-table-wrap">
+        <table mat-table [dataSource]="r.vehicleTypes">
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>
+            <td mat-cell *matCellDef="let v">{{ v.vehicleTypeName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="checkIns">
+            <th mat-header-cell *matHeaderCellDef class="sps-num">
+              {{ t('admin.reports.checkIns') }}
+            </th>
+            <td mat-cell *matCellDef="let v" class="sps-num">{{ v.checkIns }}</td>
+          </ng-container>
+          <ng-container matColumnDef="revenue">
+            <th mat-header-cell *matHeaderCellDef class="sps-num">
+              {{ t('admin.reports.netRevenue') }}
+            </th>
+            <td mat-cell *matCellDef="let v" class="sps-num">{{ v.netRevenue | money }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['type', 'checkIns', 'revenue']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['type', 'checkIns', 'revenue']"></tr>
+        </table>
+      </div>
+
+      @if (r.topPlates.length) {
+        <h2 class="sps-section">{{ t('admin.reports.topPlates') }}</h2>
+        <div class="sps-table-wrap">
+          <table mat-table [dataSource]="r.topPlates">
+            <ng-container matColumnDef="rank">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let p">{{ p.rank }}</td>
+            </ng-container>
+            <ng-container matColumnDef="plate">
+              <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
+              <td mat-cell *matCellDef="let p" class="sps-mono">{{ p.licensePlate }}</td>
+            </ng-container>
+            <ng-container matColumnDef="visits">
+              <th mat-header-cell *matHeaderCellDef class="sps-num">
+                {{ t('admin.reports.visits') }}
+              </th>
+              <td mat-cell *matCellDef="let p" class="sps-num">{{ p.visits }}</td>
+            </ng-container>
+            <ng-container matColumnDef="last">
+              <th mat-header-cell *matHeaderCellDef>{{ t('admin.sessions.checkIn') }}</th>
+              <td mat-cell *matCellDef="let p">{{ p.lastCheckInUtc | vnDateTime }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="['rank', 'plate', 'visits', 'last']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['rank', 'plate', 'visits', 'last']"></tr>
+          </table>
+        </div>
+      }
+    }
+  }
+</ng-container>

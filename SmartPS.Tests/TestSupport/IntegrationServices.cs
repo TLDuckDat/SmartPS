@@ -55,6 +55,8 @@ public static class IntegrationServices
         services.AddSingleton<IParkingZoneService, ParkingZoneService>();
         services.AddSingleton<IVehiclesService, VehiclesService>();
         services.AddSingleton<ITicketsService, TicketsService>();
+        services.AddSingleton<SmartPS.Services.Security.IIdentityCardKeyStore>(new SmartPS.Services.Security.InMemoryIdentityCardKeyStore());
+        services.AddSingleton<SmartPS.Services.Security.IdentityCardProtector>();
         services.AddSingleton<ICustomersService, CustomersService>();
         services.AddSingleton<SmartPS.Services.Incidents.IIncidentService, SmartPS.Services.Incidents.IncidentService>();
         services.AddSingleton<SmartPS.Services.Settings.ISystemSettingsService, SmartPS.Services.Settings.SystemSettingsService>();

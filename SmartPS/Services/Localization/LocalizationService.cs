@@ -83,7 +83,7 @@ public class LocalizationService : ILocalizationService
             }
 
             // Bản sao cho service/model đọc chuỗi theo ngôn ngữ mới (AppText)
-            AppText.Load(newDict);
+            AppTextResources.Load(newDict);
 
             // Đồng bộ XmlLanguage cho các cửa sổ đang mở để hỗ trợ định dạng số, ngày giờ tự động
             var xmlLanguage = XmlLanguage.GetLanguage(culture.IetfLanguageTag);

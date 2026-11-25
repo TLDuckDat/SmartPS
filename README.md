@@ -80,21 +80,23 @@ Ví dụ dùng SQL Server Express và khoá PayOS thật:
 
 Dự án dùng công cụ `dotnet-ef` cục bộ (khai báo trong `SmartPS/dotnet-tools.json`).
 
+`SmartPsDbContext` và migrations nằm ở project `SmartPS.Core`; ứng dụng WPF là startup project (đọc `appsettings*.json`).
+
 ```bash
 cd SmartPS
 dotnet tool restore
 
-# Tạo migration mới sau khi đổi model
-dotnet ef migrations add TenMigration
+# Tạo migration mới sau khi đổi model (migration được tạo trong SmartPS.Core/Migrations)
+dotnet ef migrations add TenMigration --project ../SmartPS.Core
 
 # Áp dụng migrations thủ công (ứng dụng cũng tự áp dụng khi khởi động)
-dotnet ef database update
+dotnet ef database update --project ../SmartPS.Core
 ```
 
 Khi hai nhánh cùng thêm migration, sau khi merge hãy kiểm tra không còn thay đổi model chờ:
 
 ```bash
-dotnet ef migrations has-pending-model-changes
+dotnet ef migrations has-pending-model-changes --project ../SmartPS.Core
 ```
 
 ## Chạy test
@@ -112,21 +114,39 @@ dotnet test
 
 Test hiệu năng (`ClassificationPerformanceTests`) có thể thỉnh thoảng fail khi máy đang tải nặng. Nếu gặp, hãy chạy lại riêng test đó.
 
+## Cổng web (SmartPS.Web.Api + smartps-web)
+
+Web chạy song song desktop, dùng chung database. Chạy thử trên máy dev (DB riêng `SmartPS_WebDev`, không dùng DB thật):
+
+```powershell
+$env:ConnectionStrings__DefaultConnection = "Server=(localdb)\MSSQLLocalDB;Database=SmartPS_WebDev;Trusted_Connection=True;TrustServerCertificate=True"
+dotnet run --project SmartPS.Web.Api -- --migrate                 # tạo/cập nhật DB + seed
+dotnet run --project SmartPS.Web.Api -- --create-staff admin2 Admin # nhân viên web đầu tiên (in mật khẩu tạm)
+dotnet run --project SmartPS.Web.Api                              # https://localhost:7180
+cd smartps-web; npm ci; npm start                                 # Angular dev, proxy /api
+```
+
+Lệnh dòng lệnh khác của API: `--init-keys` (khoá CCCD), `--export-desktop-keys <file>` / `--backup-keys <file>`
+(mật khẩu gói trong `SMARTPS_KEYS_PASSWORD`). Máy trạm nhập khoá bằng `SmartPS.exe --import-keys <file>`.
+Triển khai lên máy chủ thật: [docs/web/DEPLOY.md](docs/web/DEPLOY.md). Thiết kế và kế hoạch: [docs/web/](docs/web/).
+
 ## Cấu trúc thư mục
 
 ```
 SmartPS/
-├── SmartPS/                 # Ứng dụng WPF
+├── SmartPS.Core/            # Lõi nghiệp vụ dùng chung desktop + web (net10.0, không phụ thuộc WPF)
 │   ├── Constants/           # Hằng số quyền, action nhật ký
 │   ├── Data/                # DbContext, cấu hình entity, khởi tạo DB
 │   ├── DTOs/                # Đối tượng truyền dữ liệu
 │   ├── Migrations/          # EF Core migrations
 │   ├── Models/              # Entity
-│   ├── Resources/Languages/ # Chuỗi đa ngôn ngữ (vi-VN, en-US, ja-JP)
 │   ├── Services/            # Nghiệp vụ (Auth, Pricing, Payment, Reports, ...)
-│   ├── ViewModels/          # MVVM ViewModel
-│   ├── Views/               # Giao diện XAML
 │   └── seed_data.sql        # Dữ liệu khởi tạo
+├── SmartPS/                 # Ứng dụng WPF
+│   ├── Resources/Languages/ # Chuỗi đa ngôn ngữ (vi-VN, en-US, ja-JP)
+│   ├── Services/            # Dịch vụ chỉ dành cho desktop (Dialog, Audio, OCR, Camera, ngôn ngữ WPF, ghi nhớ đăng nhập)
+│   ├── ViewModels/          # MVVM ViewModel
+│   └── Views/               # Giao diện XAML
 ├── SmartPS.Tests/           # Unit, Integration, Performance tests
 └── SmartPS.slnx
 ```

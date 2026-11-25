@@ -25,7 +25,7 @@ public class GateFixRoundB2SourceTests
 
     private const string InitialMigrationSuffix = "_InitialSqlServer";
 
-    private static string ConfigurationsFolder => Path.Combine(RepoPaths.AppProject, "Data", "Configurations");
+    private static string ConfigurationsFolder => Path.Combine(RepoPaths.CoreProject, "Data", "Configurations");
 
     private static string NormalizedSha256(string path)
     {
@@ -114,7 +114,7 @@ public class GateFixRoundB2SourceTests
         // SQL Server baseline: the gate index and audience column are part of InitialSqlServer
         var migrations = ctx.Database.GetMigrations().ToList();
         Assert.Contains(migrations, m => m.EndsWith(InitialMigrationSuffix, StringComparison.Ordinal));
-        var initial = Directory.EnumerateFiles(Path.Combine(RepoPaths.AppProject, "Migrations"), "*" + InitialMigrationSuffix + ".cs").Single();
+        var initial = Directory.EnumerateFiles(Path.Combine(RepoPaths.CoreProject, "Migrations"), "*" + InitialMigrationSuffix + ".cs").Single();
         Assert.Contains("IX_ParkingSessions_SlotId_Active", File.ReadAllText(initial), StringComparison.Ordinal);
     }
 }

@@ -1,0 +1,58 @@
+<ng-container *transloco="let t">
+  <mat-sidenav-container class="container">
+    <mat-sidenav #nav [mode]="isWide() ? 'side' : 'over'" [opened]="isWide()" class="nav">
+      <a routerLink="/admin" class="brand">
+        <img src="logo.svg" alt="" width="32" height="32" />
+        <span>SmartPS</span>
+      </a>
+      <mat-nav-list>
+        @for (item of navItems(); track item.path) {
+          <a
+            mat-list-item
+            [routerLink]="['/admin', item.path]"
+            routerLinkActive
+            #active="routerLinkActive"
+            [activated]="active.isActive"
+            (click)="isWide() || nav.close()"
+          >
+            {{ t(item.labelKey) }}
+            @if (item.path === 'registrations' && (pendingRegistrations.value()?.count ?? 0) > 0) {
+              <span
+                class="badge"
+                [attr.aria-label]="
+                  t('admin.registrations.pending', { count: pendingRegistrations.value()?.count })
+                "
+                >{{ pendingRegistrations.value()?.count }}</span
+              >
+            }
+          </a>
+        }
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+      <mat-toolbar class="toolbar">
+        @if (!isWide()) {
+          <button
+            mat-button
+            type="button"
+            (click)="nav.toggle()"
+            [attr.aria-label]="t('common.menu')"
+          >
+            ☰
+          </button>
+        }
+        <span class="spacer"></span>
+        <sps-language-switcher />
+        <span class="user">{{ staff()?.fullName }}</span>
+        <button mat-stroked-button type="button" (click)="signOut()">
+          {{ t('common.signOut') }}
+        </button>
+      </mat-toolbar>
+
+      <main class="content">
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</ng-container>

@@ -1,0 +1,227 @@
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { RouterLink } from '@angular/router';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { AppError, toAppError } from '../../../core/http/app-error';
+import { ErrorText } from '../../../core/http/error-text';
+import { AuthCard } from '../../../core/layout/auth-card';
+import { Captcha } from '../../../shared/ui/captcha';
+import { CustomerAuthApi } from './customer-auth.api';
+import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './customer-rules';
+
+/**
+ * Đăng ký khách (2 bước): thông tin + đồng ý chính sách → mã 6 số gửi qua email. Xác minh xong là có phiên;
+ * liên kết với hồ sơ ở bãi xe làm trong trang Tài khoản của cổng khách.
+ */
+@Component({
+  selector: 'sps-customer-register-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatInputModule,
+    RouterLink,
+    TranslocoDirective,
+    AuthCard,
+    Captcha,
+  ],
+  template: `
+    <ng-container *transloco="let t">
+      <sps-auth-card [heading]="t('auth.customer.registerTitle')">
+        @if (sentTo(); as email) {
+          <form [formGroup]="codeForm" (ngSubmit)="verify(email)" novalidate>
+            <p class="intro" role="status">{{ t('auth.customer.codeSent', { email }) }}</p>
+            <mat-form-field appearance="outline" class="field">
+              <mat-label>{{ t('auth.customer.code') }}</mat-label>
+              <input
+                matInput
+                formControlName="code"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                required
+              />
+              @if (codeForm.controls.code.invalid) {
+                <mat-error>{{ t('errors.codeFormat') }}</mat-error>
+              }
+            </mat-form-field>
+            <p class="error" role="alert" aria-live="assertive">{{ errorText.message(error()) }}</p>
+            <button mat-flat-button type="submit" class="submit" [disabled]="submitting()">
+              {{ submitting() ? t('common.loading') : t('auth.customer.verify') }}
+            </button>
+            <button mat-button type="button" class="link" (click)="restart()">
+              {{ t('auth.customer.changeEmail') }}
+            </button>
+          </form>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <mat-form-field appearance="outline" class="field">
+              <mat-label>{{ t('auth.customer.displayName') }}</mat-label>
+              <input
+                matInput
+                formControlName="displayName"
+                autocomplete="name"
+                required
+                maxlength="100"
+              />
+              @if (form.controls.displayName.invalid) {
+                <mat-error>{{ t('errors.required') }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="field">
+              <mat-label>{{ t('common.email') }}</mat-label>
+              <input
+                matInput
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                required
+                maxlength="254"
+              />
+              @if (form.controls.email.invalid) {
+                <mat-error>{{ t('errors.Contact.InvalidEmail') }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="field">
+              <mat-label>{{ t('common.phone') }}</mat-label>
+              <input
+                matInput
+                type="tel"
+                formControlName="contactPhone"
+                autocomplete="tel"
+                required
+                maxlength="20"
+              />
+              <mat-hint>{{ t('auth.customer.phoneHint') }}</mat-hint>
+              @if (form.controls.contactPhone.invalid) {
+                <mat-error>{{ t('errors.Contact.InvalidPhone') }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="field">
+              <mat-label>{{ t('auth.customer.password') }}</mat-label>
+              <input
+                matInput
+                type="password"
+                formControlName="password"
+                autocomplete="new-password"
+                required
+                maxlength="128"
+              />
+              <mat-hint>{{ t('auth.customer.passwordHint', { min: passwordMin }) }}</mat-hint>
+              @if (form.controls.password.invalid) {
+                <mat-error>{{ t('errors.Password.TooShort') }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-checkbox formControlName="acceptPrivacyPolicy" class="consent">
+              {{ t('auth.customer.consentBefore') }}
+              <a routerLink="/privacy" target="_blank">{{ t('public.nav.privacy') }}</a>
+              {{ t('auth.customer.consentAnd') }}
+              <a routerLink="/terms" target="_blank">{{ t('public.nav.terms') }}</a>.
+            </mat-checkbox>
+            @if (
+              form.controls.acceptPrivacyPolicy.invalid && form.controls.acceptPrivacyPolicy.touched
+            ) {
+              <p class="error">{{ t('errors.Auth.ConsentRequired') }}</p>
+            }
+            <sps-captcha [(token)]="captchaToken" />
+            <p class="error" role="alert" aria-live="assertive">{{ errorText.message(error()) }}</p>
+            <button mat-flat-button type="submit" class="submit" [disabled]="submitting()">
+              {{ submitting() ? t('common.loading') : t('auth.customer.register') }}
+            </button>
+            <p class="switch">
+              {{ t('auth.customer.haveAccount') }}
+              <a routerLink="/login">{{ t('common.signIn') }}</a>
+            </p>
+          </form>
+        }
+      </sps-auth-card>
+    </ng-container>
+  `,
+  styleUrl: '../staff/staff-auth.scss',
+})
+export class CustomerRegisterPage {
+  private readonly auth = inject(CustomerAuthApi);
+  protected readonly errorText = inject(ErrorText);
+  private readonly captcha = viewChild(Captcha);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly transloco = inject(TranslocoService);
+
+  protected readonly passwordMin = CUSTOMER_PASSWORD_MIN;
+  protected readonly form = this.fb.group({
+    displayName: ['', [Validators.required, Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+    contactPhone: ['', [Validators.required, Validators.pattern(VN_MOBILE_PATTERN)]],
+    password: [
+      '',
+      [Validators.required, Validators.minLength(CUSTOMER_PASSWORD_MIN), Validators.maxLength(128)],
+    ],
+    acceptPrivacyPolicy: [false, Validators.requiredTrue],
+  });
+  protected readonly codeForm = this.fb.group({
+    code: ['', [Validators.required, Validators.pattern(OTP_PATTERN)]],
+  });
+  protected readonly captchaToken = signal<string | null>(null);
+  protected readonly sentTo = signal<string | null>(null);
+  protected readonly submitting = signal(false);
+  protected readonly error = signal<AppError | null>(null);
+
+  protected async submit(): Promise<void> {
+    if (this.form.invalid || this.submitting()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    this.error.set(null);
+    try {
+      const value = this.form.getRawValue();
+      const email = value.email.trim();
+      await this.auth.register({
+        ...value,
+        email,
+        displayName: value.displayName.trim(),
+        contactPhone: value.contactPhone.trim(),
+        captchaToken: this.captchaToken(),
+        // Email xác minh và các thư sau này dùng ngôn ngữ khách đang xem
+        preferredLanguage: this.transloco.getActiveLang(),
+      });
+      this.sentTo.set(email);
+    } catch (error) {
+      this.error.set(toAppError(error));
+      this.captcha()?.reset();
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  protected async verify(email: string): Promise<void> {
+    if (this.codeForm.invalid || this.submitting()) {
+      this.codeForm.markAllAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    this.error.set(null);
+    try {
+      await this.auth.verifyEmail(email, this.codeForm.getRawValue().code);
+    } catch (error) {
+      this.error.set(toAppError(error));
+      this.codeForm.reset();
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  protected restart(): void {
+    this.sentTo.set(null);
+    this.error.set(null);
+    this.codeForm.reset();
+    this.form.controls.password.reset();
+  }
+}

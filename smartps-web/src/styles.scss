@@ -1,0 +1,192 @@
+// Theme SmartPS (Material 3). Màu thương hiệu lấy từ app desktop: SmartPS/Resources/Colors.xaml.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$magenta-palette,
+      ),
+      typography: 'Be Vietnam Pro',
+      density: 0,
+    )
+  );
+
+  // Token dùng chung trong component – không hard-code màu (CONVENTIONS.md §3.2)
+  --sps-brand: #e8735a;
+  --sps-brand-strong: #b84b34;
+  --sps-text: #3a2a3c;
+  --sps-surface: #fffaf7;
+  --sps-border: #eadfd9;
+  --sps-danger: #b3261e;
+  --sps-success: #2e7d32;
+  --sps-radius: 12px;
+  --sps-space: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  color: var(--sps-text);
+  background: var(--sps-surface);
+}
+
+// Hiển thị rõ vị trí focus khi điều hướng bằng bàn phím (WCAG 2.1 AA)
+:focus-visible {
+  outline: 3px solid var(--sps-brand);
+  outline-offset: 2px;
+}
+
+.sps-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ---- Bố cục chung của trang quản trị (đặt ở đây để style của từng component nhỏ gọn) ----
+.sps-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  h1 {
+    font-size: 1.5rem;
+    margin: 0;
+  }
+}
+
+.sps-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  mat-form-field {
+    min-width: 160px;
+  }
+}
+
+.sps-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--sps-border);
+  border-radius: var(--sps-radius);
+
+  table {
+    width: 100%;
+  }
+
+  // Bảng hẹp (điện thoại) cuộn ngang thay vì ngắt chữ thành nhiều dòng
+  th,
+  td {
+    white-space: nowrap;
+  }
+
+  tr.sps-clickable:hover {
+    background: var(--sps-surface);
+    cursor: pointer;
+  }
+}
+
+.sps-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sps-tile {
+  background: #fff;
+  border: 1px solid var(--sps-border);
+  border-radius: var(--sps-radius);
+  padding: 14px 16px;
+
+  .label {
+    font-size: 0.85rem;
+    opacity: 0.75;
+  }
+
+  .value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .sub {
+    font-size: 0.8rem;
+    opacity: 0.7;
+  }
+}
+
+.sps-section {
+  margin: 20px 0 8px;
+  font-size: 1.1rem;
+}
+
+.sps-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  background: #eee;
+
+  &.ok {
+    background: #e3f4e5;
+    color: #1b5e20;
+  }
+
+  &.warn {
+    background: #fff3d6;
+    color: #7a4b00;
+  }
+
+  &.bad {
+    background: #fde4e1;
+    color: #8c1d18;
+  }
+}
+
+.sps-error {
+  color: var(--sps-danger);
+}
+
+.sps-muted {
+  opacity: 0.7;
+}
+
+.sps-mono {
+  font-family: ui-monospace, monospace;
+}
+
+.sps-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+// Thẻ nội dung của trang công khai / cổng khách
+.sps-card {
+  background: #fff;
+  border: 1px solid var(--sps-border);
+  border-radius: var(--sps-radius);
+  padding: 14px 16px;
+}

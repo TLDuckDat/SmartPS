@@ -1,0 +1,922 @@
+{
+  "app": {
+    "name": "SmartPS",
+    "tagline": "スマート駐車場"
+  },
+  "common": {
+    "signIn": "サインイン",
+    "signOut": "サインアウト",
+    "continue": "続行",
+    "loading": "読み込み中…",
+    "language": "言語",
+    "menu": "メニューを開く",
+    "back": "戻る",
+    "search": "検索",
+    "all": "すべて",
+    "from": "開始日",
+    "to": "終了日",
+    "status": "状態",
+    "details": "詳細",
+    "close": "閉じる",
+    "empty": "データがありません。",
+    "export": "Excelに出力",
+    "apply": "表示",
+    "yes": "はい",
+    "no": "いいえ",
+    "activeOnly": "有効のみ",
+    "notes": "備考",
+    "phone": "電話番号",
+    "email": "メール",
+    "identityCard": "身分証",
+    "plate": "ナンバー",
+    "vehicleType": "車種",
+    "customer": "顧客",
+    "createdAt": "作成日",
+    "amount": "金額",
+    "time": "日時",
+    "user": "ユーザー",
+    "loadError": "データを読み込めませんでした。"
+  },
+  "nav": {
+    "dashboard": "概要",
+    "parkingMap": "駐車マップ",
+    "sessions": "入出庫履歴",
+    "customers": "顧客",
+    "households": "世帯",
+    "tickets": "月極",
+    "blacklist": "ブラックリスト",
+    "shifts": "シフト",
+    "incidents": "インシデント",
+    "reports": "レポート",
+    "audit": "監査ログ",
+    "registrations": "オンライン申込み",
+    "customerAccounts": "顧客アカウント",
+    "users": "スタッフ",
+    "roles": "権限",
+    "pricing": "料金表",
+    "settings": "設定",
+    "myAccount": "マイアカウント"
+  },
+  "home": {
+    "title": "SmartPS – スマート駐車場",
+    "subtitle": "料金表とリアルタイムの空き状況の確認、駐車記録の照会、月極券の管理ができます。",
+    "staffSignIn": "スタッフ用サインイン",
+    "register": "アカウント登録",
+    "lookup": "駐車記録を照会",
+    "availability": "現在の空き状況",
+    "allVehicles": "全車種",
+    "pricing": "料金表",
+    "price": {
+      "block4h": "4時間ごと",
+      "daily": "終日",
+      "overnight": "夜間追加料金",
+      "monthly1": "1か月券",
+      "monthly3": "3か月券",
+      "monthly6": "6か月券",
+      "grace": "最初の{{minutes}}分は無料です。"
+    }
+  },
+  "auth": {
+    "staff": {
+      "title": "管理者サインイン",
+      "username": "ユーザー名",
+      "password": "パスワード",
+      "submit": "サインイン",
+      "changePassword": {
+        "title": "パスワード変更",
+        "intro": "Webでの初回サインインです。自分だけが知る新しいパスワードを設定してください。",
+        "current": "現在のパスワード",
+        "new": "新しいパスワード",
+        "hint": "12文字以上。長いフレーズがおすすめです。",
+        "submit": "パスワードを変更"
+      },
+      "mfaSetup": {
+        "title": "2段階認証を有効化",
+        "intro": "Google Authenticator または Microsoft Authenticator でQRコードを読み取り、表示された6桁のコードを入力してください。",
+        "qrAlt": "認証アプリにSmartPSを追加するQRコード",
+        "secretLabel": "読み取れない場合はこのキーを入力：",
+        "code": "6桁のコード",
+        "submit": "確認",
+        "recoveryTitle": "リカバリーコードを保存",
+        "recoveryIntro": "各コードはスマートフォン紛失時に1回だけ使えます。安全な場所に保存してください。再表示されません。",
+        "recoveryDone": "保存しました。続行"
+      },
+      "mfaVerify": {
+        "title": "2段階認証",
+        "intro": "認証アプリの6桁のコードを入力してください。",
+        "code": "6桁のコード",
+        "recoveryCode": "リカバリーコード",
+        "useRecovery": "リカバリーコードを使う",
+        "useCode": "アプリのコードを使う",
+        "submit": "確認"
+      }
+    },
+    "customer": {
+      "loginTitle": "お客様ログイン",
+      "resetDone": "パスワードを再設定しました。新しいパスワードでログインしてください。",
+      "password": "パスワード",
+      "forgot": "パスワードをお忘れですか？",
+      "noAccount": "アカウントをお持ちでない方",
+      "registerLink": "登録",
+      "registerTitle": "アカウント作成",
+      "codeSent": "{{email}} が登録に使用できる場合、6桁のコードを送信しました。コードの有効期限は5分です。",
+      "code": "確認コード",
+      "verify": "確認",
+      "changeEmail": "別のメールを使う",
+      "displayName": "氏名",
+      "phoneHint": "ベトナムの携帯番号（例: 0912 345 678）。",
+      "passwordHint": "{{min}}文字以上。覚えやすい長いフレーズがおすすめです。",
+      "consentBefore": "以下を読み、同意します：",
+      "consentAnd": "および",
+      "register": "登録",
+      "haveAccount": "アカウントをお持ちの方",
+      "forgotTitle": "パスワードを忘れた場合",
+      "forgotIntro": "登録したメールアドレスを入力してください。新しいパスワードを設定するための6桁のコードを送信します。",
+      "sendCode": "コードを送信",
+      "resetCodeSent": "{{email}} にアカウントがある場合、6桁のコードを送信しました。コードの有効期限は5分です。",
+      "newPassword": "新しいパスワード",
+      "resetSubmit": "パスワードを再設定"
+    }
+  },
+  "admin": {
+    "dashboard": {
+      "title": "概要",
+      "welcome": "こんにちは、{{name}} さん",
+      "comingSoon": "運用データは次のフェーズでここに表示されます。",
+      "occupancy": "稼働率",
+      "available": "空き区画",
+      "checkIns": "本日の入庫",
+      "checkOuts": "本日の出庫",
+      "revenue": "本日の売上",
+      "parkedNow": "現在の駐車台数",
+      "residents": "居住者",
+      "monthlyPass": "月極",
+      "visitors": "一般",
+      "recent": "最近の入出庫",
+      "byVehicleType": "車種別の駐車台数"
+    },
+    "sessions": {
+      "title": "入出庫履歴",
+      "ticketCode": "チケット",
+      "slot": "区画",
+      "checkIn": "入庫",
+      "checkOut": "出庫",
+      "duration": "駐車時間",
+      "fee": "料金",
+      "payment": "支払",
+      "monthlyPass": "月極",
+      "createdBy": "担当者",
+      "feeBreakdown": "料金内訳",
+      "payments": "支払履歴",
+      "inLot": "駐車中"
+    },
+    "customers": {
+      "title": "顧客",
+      "type": "顧客区分",
+      "apartment": "部屋番号",
+      "vehicles": "車両",
+      "activeTickets": "有効な月極",
+      "tickets": "月極",
+      "recentSessions": "最近の入出庫",
+      "brand": "メーカー",
+      "color": "色",
+      "searchHint": "氏名・電話・メール・ナンバー・部屋番号・身分証番号"
+    },
+    "households": {
+      "title": "世帯",
+      "apartment": "部屋番号",
+      "maxVehicles": "台数上限",
+      "residents": "人数",
+      "vehicles": "登録車両"
+    },
+    "tickets": {
+      "title": "月極",
+      "code": "月極番号",
+      "period": "有効期間",
+      "months": "月数",
+      "price": "料金",
+      "expiringSoon": "期限間近（7日以内）",
+      "history": "月極の履歴",
+      "action": "操作",
+      "change": "変更内容",
+      "performedBy": "実行者",
+      "reason": "理由"
+    },
+    "blacklist": {
+      "title": "ブラックリスト",
+      "reason": "理由"
+    },
+    "shifts": {
+      "title": "シフト",
+      "code": "シフト番号",
+      "openedBy": "開始者",
+      "openedAt": "開始",
+      "closedAt": "終了",
+      "beginningCash": "開始時現金",
+      "expectedCash": "予定現金",
+      "actualCash": "実際の現金",
+      "difference": "差額",
+      "reviewedBy": "承認者",
+      "review": "承認",
+      "reviewTitle": "シフト {{code}} を承認",
+      "reviewIntro": "承認後は調整できません。",
+      "adjust": "調整",
+      "adjustTitle": "シフト {{code}} を調整",
+      "direction": "調整の種類",
+      "increase": "増額",
+      "decrease": "減額",
+      "reference": "参照コード"
+    },
+    "incidents": {
+      "title": "インシデント",
+      "code": "記録番号",
+      "type": "種類",
+      "description": "内容",
+      "reportedBy": "記録者",
+      "resolvedBy": "対応者",
+      "resolution": "対応結果",
+      "report": "報告を作成",
+      "resolve": "対応完了",
+      "resolveTitle": "インシデント {{code}} の対応"
+    },
+    "map": {
+      "title": "駐車マップ",
+      "free": "空き",
+      "occupied": "駐車中",
+      "maintenance": "メンテナンス"
+    },
+    "reports": {
+      "title": "レポート",
+      "period": "期間",
+      "zone": "エリア",
+      "customerGroup": "顧客区分",
+      "netRevenue": "純売上",
+      "cash": "現金",
+      "vietQr": "VietQR",
+      "card": "カード",
+      "checkIns": "入庫",
+      "checkOuts": "出庫",
+      "freeCheckOuts": "無料出庫",
+      "avgDuration": "平均駐車時間（分）",
+      "peakHour": "ピーク時間",
+      "refunds": "返金",
+      "daily": "日別",
+      "byVehicleType": "車種別",
+      "topPlates": "利用回数の多いナンバー",
+      "visits": "回数",
+      "day": "日付",
+      "vsPrevious": "前期間比",
+      "noActivity": "この期間の利用はありません。",
+      "exporting": "ファイル作成中…",
+      "monthlyTickets": "月極券の売上",
+      "monthlyCounter": "窓口での発行・更新",
+      "monthlyOnline": "オンライン申込み",
+      "monthlyCount": "{{count}} 件"
+    },
+    "audit": {
+      "title": "監査ログ",
+      "action": "操作",
+      "outcome": "結果",
+      "entity": "対象",
+      "machine": "端末",
+      "searchHint": "ナンバー・対象ID・内容",
+      "verify": "整合性チェック",
+      "verifyOk": "監査ログは正常です：{{count}} 件を確認しました。",
+      "verifyFailed": "改ざんされた記録が見つかりました（ID {{id}}）。すぐに管理者へ連絡してください。"
+    },
+    "registrations": {
+      "title": "オンライン月極券申込み",
+      "searchHint": "申込番号・ナンバー・氏名",
+      "code": "申込番号",
+      "type": "種類",
+      "submittedAt": "申込日時",
+      "detailTitle": "申込み {{code}}",
+      "request": "申込内容",
+      "autoApproved": "自動承認",
+      "ticket": "月極券",
+      "payment": "支払方法",
+      "payBy": "支払期限",
+      "customerNote": "お客様メモ",
+      "reviewNote": "審査メモ",
+      "reason": "却下理由",
+      "reasonHint": "却下時は必須",
+      "resultTicket": "発行した券",
+      "applicant": "申込者",
+      "newCustomer": "新規",
+      "apartment": "部屋番号",
+      "checks": "自動チェック",
+      "checkCodes": {
+        "Blacklisted": "ナンバーがブラックリストに登録されています",
+        "PlateOwnedByAnotherCustomer": "ナンバーが別の顧客に登録されています",
+        "VehicleHasValidTicket": "車両に有効な月極券があります",
+        "TicketNotRenewable": "月極券が停止中または取消済みのためオンライン更新不可",
+        "IdentityMatchesExistingCustomer": "身分証番号が既存の顧客と一致します（その顧客情報に追加されます）",
+        "PhoneMatchesExistingCustomer": "電話番号が既存の顧客と一致します（同一人物か確認してください）",
+        "HouseholdQuotaExceeded": "世帯の車両上限を超えています",
+        "DuplicateOpenRequest": "同じ車両・券の未完了の申込みがあります"
+      },
+      "issued": "月極券 {{ticket}} を発行・更新しました。",
+      "review": "審査",
+      "note": "お客様へのメモ",
+      "approve": "承認",
+      "requestInfo": "追加情報を依頼",
+      "reject": "却下",
+      "counterPayment": "窓口での支払い",
+      "counterPaymentIntro": "お客様が窓口で {{amount}} を現金で支払います。確認するとすぐに発券・更新されます。",
+      "confirmPayment": "入金確認・発券",
+      "pending": "審査待ち {{count}} 件"
+    },
+    "actions": {
+      "save": "保存",
+      "confirm": "確認",
+      "delete": "削除",
+      "reason": "理由",
+      "ticketLabel": "理由は券の履歴と監査ログに記録されます。",
+      "addCustomer": "顧客を追加",
+      "deleteCustomer": "顧客を削除",
+      "deleteCustomerConfirm": "この顧客を削除しますか？駐車履歴や券がある顧客は削除できません。",
+      "addVehicle": "車両を追加",
+      "deleteVehicleConfirm": "車両 {{plate}} を削除しますか？",
+      "issueTicket": "月極券を発行",
+      "renew": "更新",
+      "renewTitle": "券 {{code}} を更新",
+      "lock": "停止",
+      "unlock": "停止解除",
+      "changePlate": "ナンバー変更",
+      "changePlateTitle": "券 {{code}} のナンバー変更",
+      "cancelTicket": "券を取消",
+      "noHousehold": "世帯なし",
+      "addHousehold": "世帯を追加",
+      "maxVehicles": "車両上限",
+      "deleteHouseholdConfirm": "世帯 {{code}} を削除しますか？",
+      "addBlacklist": "ブラックリストに追加",
+      "deleteBlacklistConfirm": "{{plate}} をブラックリストから削除しますか？",
+      "viewIdentity": "全桁を表示",
+      "viewIdentityIntro": "書類確認が必要なときだけ表示してください。表示は理由とともに監査ログに記録されます。"
+    },
+    "users": {
+      "add": "スタッフを追加",
+      "edit": "編集",
+      "role": "ロール",
+      "active": "有効",
+      "inactive": "無効",
+      "locked": "ログイン停止中",
+      "noMfa": "MFA未設定",
+      "mustChange": "パスワード変更が必要",
+      "lastWebLogin": "最終Webログイン",
+      "resetPassword": "仮パスワードを設定",
+      "resetPasswordTitle": "{{name}} に仮パスワードを設定",
+      "tempPassword": "仮パスワード",
+      "tempPasswordHint": "12文字以上。次回のWebログイン時に変更が必要です。",
+      "resetMfa": "MFAをリセット",
+      "resetMfaTitle": "{{name}} の二要素認証をリセット",
+      "reauthIntro": "ご自身のパスワードと認証アプリの6桁コードで確認してください。",
+      "yourPassword": "あなたのパスワード",
+      "deleteConfirm": "スタッフ {{name}} を削除しますか？"
+    },
+    "roles": {
+      "intro": "Adminロールは常に全権限を持ちます。保存すると変更されたロールのメンバーはログアウトされます。",
+      "permission": "権限",
+      "saved": "権限を保存しました。"
+    },
+    "accounts": {
+      "unlink": "連携解除",
+      "erase": "データ削除",
+      "lockTitle": "アカウント {{email}} を停止",
+      "unlockTitle": "アカウント {{email}} の停止を解除",
+      "unlinkTitle": "{{email}} の顧客情報連携を解除",
+      "eraseTitle": "{{email}} のデータを削除",
+      "eraseWarning": "お客様の依頼により、ログイン情報と連絡先が完全に削除されます。駐車場の顧客情報は保持されます。"
+    },
+    "pricing": {
+      "intro": "変更を保存するたびに新しい料金バージョンが作成されます。送信済みのオンライン申込みは元の料金のままです。",
+      "saved": "料金表を保存しました。",
+      "block4hPrice": "4時間ごと",
+      "dailyPrice": "終日",
+      "overnightSurcharge": "夜間追加",
+      "overQuotaDailyPrice": "上限超過/日",
+      "monthly1Price": "1か月券",
+      "monthly3Price": "3か月券",
+      "monthly6Price": "6か月券",
+      "gracePeriodMinutes": "無料時間（分）",
+      "maxVehicles": "世帯あたりの車両上限"
+    },
+    "settings": {
+      "operational": "運用",
+      "overstayHours": "長時間駐車の警告（時間）",
+      "portal": "お客様ポータル",
+      "allowOnline": "オンライン申込みを受け付ける",
+      "autoApprove": "条件を満たす更新を自動承認",
+      "payAtCounter": "窓口での支払いを許可",
+      "holdHours": "承認済み申込みの支払待ち時間（時間）"
+    },
+    "myAccount": {
+      "recoveryTitle": "リカバリーコード",
+      "recoveryIntro": "旧コードを紛失した場合に新しい10個のコードを作成します。旧コードは無効になります。",
+      "regenerate": "リカバリーコードを再発行"
+    }
+  },
+  "errors": {
+    "Auth": {
+      "InvalidCredentials": "ユーザー名またはパスワードが正しくありません。",
+      "LockedOut": "試行回数が多すぎるため一時的にロックされています。後でもう一度お試しください。",
+      "NoWebAccess": "このアカウントはWeb管理画面を利用できません。",
+      "InvalidMfaCode": "認証コードが正しくありません。",
+      "MfaAlreadyEnabled": "2段階認証はすでに有効です。",
+      "MfaNotStarted": "2段階認証の設定を最初からやり直してください。",
+      "SessionExpired": "セッションの有効期限が切れました。もう一度サインインしてください。",
+      "MfaCodeOrRecoveryCode": "アプリのコードまたはリカバリーコードを入力してください。",
+      "InvalidOtp": "確認コードが正しくないか、有効期限が切れています。",
+      "ConsentRequired": "続行するにはプライバシーポリシーへの同意が必要です。",
+      "ReauthenticationFailed": "パスワードまたは認証コードが正しくありません。"
+    },
+    "Password": {
+      "TooShort": "パスワードが短すぎます。",
+      "TooLong": "パスワードが長すぎます。",
+      "ContainsUsername": "パスワードにユーザー名を含めないでください。",
+      "RepeatedCharacter": "パスワードが単純すぎます。",
+      "SameAsCurrent": "新しいパスワードは現在のものと異なる必要があります。",
+      "Breached": "このパスワードは過去に流出しています。別のパスワードを選んでください。"
+    },
+    "Security": {
+      "AntiforgeryFailed": "リクエストを検証できませんでした。ページを再読み込みしてください。",
+      "RateLimited": "操作が多すぎます。少し待ってから再試行してください。",
+      "Forbidden": "この操作を行う権限がありません。",
+      "CaptchaFailed": "ロボットでないことを確認できませんでした。もう一度お試しください。"
+    },
+    "Server": {
+      "Unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    },
+    "Validation": "入力内容が正しくありません。",
+    "network": "サーバーに接続できません。ネットワークを確認してください。",
+    "required": "この項目は必須です。",
+    "codeFormat": "コードは6桁の数字です。",
+    "Range": {
+      "Invalid": "期間が正しくありません（最大366日）。"
+    },
+    "Report": {
+      "RangeMissing": "開始日と終了日を選択してください。",
+      "RangeFromAfterTo": "開始日は終了日より前にしてください。",
+      "RangeTooLong": "期間が長すぎます。",
+      "RangeOutOfBounds": "期間が許可範囲外です。",
+      "ExportFailed": "レポートファイルを作成できませんでした。"
+    },
+    "Customer": {
+      "NotFound": "顧客が見つかりません。"
+    },
+    "Ticket": {
+      "NotFound": "月極が見つかりません。"
+    },
+    "Session": {
+      "NotFound": "入出庫記録が見つかりません。"
+    },
+    "Contact": {
+      "InvalidEmail": "メールアドレスが正しくありません。",
+      "InvalidPhone": "携帯番号が正しくありません。",
+      "InvalidIdentityCard": "身分証番号は12桁で入力してください。",
+      "DisposableEmail": "一時的なメールアドレスは使用できません。普段お使いのメールアドレスをご利用ください。",
+      "SameEmail": "新しいメールアドレスが現在のものと同じです。"
+    },
+    "Portal": {
+      "LinkNoMatch": "入力内容に一致する顧客情報が見つかりません。",
+      "LinkAmbiguous": "複数の顧客情報が一致しました。窓口にお問い合わせください。",
+      "LinkLocked": "誤りが多すぎます。24時間後に再度お試しいただくか、窓口にお問い合わせください。",
+      "AlreadyLinked": "この顧客情報は別のアカウントと連携済みです。"
+    },
+    "Lookup": {
+      "NotFound": "券コードとナンバーに一致する駐車記録が見つかりません。"
+    },
+    "Notification": {
+      "NotFound": "お知らせが見つかりません。"
+    },
+    "Registration": {
+      "Disabled": "現在オンライン申込みは受け付けていません。",
+      "NotLinked": "先に顧客情報を連携するか、新規として申し込んでください。",
+      "AlreadyLinked": "アカウントは連携済みです。新規発券を選んでください。",
+      "VehicleNotFound": "車両が見つかりません。",
+      "TicketNotFound": "月極券が見つかりません。",
+      "TicketNotRenewable": "この月極券はオンラインで更新・変更できません。窓口にお問い合わせください。",
+      "DuplicateOpen": "この車両・券には処理中の申込みがあります。",
+      "ChecksFailed": "自動チェックを通過できませんでした。",
+      "NoPrice": "この車種の月極料金が設定されていません。",
+      "NotFound": "申込みが見つかりません。",
+      "InvalidTransition": "この申込みではこの操作はできません。",
+      "Conflict": "他のスタッフが更新しました。ページを再読み込みしたので、もう一度お試しください。",
+      "PayAtCounterDisabled": "この支払方法は利用できません。",
+      "IdentityKeysMissing": "身分証番号の暗号化が未設定です。窓口にお問い合わせください。",
+      "InvalidPlate": "ナンバーが正しくありません。",
+      "InvalidVehicleType": "車種が正しくありません。",
+      "VehicleTypeMismatch": "新しい車両は券と同じ車種である必要があります。"
+    },
+    "Receipt": {
+      "NotFound": "この申込みの領収書はまだありません。"
+    },
+    "Payment": {
+      "OnlineUnavailable": "オンライン支払いはまだご利用いただけません。",
+      "GatewayFailed": "取引を作成できませんでした。もう一度お試しいただくか、窓口でお支払いください。"
+    },
+    "Attachment": {
+      "TooLarge": "1ファイルは5MBまでです。",
+      "TooMany": "1件の申込みにつき3ファイルまでです。",
+      "InvalidType": "JPG・PNG画像またはPDFのみ受け付けます。",
+      "Rejected": "セキュリティ検査によりファイルが拒否されました。",
+      "NotFound": "ファイルが見つかりません。"
+    },
+    "Operation": {
+      "Rejected": "この操作はできません。",
+      "NotFound": "データが見つかりません。",
+      "Failed": "操作を完了できませんでした。"
+    }
+  },
+  "enums": {
+    "CustomerType": {
+      "Resident": "居住者",
+      "External": "外部"
+    },
+    "PaymentMethod": {
+      "Cash": "現金",
+      "VietQR": "VietQR",
+      "Card": "カード",
+      "Free": "無料"
+    },
+    "SessionStatus": {
+      "Active": "駐車中",
+      "Completed": "出庫済み",
+      "Cancelled": "取消"
+    },
+    "ShiftStatus": {
+      "Active": "勤務中",
+      "Locked": "締め済み",
+      "Reviewed": "承認済み"
+    },
+    "IncidentStatus": {
+      "Open": "未対応",
+      "Resolved": "対応済み"
+    },
+    "IncidentType": {
+      "LostTicket": "チケット紛失",
+      "UnreadablePlate": "ナンバー読取不可",
+      "Overstay": "長時間駐車",
+      "VehicleDamage": "車両損傷",
+      "Security": "防犯",
+      "Equipment": "設備",
+      "Other": "その他"
+    },
+    "MonthlyTicketStatus": {
+      "Active": "有効",
+      "Expired": "期限切れ",
+      "Suspended": "停止中",
+      "Cancelled": "取消"
+    },
+    "TicketHistoryAction": {
+      "Issue": "発行",
+      "Renew": "更新",
+      "ChangePlate": "ナンバー変更",
+      "Lock": "停止",
+      "Unlock": "再開",
+      "Cancel": "取消"
+    },
+    "AuditOutcome": {
+      "Success": "成功",
+      "Denied": "拒否",
+      "Failed": "失敗"
+    },
+    "ZoneAudience": {
+      "Mixed": "共用",
+      "ResidentOnly": "居住者専用",
+      "VisitorOnly": "一般専用"
+    },
+    "SlotStatus": {
+      "Available": "空き",
+      "Occupied": "駐車中",
+      "Maintenance": "メンテナンス"
+    },
+    "ReportCustomerGroup": {
+      "All": "すべて",
+      "Resident": "居住者",
+      "MonthlyPass": "月極",
+      "Visitor": "一般"
+    },
+    "PaymentStatus": {
+      "Created": "作成",
+      "Pending": "支払待ち",
+      "Paid": "支払済み",
+      "Failed": "失敗",
+      "Cancelled": "取消",
+      "Expired": "期限切れ",
+      "Refunded": "返金済み"
+    },
+    "ReportPeriodPreset": {
+      "Today": "今日",
+      "Yesterday": "昨日",
+      "Last7Days": "過去7日",
+      "Last30Days": "過去30日",
+      "ThisMonth": "今月",
+      "LastMonth": "先月",
+      "Custom": "指定"
+    },
+    "RegistrationStatus": {
+      "Submitted": "審査待ち",
+      "UnderReview": "審査中",
+      "NeedsMoreInfo": "追加情報待ち",
+      "AwaitingPayment": "支払待ち",
+      "Paid": "支払済み",
+      "Completed": "完了",
+      "Rejected": "却下",
+      "Cancelled": "取消",
+      "Expired": "支払期限切れ"
+    },
+    "RegistrationType": {
+      "NewCustomer": "新規顧客",
+      "NewTicket": "新規発券",
+      "Renew": "更新",
+      "ChangePlate": "ナンバー変更"
+    },
+    "PaymentPreference": {
+      "AtCounter": "窓口",
+      "Online": "オンライン"
+    },
+    "RejectReason": {
+      "Blacklisted": "ブラックリスト車両",
+      "InvalidInformation": "情報が正しくない",
+      "PlateConflict": "ナンバー重複",
+      "QuotaExceeded": "世帯の車両上限",
+      "Duplicate": "重複申込み",
+      "Other": "その他"
+    },
+    "RegistrationCheckLevel": {
+      "Info": "情報",
+      "Warning": "注意",
+      "Blocking": "不可"
+    },
+    "CustomerAccountStatus": {
+      "PendingVerification": "未確認",
+      "Active": "有効",
+      "Locked": "停止中",
+      "Disabled": "削除済み"
+    }
+  },
+  "paginator": {
+    "itemsPerPage": "1ページの行数:",
+    "next": "次のページ",
+    "previous": "前のページ",
+    "first": "最初のページ",
+    "last": "最後のページ",
+    "range": "{{start}} – {{end}} / {{total}}"
+  },
+  "public": {
+    "nav": {
+      "label": "メインナビゲーション",
+      "home": "ホーム",
+      "lookup": "照会",
+      "portal": "お客様ポータル",
+      "privacy": "プライバシーポリシー",
+      "terms": "利用規約"
+    }
+  },
+  "lookup": {
+    "title": "駐車記録の照会",
+    "intro": "駐車券に印字されたコードとナンバープレートの末尾4文字を入力してください。",
+    "ticketCode": "券コード",
+    "ticketCodeHint": "例: VL-261121-0098",
+    "plateLast4": "ナンバー末尾4文字",
+    "plateLast4Hint": "英数字4文字で入力してください。",
+    "submit": "照会",
+    "result": "結果",
+    "checkIn": "入庫時刻",
+    "checkOut": "出庫時刻",
+    "fee": "駐車料金",
+    "estimatedFee": "概算料金",
+    "monthlyPass": "月極券",
+    "estimateNote": "現時点までの概算です。正確な金額は出庫時に計算されます。",
+    "kind": "照会の種類",
+    "kindSession": "駐車記録",
+    "kindTicket": "月極券",
+    "introTicket": "月極券のコードと登録したナンバーの末尾4文字を入力してください。",
+    "ticketCodeHintMonthly": "例: VT-2026-0001",
+    "daysRemaining": "残り",
+    "days": "{{count}}日"
+  },
+  "portal": {
+    "nav": {
+      "label": "お客様ポータル",
+      "dashboard": "概要",
+      "tickets": "月極券",
+      "vehicles": "マイ車両",
+      "sessions": "駐車履歴",
+      "account": "アカウント",
+      "notifications": "お知らせ",
+      "registrations": "申込み"
+    },
+    "dashboard": {
+      "hello": "こんにちは、{{name}}さん",
+      "linkTitle": "駐車場の顧客情報と連携",
+      "linkIntro": "月極券・車両・駐車履歴を見るには、窓口で作成された顧客情報とこのアカウントを連携してください。",
+      "linkAction": "今すぐ連携",
+      "activeTickets": "有効な月極券",
+      "expiringTickets": "期限間近（7日以内）",
+      "inLot": "駐車中の車両",
+      "since": "{{time}} から",
+      "applyAsNew": "月極券を申し込む（新規）"
+    },
+    "tickets": {
+      "period": "有効期間",
+      "package": "プラン",
+      "months": "{{count}}か月",
+      "showHistory": "履歴を表示",
+      "hideHistory": "履歴を隠す",
+      "none": "月極券はまだありません。",
+      "counterNote": "月極券の発行・更新は現在窓口で行っています。オンライン申込みは近日公開予定です。",
+      "renew": "更新"
+    },
+    "vehicles": {
+      "counterNote": "車両の追加・変更は駐車場の窓口にお問い合わせください。"
+    },
+    "account": {
+      "profile": "アカウント情報",
+      "linkedTo": "駐車場の顧客情報",
+      "linkIntro": "身分証番号（12桁）または窓口で登録したナンバーを入力してください。アカウントの電話番号が顧客情報と一致している必要があります。5回間違えると24時間連携できなくなります。",
+      "proofType": "確認方法",
+      "identityNumber": "身分証番号",
+      "identityHint": "照合のみに使用し、暗号化して保存します。",
+      "linkSubmit": "連携",
+      "changePassword": "パスワード変更",
+      "passwordChanged": "パスワードを変更しました。他の端末はログアウトされました。",
+      "emailLanguage": "メールの言語",
+      "notifyByEmail": "メールでお知らせを受け取る",
+      "save": "保存",
+      "saved": "変更を保存しました。",
+      "changeEmail": "ログイン用メールアドレスの変更",
+      "newEmail": "新しいメールアドレス",
+      "emailCodeSent": "{{email}} が使用できる場合、6桁のコードを送信しました。コードを入力して確認してください。",
+      "emailChanged": "ログイン用メールアドレスを変更しました。他の端末はログアウトされました。",
+      "security": "セキュリティ",
+      "logoutAll": "すべての端末からログアウト",
+      "logoutAllIntro": "スマートフォンを紛失した場合や、信頼できない端末でログインした場合に使用します。この端末を含め、すべての端末で再ログインが必要になります。"
+    },
+    "notifications": {
+      "markAll": "すべて既読にする",
+      "markRead": "既読にする",
+      "unread": "未読のお知らせ {{count}} 件",
+      "types": {
+        "ProfileLinked": "アカウントが駐車場の顧客情報と連携されました。",
+        "PasswordChanged": "パスワードが変更されました。心当たりがない場合はすぐに再設定してください。",
+        "EmailChanged": "ログイン用メールアドレスが {{email}} に変更されました。",
+        "SessionsRevoked": "すべての端末からログアウトしました。",
+        "TicketExpiring": "月極券 {{ticketCode}} は {{endDate}} に期限切れになります。",
+        "RegistrationApproved": "申込み {{requestCode}} が承認されました。24時間以内に窓口でお支払いください。",
+        "RegistrationRejected": "申込み {{requestCode}} は承認されませんでした。",
+        "RegistrationNeedsInfo": "申込み {{requestCode}} に追加情報が必要です。",
+        "RegistrationCompleted": "申込み {{requestCode}} が完了し、月極券が有効になりました。",
+        "RegistrationExpired": "申込み {{requestCode}} は支払期限が切れました。"
+      }
+    },
+    "registrations": {
+      "new": "月極券の申込み",
+      "intro": "申込みはスタッフの承認と窓口でのお支払い後に有効になります。",
+      "newCustomerIntro": "駐車場の顧客情報がまだありません。以下を入力してください。お支払い時にスタッフが書類を確認します。",
+      "apartmentHint": "建物の居住者のみ入力してください。",
+      "vehicle": "車両",
+      "newVehicle": "新しい車両（ナンバー入力）",
+      "note": "スタッフへのメモ",
+      "estimate": "概算料金",
+      "payAtCounter": "承認後、駐車場の窓口でお支払いください（24時間確保）。",
+      "submit": "申し込む",
+      "payBy": "{{time}} までにお支払いください。",
+      "staffNote": "スタッフのメモ",
+      "reply": "追加情報",
+      "resubmit": "再提出",
+      "cancel": "申込みを取り消す",
+      "next": {
+        "Submitted": "申込みを受け付けました。審査をお待ちください。",
+        "UnderReview": "スタッフが審査中です。",
+        "NeedsMoreInfo": "追加情報が必要です。下のメモをご確認ください。",
+        "AwaitingPayment": "承認されました。駐車場の窓口でお支払いください。",
+        "Paid": "支払済み。発券処理中です。",
+        "Completed": "完了しました。月極券 {{ticket}} が有効です。",
+        "Rejected": "申込みは承認されませんでした。",
+        "Cancelled": "この申込みは取り消されました。",
+        "Expired": "支払期限が切れました。新しく申し込めます。"
+      },
+      "receipt": "領収書をダウンロード（PDF）",
+      "payOnline": "承認後、申込みページからVietQRでお支払いいただけます（24時間確保）。"
+    },
+    "payment": {
+      "title": "オンライン支払い",
+      "intro": "銀行アプリでVietQRコードを読み取ってお支払いください。",
+      "start": "VietQRで支払う",
+      "qrAlt": "振込用VietQRコード",
+      "amount": "金額",
+      "openBank": "支払いページを開く",
+      "waiting": "銀行の確認を待っています…ページは自動で更新されます。"
+    }
+  },
+  "legal": {
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "updated": "バージョン 2026-11（承認待ちの草案）",
+      "sections": [
+        {
+          "heading": "1. 管理者",
+          "paragraphs": [
+            "smartps.2dtech.id.vn は駐車場利用者向けに SmartPS by 2DTech が運営しています。本ポリシーはベトナム政令13/2023/ND-CPに基づく個人データの取扱いを説明します。"
+          ]
+        },
+        {
+          "heading": "2. 収集するデータ",
+          "paragraphs": [
+            "アカウント情報：氏名、メールアドレス、電話番号、パスワード（ハッシュのみ保存）。",
+            "駐車顧客情報：身分証番号（暗号化、末尾4桁のみ表示）、車両ナンバーと車種、月極券、駐車・支払履歴。",
+            "技術データ：IPアドレス、ログイン時刻、セキュリティログ。"
+          ]
+        },
+        {
+          "heading": "3. 利用目的",
+          "paragraphs": [
+            "月極券と駐車記録の管理、顧客情報連携時の本人確認、確認コードやお知らせのメール送信、システムの安全確保、法令遵守のために利用します。広告には利用せず、データを販売することはありません。"
+          ]
+        },
+        {
+          "heading": "4. 第三者提供",
+          "paragraphs": [
+            "データにアクセスできるのは権限のある駐車場スタッフのみです。一部のインフラ事業者が当社に代わってデータを処理します：Cloudflare（サイトの保護と配信）およびメール配信事業者。法令で求められる場合に限り当局に提供します。"
+          ]
+        },
+        {
+          "heading": "5. 保存と安全管理",
+          "paragraphs": [
+            "データはベトナム国内のサーバーに保存され、通信はすべて暗号化（HTTPS）されます。身分証番号は暗号化され、サーバーのみが復号できます。重要な操作は記録されます。サービス利用中および会計書類の法定保存期間中、データを保持します。"
+          ]
+        },
+        {
+          "heading": "6. お客様の権利",
+          "paragraphs": [
+            "政令13/2023/ND-CPに基づき、通知を受ける権利、同意・同意撤回、アクセス、訂正、削除請求、処理の制限・異議、苦情申立ての権利があります。同意を撤回するとウェブアカウントが終了する場合がありますが、それ以前の適法な処理には影響しません。"
+          ]
+        },
+        {
+          "heading": "7. お問い合わせ",
+          "paragraphs": [
+            "権利の行使やインシデントの報告は駐車場の窓口までご連絡ください。法定期間内に回答します。"
+          ]
+        },
+        {
+          "heading": "8. 変更",
+          "paragraphs": [
+            "重要な変更がある場合はウェブサイトでお知らせし、継続利用の前に改めて同意をお願いします。"
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "利用規約",
+      "updated": "バージョン 2026-11（承認待ちの草案）",
+      "sections": [
+        {
+          "heading": "1. サービス",
+          "paragraphs": [
+            "本サイトでは料金・空き状況の確認、駐車記録の照会、アカウントをお持ちの方は月極券・車両・駐車履歴の閲覧ができます。"
+          ]
+        },
+        {
+          "heading": "2. アカウント",
+          "paragraphs": [
+            "パスワードの管理と正確な情報の提供はお客様の責任です。アカウントはご本人の顧客情報とのみ連携できます。不正利用の兆候があるアカウントは停止する場合があります。"
+          ]
+        },
+        {
+          "heading": "3. 月極券と支払い",
+          "paragraphs": [
+            "オンライン申込みはスタッフの承認後に有効となり、申込み時点の料金が適用されます。現在、支払いは窓口で行います。"
+          ]
+        },
+        {
+          "heading": "4. 禁止事項",
+          "paragraphs": [
+            "他人の情報の探索、自動ツールによる大量リクエスト、システムへの干渉、違法な利用を禁止します。"
+          ]
+        },
+        {
+          "heading": "5. 免責",
+          "paragraphs": [
+            "空き状況と概算料金は参考情報です。正確な金額は出口で確定します。サイトはメンテナンスのため一時停止する場合があります。"
+          ]
+        },
+        {
+          "heading": "6. 準拠法",
+          "paragraphs": [
+            "本規約はベトナム法に準拠します。規約を更新する場合はウェブサイトでお知らせします。"
+          ]
+        }
+      ]
+    }
+  },
+  "attachments": {
+    "title": "車検証",
+    "hint": "車検証の写真（JPG・PNG）またはPDFをアップロードしてください（最大3ファイル、各5MBまで）。身分証の画像はアップロードしないでください。",
+    "none": "添付ファイルはありません。",
+    "file": "ファイル {{n}}",
+    "remove": "削除",
+    "add": "ファイルを追加"
+  }
+}

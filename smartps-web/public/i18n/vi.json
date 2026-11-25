@@ -1,0 +1,922 @@
+{
+  "app": {
+    "name": "SmartPS",
+    "tagline": "Bãi đỗ xe thông minh"
+  },
+  "common": {
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất",
+    "continue": "Tiếp tục",
+    "loading": "Đang tải…",
+    "language": "Ngôn ngữ",
+    "menu": "Mở menu",
+    "back": "Quay lại",
+    "search": "Tìm kiếm",
+    "all": "Tất cả",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "status": "Trạng thái",
+    "details": "Chi tiết",
+    "close": "Đóng",
+    "empty": "Không có dữ liệu.",
+    "export": "Xuất Excel",
+    "apply": "Xem",
+    "yes": "Có",
+    "no": "Không",
+    "activeOnly": "Chỉ đang hoạt động",
+    "notes": "Ghi chú",
+    "phone": "Điện thoại",
+    "email": "Email",
+    "identityCard": "CCCD",
+    "plate": "Biển số",
+    "vehicleType": "Loại xe",
+    "customer": "Khách hàng",
+    "createdAt": "Ngày tạo",
+    "amount": "Số tiền",
+    "time": "Thời gian",
+    "user": "Người dùng",
+    "loadError": "Không tải được dữ liệu."
+  },
+  "nav": {
+    "dashboard": "Tổng quan",
+    "parkingMap": "Sơ đồ bãi",
+    "sessions": "Lượt gửi xe",
+    "customers": "Khách hàng",
+    "households": "Hộ dân",
+    "tickets": "Vé tháng",
+    "blacklist": "Danh sách đen",
+    "shifts": "Ca trực",
+    "incidents": "Sự cố",
+    "reports": "Báo cáo",
+    "audit": "Nhật ký hệ thống",
+    "registrations": "Đơn đăng ký online",
+    "customerAccounts": "Tài khoản khách",
+    "users": "Nhân viên",
+    "roles": "Phân quyền",
+    "pricing": "Bảng giá",
+    "settings": "Cài đặt",
+    "myAccount": "Tài khoản của tôi"
+  },
+  "home": {
+    "title": "SmartPS – Bãi đỗ xe thông minh",
+    "subtitle": "Xem bảng giá, chỗ trống theo thời gian thực, tra cứu lượt gửi và theo dõi vé tháng của bạn.",
+    "staffSignIn": "Đăng nhập dành cho nhân viên",
+    "register": "Đăng ký tài khoản",
+    "lookup": "Tra cứu lượt gửi",
+    "availability": "Chỗ trống hiện tại",
+    "allVehicles": "Mọi loại xe",
+    "pricing": "Bảng giá",
+    "price": {
+      "block4h": "Mỗi 4 giờ",
+      "daily": "Trọn ngày",
+      "overnight": "Phụ thu qua đêm",
+      "monthly1": "Vé 1 tháng",
+      "monthly3": "Vé 3 tháng",
+      "monthly6": "Vé 6 tháng",
+      "grace": "Miễn phí {{minutes}} phút đầu."
+    }
+  },
+  "auth": {
+    "staff": {
+      "title": "Đăng nhập quản trị",
+      "username": "Tên đăng nhập",
+      "password": "Mật khẩu",
+      "submit": "Đăng nhập",
+      "changePassword": {
+        "title": "Đổi mật khẩu",
+        "intro": "Đây là lần đầu bạn đăng nhập trên web. Hãy đặt mật khẩu mới chỉ mình bạn biết.",
+        "current": "Mật khẩu hiện tại",
+        "new": "Mật khẩu mới",
+        "hint": "Ít nhất 12 ký tự. Nên dùng một cụm từ dài dễ nhớ.",
+        "submit": "Đổi mật khẩu"
+      },
+      "mfaSetup": {
+        "title": "Bật xác thực hai lớp",
+        "intro": "Quét mã QR bằng ứng dụng Google Authenticator hoặc Microsoft Authenticator, rồi nhập mã 6 số hiển thị trong ứng dụng.",
+        "qrAlt": "Mã QR để thêm SmartPS vào ứng dụng xác thực",
+        "secretLabel": "Không quét được? Nhập khoá này vào ứng dụng:",
+        "code": "Mã 6 số",
+        "submit": "Xác nhận",
+        "recoveryTitle": "Lưu mã khôi phục",
+        "recoveryIntro": "Mỗi mã dùng được một lần khi bạn mất điện thoại. Hãy in hoặc chép ra nơi an toàn – mã sẽ không hiển thị lại.",
+        "recoveryDone": "Tôi đã lưu mã, vào hệ thống"
+      },
+      "mfaVerify": {
+        "title": "Xác thực hai lớp",
+        "intro": "Nhập mã 6 số trong ứng dụng xác thực của bạn.",
+        "code": "Mã 6 số",
+        "recoveryCode": "Mã khôi phục",
+        "useRecovery": "Dùng mã khôi phục",
+        "useCode": "Dùng mã từ ứng dụng",
+        "submit": "Xác nhận"
+      }
+    },
+    "customer": {
+      "loginTitle": "Đăng nhập khách hàng",
+      "resetDone": "Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.",
+      "password": "Mật khẩu",
+      "forgot": "Quên mật khẩu?",
+      "noAccount": "Chưa có tài khoản?",
+      "registerLink": "Đăng ký",
+      "registerTitle": "Tạo tài khoản",
+      "codeSent": "Nếu {{email}} dùng được để đăng ký, chúng tôi vừa gửi mã 6 số tới hộp thư đó. Mã có hiệu lực 5 phút.",
+      "code": "Mã xác minh",
+      "verify": "Xác minh",
+      "changeEmail": "Dùng email khác",
+      "displayName": "Họ và tên",
+      "phoneHint": "Số di động Việt Nam, ví dụ 0912 345 678.",
+      "passwordHint": "Ít nhất {{min}} ký tự. Nên dùng một cụm từ dài dễ nhớ.",
+      "consentBefore": "Tôi đã đọc và đồng ý với",
+      "consentAnd": "và",
+      "register": "Đăng ký",
+      "haveAccount": "Đã có tài khoản?",
+      "forgotTitle": "Quên mật khẩu",
+      "forgotIntro": "Nhập email đã đăng ký. Chúng tôi sẽ gửi mã 6 số để bạn đặt mật khẩu mới.",
+      "sendCode": "Gửi mã",
+      "resetCodeSent": "Nếu {{email}} có tài khoản, mã 6 số đã được gửi tới hộp thư đó. Mã có hiệu lực 5 phút.",
+      "newPassword": "Mật khẩu mới",
+      "resetSubmit": "Đặt lại mật khẩu"
+    }
+  },
+  "admin": {
+    "dashboard": {
+      "title": "Tổng quan",
+      "welcome": "Xin chào, {{name}}",
+      "comingSoon": "Số liệu vận hành sẽ hiển thị ở đây trong giai đoạn tiếp theo.",
+      "occupancy": "Tỉ lệ lấp đầy",
+      "available": "Chỗ trống",
+      "checkIns": "Lượt vào hôm nay",
+      "checkOuts": "Lượt ra hôm nay",
+      "revenue": "Doanh thu hôm nay",
+      "parkedNow": "Xe đang trong bãi",
+      "residents": "Cư dân",
+      "monthlyPass": "Vé tháng",
+      "visitors": "Khách vãng lai",
+      "recent": "Lượt xe gần đây",
+      "byVehicleType": "Xe trong bãi theo loại"
+    },
+    "sessions": {
+      "title": "Lượt gửi xe",
+      "ticketCode": "Mã vé",
+      "slot": "Ô đỗ",
+      "checkIn": "Giờ vào",
+      "checkOut": "Giờ ra",
+      "duration": "Thời gian gửi",
+      "fee": "Phí",
+      "payment": "Thanh toán",
+      "monthlyPass": "Vé tháng",
+      "createdBy": "Nhân viên xử lý",
+      "feeBreakdown": "Chi tiết cước",
+      "payments": "Giao dịch thanh toán",
+      "inLot": "Đang trong bãi"
+    },
+    "customers": {
+      "title": "Khách hàng",
+      "type": "Loại khách",
+      "apartment": "Căn hộ",
+      "vehicles": "Phương tiện",
+      "activeTickets": "Vé còn hạn",
+      "tickets": "Vé tháng",
+      "recentSessions": "Lượt gửi gần đây",
+      "brand": "Hãng xe",
+      "color": "Màu",
+      "searchHint": "Tên, SĐT, email, biển số, căn hộ hoặc CCCD đầy đủ"
+    },
+    "households": {
+      "title": "Hộ dân",
+      "apartment": "Mã căn hộ",
+      "maxVehicles": "Số xe tối đa",
+      "residents": "Thành viên",
+      "vehicles": "Xe đang đăng ký"
+    },
+    "tickets": {
+      "title": "Vé tháng",
+      "code": "Mã vé",
+      "period": "Hiệu lực",
+      "months": "Số tháng",
+      "price": "Giá vé",
+      "expiringSoon": "Sắp hết hạn (7 ngày)",
+      "history": "Lịch sử vé",
+      "action": "Thao tác",
+      "change": "Thay đổi",
+      "performedBy": "Người thực hiện",
+      "reason": "Lý do"
+    },
+    "blacklist": {
+      "title": "Danh sách đen",
+      "reason": "Lý do"
+    },
+    "shifts": {
+      "title": "Ca trực",
+      "code": "Mã ca",
+      "openedBy": "Người mở ca",
+      "openedAt": "Mở ca",
+      "closedAt": "Đóng ca",
+      "beginningCash": "Tiền đầu ca",
+      "expectedCash": "Tiền dự kiến",
+      "actualCash": "Tiền thực tế",
+      "difference": "Chênh lệch",
+      "reviewedBy": "Người duyệt",
+      "review": "Duyệt ca",
+      "reviewTitle": "Duyệt ca {{code}}",
+      "reviewIntro": "Sau khi duyệt, ca không thể điều chỉnh nữa.",
+      "adjust": "Điều chỉnh",
+      "adjustTitle": "Điều chỉnh ca {{code}}",
+      "direction": "Loại điều chỉnh",
+      "increase": "Tăng",
+      "decrease": "Giảm",
+      "reference": "Mã tham chiếu"
+    },
+    "incidents": {
+      "title": "Sự cố",
+      "code": "Mã biên bản",
+      "type": "Loại",
+      "description": "Mô tả",
+      "reportedBy": "Người lập",
+      "resolvedBy": "Người xử lý",
+      "resolution": "Kết quả xử lý",
+      "report": "Lập biên bản",
+      "resolve": "Xử lý xong",
+      "resolveTitle": "Xử lý sự cố {{code}}"
+    },
+    "map": {
+      "title": "Sơ đồ bãi",
+      "free": "trống",
+      "occupied": "có xe",
+      "maintenance": "bảo trì"
+    },
+    "reports": {
+      "title": "Báo cáo",
+      "period": "Khoảng thời gian",
+      "zone": "Khu đỗ",
+      "customerGroup": "Nhóm khách",
+      "netRevenue": "Doanh thu thuần",
+      "cash": "Tiền mặt",
+      "vietQr": "VietQR",
+      "card": "Thẻ",
+      "checkIns": "Lượt vào",
+      "checkOuts": "Lượt ra",
+      "freeCheckOuts": "Lượt miễn phí",
+      "avgDuration": "Thời gian gửi TB (phút)",
+      "peakHour": "Giờ cao điểm",
+      "refunds": "Hoàn tiền",
+      "daily": "Theo ngày",
+      "byVehicleType": "Theo loại xe",
+      "topPlates": "Biển số gửi nhiều nhất",
+      "visits": "Số lượt",
+      "day": "Ngày",
+      "vsPrevious": "so với kỳ trước",
+      "noActivity": "Không có hoạt động trong khoảng thời gian này.",
+      "exporting": "Đang tạo file…",
+      "monthlyTickets": "Doanh thu vé tháng",
+      "monthlyCounter": "Cấp/gia hạn tại quầy",
+      "monthlyOnline": "Đơn online",
+      "monthlyCount": "{{count}} lượt"
+    },
+    "audit": {
+      "title": "Nhật ký hệ thống",
+      "action": "Thao tác",
+      "outcome": "Kết quả",
+      "entity": "Đối tượng",
+      "machine": "Máy",
+      "searchHint": "Biển số, mã đối tượng hoặc nội dung",
+      "verify": "Kiểm tra toàn vẹn",
+      "verifyOk": "Nhật ký toàn vẹn: đã kiểm tra {{count}} bản ghi.",
+      "verifyFailed": "Phát hiện bản ghi bị sửa đổi (ID {{id}}). Hãy báo ngay cho quản trị viên."
+    },
+    "registrations": {
+      "title": "Đơn đăng ký vé tháng online",
+      "searchHint": "Mã đơn, biển số, tên khách",
+      "code": "Mã đơn",
+      "type": "Loại đơn",
+      "submittedAt": "Gửi lúc",
+      "detailTitle": "Đơn {{code}}",
+      "request": "Nội dung đơn",
+      "autoApproved": "tự duyệt",
+      "ticket": "Vé tháng",
+      "payment": "Thanh toán",
+      "payBy": "Hạn thanh toán",
+      "customerNote": "Ghi chú của khách",
+      "reviewNote": "Ghi chú duyệt",
+      "reason": "Lý do từ chối",
+      "reasonHint": "Bắt buộc khi từ chối",
+      "resultTicket": "Vé đã cấp",
+      "applicant": "Người đăng ký",
+      "newCustomer": "khách mới",
+      "apartment": "Mã căn hộ",
+      "checks": "Kiểm tra tự động",
+      "checkCodes": {
+        "Blacklisted": "Biển số nằm trong danh sách đen",
+        "PlateOwnedByAnotherCustomer": "Biển số đang thuộc một khách hàng khác",
+        "VehicleHasValidTicket": "Xe đang có vé tháng còn hiệu lực",
+        "TicketNotRenewable": "Vé đang tạm khoá hoặc đã huỷ – không gia hạn online",
+        "IdentityMatchesExistingCustomer": "CCCD trùng với một khách đã có – vé sẽ gắn vào hồ sơ đó",
+        "PhoneMatchesExistingCustomer": "SĐT trùng với một khách đã có – kiểm tra có phải cùng người",
+        "HouseholdQuotaExceeded": "Vượt số xe tối đa của hộ",
+        "DuplicateOpenRequest": "Có đơn khác đang mở cho cùng xe/vé"
+      },
+      "issued": "Đã cấp/gia hạn vé {{ticket}}.",
+      "review": "Xử lý đơn",
+      "note": "Ghi chú cho khách",
+      "approve": "Duyệt",
+      "requestInfo": "Yêu cầu bổ sung",
+      "reject": "Từ chối",
+      "counterPayment": "Thu tiền tại quầy",
+      "counterPaymentIntro": "Khách thanh toán {{amount}} tiền mặt tại quầy. Xác nhận sẽ cấp/gia hạn vé ngay.",
+      "confirmPayment": "Đã thu tiền – cấp vé",
+      "pending": "{{count}} đơn chờ duyệt"
+    },
+    "actions": {
+      "save": "Lưu",
+      "confirm": "Xác nhận",
+      "delete": "Xoá",
+      "reason": "Lý do",
+      "ticketLabel": "Lý do được ghi vào lịch sử vé và nhật ký hệ thống.",
+      "addCustomer": "Thêm khách hàng",
+      "deleteCustomer": "Xoá khách hàng",
+      "deleteCustomerConfirm": "Xoá khách hàng này? Khách đã có lịch sử gửi xe hoặc vé sẽ không xoá được.",
+      "addVehicle": "Thêm xe",
+      "deleteVehicleConfirm": "Xoá xe {{plate}}?",
+      "issueTicket": "Cấp vé tháng",
+      "renew": "Gia hạn",
+      "renewTitle": "Gia hạn vé {{code}}",
+      "lock": "Khoá",
+      "unlock": "Mở khoá",
+      "changePlate": "Đổi biển số",
+      "changePlateTitle": "Đổi biển số vé {{code}}",
+      "cancelTicket": "Huỷ vé",
+      "noHousehold": "Không thuộc hộ nào",
+      "addHousehold": "Thêm hộ dân",
+      "maxVehicles": "Số xe tối đa",
+      "deleteHouseholdConfirm": "Xoá hộ {{code}}?",
+      "addBlacklist": "Thêm vào danh sách đen",
+      "deleteBlacklistConfirm": "Xoá {{plate}} khỏi danh sách đen?",
+      "viewIdentity": "Xem đầy đủ",
+      "viewIdentityIntro": "Chỉ xem khi cần đối chiếu giấy tờ. Lần xem này được ghi vào nhật ký kèm lý do."
+    },
+    "users": {
+      "add": "Thêm nhân viên",
+      "edit": "Sửa",
+      "role": "Vai trò",
+      "active": "Đang làm",
+      "inactive": "Đã khoá",
+      "locked": "Tạm khoá đăng nhập",
+      "noMfa": "Chưa bật MFA",
+      "mustChange": "Phải đổi mật khẩu",
+      "lastWebLogin": "Đăng nhập web gần nhất",
+      "resetPassword": "Đặt mật khẩu tạm",
+      "resetPasswordTitle": "Đặt mật khẩu tạm cho {{name}}",
+      "tempPassword": "Mật khẩu tạm",
+      "tempPasswordHint": "Ít nhất 12 ký tự; người dùng phải đổi ở lần đăng nhập web kế tiếp.",
+      "resetMfa": "Đặt lại MFA",
+      "resetMfaTitle": "Đặt lại xác thực hai lớp cho {{name}}",
+      "reauthIntro": "Xác nhận lại bằng mật khẩu và mã 6 số trong ứng dụng xác thực của bạn.",
+      "yourPassword": "Mật khẩu của bạn",
+      "deleteConfirm": "Xoá nhân viên {{name}}?"
+    },
+    "roles": {
+      "intro": "Vai trò Admin luôn có mọi quyền. Lưu thay đổi sẽ đăng xuất những người thuộc vai trò bị sửa.",
+      "permission": "Quyền",
+      "saved": "Đã lưu phân quyền."
+    },
+    "accounts": {
+      "unlink": "Gỡ liên kết",
+      "erase": "Xoá dữ liệu",
+      "lockTitle": "Khoá tài khoản {{email}}",
+      "unlockTitle": "Mở khoá tài khoản {{email}}",
+      "unlinkTitle": "Gỡ liên kết hồ sơ của {{email}}",
+      "eraseTitle": "Xoá dữ liệu tài khoản {{email}}",
+      "eraseWarning": "Thông tin đăng nhập và liên hệ sẽ bị xoá vĩnh viễn theo yêu cầu của khách. Hồ sơ gửi xe ở bãi vẫn được giữ."
+    },
+    "pricing": {
+      "intro": "Mỗi lần lưu có thay đổi sẽ tạo phiên bản bảng giá mới; đơn online đã gửi giữ giá cũ.",
+      "saved": "Đã lưu bảng giá.",
+      "block4hPrice": "Mỗi 4 giờ",
+      "dailyPrice": "Trọn ngày",
+      "overnightSurcharge": "Phụ thu qua đêm",
+      "overQuotaDailyPrice": "Vượt hạn mức/ngày",
+      "monthly1Price": "Vé 1 tháng",
+      "monthly3Price": "Vé 3 tháng",
+      "monthly6Price": "Vé 6 tháng",
+      "gracePeriodMinutes": "Phút miễn phí",
+      "maxVehicles": "Số xe tối đa mỗi hộ"
+    },
+    "settings": {
+      "operational": "Vận hành",
+      "overstayHours": "Cảnh báo gửi quá (giờ)",
+      "portal": "Cổng khách hàng",
+      "allowOnline": "Nhận đơn đăng ký online",
+      "autoApprove": "Tự duyệt đơn gia hạn đủ điều kiện",
+      "payAtCounter": "Cho thanh toán tại quầy",
+      "holdHours": "Giữ đơn đã duyệt chờ thanh toán (giờ)"
+    },
+    "myAccount": {
+      "recoveryTitle": "Mã khôi phục",
+      "recoveryIntro": "Tạo bộ 10 mã mới khi bạn làm mất bộ cũ; các mã cũ sẽ hết hiệu lực.",
+      "regenerate": "Tạo lại mã khôi phục"
+    }
+  },
+  "errors": {
+    "Auth": {
+      "InvalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng.",
+      "LockedOut": "Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau.",
+      "NoWebAccess": "Tài khoản này không được phép dùng trang quản trị web.",
+      "InvalidMfaCode": "Mã xác thực không đúng.",
+      "MfaAlreadyEnabled": "Xác thực hai lớp đã được bật.",
+      "MfaNotStarted": "Hãy bắt đầu lại bước thiết lập xác thực hai lớp.",
+      "SessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "MfaCodeOrRecoveryCode": "Nhập mã từ ứng dụng hoặc một mã khôi phục.",
+      "InvalidOtp": "Mã xác minh không đúng hoặc đã hết hạn.",
+      "ConsentRequired": "Bạn cần đồng ý với chính sách quyền riêng tư để tiếp tục.",
+      "ReauthenticationFailed": "Mật khẩu hoặc mã xác thực không đúng."
+    },
+    "Password": {
+      "TooShort": "Mật khẩu quá ngắn.",
+      "TooLong": "Mật khẩu quá dài.",
+      "ContainsUsername": "Mật khẩu không được chứa tên đăng nhập.",
+      "RepeatedCharacter": "Mật khẩu quá đơn giản.",
+      "SameAsCurrent": "Mật khẩu mới phải khác mật khẩu hiện tại.",
+      "Breached": "Mật khẩu này đã từng bị lộ trên mạng. Hãy chọn mật khẩu khác."
+    },
+    "Security": {
+      "AntiforgeryFailed": "Không xác minh được yêu cầu. Hãy tải lại trang rồi thử lại.",
+      "RateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một lát.",
+      "Forbidden": "Bạn không có quyền thực hiện thao tác này.",
+      "CaptchaFailed": "Không xác minh được bạn không phải robot. Hãy thử lại."
+    },
+    "Server": {
+      "Unexpected": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
+    },
+    "Validation": "Thông tin nhập chưa hợp lệ.",
+    "network": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+    "required": "Vui lòng nhập thông tin này.",
+    "codeFormat": "Mã gồm đúng 6 chữ số.",
+    "Range": {
+      "Invalid": "Khoảng ngày không hợp lệ (tối đa 366 ngày)."
+    },
+    "Report": {
+      "RangeMissing": "Hãy chọn đủ ngày bắt đầu và kết thúc.",
+      "RangeFromAfterTo": "Ngày bắt đầu phải trước ngày kết thúc.",
+      "RangeTooLong": "Khoảng ngày quá dài.",
+      "RangeOutOfBounds": "Khoảng ngày nằm ngoài phạm vi cho phép.",
+      "ExportFailed": "Không tạo được file báo cáo."
+    },
+    "Customer": {
+      "NotFound": "Không tìm thấy khách hàng."
+    },
+    "Ticket": {
+      "NotFound": "Không tìm thấy vé tháng."
+    },
+    "Session": {
+      "NotFound": "Không tìm thấy lượt gửi xe."
+    },
+    "Contact": {
+      "InvalidEmail": "Email không hợp lệ.",
+      "InvalidPhone": "Số di động không hợp lệ.",
+      "InvalidIdentityCard": "Số CCCD phải gồm 12 chữ số.",
+      "DisposableEmail": "Không nhận email tạm thời. Hãy dùng hộp thư bạn dùng thường xuyên.",
+      "SameEmail": "Email mới trùng với email hiện tại."
+    },
+    "Portal": {
+      "LinkNoMatch": "Không tìm thấy hồ sơ khớp với thông tin đã nhập.",
+      "LinkAmbiguous": "Có nhiều hồ sơ khớp. Vui lòng liên hệ quầy để được hỗ trợ.",
+      "LinkLocked": "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 24 giờ hoặc liên hệ quầy.",
+      "AlreadyLinked": "Hồ sơ này đã được liên kết với một tài khoản khác."
+    },
+    "Lookup": {
+      "NotFound": "Không tìm thấy lượt gửi khớp với mã vé và biển số."
+    },
+    "Notification": {
+      "NotFound": "Không tìm thấy thông báo."
+    },
+    "Registration": {
+      "Disabled": "Hiện chưa nhận đơn đăng ký online.",
+      "NotLinked": "Hãy liên kết hồ sơ ở bãi xe trước, hoặc đăng ký với tư cách khách mới.",
+      "AlreadyLinked": "Tài khoản đã liên kết hồ sơ – hãy chọn đăng ký vé mới.",
+      "VehicleNotFound": "Không tìm thấy xe.",
+      "TicketNotFound": "Không tìm thấy vé tháng.",
+      "TicketNotRenewable": "Vé này không gia hạn/đổi biển số online được. Vui lòng liên hệ quầy.",
+      "DuplicateOpen": "Đã có đơn đang xử lý cho xe/vé này.",
+      "ChecksFailed": "Đơn không qua được kiểm tra tự động.",
+      "NoPrice": "Loại xe này chưa có bảng giá vé tháng.",
+      "NotFound": "Không tìm thấy đơn.",
+      "InvalidTransition": "Đơn không còn ở trạng thái cho phép thao tác này.",
+      "Conflict": "Đơn vừa được người khác cập nhật. Trang đã tải lại, hãy thử lại.",
+      "PayAtCounterDisabled": "Hình thức thanh toán này hiện không khả dụng.",
+      "IdentityKeysMissing": "Hệ thống chưa cấu hình mã hoá CCCD. Vui lòng liên hệ quầy.",
+      "InvalidPlate": "Biển số không hợp lệ.",
+      "InvalidVehicleType": "Loại xe không hợp lệ.",
+      "VehicleTypeMismatch": "Xe mới phải cùng loại với vé."
+    },
+    "Receipt": {
+      "NotFound": "Đơn này chưa có biên nhận."
+    },
+    "Payment": {
+      "OnlineUnavailable": "Hiện chưa hỗ trợ thanh toán trực tuyến.",
+      "GatewayFailed": "Không tạo được giao dịch. Vui lòng thử lại hoặc thanh toán tại quầy."
+    },
+    "Attachment": {
+      "TooLarge": "Mỗi file tối đa 5 MB.",
+      "TooMany": "Mỗi đơn tối đa 3 file.",
+      "InvalidType": "Chỉ nhận ảnh JPG, PNG hoặc file PDF.",
+      "Rejected": "File bị từ chối khi kiểm tra an toàn.",
+      "NotFound": "Không tìm thấy file."
+    },
+    "Operation": {
+      "Rejected": "Thao tác không hợp lệ.",
+      "NotFound": "Không tìm thấy dữ liệu.",
+      "Failed": "Không thực hiện được thao tác."
+    }
+  },
+  "enums": {
+    "CustomerType": {
+      "Resident": "Cư dân",
+      "External": "Khách ngoài"
+    },
+    "PaymentMethod": {
+      "Cash": "Tiền mặt",
+      "VietQR": "VietQR",
+      "Card": "Thẻ",
+      "Free": "Miễn phí"
+    },
+    "SessionStatus": {
+      "Active": "Đang gửi",
+      "Completed": "Đã ra",
+      "Cancelled": "Đã huỷ"
+    },
+    "ShiftStatus": {
+      "Active": "Đang mở",
+      "Locked": "Đã đóng",
+      "Reviewed": "Đã duyệt"
+    },
+    "IncidentStatus": {
+      "Open": "Chưa xử lý",
+      "Resolved": "Đã xử lý"
+    },
+    "IncidentType": {
+      "LostTicket": "Mất vé",
+      "UnreadablePlate": "Không đọc được biển số",
+      "Overstay": "Gửi quá lâu",
+      "VehicleDamage": "Hư hỏng xe",
+      "Security": "An ninh",
+      "Equipment": "Thiết bị",
+      "Other": "Khác"
+    },
+    "MonthlyTicketStatus": {
+      "Active": "Còn hiệu lực",
+      "Expired": "Hết hạn",
+      "Suspended": "Tạm khoá",
+      "Cancelled": "Đã huỷ"
+    },
+    "TicketHistoryAction": {
+      "Issue": "Cấp mới",
+      "Renew": "Gia hạn",
+      "ChangePlate": "Đổi biển số",
+      "Lock": "Khoá",
+      "Unlock": "Mở khoá",
+      "Cancel": "Huỷ"
+    },
+    "AuditOutcome": {
+      "Success": "Thành công",
+      "Denied": "Bị từ chối",
+      "Failed": "Thất bại"
+    },
+    "ZoneAudience": {
+      "Mixed": "Dùng chung",
+      "ResidentOnly": "Chỉ cư dân",
+      "VisitorOnly": "Chỉ khách"
+    },
+    "SlotStatus": {
+      "Available": "Trống",
+      "Occupied": "Có xe",
+      "Maintenance": "Bảo trì"
+    },
+    "ReportCustomerGroup": {
+      "All": "Tất cả",
+      "Resident": "Cư dân",
+      "MonthlyPass": "Vé tháng",
+      "Visitor": "Khách vãng lai"
+    },
+    "PaymentStatus": {
+      "Created": "Mới tạo",
+      "Pending": "Chờ thanh toán",
+      "Paid": "Đã thanh toán",
+      "Failed": "Thất bại",
+      "Cancelled": "Đã huỷ",
+      "Expired": "Hết hạn",
+      "Refunded": "Đã hoàn tiền"
+    },
+    "ReportPeriodPreset": {
+      "Today": "Hôm nay",
+      "Yesterday": "Hôm qua",
+      "Last7Days": "7 ngày qua",
+      "Last30Days": "30 ngày qua",
+      "ThisMonth": "Tháng này",
+      "LastMonth": "Tháng trước",
+      "Custom": "Tuỳ chọn"
+    },
+    "RegistrationStatus": {
+      "Submitted": "Chờ duyệt",
+      "UnderReview": "Đang xem xét",
+      "NeedsMoreInfo": "Cần bổ sung",
+      "AwaitingPayment": "Chờ thanh toán",
+      "Paid": "Đã thanh toán",
+      "Completed": "Hoàn tất",
+      "Rejected": "Từ chối",
+      "Cancelled": "Đã huỷ",
+      "Expired": "Quá hạn thanh toán"
+    },
+    "RegistrationType": {
+      "NewCustomer": "Khách mới",
+      "NewTicket": "Vé mới",
+      "Renew": "Gia hạn",
+      "ChangePlate": "Đổi biển số"
+    },
+    "PaymentPreference": {
+      "AtCounter": "Tại quầy",
+      "Online": "Trực tuyến"
+    },
+    "RejectReason": {
+      "Blacklisted": "Xe trong danh sách đen",
+      "InvalidInformation": "Thông tin không chính xác",
+      "PlateConflict": "Biển số bị trùng",
+      "QuotaExceeded": "Vượt số xe của hộ",
+      "Duplicate": "Đơn trùng",
+      "Other": "Lý do khác"
+    },
+    "RegistrationCheckLevel": {
+      "Info": "Thông tin",
+      "Warning": "Lưu ý",
+      "Blocking": "Chặn"
+    },
+    "CustomerAccountStatus": {
+      "PendingVerification": "Chưa xác minh",
+      "Active": "Hoạt động",
+      "Locked": "Bị khoá",
+      "Disabled": "Đã xoá"
+    }
+  },
+  "paginator": {
+    "itemsPerPage": "Số dòng mỗi trang:",
+    "next": "Trang sau",
+    "previous": "Trang trước",
+    "first": "Trang đầu",
+    "last": "Trang cuối",
+    "range": "{{start}} – {{end}} / {{total}}"
+  },
+  "public": {
+    "nav": {
+      "label": "Điều hướng chính",
+      "home": "Trang chủ",
+      "lookup": "Tra cứu",
+      "portal": "Cổng khách hàng",
+      "privacy": "Chính sách quyền riêng tư",
+      "terms": "Điều khoản sử dụng"
+    }
+  },
+  "lookup": {
+    "title": "Tra cứu lượt gửi xe",
+    "intro": "Nhập mã vé in trên vé lượt và 4 ký tự cuối của biển số xe.",
+    "ticketCode": "Mã vé",
+    "ticketCodeHint": "Ví dụ: VL-261121-0098",
+    "plateLast4": "4 ký tự cuối biển số",
+    "plateLast4Hint": "Nhập đúng 4 chữ hoặc số.",
+    "submit": "Tra cứu",
+    "result": "Kết quả",
+    "checkIn": "Giờ vào",
+    "checkOut": "Giờ ra",
+    "fee": "Phí gửi xe",
+    "estimatedFee": "Phí tạm tính",
+    "monthlyPass": "Vé tháng",
+    "estimateNote": "Phí tạm tính đến thời điểm hiện tại; số tiền chính xác tính khi xe ra.",
+    "kind": "Loại tra cứu",
+    "kindSession": "Lượt gửi xe",
+    "kindTicket": "Vé tháng",
+    "introTicket": "Nhập mã vé tháng và 4 ký tự cuối của biển số đã đăng ký.",
+    "ticketCodeHintMonthly": "Ví dụ: VT-2026-0001",
+    "daysRemaining": "Còn lại",
+    "days": "{{count}} ngày"
+  },
+  "portal": {
+    "nav": {
+      "label": "Cổng khách hàng",
+      "dashboard": "Tổng quan",
+      "tickets": "Vé tháng",
+      "vehicles": "Xe của tôi",
+      "sessions": "Lịch sử gửi xe",
+      "account": "Tài khoản",
+      "notifications": "Thông báo",
+      "registrations": "Đơn đăng ký"
+    },
+    "dashboard": {
+      "hello": "Xin chào, {{name}}",
+      "linkTitle": "Liên kết với hồ sơ ở bãi xe",
+      "linkIntro": "Để xem vé tháng, xe và lịch sử gửi xe, hãy liên kết tài khoản với hồ sơ mà nhân viên đã tạo cho bạn tại quầy.",
+      "linkAction": "Liên kết ngay",
+      "activeTickets": "Vé còn hiệu lực",
+      "expiringTickets": "Sắp hết hạn (7 ngày)",
+      "inLot": "Xe đang trong bãi",
+      "since": "vào lúc {{time}}",
+      "applyAsNew": "Đăng ký vé tháng (khách mới)"
+    },
+    "tickets": {
+      "period": "Hiệu lực",
+      "package": "Gói",
+      "months": "{{count}} tháng",
+      "showHistory": "Xem lịch sử",
+      "hideHistory": "Ẩn lịch sử",
+      "none": "Bạn chưa có vé tháng nào.",
+      "counterNote": "Đăng ký và gia hạn vé tháng hiện làm tại quầy; đăng ký trực tuyến sẽ sớm có.",
+      "renew": "Gia hạn"
+    },
+    "vehicles": {
+      "counterNote": "Muốn thêm hoặc đổi xe, vui lòng liên hệ quầy quản lý bãi xe."
+    },
+    "account": {
+      "profile": "Thông tin tài khoản",
+      "linkedTo": "Hồ sơ bãi xe",
+      "linkIntro": "Nhập số CCCD đầy đủ (12 số) hoặc một biển số xe đã đăng ký tại quầy. Số điện thoại trong tài khoản phải trùng với hồ sơ. Sai 5 lần sẽ bị khoá liên kết 24 giờ.",
+      "proofType": "Cách xác minh",
+      "identityNumber": "Số CCCD",
+      "identityHint": "Số CCCD chỉ dùng để so khớp và được lưu mã hoá.",
+      "linkSubmit": "Liên kết",
+      "changePassword": "Đổi mật khẩu",
+      "passwordChanged": "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.",
+      "emailLanguage": "Ngôn ngữ email",
+      "notifyByEmail": "Nhận thông báo qua email",
+      "save": "Lưu",
+      "saved": "Đã lưu thay đổi.",
+      "changeEmail": "Đổi email đăng nhập",
+      "newEmail": "Email mới",
+      "emailCodeSent": "Nếu {{email}} dùng được, mã 6 số đã được gửi tới đó. Nhập mã để xác nhận.",
+      "emailChanged": "Đã đổi email đăng nhập. Các thiết bị khác đã được đăng xuất.",
+      "security": "Bảo mật",
+      "logoutAll": "Đăng xuất khỏi mọi thiết bị",
+      "logoutAllIntro": "Dùng khi bạn làm mất điện thoại hoặc đã đăng nhập trên máy lạ. Bạn sẽ cần đăng nhập lại trên mọi thiết bị, kể cả thiết bị này."
+    },
+    "notifications": {
+      "markAll": "Đánh dấu tất cả đã đọc",
+      "markRead": "Đã đọc",
+      "unread": "{{count}} thông báo chưa đọc",
+      "types": {
+        "ProfileLinked": "Tài khoản đã được liên kết với hồ sơ ở bãi xe.",
+        "PasswordChanged": "Mật khẩu đã được thay đổi. Nếu không phải bạn, hãy đặt lại mật khẩu ngay.",
+        "EmailChanged": "Email đăng nhập đã được đổi sang {{email}}.",
+        "SessionsRevoked": "Bạn đã đăng xuất khỏi mọi thiết bị.",
+        "TicketExpiring": "Vé tháng {{ticketCode}} sẽ hết hạn ngày {{endDate}}.",
+        "RegistrationApproved": "Đơn {{requestCode}} đã được duyệt – vui lòng thanh toán tại quầy trong 24 giờ.",
+        "RegistrationRejected": "Đơn {{requestCode}} không được duyệt.",
+        "RegistrationNeedsInfo": "Đơn {{requestCode}} cần bổ sung thông tin.",
+        "RegistrationCompleted": "Đơn {{requestCode}} đã hoàn tất – vé tháng đã có hiệu lực.",
+        "RegistrationExpired": "Đơn {{requestCode}} đã quá hạn thanh toán."
+      }
+    },
+    "registrations": {
+      "new": "Đăng ký vé tháng",
+      "intro": "Đơn chỉ có hiệu lực khi nhân viên duyệt và bạn thanh toán tại quầy.",
+      "newCustomerIntro": "Bạn chưa có hồ sơ ở bãi xe. Điền thông tin dưới đây; nhân viên sẽ kiểm tra giấy tờ khi bạn đến thanh toán.",
+      "apartmentHint": "Chỉ điền nếu bạn là cư dân của toà nhà.",
+      "vehicle": "Xe",
+      "newVehicle": "Xe mới (nhập biển số)",
+      "note": "Ghi chú cho nhân viên",
+      "estimate": "Giá tạm tính",
+      "payAtCounter": "Thanh toán tại quầy quản lý bãi xe sau khi đơn được duyệt (giữ chỗ 24 giờ).",
+      "submit": "Gửi đơn",
+      "payBy": "Vui lòng thanh toán trước {{time}}.",
+      "staffNote": "Ghi chú của nhân viên",
+      "reply": "Thông tin bổ sung",
+      "resubmit": "Gửi lại đơn",
+      "cancel": "Huỷ đơn",
+      "next": {
+        "Submitted": "Đơn đã gửi, đang chờ nhân viên duyệt.",
+        "UnderReview": "Nhân viên đang xem xét đơn của bạn.",
+        "NeedsMoreInfo": "Nhân viên cần bạn bổ sung thông tin – xem ghi chú bên dưới.",
+        "AwaitingPayment": "Đơn đã được duyệt. Hãy đến quầy quản lý bãi xe để thanh toán.",
+        "Paid": "Đã thanh toán, vé đang được cấp.",
+        "Completed": "Hoàn tất – vé {{ticket}} đã có hiệu lực.",
+        "Rejected": "Đơn không được duyệt.",
+        "Cancelled": "Bạn đã huỷ đơn này.",
+        "Expired": "Đơn đã quá hạn thanh toán. Bạn có thể gửi đơn mới."
+      },
+      "receipt": "Tải biên nhận (PDF)",
+      "payOnline": "Sau khi đơn được duyệt, bạn có thể thanh toán bằng VietQR ngay trên trang đơn (giữ chỗ 24 giờ)."
+    },
+    "payment": {
+      "title": "Thanh toán trực tuyến",
+      "intro": "Quét mã VietQR bằng ứng dụng ngân hàng để thanh toán ngay.",
+      "start": "Thanh toán bằng VietQR",
+      "qrAlt": "Mã VietQR để chuyển khoản",
+      "amount": "Số tiền",
+      "openBank": "Mở trang thanh toán",
+      "waiting": "Đang chờ ngân hàng xác nhận… Trang sẽ tự cập nhật."
+    }
+  },
+  "legal": {
+    "privacy": {
+      "title": "Chính sách quyền riêng tư",
+      "updated": "Phiên bản 2026-11 (bản nháp chờ duyệt)",
+      "sections": [
+        {
+          "heading": "1. Đơn vị xử lý dữ liệu",
+          "paragraphs": [
+            "Website smartps.2dtech.id.vn do SmartPS by 2DTech vận hành để phục vụ khách gửi xe. Chính sách này giải thích cách chúng tôi xử lý dữ liệu cá nhân theo Nghị định 13/2023/NĐ-CP."
+          ]
+        },
+        {
+          "heading": "2. Dữ liệu chúng tôi thu thập",
+          "paragraphs": [
+            "Thông tin tài khoản: họ tên, email, số điện thoại, mật khẩu (chỉ lưu dạng băm).",
+            "Thông tin hồ sơ gửi xe: số CCCD (lưu mã hoá, chỉ hiển thị 4 số cuối), biển số và loại xe, vé tháng, lịch sử gửi xe và thanh toán.",
+            "Dữ liệu kỹ thuật: địa chỉ IP, thời điểm đăng nhập và nhật ký bảo mật."
+          ]
+        },
+        {
+          "heading": "3. Mục đích",
+          "paragraphs": [
+            "Quản lý vé tháng và lượt gửi xe, xác minh danh tính khi liên kết hồ sơ, gửi mã xác minh và thông báo qua email, bảo đảm an ninh hệ thống và tuân thủ pháp luật. Chúng tôi không dùng dữ liệu cho quảng cáo và không bán dữ liệu."
+          ]
+        },
+        {
+          "heading": "4. Chia sẻ dữ liệu",
+          "paragraphs": [
+            "Dữ liệu chỉ được nhân viên bãi xe có thẩm quyền truy cập. Một số nhà cung cấp hạ tầng xử lý dữ liệu thay mặt chúng tôi: Cloudflare (bảo vệ và truyền tải website) và nhà cung cấp dịch vụ gửi email. Chúng tôi chỉ cung cấp dữ liệu cho cơ quan nhà nước khi pháp luật yêu cầu."
+          ]
+        },
+        {
+          "heading": "5. Lưu trữ và bảo mật",
+          "paragraphs": [
+            "Dữ liệu được lưu trên máy chủ đặt tại Việt Nam, kết nối được mã hoá (HTTPS). Số CCCD được mã hoá và chỉ máy chủ giải mã được. Mọi thao tác quan trọng đều được ghi nhật ký. Dữ liệu được giữ trong thời gian bạn sử dụng dịch vụ và theo thời hạn lưu chứng từ kế toán của pháp luật."
+          ]
+        },
+        {
+          "heading": "6. Quyền của bạn",
+          "paragraphs": [
+            "Bạn có quyền được biết, đồng ý hoặc rút lại đồng ý, truy cập, chỉnh sửa, yêu cầu xoá, hạn chế xử lý, phản đối xử lý dữ liệu và khiếu nại theo Nghị định 13/2023/NĐ-CP. Việc rút lại đồng ý có thể làm chấm dứt tài khoản web nhưng không ảnh hưởng tới dữ liệu đã xử lý hợp pháp trước đó."
+          ]
+        },
+        {
+          "heading": "7. Liên hệ",
+          "paragraphs": [
+            "Để thực hiện các quyền trên hoặc báo cáo sự cố, vui lòng liên hệ quầy quản lý bãi xe. Chúng tôi phản hồi trong thời hạn pháp luật quy định."
+          ]
+        },
+        {
+          "heading": "8. Thay đổi chính sách",
+          "paragraphs": [
+            "Khi chính sách thay đổi đáng kể, chúng tôi sẽ thông báo trên website và đề nghị bạn đồng ý lại trước khi tiếp tục sử dụng."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Điều khoản sử dụng",
+      "updated": "Phiên bản 2026-11 (bản nháp chờ duyệt)",
+      "sections": [
+        {
+          "heading": "1. Dịch vụ",
+          "paragraphs": [
+            "Website cho phép xem bảng giá, chỗ trống, tra cứu lượt gửi xe và (với khách có tài khoản) xem vé tháng, xe và lịch sử gửi xe tại bãi xe SmartPS."
+          ]
+        },
+        {
+          "heading": "2. Tài khoản",
+          "paragraphs": [
+            "Bạn chịu trách nhiệm giữ bí mật mật khẩu và cung cấp thông tin chính xác. Mỗi tài khoản chỉ được liên kết với hồ sơ của chính bạn. Chúng tôi có thể khoá tài khoản có dấu hiệu lạm dụng hoặc truy cập trái phép."
+          ]
+        },
+        {
+          "heading": "3. Vé tháng và thanh toán",
+          "paragraphs": [
+            "Đơn đăng ký vé tháng trực tuyến chỉ có hiệu lực sau khi nhân viên duyệt. Giá áp dụng là giá tại thời điểm gửi đơn. Hiện tại việc thanh toán được thực hiện tại quầy."
+          ]
+        },
+        {
+          "heading": "4. Hành vi bị cấm",
+          "paragraphs": [
+            "Không được dò tìm thông tin của người khác, dùng công cụ tự động gửi yêu cầu hàng loạt, can thiệp vào hệ thống hoặc sử dụng website trái pháp luật."
+          ]
+        },
+        {
+          "heading": "5. Giới hạn trách nhiệm",
+          "paragraphs": [
+            "Thông tin chỗ trống và phí tạm tính chỉ mang tính tham khảo; số liệu chính xác được xác định tại cổng ra. Chúng tôi nỗ lực duy trì website liên tục nhưng có thể tạm ngừng để bảo trì."
+          ]
+        },
+        {
+          "heading": "6. Luật áp dụng",
+          "paragraphs": [
+            "Điều khoản này được điều chỉnh bởi pháp luật Việt Nam. Chúng tôi có thể cập nhật điều khoản và sẽ thông báo trên website."
+          ]
+        }
+      ]
+    }
+  },
+  "attachments": {
+    "title": "Giấy đăng ký xe",
+    "hint": "Tải ảnh (JPG, PNG) hoặc PDF giấy đăng ký xe, tối đa 3 file, mỗi file 5 MB. Không tải ảnh CCCD.",
+    "none": "Chưa có file đính kèm.",
+    "file": "File {{n}}",
+    "remove": "Xoá",
+    "add": "Thêm file"
+  }
+}

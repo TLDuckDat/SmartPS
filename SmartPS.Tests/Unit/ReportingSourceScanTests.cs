@@ -64,7 +64,7 @@ public class ReportingSourceScanTests
     {
         Assert.DoesNotContain("GetOverviewKpiAsync", File.ReadAllText(Path.Combine(RepoPaths.Services, "GateControl", "IGateControlService.cs")), StringComparison.Ordinal);
         Assert.DoesNotContain("GetOverviewKpiAsync", File.ReadAllText(Path.Combine(RepoPaths.Services, "GateControl", "GateControlService.cs")), StringComparison.Ordinal);
-        Assert.False(File.Exists(Path.Combine(RepoPaths.AppProject, "Models", "GateControl", "OverviewKpiData.cs")));
+        Assert.False(File.Exists(Path.Combine(RepoPaths.CoreProject, "Models", "GateControl", "OverviewKpiData.cs")));
         Assert.False(File.Exists(Path.Combine(ReportsViewModels, "DailyReportItem.cs")));
     }
 
@@ -90,9 +90,11 @@ public class ReportingSourceScanTests
     public void Report_services_are_registered_in_the_app()
     {
         var app = File.ReadAllText(Path.Combine(RepoPaths.AppProject, "App.xaml.cs"));
+        var core = File.ReadAllText(Path.Combine(RepoPaths.CoreProject, "SmartPsCoreServiceCollectionExtensions.cs"));
 
-        Assert.Contains("IReportService", app, StringComparison.Ordinal);
-        Assert.Contains("IReportExportService", app, StringComparison.Ordinal);
+        Assert.Contains("AddSmartPsCore", app, StringComparison.Ordinal);
+        Assert.Contains("IReportService", core, StringComparison.Ordinal);
+        Assert.Contains("IReportExportService", core, StringComparison.Ordinal);
         Assert.Contains("IFileDialogService", app, StringComparison.Ordinal);
     }
 
@@ -100,7 +102,7 @@ public class ReportingSourceScanTests
     public void Dialog_service_interface_is_unchanged_by_reporting()
     {
         // Task 1 decision 11: the save dialog lives in IFileDialogService, not IDialogService.
-        Assert.DoesNotContain("ShowSaveFileDialog", File.ReadAllText(Path.Combine(RepoPaths.Services, "Dialog", "IDialogService.cs")), StringComparison.Ordinal);
+        Assert.DoesNotContain("ShowSaveFileDialog", File.ReadAllText(Path.Combine(RepoPaths.AppServices, "Dialog", "IDialogService.cs")), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,0 +1,188 @@
+<ng-container *transloco="let t">
+  <header class="sps-page-header">
+    <h1>{{ t('admin.registrations.detailTitle', { code: requestCode() }) }}</h1>
+    <a mat-button routerLink="/admin/registrations">{{ t('common.back') }}</a>
+  </header>
+
+  <sps-list-status [loading]="data.isLoading() && !data.hasValue()" [error]="data.error()" />
+  @if (data.hasValue()) {
+    @let d = data.value();
+    @let r = d.request;
+    <div class="grid">
+      <section class="sps-card">
+        <h2>{{ t('admin.registrations.request') }}</h2>
+        <dl>
+          <dt>{{ t('common.status') }}</dt>
+          <dd>
+            <span class="sps-chip" [class]="tone(r.status)">{{
+              t('enums.RegistrationStatus.' + r.status)
+            }}</span>
+            @if (r.autoApproved) {
+              <span class="sps-muted"> · {{ t('admin.registrations.autoApproved') }}</span>
+            }
+          </dd>
+          <dt>{{ t('admin.registrations.type') }}</dt>
+          <dd>{{ t('enums.RegistrationType.' + r.type) }}</dd>
+          <dt>{{ t('common.plate') }}</dt>
+          <dd>{{ r.licensePlate }} · {{ r.vehicleTypeName }}</dd>
+          @if (r.existingTicketCode) {
+            <dt>{{ t('admin.registrations.ticket') }}</dt>
+            <dd class="sps-mono">{{ r.existingTicketCode }}</dd>
+          }
+          @if (r.durationMonths > 0) {
+            <dt>{{ t('portal.tickets.package') }}</dt>
+            <dd>{{ t('portal.tickets.months', { count: r.durationMonths }) }}</dd>
+          }
+          <dt>{{ t('common.amount') }}</dt>
+          <dd>{{ r.quotedAmount | money }}</dd>
+          <dt>{{ t('admin.registrations.payment') }}</dt>
+          <dd>{{ t('enums.PaymentPreference.' + r.paymentPreference) }}</dd>
+          <dt>{{ t('admin.registrations.submittedAt') }}</dt>
+          <dd>{{ r.submittedAt | vnDateTime }}</dd>
+          @if (r.expiresAt) {
+            <dt>{{ t('admin.registrations.payBy') }}</dt>
+            <dd>{{ r.expiresAt | vnDateTime }}</dd>
+          }
+          @if (r.customerNote) {
+            <dt>{{ t('admin.registrations.customerNote') }}</dt>
+            <dd>{{ r.customerNote }}</dd>
+          }
+          @if (r.reviewNote) {
+            <dt>{{ t('admin.registrations.reviewNote') }}</dt>
+            <dd>{{ r.reviewNote }}</dd>
+          }
+          @if (r.rejectReasonCode) {
+            <dt>{{ t('admin.registrations.reason') }}</dt>
+            <dd>{{ t('enums.RejectReason.' + r.rejectReasonCode) }}</dd>
+          }
+          @if (r.resultTicketCode) {
+            <dt>{{ t('admin.registrations.resultTicket') }}</dt>
+            <dd class="sps-mono">{{ r.resultTicketCode }}</dd>
+          }
+        </dl>
+      </section>
+
+      <section class="sps-card">
+        <h2>{{ t('admin.registrations.applicant') }}</h2>
+        <dl>
+          <dt>{{ t('common.customer') }}</dt>
+          <dd>
+            @if (d.customerId) {
+              <a [routerLink]="['/admin/customers', d.customerId]">{{ d.applicantName }}</a>
+            } @else {
+              {{ d.applicantName }}
+              <span class="sps-muted">({{ t('admin.registrations.newCustomer') }})</span>
+            }
+          </dd>
+          <dt>{{ t('common.phone') }}</dt>
+          <dd>{{ d.applicantPhone }}</dd>
+          <dt>{{ t('common.email') }}</dt>
+          <dd>{{ d.accountEmail }}</dd>
+          @if (d.identityCardMasked) {
+            <dt>{{ t('common.identityCard') }}</dt>
+            <dd class="sps-mono">{{ d.identityCardMasked }}</dd>
+          }
+          @if (d.apartmentCode) {
+            <dt>{{ t('admin.registrations.apartment') }}</dt>
+            <dd>{{ d.apartmentCode }}</dd>
+          }
+        </dl>
+      </section>
+
+      @if (d.checks.length > 0) {
+        <section class="sps-card">
+          <h2>{{ t('admin.registrations.checks') }}</h2>
+          <ul class="checks">
+            @for (c of d.checks; track c.code) {
+              <li>
+                <span
+                  class="sps-chip"
+                  [class.bad]="c.level === 'Blocking'"
+                  [class.warn]="c.level === 'Warning'"
+                  >{{ t('enums.RegistrationCheckLevel.' + c.level) }}</span
+                >
+                {{ t('admin.registrations.checkCodes.' + c.code) }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <sps-attachment-list [requestCode]="requestCode()" mode="staff" />
+
+    @if (r.status === 'Completed' && r.quotedAmount > 0) {
+      <p>
+        <button mat-stroked-button type="button" (click)="downloadReceipt()">
+          {{ t('portal.registrations.receipt') }}
+        </button>
+      </p>
+    }
+    @if (issuedTicket(); as ticket) {
+      <p class="ok" role="status">{{ t('admin.registrations.issued', { ticket }) }}</p>
+    }
+
+    @if (canReview()) {
+      @if (r.status === 'Submitted' || r.status === 'UnderReview') {
+        <section class="sps-card actions">
+          <h2>{{ t('admin.registrations.review') }}</h2>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('admin.registrations.note') }}</mat-label>
+            <textarea matInput rows="2" maxlength="500" [(ngModel)]="note"></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('admin.registrations.reason') }}</mat-label>
+            <mat-select [(ngModel)]="reason">
+              @for (rr of reasons; track rr) {
+                <mat-option [value]="rr">{{ t('enums.RejectReason.' + rr) }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ t('admin.registrations.reasonHint') }}</mat-hint>
+          </mat-form-field>
+          <p class="sps-error" role="alert">{{ errorText.message(error()) }}</p>
+          <div class="buttons">
+            <button
+              mat-flat-button
+              type="button"
+              (click)="review('Approve')"
+              [disabled]="busy() || blocked()"
+            >
+              {{ t('admin.registrations.approve') }}
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="review('RequestInfo')"
+              [disabled]="busy() || !note.trim()"
+            >
+              {{ t('admin.registrations.requestInfo') }}
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="review('Reject')"
+              [disabled]="busy() || !reason"
+            >
+              {{ t('admin.registrations.reject') }}
+            </button>
+          </div>
+        </section>
+      } @else if (r.status === 'AwaitingPayment') {
+        <section class="sps-card actions">
+          <h2>{{ t('admin.registrations.counterPayment') }}</h2>
+          <p>
+            {{ t('admin.registrations.counterPaymentIntro', { amount: (r.quotedAmount | money) }) }}
+          </p>
+          <p class="sps-error" role="alert">{{ errorText.message(error()) }}</p>
+          <div class="buttons">
+            <button mat-flat-button type="button" (click)="confirmPayment()" [disabled]="busy()">
+              {{ t('admin.registrations.confirmPayment') }}
+            </button>
+          </div>
+        </section>
+      } @else if (error()) {
+        <p class="sps-error" role="alert">{{ errorText.message(error()) }}</p>
+      }
+    }
+  }
+</ng-container>

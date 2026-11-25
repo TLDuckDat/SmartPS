@@ -112,6 +112,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Lệnh cài đặt một lần (vd --import-keys): chạy xong thì thoát, không mở giao diện chính
+        if (DesktopCommands.TryRun(e.Args))
+        {
+            Shutdown();
+            return;
+        }
+
         // Xử lý lỗi toàn cục: lỗi không được bắt ở đâu khác được ghi log và không làm ứng dụng văng
         DispatcherUnhandledException += (_, args) =>
         {
@@ -180,106 +187,19 @@ public partial class App : Application
 
         services.AddSingleton<IConfiguration>(configuration);
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? DbConnectionHelper.DefaultConnectionString;
+        // Lõi nghiệp vụ dùng chung với cổng web; desktop có một người dùng mỗi tiến trình nên dùng Singleton
+        services.AddSmartPsCore(configuration, ServiceLifetime.Singleton);
 
-        // Chuỗi kết nối cho code ADO.NET thuần (không qua EF Core)
-        services.AddSingleton(new DatabaseConnectionInfo(connectionString));
-
-        // Cấu hình SQL Server (LocalDB mặc định)
-        services.AddDbContextFactory<SmartPsDbContext>(options =>
-        {
-            options.UseSqlServer(connectionString);
-        });
-
-        // Đăng ký Business Services
+        // Phần riêng của desktop
         services.AddSingleton<ICurrentUserContext, CurrentUserContext>();
-        services.AddSingleton<SmartPS.Services.Audit.IAuditService, SmartPS.Services.Audit.AuditService>();
-        services.AddSingleton<IAuthorizationGuard, AuthorizationGuard>();
-        services.AddSingleton<IAuthService, AuthService>();
         services.AddSingleton<ICredentialStore, CredentialStore>();
-        services.AddSingleton<IPermissionService, PermissionService>();
         services.AddSingleton<IDialogService, DialogService>();
-        services.AddSingleton<SmartPS.Services.RolePermissions.IRolePermissionService, SmartPS.Services.RolePermissions.RolePermissionService>();
-        services.AddSingleton<SmartPS.Services.Audit.IAuditQueryService, SmartPS.Services.Audit.AuditQueryService>();
-        services.AddSingleton<SmartPS.Services.Audit.IAuditIntegrityVerifier, SmartPS.Services.Audit.AuditIntegrityVerifier>();
+        services.AddSingleton<SmartPS.Services.Dialog.IFileDialogService, SmartPS.Services.Dialog.FileDialogService>();
         services.AddSingleton<SmartPS.Services.Preferences.IUserPreferencesStore, SmartPS.Services.Preferences.UserPreferencesStore>();
         services.AddSingleton<ILocalizationService, LocalizationService>();
         services.AddSingleton<SmartPS.Services.Audio.IAudioAlertService, SmartPS.Services.Audio.SystemAudioAlertService>();
-        services.AddSingleton<SmartPS.Services.Storage.IImageStorageService, SmartPS.Services.Storage.ImageStorageService>();
-        services.AddSingleton<SmartPS.Services.Pricing.IPricingEngine, SmartPS.Services.Pricing.PricingEngine>();
-        services.AddSingleton<SmartPS.Services.Pricing.IPricingService, SmartPS.Services.Pricing.PricingService>();
-        services.AddSingleton<SmartPS.Services.GateControl.IParkingFeeCalculator, SmartPS.Services.GateControl.StandardParkingFeeCalculator>();
-        services.AddSingleton<SmartPS.Services.Pricing.IParkingFeeEstimator, SmartPS.Services.Pricing.ParkingFeeEstimator>();
         services.AddSingleton<SmartPS.Services.OcrLisencePlate.IOcrLicensePlateService, SmartPS.Services.OcrLisencePlate.LicensePlateOcrService>();
-        services.AddSingleton<SmartPS.Services.GateControl.IPlateOwnershipReader, SmartPS.Services.GateControl.PlateOwnershipReader>();
-        services.AddSingleton<SmartPS.Services.GateControl.IGateControlService, SmartPS.Services.GateControl.GateControlService>();
         services.AddSingleton<SmartPS.Services.GateControl.ICameraWatcherService, SmartPS.Services.GateControl.CameraWatcherService>();
-
-        // Cấu hình thanh toán điện tử (VietQR / PayOS)
-        services.Configure<PayOSPaymentGatewayOptions>(configuration.GetSection("PayOS"));
-
-        var payOsSection = configuration.GetSection("PayOS");
-        var timeoutSeconds = 15;
-        if (int.TryParse(payOsSection["TimeoutSeconds"], out var t) && t > 0)
-        {
-            timeoutSeconds = t;
-        }
-
-        services.AddHttpClient("PayOS", client =>
-        {
-            client.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
-        });
-
-        // Kiểm tra cấu hình chọn PayOS thật hay Mock (UseMock)
-        var useMockConfig = payOsSection["UseMock"];
-        var clientId = payOsSection["ClientId"];
-        var apiKey = payOsSection["ApiKey"];
-        var checksumKey = payOsSection["ChecksumKey"];
-
-        var hasPayOsKeys =
-            !string.IsNullOrWhiteSpace(clientId) &&
-            !string.IsNullOrWhiteSpace(apiKey) &&
-            !string.IsNullOrWhiteSpace(checksumKey);
-
-        bool useMock;
-        if (!string.IsNullOrWhiteSpace(useMockConfig) && bool.TryParse(useMockConfig, out var parsedUseMock))
-        {
-            useMock = parsedUseMock;
-        }
-        else
-        {
-            useMock = !hasPayOsKeys;
-        }
-
-        if (useMock)
-        {
-            services.AddSingleton<IPaymentGateway, MockPaymentGateway>();
-            System.Diagnostics.Debug.WriteLine(
-                "[SmartPS Payment] Đang sử dụng DEMO/MOCK theo cấu hình (UseMock = true).");
-        }
-        else
-        {
-            if (!hasPayOsKeys)
-            {
-                System.Diagnostics.Debug.WriteLine(
-                    "[SmartPS Payment Cảnh báo] Đang cấu hình dùng PayOS thật (UseMock = false) nhưng thiếu key (ClientId/ApiKey/ChecksumKey).");
-            }
-            services.AddSingleton<IPaymentGateway, PayOSPaymentGateway>();
-        }
-
-        services.AddSingleton<IPaymentService, PaymentService>();
-        services.AddSingleton<IShiftService, ShiftService>();
-        services.AddSingleton<ICustomerImportService, CustomerImportService>();
-        services.AddSingleton<SmartPS.Services.Reports.IReportService, SmartPS.Services.Reports.ReportService>();
-        services.AddSingleton<SmartPS.Services.Reports.IReportExportService, SmartPS.Services.Reports.ReportExportService>();
-        services.AddSingleton<SmartPS.Services.Dialog.IFileDialogService, SmartPS.Services.Dialog.FileDialogService>();
-        services.AddSingleton<IParkingZoneService, ParkingZoneService>();
-        services.AddSingleton<SmartPS.Services.Customers.IVehiclesService, SmartPS.Services.Customers.VehiclesService>();
-        services.AddSingleton<SmartPS.Services.Customers.ITicketsService, SmartPS.Services.Customers.TicketsService>();
-        services.AddSingleton<SmartPS.Services.Customers.ICustomersService, SmartPS.Services.Customers.CustomersService>();
-        services.AddSingleton<SmartPS.Services.Incidents.IIncidentService, SmartPS.Services.Incidents.IncidentService>();
-        services.AddSingleton<SmartPS.Services.Settings.ISystemSettingsService, SmartPS.Services.Settings.SystemSettingsService>();
         services.AddSingleton<PaymentWebhookServer>();
 
         // Đăng ký ViewModels
@@ -324,6 +244,10 @@ public partial class App : Application
 
             using var initializeCts = new CancellationTokenSource(TimeSpan.FromSeconds(120));
             await DbInitializer.InitializeAsync(dbContext, initializeCts.Token);
+            await SmartPS.Services.Security.IdentityCardMigration.EncryptLegacyAsync(
+                dbContext,
+                ServiceProvider.GetRequiredService<SmartPS.Services.Security.IdentityCardProtector>(),
+                initializeCts.Token);
             dbConnected = true;
         }
         catch (Exception ex)

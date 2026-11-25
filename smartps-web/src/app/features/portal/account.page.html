@@ -1,0 +1,247 @@
+<ng-container *transloco="let t">
+  <h1 class="title">{{ t('portal.nav.account') }}</h1>
+
+  @if (session.customer(); as me) {
+    <section class="sps-card">
+      <h2>{{ t('portal.account.profile') }}</h2>
+      <dl>
+        <dt>{{ t('common.email') }}</dt>
+        <dd>{{ me.email }}</dd>
+        @if (me.isLinked) {
+          <dt>{{ t('portal.account.linkedTo') }}</dt>
+          <dd>
+            {{ me.customerName }}
+            @if (me.apartmentCode) {
+              · {{ me.apartmentCode }}
+            }
+          </dd>
+        }
+      </dl>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate class="form">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('auth.customer.displayName') }}</mat-label>
+          <input
+            matInput
+            formControlName="displayName"
+            autocomplete="name"
+            required
+            maxlength="100"
+          />
+          @if (profileForm.controls.displayName.invalid) {
+            <mat-error>{{ t('errors.required') }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('common.phone') }}</mat-label>
+          <input
+            matInput
+            type="tel"
+            formControlName="contactPhone"
+            autocomplete="tel"
+            required
+            maxlength="20"
+          />
+          @if (profileForm.controls.contactPhone.invalid) {
+            <mat-error>{{ t('errors.Contact.InvalidPhone') }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('portal.account.emailLanguage') }}</mat-label>
+          <mat-select formControlName="preferredLanguage">
+            @for (language of languages; track language.code) {
+              <mat-option [value]="language.code">{{ language.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-slide-toggle formControlName="notifyByEmail">
+          {{ t('portal.account.notifyByEmail') }}
+        </mat-slide-toggle>
+        @if (profile.done()) {
+          <p class="ok" role="status">{{ t('portal.account.saved') }}</p>
+        }
+        <p class="error" role="alert" aria-live="assertive">
+          {{ errorText.message(profile.error()) }}
+        </p>
+        <button mat-stroked-button type="submit" [disabled]="profile.busy()">
+          {{ profile.busy() ? t('common.loading') : t('portal.account.save') }}
+        </button>
+      </form>
+    </section>
+
+    @if (!me.isLinked) {
+      <section class="sps-card">
+        <h2>{{ t('portal.dashboard.linkTitle') }}</h2>
+        <p class="intro">{{ t('portal.account.linkIntro') }}</p>
+        <form [formGroup]="linkForm" (ngSubmit)="link()" novalidate class="form">
+          <mat-button-toggle-group
+            formControlName="proofType"
+            [attr.aria-label]="t('portal.account.proofType')"
+          >
+            <mat-button-toggle value="IdentityCard">{{
+              t('common.identityCard')
+            }}</mat-button-toggle>
+            <mat-button-toggle value="LicensePlate">{{ t('common.plate') }}</mat-button-toggle>
+          </mat-button-toggle-group>
+          <mat-form-field appearance="outline">
+            <mat-label>
+              {{
+                linkForm.controls.proofType.value === 'IdentityCard'
+                  ? t('portal.account.identityNumber')
+                  : t('common.plate')
+              }}
+            </mat-label>
+            <input matInput formControlName="value" autocomplete="off" maxlength="20" required />
+            @if (linkForm.controls.proofType.value === 'IdentityCard') {
+              <mat-hint>{{ t('portal.account.identityHint') }}</mat-hint>
+            }
+            @if (linkForm.controls.value.invalid) {
+              <mat-error>{{ t('errors.required') }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="error" role="alert" aria-live="assertive">
+            {{ errorText.message(linking.error()) }}
+          </p>
+          <button mat-flat-button type="submit" [disabled]="linking.busy()">
+            {{ linking.busy() ? t('common.loading') : t('portal.account.linkSubmit') }}
+          </button>
+        </form>
+      </section>
+    }
+
+    <section class="sps-card">
+      <h2>{{ t('portal.account.changeEmail') }}</h2>
+      @if (pendingEmail(); as newEmail) {
+        <form
+          [formGroup]="emailCodeForm"
+          (ngSubmit)="confirmEmailChange(newEmail)"
+          novalidate
+          class="form"
+        >
+          <p class="intro" role="status">
+            {{ t('portal.account.emailCodeSent', { email: newEmail }) }}
+          </p>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('auth.customer.code') }}</mat-label>
+            <input
+              matInput
+              formControlName="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              required
+            />
+            @if (emailCodeForm.controls.code.invalid) {
+              <mat-error>{{ t('errors.codeFormat') }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="error" role="alert" aria-live="assertive">
+            {{ errorText.message(emailChange.error()) }}
+          </p>
+          <div class="actions">
+            <button mat-flat-button type="submit" [disabled]="emailChange.busy()">
+              {{ emailChange.busy() ? t('common.loading') : t('auth.customer.verify') }}
+            </button>
+            <button mat-button type="button" (click)="cancelEmailChange()">
+              {{ t('common.back') }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <form [formGroup]="emailForm" (ngSubmit)="requestEmailChange()" novalidate class="form">
+          @if (emailChange.done()) {
+            <p class="ok" role="status">{{ t('portal.account.emailChanged') }}</p>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('portal.account.newEmail') }}</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="newEmail"
+              autocomplete="email"
+              required
+              maxlength="254"
+            />
+            @if (emailForm.controls.newEmail.invalid) {
+              <mat-error>{{ t('errors.Contact.InvalidEmail') }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('auth.staff.changePassword.current') }}</mat-label>
+            <input
+              matInput
+              type="password"
+              formControlName="currentPassword"
+              autocomplete="current-password"
+              required
+              maxlength="128"
+            />
+          </mat-form-field>
+          <p class="error" role="alert" aria-live="assertive">
+            {{ errorText.message(emailChange.error()) }}
+          </p>
+          <button mat-stroked-button type="submit" [disabled]="emailChange.busy()">
+            {{ emailChange.busy() ? t('common.loading') : t('auth.customer.sendCode') }}
+          </button>
+        </form>
+      }
+    </section>
+
+    <section class="sps-card">
+      <h2>{{ t('portal.account.changePassword') }}</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate class="form">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('auth.staff.changePassword.current') }}</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="currentPassword"
+            autocomplete="current-password"
+            required
+            maxlength="128"
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('auth.customer.newPassword') }}</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="newPassword"
+            autocomplete="new-password"
+            required
+            maxlength="128"
+          />
+          <mat-hint>{{ t('auth.customer.passwordHint', { min: passwordMin }) }}</mat-hint>
+          @if (passwordForm.controls.newPassword.invalid) {
+            <mat-error>{{ t('errors.Password.TooShort') }}</mat-error>
+          }
+        </mat-form-field>
+        @if (password.done()) {
+          <p class="ok" role="status">{{ t('portal.account.passwordChanged') }}</p>
+        }
+        <p class="error" role="alert" aria-live="assertive">
+          {{ errorText.message(password.error()) }}
+        </p>
+        <button mat-stroked-button type="submit" [disabled]="password.busy()">
+          {{ password.busy() ? t('common.loading') : t('portal.account.changePassword') }}
+        </button>
+      </form>
+    </section>
+
+    <section class="sps-card">
+      <h2>{{ t('portal.account.security') }}</h2>
+      <p class="intro">{{ t('portal.account.logoutAllIntro') }}</p>
+      <p class="error" role="alert" aria-live="assertive">
+        {{ errorText.message(revoke.error()) }}
+      </p>
+      <button
+        mat-stroked-button
+        type="button"
+        class="danger"
+        (click)="signOutEverywhere()"
+        [disabled]="revoke.busy()"
+      >
+        {{ t('portal.account.logoutAll') }}
+      </button>
+    </section>
+  }
+</ng-container>

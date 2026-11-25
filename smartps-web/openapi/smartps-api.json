@@ -1,0 +1,7580 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "SmartPS.Web.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/auth/session": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Current session; also issues the XSRF token cookie.",
+        "operationId": "GetSession",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign out of every SmartPS session in this browser.",
+        "operationId": "Logout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/staff/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Staff sign-in, step 1: username + password. Always continues with another step.",
+        "operationId": "StaffLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffLoginCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/staff/password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Change the staff password (required on the first web sign-in).",
+        "operationId": "ChangeStaffPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/staff/mfa/setup": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Create a new authenticator secret and QR code.",
+        "operationId": "BeginStaffMfaSetup",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMfaSetup"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/staff/mfa/enable": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Confirm the first authenticator code; returns one-time recovery codes.",
+        "operationId": "EnableStaffMfa",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaEnabledResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/staff/mfa/verify": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign-in step 2: authenticator code or recovery code.",
+        "operationId": "VerifyStaffMfa",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/me": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Profile and permissions of the signed-in staff member.",
+        "operationId": "GetMyStaffProfile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetDashboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardData"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/parking-map": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetParkingMap",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MapZone"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/incidents": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetIncidents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IncidentInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ReportIncident",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIncidentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customers": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchCustomers",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CustomerType"
+            }
+          },
+          {
+            "name": "ActiveOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfCustomerListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "AddCustomer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCustomerCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customers/{customerId}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetCustomer",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "DeleteCustomer",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/households": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchHouseholds",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfHouseholdListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "AddHousehold",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddHouseholdCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monthly-tickets": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchMonthlyTickets",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MonthlyTicketStatus"
+            }
+          },
+          {
+            "name": "ExpiringWithinDays",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfTicketListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "IssueMonthlyTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueTicketCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monthly-tickets/{ticketId}/history": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetMonthlyTicketHistory",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketHistoryItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/blacklist": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchBlacklist",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ActiveOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfBlacklistItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "AddBlacklist",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBlacklistCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/parking-sessions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchParkingSessions",
+        "parameters": [
+          {
+            "name": "FromDate",
+            "in": "query",
+            "description": "Ngày bắt đầu theo giờ Việt Nam (lọc theo giờ vào).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "description": "Ngày kết thúc theo giờ Việt Nam (tính cả ngày này).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Plate",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SessionStatus"
+            }
+          },
+          {
+            "name": "CustomerType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CustomerType"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfSessionListItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/parking-sessions/{sessionId}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetParkingSession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/shifts": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchShifts",
+        "parameters": [
+          {
+            "name": "FromDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ShiftStatus"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfShiftListItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/options": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetReportOptions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportFilterOptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/monthly-tickets": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetMonthlyTicketRevenue",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyTicketRevenue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/query": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "RunReport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/export": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ExportReport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchAudit",
+        "parameters": [
+          {
+            "name": "FromDate",
+            "in": "query",
+            "description": "Ngày theo giờ Việt Nam.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "description": "Ngày theo giờ Việt Nam (tính cả ngày này).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Username",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Outcome",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AuditOutcome"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAuditEntryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit/verify": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "VerifyAudit",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditVerificationResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/register": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "summary": "Register with email; always answers 202 (no account enumeration).",
+        "operationId": "RegisterCustomer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterCustomerCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/register/verify": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "operationId": "VerifyCustomerEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCustomerEmailCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/login": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "operationId": "CustomerLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerLoginCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/forgot-password": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "operationId": "ForgotCustomerPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotCustomerPasswordCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/reset-password": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "operationId": "ResetCustomerPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetCustomerPasswordCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/password": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "operationId": "ChangeCustomerPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/link-profile": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "operationId": "LinkCustomerProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/email": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "summary": "Change sign-in email, step 1: sends a code to the new address.",
+        "operationId": "RequestCustomerEmailChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/email/confirm": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "operationId": "ConfirmCustomerEmailChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/customer/logout-all": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "summary": "Sign out of every device, including this one.",
+        "operationId": "CustomerLogoutAll",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/me": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetPortalProfile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalProfile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "UpdatePortalProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/dashboard": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetPortalDashboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/monthly-tickets": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyMonthlyTickets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/monthly-tickets/{ticketCode}/history": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyMonthlyTicketHistory",
+        "parameters": [
+          {
+            "name": "ticketCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketHistoryItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/vehicles": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyVehicles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PortalVehicle"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/parking-sessions": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyParkingSessions",
+        "parameters": [
+          {
+            "name": "FromDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfSessionListItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/notifications": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyNotifications",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/notifications/{notificationId}/read": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "MarkNotificationRead",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/notifications/read-all": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "MarkAllNotificationsRead",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/public/config": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "GetPublicConfig",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicConfig"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/pricing": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "GetPublicPricing",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicPrice"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/availability": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "GetAvailability",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ZoneAvailability"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/lookup/session": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "LookupSession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupSessionQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionLookupResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/lookup/monthly-ticket": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "LookupMonthlyTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupMonthlyTicketQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyTicketLookupResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyRegistrations",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RegistrationSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "summary": "Submit an online monthly pass application; renewals may be approved automatically.",
+        "operationId": "SubmitRegistration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRegistrationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedRegistration"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations/{requestCode}": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyRegistration",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations/{requestCode}/cancel": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "CancelMyRegistration",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations/{requestCode}/resubmit": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "ResubmitMyRegistration",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations/{requestCode}/pay": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "summary": "Create (or reuse) a VietQR payment for an approved application; 404 while online payment is turned off.",
+        "operationId": "StartRegistrationPayment",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlinePaymentInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations/{requestCode}/payment": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetRegistrationPayment",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlinePaymentInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations/{requestCode}/attachments": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyRegistrationAttachments",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttachmentItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "UploadRegistrationAttachment",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations/{requestCode}/attachments/{attachmentId}": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyRegistrationAttachment",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "DeleteMyRegistrationAttachment",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/registrations/{requestCode}/receipt": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetMyRegistrationReceipt",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchRegistrations",
+        "parameters": [
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RegistrationStatus"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAdminRegistrationItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations/pending-count": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "CountPendingRegistrations",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingCount"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations/{requestCode}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetRegistration",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRegistrationDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations/{requestCode}/attachments": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetRegistrationAttachments",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttachmentItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations/{requestCode}/attachments/{attachmentId}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetRegistrationAttachment",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations/{requestCode}/receipt": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetRegistrationReceipt",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations/{requestCode}/review": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ReviewRegistration",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationActionResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations/{requestCode}/confirm-payment": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Record a cash payment at the counter and issue/renew the ticket in one audited transaction.",
+        "operationId": "ConfirmRegistrationPayment",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationActionResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monthly-tickets/{ticketId}/renew": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "RenewMonthlyTicket",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewTicketCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monthly-tickets/{ticketId}/change-plate": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ChangeMonthlyTicketPlate",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTicketPlateCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monthly-tickets/{ticketId}/toggle-lock": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ToggleMonthlyTicketLock",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monthly-tickets/{ticketId}/cancel": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "CancelMonthlyTicket",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customers/{customerId}/vehicles": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "AddVehicle",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddVehicleCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/vehicles/{vehicleId}": {
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "DeleteVehicle",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/households/{householdId}": {
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "DeleteHousehold",
+        "parameters": [
+          {
+            "name": "householdId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/blacklist/{blacklistId}/toggle": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ToggleBlacklist",
+        "parameters": [
+          {
+            "name": "blacklistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/blacklist/{blacklistId}": {
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "DeleteBlacklist",
+        "parameters": [
+          {
+            "name": "blacklistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/shifts/{shiftId}/review": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ReviewShift",
+        "parameters": [
+          {
+            "name": "shiftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewShiftCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/shifts/{shiftId}/adjust": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "AdjustShift",
+        "parameters": [
+          {
+            "name": "shiftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustShiftCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/incidents/{incidentId}/resolve": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ResolveIncident",
+        "parameters": [
+          {
+            "name": "incidentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveIncidentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/pricing": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetPricing",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingConfiguration"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SavePricing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PricingConfiguration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemSettingsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SaveSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemSettingsView"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ListStaff",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffUserItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "CreateStaff",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{userId}": {
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "UpdateStaff",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "DeleteStaff",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{userId}/reset-password": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ResetStaffPassword",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetStaffPasswordCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{userId}/unlock": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "UnlockStaff",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{userId}/reset-mfa": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ResetStaffMfa",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthenticateCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/roles/matrix": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "GetRoleMatrix",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RolePermissionMatrix"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SaveRoleMatrix",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRoleGrantsCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/me/recovery-codes": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "RegenerateRecoveryCodes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthenticateCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customer-accounts": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "SearchCustomerAccounts",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CustomerAccountStatus"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfCustomerAccountItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customer-accounts/{accountId}/lock": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "LockCustomerAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountActionCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customer-accounts/{accountId}/unlock": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "UnlockCustomerAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountActionCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customer-accounts/{accountId}/unlink": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "UnlinkCustomerAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountActionCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customer-accounts/{accountId}/erase": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "EraseCustomerAccount",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountActionCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/customers/{customerId}/identity-card": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ViewCustomerIdentityCard",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountActionCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityCardView"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountActionCommand": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AddBlacklistCommand": {
+        "required": [
+          "licensePlate",
+          "reason",
+          "notes",
+          "customerId"
+        ],
+        "type": "object",
+        "properties": {
+          "licensePlate": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customerId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "AddCustomerCommand": {
+        "required": [
+          "fullName",
+          "phoneNumber",
+          "identityCard",
+          "householdId",
+          "initialPlate",
+          "initialVehicleTypeId"
+        ],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "identityCard": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "householdId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "initialPlate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initialVehicleTypeId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "AddHouseholdCommand": {
+        "required": [
+          "apartmentCode",
+          "maxVehicles",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "apartmentCode": {
+            "type": "string"
+          },
+          "maxVehicles": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AddVehicleCommand": {
+        "required": [
+          "licensePlate",
+          "vehicleTypeId"
+        ],
+        "type": "object",
+        "properties": {
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AdjustmentDirection": {
+        "enum": [
+          "Increase",
+          "Decrease"
+        ]
+      },
+      "AdjustShiftCommand": {
+        "required": [
+          "direction",
+          "paymentMethod",
+          "amount",
+          "referenceCode",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/AdjustmentDirection"
+          },
+          "paymentMethod": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "referenceCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminRegistrationDetail": {
+        "required": [
+          "request",
+          "applicantName",
+          "applicantPhone",
+          "accountEmail",
+          "identityCardMasked",
+          "apartmentCode",
+          "customerId",
+          "customerName",
+          "checks",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/RegistrationDetail"
+          },
+          "applicantName": {
+            "type": "string"
+          },
+          "applicantPhone": {
+            "type": "string"
+          },
+          "accountEmail": {
+            "type": "string"
+          },
+          "identityCardMasked": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "apartmentCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customerId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegistrationCheck"
+            }
+          },
+          "rowVersion": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminRegistrationItem": {
+        "required": [
+          "requestCode",
+          "type",
+          "status",
+          "applicantName",
+          "licensePlate",
+          "vehicleTypeName",
+          "quotedAmount",
+          "paymentPreference",
+          "submittedAt",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "requestCode": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/RegistrationType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RegistrationStatus"
+          },
+          "applicantName": {
+            "type": "string"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "quotedAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "paymentPreference": {
+            "$ref": "#/components/schemas/PaymentPreference"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AttachmentItem": {
+        "required": [
+          "attachmentId",
+          "kind",
+          "contentType",
+          "sizeBytes",
+          "uploadedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "attachmentId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttachmentKind"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AttachmentKind": {
+        "enum": [
+          "VehicleRegistration",
+          "Other"
+        ]
+      },
+      "AuditChainFailureReason": {
+        "enum": [
+          "PrevHashMismatch",
+          "HashMismatch",
+          null
+        ]
+      },
+      "AuditEntryItem": {
+        "required": [
+          "auditLogId",
+          "occurredAtUtc",
+          "username",
+          "roleName",
+          "action",
+          "entityType",
+          "entityId",
+          "outcome",
+          "details",
+          "machineName"
+        ],
+        "type": "object",
+        "properties": {
+          "auditLogId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "occurredAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "username": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "entityId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AuditOutcome"
+          },
+          "details": {
+            "type": "string"
+          },
+          "machineName": {
+            "type": "string"
+          }
+        }
+      },
+      "AuditOutcome": {
+        "enum": [
+          "Success",
+          "Denied",
+          "Failed"
+        ]
+      },
+      "AuditVerificationResult": {
+        "required": [
+          "isValid",
+          "checkedCount",
+          "firstInvalidAuditLogId",
+          "failureReason"
+        ],
+        "type": "object",
+        "properties": {
+          "isValid": {
+            "type": "boolean"
+          },
+          "checkedCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "firstInvalidAuditLogId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "failureReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AuditChainFailureReason"
+              }
+            ]
+          }
+        }
+      },
+      "BlacklistItem": {
+        "required": [
+          "blacklistId",
+          "licensePlate",
+          "reason",
+          "notes",
+          "customerName",
+          "createdAt",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "blacklistId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ChangeEmailRequest": {
+        "required": [
+          "newEmail",
+          "currentPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "newEmail": {
+            "type": "string"
+          },
+          "currentPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "ChangePasswordRequest": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "ChangeTicketPlateCommand": {
+        "required": [
+          "newVehicleId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "newVehicleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ConfirmEmailRequest": {
+        "required": [
+          "newEmail",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "newEmail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "ConfirmPaymentRequest": {
+        "required": [
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "rowVersion": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateStaffCommand": {
+        "required": [
+          "username",
+          "fullName",
+          "roleId",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "CustomerAccountItem": {
+        "required": [
+          "customerAccountId",
+          "email",
+          "displayName",
+          "contactPhone",
+          "status",
+          "customerId",
+          "customerName",
+          "createdAt",
+          "lastLoginAt"
+        ],
+        "type": "object",
+        "properties": {
+          "customerAccountId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CustomerAccountStatus"
+          },
+          "customerId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastLoginAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "CustomerAccountStatus": {
+        "enum": [
+          "PendingVerification",
+          "Active",
+          "Locked",
+          "Disabled"
+        ]
+      },
+      "CustomerDetail": {
+        "required": [
+          "customer",
+          "notes",
+          "vehicles",
+          "tickets",
+          "recentSessions"
+        ],
+        "type": "object",
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/CustomerListItem"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerVehicle"
+            }
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketListItem"
+            }
+          },
+          "recentSessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionListItem"
+            }
+          }
+        }
+      },
+      "CustomerGroupBreakdown": {
+        "required": [
+          "resident",
+          "monthlyPass",
+          "visitor"
+        ],
+        "type": "object",
+        "properties": {
+          "resident": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monthlyPass": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visitor": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CustomerListItem": {
+        "required": [
+          "customerId",
+          "fullName",
+          "phoneNumber",
+          "email",
+          "identityCardMasked",
+          "type",
+          "apartmentCode",
+          "isActive",
+          "vehicleCount",
+          "activeTicketCount",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "identityCardMasked": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/CustomerType"
+          },
+          "apartmentCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "vehicleCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "activeTicketCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CustomerLoginCommand": {
+        "required": [
+          "email",
+          "password",
+          "captchaToken"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "captchaToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CustomerType": {
+        "enum": [
+          "Resident",
+          "External"
+        ]
+      },
+      "CustomerVehicle": {
+        "required": [
+          "vehicleId",
+          "licensePlate",
+          "vehicleTypeName",
+          "brand",
+          "color",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DailyReportRow": {
+        "required": [
+          "dayVn",
+          "checkIns",
+          "checkOuts",
+          "cashRevenue",
+          "vietQrRevenue",
+          "cardRevenue",
+          "refundTotal",
+          "adjustmentTotal",
+          "netRevenue",
+          "freeCheckOuts",
+          "averageDurationMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "dayVn": {
+            "type": "string",
+            "format": "date"
+          },
+          "checkIns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkOuts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cashRevenue": {
+            "type": "number",
+            "format": "double"
+          },
+          "vietQrRevenue": {
+            "type": "number",
+            "format": "double"
+          },
+          "cardRevenue": {
+            "type": "number",
+            "format": "double"
+          },
+          "refundTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "adjustmentTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "netRevenue": {
+            "type": "number",
+            "format": "double"
+          },
+          "freeCheckOuts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageDurationMinutes": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "DashboardData": {
+        "required": [
+          "overview",
+          "recentSessions"
+        ],
+        "type": "object",
+        "properties": {
+          "overview": {
+            "$ref": "#/components/schemas/OverviewSnapshot"
+          },
+          "recentSessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionListItem"
+            }
+          }
+        }
+      },
+      "ForgotCustomerPasswordCommand": {
+        "required": [
+          "email",
+          "captchaToken"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "captchaToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "HourlyReportRow": {
+        "required": [
+          "hourVn",
+          "checkIns",
+          "checkOuts",
+          "averageCheckInsPerDay",
+          "averageCheckOutsPerDay"
+        ],
+        "type": "object",
+        "properties": {
+          "hourVn": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkIns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkOuts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageCheckInsPerDay": {
+            "type": "number",
+            "format": "double"
+          },
+          "averageCheckOutsPerDay": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "HouseholdListItem": {
+        "required": [
+          "householdId",
+          "apartmentCode",
+          "maxVehicles",
+          "isActive",
+          "residentCount",
+          "vehicleCount",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "householdId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "apartmentCode": {
+            "type": "string"
+          },
+          "maxVehicles": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "residentCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicleCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "IdentityCardView": {
+        "required": [
+          "identityCard"
+        ],
+        "type": "object",
+        "properties": {
+          "identityCard": {
+            "type": "string"
+          }
+        }
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
+      "IncidentInfo": {
+        "required": [
+          "incidentId",
+          "incidentCode",
+          "type",
+          "licensePlate",
+          "description",
+          "status",
+          "reportedAt",
+          "reportedBy",
+          "resolvedAt",
+          "resolvedBy",
+          "resolutionNotes"
+        ],
+        "type": "object",
+        "properties": {
+          "incidentId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "incidentCode": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/IncidentType"
+          },
+          "licensePlate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IncidentStatus"
+          },
+          "reportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reportedBy": {
+            "type": "string"
+          },
+          "resolvedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "resolvedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resolutionNotes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "IncidentStatus": {
+        "enum": [
+          "Open",
+          "Resolved"
+        ]
+      },
+      "IncidentType": {
+        "enum": [
+          "LostTicket",
+          "UnreadablePlate",
+          "Overstay",
+          "VehicleDamage",
+          "Security",
+          "Equipment",
+          "Other"
+        ]
+      },
+      "IssueTicketCommand": {
+        "required": [
+          "customerId",
+          "vehicleId",
+          "durationMonths",
+          "paymentMethod"
+        ],
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "durationMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "paymentMethod": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          }
+        }
+      },
+      "KpiComparison": {
+        "required": [
+          "current",
+          "previous",
+          "changePercent",
+          "trend"
+        ],
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "previous": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "changePercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "trend": {
+            "$ref": "#/components/schemas/KpiTrend"
+          }
+        }
+      },
+      "KpiTrend": {
+        "enum": [
+          "None",
+          "Up",
+          "Down",
+          "Flat"
+        ]
+      },
+      "LinkProfileRequest": {
+        "required": [
+          "proofType",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "proofType": {
+            "$ref": "#/components/schemas/LinkProofType"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "LinkProofType": {
+        "enum": [
+          "IdentityCard",
+          "LicensePlate"
+        ]
+      },
+      "LookupItem": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "LookupMonthlyTicketQuery": {
+        "required": [
+          "ticketCode",
+          "plateLast4",
+          "captchaToken"
+        ],
+        "type": "object",
+        "properties": {
+          "ticketCode": {
+            "type": "string",
+            "description": "Mã vé tháng (vd VT-2026-0001)."
+          },
+          "plateLast4": {
+            "type": "string",
+            "description": "4 ký tự cuối biển số đăng ký vé."
+          },
+          "captchaToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LookupSessionQuery": {
+        "required": [
+          "ticketCode",
+          "plateLast4",
+          "captchaToken"
+        ],
+        "type": "object",
+        "properties": {
+          "ticketCode": {
+            "type": "string",
+            "description": "Mã vé lượt in trên vé (vd VL-261121-0098)."
+          },
+          "plateLast4": {
+            "type": "string",
+            "description": "4 ký tự cuối của biển số – yếu tố thứ hai để người khác không tra được vé của bạn."
+          },
+          "captchaToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MapSlot": {
+        "required": [
+          "slotId",
+          "slotCode",
+          "status",
+          "currentLicensePlate"
+        ],
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "slotCode": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SlotStatus"
+          },
+          "currentLicensePlate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MapZone": {
+        "required": [
+          "zoneId",
+          "zoneCode",
+          "zoneName",
+          "audience",
+          "vehicleTypeName",
+          "available",
+          "occupied",
+          "maintenance",
+          "slots"
+        ],
+        "type": "object",
+        "properties": {
+          "zoneId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "zoneCode": {
+            "type": "string"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/ZoneAudience"
+          },
+          "vehicleTypeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "available": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "occupied": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maintenance": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapSlot"
+            }
+          }
+        }
+      },
+      "MfaCodeRequest": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "MfaEnabledResponse": {
+        "required": [
+          "recoveryCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MfaVerifyRequest": {
+        "required": [
+          "code",
+          "recoveryCode"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recoveryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MonthlyTicketLookupResult": {
+        "required": [
+          "vehicleTypeName",
+          "startDate",
+          "endDate",
+          "status",
+          "daysRemaining"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MonthlyTicketStatus"
+          },
+          "daysRemaining": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Kết quả tra cứu vé tháng công khai: chỉ loại xe, thời hạn và trạng thái (SEC-82)."
+      },
+      "MonthlyTicketRevenue": {
+        "required": [
+          "from",
+          "to",
+          "counterTotal",
+          "counterCount",
+          "onlineTotal",
+          "onlineCount",
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "counterTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "counterCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "onlineTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "onlineCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthlyTicketRevenueDay"
+            }
+          }
+        }
+      },
+      "MonthlyTicketRevenueDay": {
+        "required": [
+          "day",
+          "counterAmount",
+          "counterCount",
+          "onlineAmount",
+          "onlineCount"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "counterAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "counterCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "onlineAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "onlineCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Doanh thu vé tháng một ngày (giờ Việt Nam), tách theo nguồn: quầy (desktop) và đơn online (ADR-007)."
+      },
+      "MonthlyTicketStatus": {
+        "enum": [
+          "Active",
+          "Expired",
+          "Suspended",
+          "Cancelled"
+        ]
+      },
+      "NotificationItem": {
+        "required": [
+          "notificationId",
+          "type",
+          "data",
+          "createdAt",
+          "isRead"
+        ],
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NotificationType"
+          },
+          "data": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isRead": {
+            "type": "boolean"
+          }
+        },
+        "description": "Một thông báo; giao diện dịch theo NotificationType NotificationItem.Type và dùng IReadOnlyDictionary&lt;string, string&gt;? NotificationItem.Data làm tham số."
+      },
+      "NotificationPage": {
+        "required": [
+          "page",
+          "unreadCount"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/PagedResultOfNotificationItem"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "NotificationType": {
+        "enum": [
+          "ProfileLinked",
+          "PasswordChanged",
+          "EmailChanged",
+          "SessionsRevoked",
+          "TicketExpiring",
+          "RegistrationApproved",
+          "RegistrationRejected",
+          "RegistrationNeedsInfo",
+          "RegistrationCompleted",
+          "RegistrationExpired"
+        ]
+      },
+      "OnlinePaymentInfo": {
+        "required": [
+          "orderCode",
+          "amount",
+          "status",
+          "requestStatus",
+          "qrImage",
+          "checkoutUrl",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "orderCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "requestStatus": {
+            "$ref": "#/components/schemas/RegistrationStatus"
+          },
+          "qrImage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkoutUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Thông tin để khách quét VietQR / mở trang thanh toán; string? OnlinePaymentInfo.QrImage là SVG dạng data URI."
+      },
+      "OperationalSettings": {
+        "required": [
+          "overstayThresholdHours",
+          "maxVehiclesPerHousehold"
+        ],
+        "type": "object",
+        "properties": {
+          "overstayThresholdHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxVehiclesPerHousehold": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "OverviewSnapshot": {
+        "required": [
+          "todayVn",
+          "totalSlots",
+          "availableSlots",
+          "maintenanceSlots",
+          "occupiedNow",
+          "occupancyPercent",
+          "todayCheckIns",
+          "todayCheckOuts",
+          "todayNetRevenue",
+          "parkedByVehicleType",
+          "parkedResidents",
+          "parkedMonthlyPass",
+          "parkedVisitors"
+        ],
+        "type": "object",
+        "properties": {
+          "todayVn": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalSlots": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "availableSlots": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maintenanceSlots": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "occupiedNow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "occupancyPercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "todayCheckIns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "todayCheckOuts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "todayNetRevenue": {
+            "type": "number",
+            "format": "double"
+          },
+          "parkedByVehicleType": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleTypeCount"
+            }
+          },
+          "parkedResidents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "parkedMonthlyPass": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "parkedVisitors": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PagedResultOfAdminRegistrationItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRegistrationItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfAuditEntryItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntryItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfBlacklistItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlacklistItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfCustomerAccountItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerAccountItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfCustomerListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfHouseholdListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HouseholdListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfNotificationItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfSessionListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfShiftListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfTicketListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PaymentMethod": {
+        "enum": [
+          "Cash",
+          "VietQR",
+          "Card",
+          "Free"
+        ]
+      },
+      "PaymentPreference": {
+        "enum": [
+          "AtCounter",
+          "Online"
+        ]
+      },
+      "PaymentStatus": {
+        "enum": [
+          "Created",
+          "Pending",
+          "Paid",
+          "Failed",
+          "Cancelled",
+          "Expired",
+          "Refunded"
+        ]
+      },
+      "PendingCount": {
+        "required": [
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PermissionInfo": {
+        "required": [
+          "permissionId",
+          "name",
+          "module",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "permissionId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalDashboard": {
+        "required": [
+          "profile",
+          "activeTickets",
+          "expiringTickets",
+          "tickets",
+          "vehiclesInLot"
+        ],
+        "type": "object",
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/PortalProfile"
+          },
+          "activeTickets": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expiringTickets": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketListItem"
+            }
+          },
+          "vehiclesInLot": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionListItem"
+            }
+          }
+        }
+      },
+      "PortalProfile": {
+        "required": [
+          "publicId",
+          "displayName",
+          "email",
+          "contactPhone",
+          "isLinked",
+          "customerName",
+          "apartmentCode",
+          "notifyByEmail",
+          "preferredLanguage"
+        ],
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "isLinked": {
+            "type": "boolean"
+          },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "apartmentCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "notifyByEmail": {
+            "type": "boolean"
+          },
+          "preferredLanguage": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalSettings": {
+        "required": [
+          "allowOnlineRegistration",
+          "autoApproveRenewals",
+          "paymentHoldHours",
+          "allowPayAtCounter"
+        ],
+        "type": "object",
+        "properties": {
+          "allowOnlineRegistration": {
+            "type": "boolean"
+          },
+          "autoApproveRenewals": {
+            "type": "boolean"
+          },
+          "paymentHoldHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "allowPayAtCounter": {
+            "type": "boolean"
+          }
+        },
+        "description": "Cấu hình cổng khách (DATA-MODEL §4) – Q7 tự duyệt gia hạn, Q8 giờ giữ chỗ, Q9 trả tại quầy."
+      },
+      "PortalVehicle": {
+        "required": [
+          "vehicleId",
+          "licensePlate",
+          "vehicleTypeName",
+          "brand",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PricingConfiguration": {
+        "required": [
+          "rules",
+          "defaultMaxVehiclesPerHousehold"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingRuleData"
+            }
+          },
+          "defaultMaxVehiclesPerHousehold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loadedDefaultMaxVehicles": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PricingRuleData": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicleTypeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "block4hPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "dailyPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthly1Price": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthly3Price": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthly6Price": {
+            "type": "number",
+            "format": "double"
+          },
+          "gracePeriodMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overnightSurcharge": {
+            "type": "number",
+            "format": "double"
+          },
+          "overQuotaDailyPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "loadedStamp": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PublicConfig": {
+        "required": [
+          "captchaSiteKey",
+          "privacyPolicyVersion",
+          "onlinePaymentsEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "captchaSiteKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "privacyPolicyVersion": {
+            "type": "string"
+          },
+          "onlinePaymentsEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PublicPrice": {
+        "required": [
+          "vehicleTypeId",
+          "vehicleTypeName",
+          "block4hPrice",
+          "dailyPrice",
+          "monthly1Price",
+          "monthly3Price",
+          "monthly6Price",
+          "gracePeriodMinutes",
+          "overnightSurcharge"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleTypeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "block4hPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "dailyPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthly1Price": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthly3Price": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthly6Price": {
+            "type": "number",
+            "format": "double"
+          },
+          "gracePeriodMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overnightSurcharge": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ReasonCommand": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ReauthenticateCommand": {
+        "required": [
+          "password",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "description": "Admin xác nhận lại bằng mật khẩu + mã TOTP của chính mình trước thao tác nhạy cảm (PLAN 5.6)."
+      },
+      "RecoveryCodesResponse": {
+        "required": [
+          "recoveryCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RegisterCustomerCommand": {
+        "required": [
+          "email",
+          "displayName",
+          "contactPhone",
+          "password",
+          "acceptPrivacyPolicy",
+          "captchaToken"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "acceptPrivacyPolicy": {
+            "type": "boolean"
+          },
+          "captchaToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "preferredLanguage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RegistrationActionResult": {
+        "required": [
+          "status",
+          "ticketCode"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RegistrationStatus"
+          },
+          "ticketCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RegistrationCheck": {
+        "required": [
+          "code",
+          "level"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/RegistrationCheckLevel"
+          }
+        }
+      },
+      "RegistrationCheckLevel": {
+        "enum": [
+          "Info",
+          "Warning",
+          "Blocking"
+        ],
+        "description": "Mức độ của một kết quả kiểm tra tự động khi duyệt đơn."
+      },
+      "RegistrationDetail": {
+        "required": [
+          "requestCode",
+          "type",
+          "status",
+          "licensePlate",
+          "vehicleTypeName",
+          "durationMonths",
+          "quotedAmount",
+          "paymentPreference",
+          "existingTicketCode",
+          "resultTicketCode",
+          "customerNote",
+          "reviewNote",
+          "rejectReasonCode",
+          "autoApproved",
+          "submittedAt",
+          "reviewedAt",
+          "expiresAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "requestCode": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/RegistrationType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RegistrationStatus"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "durationMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quotedAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "paymentPreference": {
+            "$ref": "#/components/schemas/PaymentPreference"
+          },
+          "existingTicketCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resultTicketCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customerNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rejectReasonCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "autoApproved": {
+            "type": "boolean"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RegistrationStatus": {
+        "enum": [
+          "Submitted",
+          "UnderReview",
+          "NeedsMoreInfo",
+          "AwaitingPayment",
+          "Paid",
+          "Completed",
+          "Rejected",
+          "Cancelled",
+          "Expired"
+        ]
+      },
+      "RegistrationSummary": {
+        "required": [
+          "requestCode",
+          "type",
+          "status",
+          "licensePlate",
+          "vehicleTypeName",
+          "durationMonths",
+          "quotedAmount",
+          "submittedAt",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "requestCode": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/RegistrationType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RegistrationStatus"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "durationMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quotedAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "RegistrationType": {
+        "enum": [
+          "NewCustomer",
+          "NewTicket",
+          "Renew",
+          "ChangePlate"
+        ]
+      },
+      "RenewTicketCommand": {
+        "required": [
+          "addedMonths",
+          "paymentMethod"
+        ],
+        "type": "object",
+        "properties": {
+          "addedMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "paymentMethod": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          }
+        }
+      },
+      "ReportCustomerGroup": {
+        "enum": [
+          "All",
+          "Resident",
+          "MonthlyPass",
+          "Visitor"
+        ]
+      },
+      "ReportDateRange": {
+        "type": "object",
+        "properties": {
+          "fromVn": {
+            "type": "string",
+            "format": "date"
+          },
+          "toVn": {
+            "type": "string",
+            "format": "date"
+          },
+          "dayCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReportFilter": {
+        "required": [
+          "range"
+        ],
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/ReportDateRange"
+          },
+          "vehicleTypeId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "customerGroup": {
+            "$ref": "#/components/schemas/ReportCustomerGroup"
+          },
+          "zoneId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "preset": {
+            "$ref": "#/components/schemas/ReportPeriodPreset"
+          },
+          "staffUserId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "shiftId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "paymentMethod": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "hasSessionFilter": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ReportFilterOptions": {
+        "required": [
+          "vehicleTypes",
+          "zones"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookupItem"
+            }
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookupItem"
+            }
+          },
+          "staffUsers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LookupItem"
+            }
+          },
+          "shifts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LookupItem"
+            }
+          }
+        }
+      },
+      "ReportIncidentCommand": {
+        "required": [
+          "type",
+          "licensePlate",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/IncidentType"
+          },
+          "licensePlate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportKpis": {
+        "required": [
+          "checkIns",
+          "checkOuts",
+          "vehiclesInLotNow",
+          "netRevenue",
+          "cashRevenue",
+          "vietQrRevenue",
+          "cardRevenue",
+          "refundTotal",
+          "adjustmentTotal",
+          "freeCheckOuts",
+          "averageDurationMinutes",
+          "peakHour",
+          "previousPeakHour",
+          "averageOccupancyPercent",
+          "peakOccupancyPercent",
+          "residentSharePercent",
+          "visitorSharePercent"
+        ],
+        "type": "object",
+        "properties": {
+          "checkIns": {
+            "$ref": "#/components/schemas/KpiComparison"
+          },
+          "checkOuts": {
+            "$ref": "#/components/schemas/KpiComparison"
+          },
+          "vehiclesInLotNow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "netRevenue": {
+            "$ref": "#/components/schemas/KpiComparison"
+          },
+          "cashRevenue": {
+            "$ref": "#/components/schemas/KpiComparison"
+          },
+          "vietQrRevenue": {
+            "$ref": "#/components/schemas/KpiComparison"
+          },
+          "cardRevenue": {
+            "$ref": "#/components/schemas/KpiComparison"
+          },
+          "refundTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "adjustmentTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "freeCheckOuts": {
+            "$ref": "#/components/schemas/KpiComparison"
+          },
+          "averageDurationMinutes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KpiComparison"
+              }
+            ]
+          },
+          "peakHour": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "previousPeakHour": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "averageOccupancyPercent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KpiComparison"
+              }
+            ]
+          },
+          "peakOccupancyPercent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KpiComparison"
+              }
+            ]
+          },
+          "residentSharePercent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KpiComparison"
+              }
+            ]
+          },
+          "visitorSharePercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "ReportPeriodPreset": {
+        "enum": [
+          "Today",
+          "Yesterday",
+          "Last7Days",
+          "Last30Days",
+          "ThisMonth",
+          "LastMonth",
+          "Custom"
+        ]
+      },
+      "ReportQuery": {
+        "required": [
+          "preset",
+          "from",
+          "to",
+          "vehicleTypeId",
+          "customerGroup",
+          "zoneId"
+        ],
+        "type": "object",
+        "properties": {
+          "preset": {
+            "$ref": "#/components/schemas/ReportPeriodPreset"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Ngày bắt đầu (giờ Việt Nam) khi Preset là Custom.",
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Ngày kết thúc (giờ Việt Nam, tính cả ngày này) khi Preset là Custom.",
+            "format": "date"
+          },
+          "vehicleTypeId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "customerGroup": {
+            "$ref": "#/components/schemas/ReportCustomerGroup"
+          },
+          "zoneId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ReportResult": {
+        "required": [
+          "filter",
+          "previousRange",
+          "generatedAtUtc",
+          "kpis",
+          "daily",
+          "hourly",
+          "shifts",
+          "vehicleTypes",
+          "topPlates",
+          "zones",
+          "customerGroups"
+        ],
+        "type": "object",
+        "properties": {
+          "filter": {
+            "$ref": "#/components/schemas/ReportFilter"
+          },
+          "previousRange": {
+            "$ref": "#/components/schemas/ReportDateRange"
+          },
+          "generatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/ReportKpis"
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyReportRow"
+            }
+          },
+          "hourly": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HourlyReportRow"
+            }
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftReportRow"
+            }
+          },
+          "vehicleTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleTypeReportRow"
+            }
+          },
+          "topPlates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopPlateRow"
+            }
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZoneOccupancyRow"
+            }
+          },
+          "customerGroups": {
+            "$ref": "#/components/schemas/CustomerGroupBreakdown"
+          },
+          "hasActivity": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ResetCustomerPasswordCommand": {
+        "required": [
+          "email",
+          "code",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "ResetStaffPasswordCommand": {
+        "required": [
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "ResolveIncidentCommand": {
+        "required": [
+          "resolutionNotes"
+        ],
+        "type": "object",
+        "properties": {
+          "resolutionNotes": {
+            "type": "string"
+          }
+        }
+      },
+      "ResubmitRequest": {
+        "required": [
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReviewDecision": {
+        "enum": [
+          "Approve",
+          "Reject",
+          "RequestInfo"
+        ]
+      },
+      "ReviewRequest": {
+        "required": [
+          "decision",
+          "reasonCode",
+          "note",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/ReviewDecision"
+          },
+          "reasonCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rowVersion": {
+            "type": "string"
+          }
+        }
+      },
+      "ReviewShiftCommand": {
+        "required": [
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RoleInfo": {
+        "required": [
+          "roleId",
+          "roleName",
+          "isSystemAdmin"
+        ],
+        "type": "object",
+        "properties": {
+          "roleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "isSystemAdmin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RolePermissionMatrix": {
+        "required": [
+          "roles",
+          "permissions",
+          "grantsByRoleId"
+        ],
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleInfo"
+            }
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionInfo"
+            }
+          },
+          "grantsByRoleId": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "SaveRoleGrantsCommand": {
+        "required": [
+          "grantsByRoleId"
+        ],
+        "type": "object",
+        "properties": {
+          "grantsByRoleId": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "SessionDetail": {
+        "required": [
+          "session",
+          "createdBy",
+          "feeBreakdownJson",
+          "payments"
+        ],
+        "type": "object",
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionListItem"
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "feeBreakdownJson": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Chi tiết cước (JSON) đã chốt lúc xe ra; null với phiên chưa ra hoặc phiên cũ."
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionPayment"
+            }
+          }
+        }
+      },
+      "SessionKind": {
+        "enum": [
+          "Anonymous",
+          "Staff",
+          "StaffPending",
+          "Customer"
+        ]
+      },
+      "SessionListItem": {
+        "required": [
+          "sessionId",
+          "ticketCode",
+          "licensePlate",
+          "vehicleTypeName",
+          "slotCode",
+          "checkInTime",
+          "checkOutTime",
+          "totalFee",
+          "paymentMethod",
+          "status",
+          "isMonthlyPass",
+          "customerType",
+          "customerName"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ticketCode": {
+            "type": "string"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "slotCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkInTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkOutTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "totalFee": {
+            "type": "number",
+            "format": "double"
+          },
+          "paymentMethod": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SessionStatus"
+          },
+          "isMonthlyPass": {
+            "type": "boolean"
+          },
+          "customerType": {
+            "$ref": "#/components/schemas/CustomerType"
+          },
+          "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SessionLookupResult": {
+        "required": [
+          "vehicleTypeName",
+          "checkInTime",
+          "checkOutTime",
+          "status",
+          "isMonthlyPass",
+          "fee",
+          "isEstimate"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "checkInTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkOutTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SessionStatus"
+          },
+          "isMonthlyPass": {
+            "type": "boolean"
+          },
+          "fee": {
+            "type": "number",
+            "format": "double"
+          },
+          "isEstimate": {
+            "type": "boolean"
+          }
+        },
+        "description": "Kết quả tra cứu công khai: không có biển số đầy đủ hay thông tin cá nhân (SEC-82)."
+      },
+      "SessionPayment": {
+        "required": [
+          "paymentId",
+          "amount",
+          "method",
+          "status",
+          "createdAt",
+          "paidAt"
+        ],
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paidAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SessionResponse": {
+        "required": [
+          "kind",
+          "stage",
+          "staff"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SessionKind"
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StaffSignInStage"
+              }
+            ]
+          },
+          "staff": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StaffProfile"
+              }
+            ]
+          },
+          "customer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PortalProfile"
+              }
+            ]
+          }
+        }
+      },
+      "SessionStatus": {
+        "enum": [
+          "Active",
+          "Completed",
+          "Cancelled"
+        ]
+      },
+      "ShiftListItem": {
+        "required": [
+          "shiftId",
+          "shiftCode",
+          "openedBy",
+          "openedAt",
+          "closedAt",
+          "beginningCash",
+          "expectedCash",
+          "actualCash",
+          "difference",
+          "status",
+          "reviewedBy",
+          "reviewedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shiftCode": {
+            "type": "string"
+          },
+          "openedBy": {
+            "type": "string"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "beginningCash": {
+            "type": "number",
+            "format": "double"
+          },
+          "expectedCash": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "actualCash": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "difference": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ShiftStatus"
+          },
+          "reviewedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ShiftReportRow": {
+        "required": [
+          "shiftId",
+          "openedByName",
+          "openedAtUtc",
+          "closedAtUtc",
+          "beginningCash",
+          "expectedCash",
+          "actualCash",
+          "difference",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "openedByName": {
+            "type": "string"
+          },
+          "openedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "beginningCash": {
+            "type": "number",
+            "format": "double"
+          },
+          "expectedCash": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "actualCash": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "difference": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ShiftStatus"
+          },
+          "shiftCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ShiftStatus": {
+        "enum": [
+          "Active",
+          "Locked",
+          "Reviewed"
+        ]
+      },
+      "SlotStatus": {
+        "enum": [
+          "Available",
+          "Occupied",
+          "Maintenance"
+        ]
+      },
+      "StaffLoginCommand": {
+        "required": [
+          "username",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "StaffMfaSetup": {
+        "required": [
+          "secret",
+          "provisioningUri",
+          "qrCodeDataUri"
+        ],
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "provisioningUri": {
+            "type": "string"
+          },
+          "qrCodeDataUri": {
+            "type": "string"
+          }
+        }
+      },
+      "StaffProfile": {
+        "required": [
+          "userId",
+          "username",
+          "fullName",
+          "roleName",
+          "isSystemAdmin",
+          "permissions"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "username": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "isSystemAdmin": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Thông tin phiên của nhân viên trả cho frontend (không chứa dữ liệu nhạy cảm)."
+      },
+      "StaffSignInStage": {
+        "enum": [
+          "ChangePassword",
+          "SetupMfa",
+          "VerifyMfa",
+          null
+        ]
+      },
+      "StaffUserItem": {
+        "required": [
+          "userId",
+          "username",
+          "fullName",
+          "roleId",
+          "roleName",
+          "isActive",
+          "mfaEnabled",
+          "lockedUntil",
+          "lastWebLoginAt",
+          "mustChangePassword"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "username": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "mfaEnabled": {
+            "type": "boolean"
+          },
+          "lockedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastWebLoginAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StageResponse": {
+        "required": [
+          "stage"
+        ],
+        "type": "object",
+        "properties": {
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StaffSignInStage"
+              }
+            ]
+          }
+        },
+        "description": "Bước tiếp theo; null = đã đăng nhập đầy đủ."
+      },
+      "SubmitRegistrationRequest": {
+        "required": [
+          "type",
+          "durationMonths",
+          "paymentPreference",
+          "vehicleId",
+          "licensePlate",
+          "vehicleTypeId",
+          "ticketCode",
+          "fullName",
+          "identityCard",
+          "apartmentCode",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/RegistrationType"
+          },
+          "durationMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "paymentPreference": {
+            "$ref": "#/components/schemas/PaymentPreference"
+          },
+          "vehicleId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "licensePlate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vehicleTypeId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "ticketCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fullName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "identityCard": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "apartmentCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SubmittedRegistration": {
+        "required": [
+          "requestCode",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "requestCode": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RegistrationStatus"
+          }
+        }
+      },
+      "SystemSettingsView": {
+        "required": [
+          "operational",
+          "portal"
+        ],
+        "type": "object",
+        "properties": {
+          "operational": {
+            "$ref": "#/components/schemas/OperationalSettings"
+          },
+          "portal": {
+            "$ref": "#/components/schemas/PortalSettings"
+          }
+        }
+      },
+      "TicketHistoryAction": {
+        "enum": [
+          "Issue",
+          "Renew",
+          "ChangePlate",
+          "Lock",
+          "Unlock",
+          "Cancel"
+        ]
+      },
+      "TicketHistoryItem": {
+        "required": [
+          "historyId",
+          "action",
+          "oldLicensePlate",
+          "newLicensePlate",
+          "oldEndDate",
+          "newEndDate",
+          "addedMonths",
+          "amount",
+          "paymentMethod",
+          "reason",
+          "performedBy",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "historyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "action": {
+            "$ref": "#/components/schemas/TicketHistoryAction"
+          },
+          "oldLicensePlate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newLicensePlate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "oldEndDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "newEndDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "addedMonths": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "paymentMethod": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "performedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TicketListItem": {
+        "required": [
+          "ticketId",
+          "ticketCode",
+          "customerId",
+          "customerName",
+          "licensePlate",
+          "vehicleTypeName",
+          "durationMonths",
+          "startDate",
+          "endDate",
+          "status",
+          "monthlyPrice",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "ticketId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ticketCode": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "durationMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MonthlyTicketStatus"
+          },
+          "monthlyPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Vé tháng; MonthlyTicketStatus TicketListItem.Status là trạng thái hiệu lực (vé Active đã quá hạn hiển thị Expired)."
+      },
+      "TopPlateRow": {
+        "required": [
+          "rank",
+          "licensePlate",
+          "visits",
+          "lastCheckInUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "visits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastCheckInUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UpdatePreferencesRequest": {
+        "required": [
+          "displayName",
+          "contactPhone",
+          "notifyByEmail",
+          "preferredLanguage"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "notifyByEmail": {
+            "type": "boolean"
+          },
+          "preferredLanguage": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateStaffCommand": {
+        "required": [
+          "fullName",
+          "roleId",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VehicleTypeCount": {
+        "required": [
+          "vehicleTypeId",
+          "name",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleTypeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "VehicleTypeReportRow": {
+        "required": [
+          "vehicleTypeId",
+          "vehicleTypeName",
+          "checkIns",
+          "checkOuts",
+          "netRevenue",
+          "averageDurationMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleTypeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "checkIns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkOuts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "netRevenue": {
+            "type": "number",
+            "format": "double"
+          },
+          "averageDurationMinutes": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "VerifyCustomerEmailCommand": {
+        "required": [
+          "email",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "ZoneAudience": {
+        "enum": [
+          "Mixed",
+          "ResidentOnly",
+          "VisitorOnly"
+        ]
+      },
+      "ZoneAvailability": {
+        "required": [
+          "zoneName",
+          "audience",
+          "vehicleTypeName",
+          "available",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "zoneName": {
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/ZoneAudience"
+          },
+          "vehicleTypeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "available": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ZoneOccupancyRow": {
+        "required": [
+          "zoneId",
+          "zoneName",
+          "occupiedSlots",
+          "totalSlots"
+        ],
+        "type": "object",
+        "properties": {
+          "zoneId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "occupiedSlots": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalSlots": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "occupancyPercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Admin"
+    },
+    {
+      "name": "Customer auth"
+    },
+    {
+      "name": "Portal"
+    },
+    {
+      "name": "Public"
+    }
+  ]
+}

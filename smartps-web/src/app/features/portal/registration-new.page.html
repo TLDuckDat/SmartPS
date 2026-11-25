@@ -1,0 +1,140 @@
+<ng-container *transloco="let t">
+  <h1>{{ t('portal.registrations.new') }}</h1>
+  @if (!linked()) {
+    <p class="sps-muted">{{ t('portal.registrations.newCustomerIntro') }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="sps-card">
+    @if (linked()) {
+      <mat-button-toggle-group
+        formControlName="type"
+        [attr.aria-label]="t('admin.registrations.type')"
+      >
+        @for (type of linkedTypes; track type) {
+          <mat-button-toggle [value]="type">{{
+            t('enums.RegistrationType.' + type)
+          }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    }
+
+    @if (value().type === 'NewCustomer') {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('auth.customer.displayName') }}</mat-label>
+        <input matInput formControlName="fullName" autocomplete="name" maxlength="100" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('portal.account.identityNumber') }}</mat-label>
+        <input
+          matInput
+          formControlName="identityCard"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="20"
+          required
+        />
+        <mat-hint>{{ t('portal.account.identityHint') }}</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('admin.registrations.apartment') }}</mat-label>
+        <input matInput formControlName="apartmentCode" autocomplete="off" maxlength="20" />
+        <mat-hint>{{ t('portal.registrations.apartmentHint') }}</mat-hint>
+      </mat-form-field>
+    }
+
+    @if (value().type === 'Renew' || value().type === 'ChangePlate') {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('admin.registrations.ticket') }}</mat-label>
+        <mat-select formControlName="ticketCode" required>
+          @for (tk of renewableTickets(); track tk.ticketId) {
+            <mat-option [value]="tk.ticketCode"
+              >{{ tk.ticketCode }} · {{ tk.licensePlate }}</mat-option
+            >
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    @if (value().type !== 'Renew') {
+      @if (value().type !== 'NewCustomer' && (vehicles.value()?.length ?? 0) > 0) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('portal.registrations.vehicle') }}</mat-label>
+          <mat-select formControlName="vehicleId">
+            <mat-option [value]="null">{{ t('portal.registrations.newVehicle') }}</mat-option>
+            @for (v of vehicles.value(); track v.vehicleId) {
+              <mat-option [value]="v.vehicleId"
+                >{{ v.licensePlate }} · {{ v.vehicleTypeName }}</mat-option
+              >
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      @if (value().type === 'NewCustomer' || !value().vehicleId) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('common.plate') }}</mat-label>
+          <input
+            matInput
+            formControlName="licensePlate"
+            autocomplete="off"
+            maxlength="20"
+            required
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('common.vehicleType') }}</mat-label>
+          <mat-select formControlName="vehicleTypeId" required>
+            @for (p of pricing.value() ?? []; track p.vehicleTypeId) {
+              <mat-option [value]="p.vehicleTypeId">{{ p.vehicleTypeName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    }
+
+    @if (value().type !== 'ChangePlate') {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('portal.tickets.package') }}</mat-label>
+        <mat-select formControlName="durationMonths">
+          @for (m of durations; track m) {
+            <mat-option [value]="m">{{ t('portal.tickets.months', { count: m }) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ t('portal.registrations.note') }}</mat-label>
+      <textarea matInput formControlName="note" rows="2" maxlength="500"></textarea>
+    </mat-form-field>
+
+    @if (estimate(); as amount) {
+      <p class="price">
+        {{ t('portal.registrations.estimate') }}: <strong>{{ amount | money }}</strong>
+      </p>
+    }
+    @if (config.onlinePaymentsEnabled()) {
+      <mat-button-toggle-group
+        formControlName="paymentPreference"
+        [attr.aria-label]="t('admin.registrations.payment')"
+      >
+        <mat-button-toggle value="AtCounter">{{
+          t('enums.PaymentPreference.AtCounter')
+        }}</mat-button-toggle>
+        <mat-button-toggle value="Online">{{
+          t('enums.PaymentPreference.Online')
+        }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    }
+    <p class="sps-muted">
+      {{
+        value().paymentPreference === 'Online' && config.onlinePaymentsEnabled()
+          ? t('portal.registrations.payOnline')
+          : t('portal.registrations.payAtCounter')
+      }}
+    </p>
+    <p class="error" role="alert" aria-live="assertive">{{ errorText.message(error()) }}</p>
+    <button mat-flat-button type="submit" [disabled]="submitting()">
+      {{ submitting() ? t('common.loading') : t('portal.registrations.submit') }}
+    </button>
+  </form>
+</ng-container>

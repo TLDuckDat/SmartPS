@@ -350,6 +350,8 @@
     <sys:String x:Key="Str_Perm_Module_Audit">Audit log</sys:String>
     <sys:String x:Key="Str_Perm_Module_Settings">Settings</sys:String>
     <sys:String x:Key="Str_Perm_Module_Incident">Incidents</sys:String>
+    <sys:String x:Key="Str_Perm_Module_Web">Web portal</sys:String>
+    <sys:String x:Key="Str_Perm_Module_Registration">Online applications</sys:String>
 
     <!-- PERMISSION NAMES -->
     <sys:String x:Key="Str_Perm_User_View">View users</sys:String>
@@ -375,6 +377,11 @@
     <sys:String x:Key="Str_Perm_Audit_Verify">Verify audit log integrity</sys:String>
     <sys:String x:Key="Str_Perm_Settings_Manage">Manage system settings</sys:String>
     <sys:String x:Key="Str_Perm_Incident_Manage">Handle incidents</sys:String>
+    <sys:String x:Key="Str_Perm_Web_AdminPortal">Sign in to the web admin area</sys:String>
+    <sys:String x:Key="Str_Perm_Web_ManageCustomerAccounts">Manage customer web accounts</sys:String>
+    <sys:String x:Key="Str_Perm_Web_ViewIdentityCard">View full citizen ID numbers</sys:String>
+    <sys:String x:Key="Str_Perm_Registration_View">View online monthly pass applications</sys:String>
+    <sys:String x:Key="Str_Perm_Registration_Review">Approve / reject online monthly pass applications</sys:String>
 
     <!-- AUDIT LOG SCREEN -->
     <sys:String x:Key="Str_Audit_Title">Audit Log</sys:String>
@@ -497,6 +504,31 @@
     <sys:String x:Key="Str_AuditAction_SLOT_CREATE">Add parking slots</sys:String>
     <sys:String x:Key="Str_AuditAction_SLOT_STATUS_UPDATE">Change slot status</sys:String>
     <sys:String x:Key="Str_AuditAction_SLOT_DELETE">Delete parking slot</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_LOCKED_OUT">Sign-in locked after repeated failures</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_PASSWORD_CHANGED">Password changed</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_MFA_ENABLED">Two-factor authentication enabled</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_MFA_RESET">Staff two-factor authentication reset</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_RECOVERY_CODES_REGENERATED">Recovery codes regenerated</sys:String>
+    <sys:String x:Key="Str_AuditAction_USER_UNLOCKED">Staff sign-in unlocked</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_REGISTERED">Customer web account registered</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_PROFILE_LINKED">Customer profile linked</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_PASSWORD_RESET">Customer password reset</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_EMAIL_CHANGED">Customer email changed</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_SESSIONS_REVOKED">Customer signed out everywhere</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_LOCKED">Customer web account locked</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_UNLOCKED">Customer web account unlocked</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_UNLINKED">Customer web account unlinked</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_ERASED">Customer web account erased on request</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_IDENTITY_VIEWED">Full citizen ID viewed</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_SUBMITTED">Online application submitted</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_APPROVED">Online application approved</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_REJECTED">Online application rejected</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_INFO_REQUESTED">More information requested</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_RESUBMITTED">Application resubmitted</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_CANCELLED">Application cancelled</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_EXPIRED">Application payment expired</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_PAID">Application payment received</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_COMPLETED">Ticket issued from online application</sys:String>
 
     <!-- REPORTS &amp; BI -->
     <sys:String x:Key="Str_Rpt_Title">Reports &amp; Analytics</sys:String>
@@ -1518,6 +1550,7 @@
     <sys:String x:Key="Str_Customers_DlgExternalOption">-- External customer --</sys:String>
     <sys:String x:Key="Str_Customers_DlgEditTitle">Edit customer</sys:String>
     <sys:String x:Key="Msg_Customers_DlgNameRequired">The customer name must not be empty</sys:String>
+    <sys:String x:Key="Msg_Customers_IdentityKeysMissing">This computer has no identity card encryption key, so ID numbers cannot be saved. Contact the administrator.</sys:String>
     <sys:String x:Key="Msg_Customers_DlgPlateTooLong">The plate cannot exceed 20 characters!</sys:String>
     <sys:String x:Key="Msg_Customers_DlgPlateInvalid">The plate is invalid or empty!</sys:String>
     <sys:String x:Key="Msg_Customers_DlgChooseOwner">Please choose the vehicle owner</sys:String>

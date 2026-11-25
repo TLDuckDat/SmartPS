@@ -350,6 +350,8 @@
     <sys:String x:Key="Str_Perm_Module_Audit">Nhật ký hệ thống</sys:String>
     <sys:String x:Key="Str_Perm_Module_Settings">Cài đặt</sys:String>
     <sys:String x:Key="Str_Perm_Module_Incident">Sự cố</sys:String>
+    <sys:String x:Key="Str_Perm_Module_Web">Cổng web</sys:String>
+    <sys:String x:Key="Str_Perm_Module_Registration">Đơn đăng ký online</sys:String>
 
     <!-- PERMISSION NAMES -->
     <sys:String x:Key="Str_Perm_User_View">Xem người dùng</sys:String>
@@ -375,6 +377,11 @@
     <sys:String x:Key="Str_Perm_Audit_Verify">Kiểm tra nhật ký</sys:String>
     <sys:String x:Key="Str_Perm_Settings_Manage">Quản lý cài đặt hệ thống</sys:String>
     <sys:String x:Key="Str_Perm_Incident_Manage">Xử lý sự cố</sys:String>
+    <sys:String x:Key="Str_Perm_Web_AdminPortal">Đăng nhập khu quản trị trên web</sys:String>
+    <sys:String x:Key="Str_Perm_Web_ManageCustomerAccounts">Quản lý tài khoản web của khách hàng</sys:String>
+    <sys:String x:Key="Str_Perm_Web_ViewIdentityCard">Xem số CCCD đầy đủ của khách hàng</sys:String>
+    <sys:String x:Key="Str_Perm_Registration_View">Xem đơn đăng ký vé tháng online</sys:String>
+    <sys:String x:Key="Str_Perm_Registration_Review">Duyệt / từ chối đơn đăng ký vé tháng online</sys:String>
 
     <!-- AUDIT LOG SCREEN -->
     <sys:String x:Key="Str_Audit_Title">Nhật ký hệ thống</sys:String>
@@ -497,6 +504,31 @@
     <sys:String x:Key="Str_AuditAction_SLOT_CREATE">Thêm ô đỗ</sys:String>
     <sys:String x:Key="Str_AuditAction_SLOT_STATUS_UPDATE">Đổi trạng thái ô đỗ</sys:String>
     <sys:String x:Key="Str_AuditAction_SLOT_DELETE">Xoá ô đỗ</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_LOCKED_OUT">Khoá đăng nhập do nhập sai nhiều lần</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_PASSWORD_CHANGED">Đổi mật khẩu</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_MFA_ENABLED">Bật xác thực hai lớp</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_MFA_RESET">Đặt lại xác thực hai lớp cho nhân viên</sys:String>
+    <sys:String x:Key="Str_AuditAction_AUTH_RECOVERY_CODES_REGENERATED">Tạo lại mã khôi phục</sys:String>
+    <sys:String x:Key="Str_AuditAction_USER_UNLOCKED">Mở khoá đăng nhập cho nhân viên</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_REGISTERED">Khách đăng ký tài khoản web</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_PROFILE_LINKED">Khách liên kết hồ sơ</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_PASSWORD_RESET">Khách đặt lại mật khẩu</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_EMAIL_CHANGED">Khách đổi email</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_SESSIONS_REVOKED">Khách đăng xuất mọi thiết bị</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_LOCKED">Khoá tài khoản web của khách</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_UNLOCKED">Mở khoá tài khoản web của khách</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_UNLINKED">Gỡ liên kết tài khoản web với hồ sơ</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_ACCOUNT_ERASED">Xoá dữ liệu tài khoản web theo yêu cầu</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_IDENTITY_VIEWED">Xem số CCCD đầy đủ</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_SUBMITTED">Khách gửi đơn đăng ký vé tháng</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_APPROVED">Duyệt đơn đăng ký vé tháng</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_REJECTED">Từ chối đơn đăng ký vé tháng</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_INFO_REQUESTED">Yêu cầu bổ sung đơn đăng ký</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_RESUBMITTED">Khách bổ sung đơn đăng ký</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_CANCELLED">Khách huỷ đơn đăng ký</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_EXPIRED">Đơn đăng ký quá hạn thanh toán</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_PAID">Thu tiền đơn đăng ký vé tháng</sys:String>
+    <sys:String x:Key="Str_AuditAction_REGISTRATION_COMPLETED">Cấp/gia hạn vé từ đơn online</sys:String>
 
     <!-- REPORTS &amp; BI -->
     <sys:String x:Key="Str_Rpt_Title">Báo cáo và thống kê</sys:String>
@@ -1518,6 +1550,7 @@
     <sys:String x:Key="Str_Customers_DlgExternalOption">Khách bên ngoài</sys:String>
     <sys:String x:Key="Str_Customers_DlgEditTitle">Sửa khách hàng</sys:String>
     <sys:String x:Key="Msg_Customers_DlgNameRequired">Tên khách hàng không được để trống</sys:String>
+    <sys:String x:Key="Msg_Customers_IdentityKeysMissing">Máy này chưa được cấp khoá mã hoá CCCD nên không lưu được số CCCD. Liên hệ quản trị viên.</sys:String>
     <sys:String x:Key="Msg_Customers_DlgPlateTooLong">Biển số xe không được quá 20 ký tự.</sys:String>
     <sys:String x:Key="Msg_Customers_DlgPlateInvalid">Biển số không hợp lệ hoặc đang để trống.</sys:String>
     <sys:String x:Key="Msg_Customers_DlgChooseOwner">Vui lòng chọn chủ xe</sys:String>
