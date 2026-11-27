@@ -2,13 +2,14 @@ using SmartPS.Services.Common;
 
 namespace SmartPS.Services.Settings;
 
-/// <summary>Tham số vận hành chỉnh được trên màn Cài đặt hệ thống (bảng ParkingSettings).</summary>
-public sealed record OperationalSettings(int OverstayThresholdHours, int MaxVehiclesPerHousehold)
+/// <summary>
+/// Tham số vận hành chỉnh được trên màn Tình trạng hệ thống (bảng ParkingSettings).
+/// Số xe tối đa mỗi hộ chỉ sửa ở Bảng giá (IPricingService), không còn ở đây.
+/// </summary>
+public sealed record OperationalSettings(int OverstayThresholdHours)
 {
     public const int MinOverstayHours = 1;
     public const int MaxOverstayHours = 720;
-    public const int MinVehiclesPerHousehold = 1;
-    public const int MaxVehiclesPerHouseholdLimit = 20;
 }
 
 /// <summary>Tình trạng kết nối CSDL; không chứa mật khẩu.</summary>

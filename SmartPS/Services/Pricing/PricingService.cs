@@ -220,9 +220,14 @@ public sealed class PricingService : IPricingService
     /// <summary>Quy tắc kiểm tra dữ liệu bảng giá; trả về thông báo lỗi đầu tiên hoặc null khi hợp lệ.</summary>
     internal static string? Validate(PricingConfiguration configuration, IReadOnlyDictionary<int, string> vehicleTypeNames)
     {
-        if (configuration.DefaultMaxVehiclesPerHousehold < 1)
+        if (configuration.DefaultMaxVehiclesPerHousehold < IPricingService.MinVehiclesPerHousehold)
         {
             return AppText.Get("Msg_Price_MaxVehiclesMin");
+        }
+
+        if (configuration.DefaultMaxVehiclesPerHousehold > IPricingService.MaxVehiclesPerHouseholdLimit)
+        {
+            return AppText.Get("Msg_Price_MaxVehiclesRange", IPricingService.MinVehiclesPerHousehold, IPricingService.MaxVehiclesPerHouseholdLimit);
         }
 
         foreach (var rule in configuration.Rules)

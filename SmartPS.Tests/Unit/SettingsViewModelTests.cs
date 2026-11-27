@@ -29,7 +29,7 @@ public class SettingsViewModelTests : IDisposable
 {
     private sealed class FakeSettingsService : ISystemSettingsService
     {
-        public OperationalSettings Current { get; set; } = new(48, 2);
+        public OperationalSettings Current { get; set; } = new(48);
         public DatabaseStatus Status { get; set; } = new(true, "srv", "db", "16.0", 12, 0, "202611_Last", null);
         public OperationResult UpdateResult { get; set; } = OperationResult.Ok();
         public List<OperationalSettings> Updates { get; } = new();
@@ -157,17 +157,15 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Load_fills_operational_settings_and_health_flags()
+    public void Load_fills_overstay_threshold_and_health_flags()
     {
         var h = Create(Admin());
 
         Assert.Equal(48, h.Vm.OverstayThresholdHours);
-        Assert.Equal(2, h.Vm.MaxVehiclesPerHousehold);
         Assert.True(h.Vm.IsDatabaseOnline);
         Assert.True(h.Vm.IsOcrAvailable);
         Assert.False(h.Vm.IsWebhookRunning);
         Assert.Equal(AppText.Get("Str_SetUi_OverstayRange", 1, 720), h.Vm.OverstayRangeHint);
-        Assert.Equal(AppText.Get("Str_SetUi_VehiclesRange", 1, 20), h.Vm.VehiclesRangeHint);
     }
 
     [Fact]
@@ -260,28 +258,26 @@ public class SettingsViewModelTests : IDisposable
     public void Refresh_command_reloads_from_the_service()
     {
         var h = Create(Admin());
-        h.Settings.Current = new OperationalSettings(72, 5);
+        h.Settings.Current = new OperationalSettings(72);
 
         h.Vm.RefreshCommand.Execute(null);
 
         Assert.Equal(72, h.Vm.OverstayThresholdHours);
-        Assert.Equal(5, h.Vm.MaxVehiclesPerHousehold);
     }
 
     // ---- save & permissions -------------------------------------------------------------------------------------
 
     [Fact]
-    public void Admin_can_manage_and_saving_sends_both_values_then_reloads()
+    public void Admin_can_manage_and_saving_sends_the_overstay_threshold_then_reloads()
     {
         var h = Create(Admin());
         h.Vm.OverstayThresholdHours = 96;
-        h.Vm.MaxVehiclesPerHousehold = 4;
 
         Assert.True(h.Vm.CanManage);
         Assert.True(h.Vm.SaveCommand.CanExecute(null));
         h.Vm.SaveCommand.Execute(null);
 
-        Assert.Equal(new OperationalSettings(96, 4), Assert.Single(h.Settings.Updates));
+        Assert.Equal(new OperationalSettings(96), Assert.Single(h.Settings.Updates));
         Assert.Equal(AppText.Get("Msg_SetUi_Saved"), Assert.Single(h.Dialogs.Successes));
         Assert.Equal(96, h.Vm.OverstayThresholdHours);
     }

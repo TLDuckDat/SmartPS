@@ -46,6 +46,10 @@ public interface IPricingService
     /// <summary>Giá tiền tối đa mỗi ô (VNĐ), nằm trong decimal(18,2) của CSDL.</summary>
     public const decimal MaxPrice = 1_000_000_000m;
 
+    /// <summary>Số xe tối đa mỗi hộ (mặc định) hợp lệ từ Min đến Max; Bảng giá là nơi sửa duy nhất.</summary>
+    public const int MinVehiclesPerHousehold = 1;
+    public const int MaxVehiclesPerHouseholdLimit = 20;
+
     /// <summary>Đọc bảng giá hiện hành. Cần quyền Pricing.Manage; thiếu quyền thì ghi ACCESS_DENIED và ném PermissionDeniedException.</summary>
     Task<PricingConfiguration> LoadPoliciesAsync(CancellationToken cancellationToken = default);
 

@@ -28,19 +28,19 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
     }
 
     [Theory]
-    [InlineData(1, 1)]
-    [InlineData(720, 20)]
-    public async Task Boundary_values_are_accepted_and_stored(int overstayHours, int maxVehicles)
+    [InlineData(1)]
+    [InlineData(720)]
+    public async Task Boundary_values_are_accepted_and_stored(int overstayHours)
     {
         _db.RequireAvailable();
         using var sp = IntegrationServices.Create(_db);
         await sp.LoginAdminAsync();
         var settings = sp.GetRequiredService<ISystemSettingsService>();
 
-        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(overstayHours, maxVehicles));
+        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(overstayHours));
 
         Assert.True(result.Success, result.Message);
-        Assert.Equal(new OperationalSettings(overstayHours, maxVehicles), await settings.GetOperationalSettingsAsync());
+        Assert.Equal(new OperationalSettings(overstayHours), await settings.GetOperationalSettingsAsync());
     }
 
     [Fact]
@@ -51,12 +51,10 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         await sp.LoginAdminAsync();
         var settings = sp.GetRequiredService<ISystemSettingsService>();
 
-        var hours = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(721, 2));
-        var vehicles = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(48, 21));
+        var hours = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(721));
 
         Assert.Contains("1", hours.Message);
         Assert.Contains("720", hours.Message);
-        Assert.Contains("20", vehicles.Message);
     }
 
     [Fact]
@@ -66,13 +64,13 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         using var sp = IntegrationServices.Create(_db);
         await sp.LoginAdminAsync();
         var settings = sp.GetRequiredService<ISystemSettingsService>();
-        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(60, 3));
+        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(60));
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
 
-        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(0, 99));
+        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(0));
 
         Assert.False(result.Success);
-        Assert.Equal(new OperationalSettings(60, 3), await settings.GetOperationalSettingsAsync());
+        Assert.Equal(new OperationalSettings(60), await settings.GetOperationalSettingsAsync());
         Assert.Empty(await AuditDb.RowsAfterAsync(_db.Factory, idBefore, AuditActions.SettingsUpdate));
     }
 
@@ -83,10 +81,10 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         using var sp = IntegrationServices.Create(_db);
         await sp.LoginAdminAsync();
         var settings = sp.GetRequiredService<ISystemSettingsService>();
-        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(50, 4));
+        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(50));
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
 
-        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(100, 6));
+        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(100));
 
         Assert.True(result.Success, result.Message);
         var row = Assert.Single(await AuditDb.RowsAfterAsync(_db.Factory, idBefore, AuditActions.SettingsUpdate));
@@ -94,9 +92,9 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         Assert.Equal("ParkingSettings", row.EntityType);
         var details = AuditDb.Details(row);
         Assert.Equal(50, details.GetProperty("before").GetProperty("overstayThresholdHours").GetInt32());
-        Assert.Equal(4, details.GetProperty("before").GetProperty("maxVehiclesPerHousehold").GetInt32());
+        Assert.False(details.GetProperty("before").TryGetProperty("maxVehiclesPerHousehold", out _));
         Assert.Equal(100, details.GetProperty("after").GetProperty("overstayThresholdHours").GetInt32());
-        Assert.Equal(6, details.GetProperty("after").GetProperty("maxVehiclesPerHousehold").GetInt32());
+        Assert.False(details.GetProperty("after").TryGetProperty("maxVehiclesPerHousehold", out _));
     }
 
     [Fact]
@@ -106,13 +104,28 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         using var sp = IntegrationServices.Create(_db);
         await sp.LoginAdminAsync();
         var settings = sp.GetRequiredService<ISystemSettingsService>();
-        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(55, 5));
+        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(55));
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
 
-        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(55, 5));
+        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(55));
 
         Assert.True(result.Success);
         Assert.Empty(await AuditDb.RowsAfterAsync(_db.Factory, idBefore, AuditActions.SettingsUpdate));
+    }
+
+    [Fact]
+    public async Task Updating_operational_settings_no_longer_touches_max_vehicles_per_household()
+    {
+        _db.RequireAvailable();
+        using var sp = IntegrationServices.Create(_db);
+        await sp.LoginAdminAsync();
+        var settings = sp.GetRequiredService<ISystemSettingsService>();
+        await _db.ExecuteAsync("UPDATE \"ParkingSettings\" SET \"DefaultMaxVehiclesPerHousehold\" = 7");
+
+        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(33));
+
+        Assert.True(result.Success, result.Message);
+        Assert.Equal(7, await _db.ScalarAsync<int>("SELECT TOP 1 \"DefaultMaxVehiclesPerHousehold\" FROM \"ParkingSettings\" ORDER BY \"SettingsId\""));
     }
 
     [Fact]
@@ -123,9 +136,9 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         await sp.LoginAdminAsync();
         var settings = sp.GetRequiredService<ISystemSettingsService>();
 
-        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(10, 1));
-        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(20, 2));
-        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(30, 3));
+        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(10));
+        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(20));
+        await settings.UpdateOperationalSettingsAsync(new OperationalSettings(30));
 
         Assert.Equal(1L, await _db.ScalarAsync<long>("SELECT COUNT(*) FROM \"ParkingSettings\""));
     }
@@ -138,16 +151,16 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         using var sp = IntegrationServices.Create(_db);
         await sp.LoginAdminAsync();
         var admin = sp.GetRequiredService<ISystemSettingsService>();
-        await admin.UpdateOperationalSettingsAsync(new OperationalSettings(70, 3));
+        await admin.UpdateOperationalSettingsAsync(new OperationalSettings(70));
 
         using var opSp = IntegrationServices.Create(_db);
         await opSp.LoginAsync(op.Username);
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
 
-        var result = await opSp.GetRequiredService<ISystemSettingsService>().UpdateOperationalSettingsAsync(new OperationalSettings(1, 1));
+        var result = await opSp.GetRequiredService<ISystemSettingsService>().UpdateOperationalSettingsAsync(new OperationalSettings(1));
 
         Assert.Equal(OperationError.PermissionDenied, result.Error);
-        Assert.Equal(new OperationalSettings(70, 3), await admin.GetOperationalSettingsAsync());
+        Assert.Equal(new OperationalSettings(70), await admin.GetOperationalSettingsAsync());
         Assert.Empty(await AuditDb.RowsAfterAsync(_db.Factory, idBefore, AuditActions.SettingsUpdate));
         Assert.NotEmpty(await AuditDb.RowsAfterAsync(_db.Factory, idBefore, AuditActions.AccessDenied));
     }
@@ -158,7 +171,7 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         _db.RequireAvailable();
         using var sp = IntegrationServices.Create(_db);
 
-        var result = await sp.GetRequiredService<ISystemSettingsService>().UpdateOperationalSettingsAsync(new OperationalSettings(48, 2));
+        var result = await sp.GetRequiredService<ISystemSettingsService>().UpdateOperationalSettingsAsync(new OperationalSettings(48));
 
         Assert.True(result.IsPermissionDenied);
     }
@@ -187,7 +200,7 @@ public class SystemSettingsServiceExtraTests : IClassFixture<SqlServerDatabaseFi
         var settings = await service.GetOperationalSettingsAsync();
         var status = await service.GetDatabaseStatusAsync();
 
-        Assert.Equal(new OperationalSettings(48, 2), settings);
+        Assert.Equal(new OperationalSettings(48), settings);
         Assert.False(status.IsOnline);
         Assert.False(string.IsNullOrWhiteSpace(status.Error));
         Assert.False(string.IsNullOrWhiteSpace(status.Server));

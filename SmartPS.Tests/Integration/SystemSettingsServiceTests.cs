@@ -24,10 +24,10 @@ public class SystemSettingsServiceTests : IClassFixture<SqlServerDatabaseFixture
         await sp.LoginAdminAsync();
         var settings = sp.GetRequiredService<ISystemSettingsService>();
 
-        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(72, 3));
+        var result = await settings.UpdateOperationalSettingsAsync(new OperationalSettings(72));
 
         Assert.True(result.Success, result.Message);
-        Assert.Equal(new OperationalSettings(72, 3), await settings.GetOperationalSettingsAsync());
+        Assert.Equal(new OperationalSettings(72), await settings.GetOperationalSettingsAsync());
     }
 
     [Fact]
@@ -38,23 +38,21 @@ public class SystemSettingsServiceTests : IClassFixture<SqlServerDatabaseFixture
         using var sp = IntegrationServices.Create(_db);
         await sp.LoginAsync(manager.Username);
 
-        var result = await sp.GetRequiredService<ISystemSettingsService>().UpdateOperationalSettingsAsync(new OperationalSettings(12, 2));
+        var result = await sp.GetRequiredService<ISystemSettingsService>().UpdateOperationalSettingsAsync(new OperationalSettings(12));
 
         Assert.True(result.IsPermissionDenied);
     }
 
     [Theory]
-    [InlineData(0, 2)]
-    [InlineData(721, 2)]
-    [InlineData(48, 0)]
-    [InlineData(48, 21)]
-    public async Task Out_of_range_values_are_rejected(int overstayHours, int maxVehicles)
+    [InlineData(0)]
+    [InlineData(721)]
+    public async Task Out_of_range_values_are_rejected(int overstayHours)
     {
         _db.RequireAvailable();
         using var sp = IntegrationServices.Create(_db);
         await sp.LoginAdminAsync();
 
-        var result = await sp.GetRequiredService<ISystemSettingsService>().UpdateOperationalSettingsAsync(new OperationalSettings(overstayHours, maxVehicles));
+        var result = await sp.GetRequiredService<ISystemSettingsService>().UpdateOperationalSettingsAsync(new OperationalSettings(overstayHours));
 
         Assert.False(result.Success);
         Assert.Equal(OperationError.Validation, result.Error);
@@ -71,7 +69,7 @@ public class SystemSettingsServiceTests : IClassFixture<SqlServerDatabaseFixture
         Assert.True(status.IsOnline, status.Error);
         Assert.Equal(0, status.PendingMigrations);
         Assert.True(status.AppliedMigrations > 0);
-        Assert.EndsWith("_AddShiftCode", status.LastMigration);
+        Assert.EndsWith("_AddSessionVehicleNote", status.LastMigration);
         Assert.False(string.IsNullOrEmpty(status.ServerVersion));
     }
 }

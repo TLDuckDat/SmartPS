@@ -31,15 +31,7 @@ public class SettingsViewModel : ViewModelBase
         set => SetProperty(ref _overstayThresholdHours, value);
     }
 
-    private int _maxVehiclesPerHousehold;
-    public int MaxVehiclesPerHousehold
-    {
-        get => _maxVehiclesPerHousehold;
-        set => SetProperty(ref _maxVehiclesPerHousehold, value);
-    }
-
     public string OverstayRangeHint => AppText.Get("Str_SetUi_OverstayRange", OperationalSettings.MinOverstayHours, OperationalSettings.MaxOverstayHours);
-    public string VehiclesRangeHint => AppText.Get("Str_SetUi_VehiclesRange", OperationalSettings.MinVehiclesPerHousehold, OperationalSettings.MaxVehiclesPerHouseholdLimit);
 
     public bool CanManage => _permissionService.HasPermission(Permissions.SettingsManage);
 
@@ -166,7 +158,6 @@ public class SettingsViewModel : ViewModelBase
     private void OnLanguageChanged()
     {
         OnPropertyChanged(nameof(OverstayRangeHint));
-        OnPropertyChanged(nameof(VehiclesRangeHint));
         OnPropertyChanged(nameof(PaymentSummary));
         OnPropertyChanged(nameof(PaymentDetail));
         ApplyStatusTexts();
@@ -176,7 +167,6 @@ public class SettingsViewModel : ViewModelBase
     {
         var settings = await _settingsService.GetOperationalSettingsAsync();
         OverstayThresholdHours = settings.OverstayThresholdHours;
-        MaxVehiclesPerHousehold = settings.MaxVehiclesPerHousehold;
 
         _lastDatabaseStatus = await _settingsService.GetDatabaseStatusAsync();
         IsDatabaseOnline = _lastDatabaseStatus.IsOnline;
@@ -229,7 +219,7 @@ public class SettingsViewModel : ViewModelBase
     private async Task SaveAsync()
     {
         var result = await _settingsService.UpdateOperationalSettingsAsync(
-            new OperationalSettings(OverstayThresholdHours, MaxVehiclesPerHousehold));
+            new OperationalSettings(OverstayThresholdHours));
 
         if (result.Success)
         {

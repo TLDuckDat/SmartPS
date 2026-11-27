@@ -33,7 +33,7 @@ public sealed class SystemSettingsService : ISystemSettingsService
         {
             await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
             var settings = await db.ParkingSettings.AsNoTracking().OrderBy(s => s.SettingsId).FirstOrDefaultAsync(cancellationToken) ?? defaults;
-            return new OperationalSettings(settings.OverstayThresholdHours, settings.DefaultMaxVehiclesPerHousehold);
+            return new OperationalSettings(settings.OverstayThresholdHours);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -41,7 +41,7 @@ public sealed class SystemSettingsService : ISystemSettingsService
         }
         catch
         {
-            return new OperationalSettings(defaults.OverstayThresholdHours, defaults.DefaultMaxVehiclesPerHousehold);
+            return new OperationalSettings(defaults.OverstayThresholdHours);
         }
     }
 
@@ -61,9 +61,6 @@ public sealed class SystemSettingsService : ISystemSettingsService
         if (settings.OverstayThresholdHours is < OperationalSettings.MinOverstayHours or > OperationalSettings.MaxOverstayHours)
             return OperationResult.Fail(OperationError.Validation,
                 AppText.Get("Msg_SetSvc_OverstayRange", OperationalSettings.MinOverstayHours, OperationalSettings.MaxOverstayHours));
-        if (settings.MaxVehiclesPerHousehold is < OperationalSettings.MinVehiclesPerHousehold or > OperationalSettings.MaxVehiclesPerHouseholdLimit)
-            return OperationResult.Fail(OperationError.Validation,
-                AppText.Get("Msg_SetSvc_VehiclesRange", OperationalSettings.MinVehiclesPerHousehold, OperationalSettings.MaxVehiclesPerHouseholdLimit));
 
         try
         {
@@ -77,14 +74,13 @@ public sealed class SystemSettingsService : ISystemSettingsService
                     db.ParkingSettings.Add(row);
                 }
 
-                var before = new OperationalSettings(row.OverstayThresholdHours, row.DefaultMaxVehiclesPerHousehold);
+                var before = new OperationalSettings(row.OverstayThresholdHours);
                 if (before == settings && row.SettingsId != 0)
                 {
                     return OperationResult.Ok();
                 }
 
                 row.OverstayThresholdHours = settings.OverstayThresholdHours;
-                row.DefaultMaxVehiclesPerHousehold = settings.MaxVehiclesPerHousehold;
                 await db.SaveChangesAsync(cancellationToken);
 
                 await _audit.AppendAsync(db, new AuditEntry(
@@ -94,8 +90,8 @@ public sealed class SystemSettingsService : ISystemSettingsService
                     row.SettingsId.ToString(),
                     new
                     {
-                        Before = new { before.OverstayThresholdHours, before.MaxVehiclesPerHousehold },
-                        After = new { settings.OverstayThresholdHours, settings.MaxVehiclesPerHousehold }
+                        Before = new { before.OverstayThresholdHours },
+                        After = new { settings.OverstayThresholdHours }
                     }), cancellationToken);
                 await db.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);

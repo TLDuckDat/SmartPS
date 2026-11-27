@@ -139,7 +139,11 @@ public class PricingViewModel : ValidatableViewModelBase
 
     private void ValidateMaxVehicles()
     {
-        var error = DefaultMaxVehicles < 1 ? AppText.Get("Msg_Price_MaxVehiclesMin") : null;
+        var error = DefaultMaxVehicles < IPricingService.MinVehiclesPerHousehold
+            ? AppText.Get("Msg_Price_MaxVehiclesMin")
+            : DefaultMaxVehicles > IPricingService.MaxVehiclesPerHouseholdLimit
+                ? AppText.Get("Msg_Price_MaxVehiclesRange", IPricingService.MinVehiclesPerHousehold, IPricingService.MaxVehiclesPerHouseholdLimit)
+                : null;
         ValidateProperty(nameof(DefaultMaxVehicles), error);
         if (!_maxParseError)
         {

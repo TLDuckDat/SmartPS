@@ -178,7 +178,7 @@ public class PricingServiceTests : IClassFixture<SqlServerDatabaseFixture>
         Assert.Equal(config.DefaultMaxVehiclesPerHousehold + 1, again.DefaultMaxVehiclesPerHousehold);
     }
 
-    public static TheoryData<string> InvalidCases() => new() { "negative", "grace-high", "grace-negative", "zero-motorbike", "max-vehicles", "negative-overquota" };
+    public static TheoryData<string> InvalidCases() => new() { "negative", "grace-high", "grace-negative", "zero-motorbike", "max-vehicles", "max-vehicles-too-high", "negative-overquota" };
 
     [Theory]
     [MemberData(nameof(InvalidCases))]
@@ -199,6 +199,7 @@ public class PricingServiceTests : IClassFixture<SqlServerDatabaseFixture>
             "grace-negative" => WithRule(config, motorbike.RuleId, r => r with { GracePeriodMinutes = -1 }),
             "zero-motorbike" => WithRule(config, motorbike.RuleId, r => r with { DailyPrice = 0m }),
             "negative-overquota" => WithRule(config, motorbike.RuleId, r => r with { OverQuotaDailyPrice = -5m }),
+            "max-vehicles-too-high" => config with { DefaultMaxVehiclesPerHousehold = IPricingService.MaxVehiclesPerHouseholdLimit + 1 },
             _ => config with { DefaultMaxVehiclesPerHousehold = 0 }
         };
 

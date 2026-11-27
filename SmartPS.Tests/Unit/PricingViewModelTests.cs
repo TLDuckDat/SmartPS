@@ -114,6 +114,9 @@ public class PricingViewModelTests
         vm.DefaultMaxVehicles = 0;
         Assert.Equal(new[] { AppText.Get("Msg_Price_MaxVehiclesMin") }, vm.GetErrors(nameof(vm.DefaultMaxVehicles)).Cast<string>());
         Assert.False(vm.SaveCommand.CanExecute(null));
+        vm.DefaultMaxVehicles = IPricingService.MaxVehiclesPerHouseholdLimit + 1;
+        Assert.Equal(new[] { AppText.Get("Msg_Price_MaxVehiclesRange", 1, 20) }, vm.GetErrors(nameof(vm.DefaultMaxVehicles)).Cast<string>());
+        Assert.False(vm.SaveCommand.CanExecute(null));
         vm.DefaultMaxVehicles = 3;
 
         Assert.False(vm.HasAnyErrors);

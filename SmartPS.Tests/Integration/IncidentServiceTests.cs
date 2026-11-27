@@ -106,7 +106,7 @@ public class IncidentServiceTests : IClassFixture<SqlServerDatabaseFixture>
         var admin = IntegrationServices.Create(_db);
         await admin.LoginAdminAsync();
         Assert.True((await admin.GetRequiredService<ISystemSettingsService>()
-            .UpdateOperationalSettingsAsync(new OperationalSettings(24, 2))).Success);
+            .UpdateOperationalSettingsAsync(new OperationalSettings(24))).Success);
 
         await using (var db = await _db.Factory.CreateDbContextAsync())
         {
