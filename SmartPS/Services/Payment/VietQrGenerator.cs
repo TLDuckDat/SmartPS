@@ -141,7 +141,7 @@ public static class VietQrGenerator
 
     private static string SanitizeAscii(string text)
     {
-        var decomposed = text.Normalize(NormalizationForm.FormD);
+        var decomposed = text.Replace('đ', 'd').Replace('Đ', 'D').Normalize(NormalizationForm.FormD);
         var sb = new StringBuilder();
         foreach (var ch in decomposed)
         {

@@ -137,7 +137,7 @@ public class VietQrGeneratorTests
         Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(url, "amount=").Count);
     }
 
-    [Fact(Skip = "BUG-VQR-1: SanitizeAscii bỏ hẳn chữ Đ/đ (không phân rã được bằng FormD) thay vì đổi thành D/d, nên 'Đạt' thành 'at' trong nội dung chuyển khoản")]
+    [Fact]
     public void Reference_maps_d_with_stroke_to_plain_d()
     {
         var url = VietQrGenerator.CreateQuickLinkUrl("970422", "0987654321", 1000m, "Đạt");
