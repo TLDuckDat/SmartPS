@@ -40,7 +40,22 @@ public class GateControlService : IGateControlService
     private readonly List<ParkingSlot> _memorySlots = new();
     private readonly List<PricingRule> _memoryPricingRules = new();
     private readonly List<MonthlyTicket> _memoryMonthlyTickets = new();
-    private int _sessionSequence = 1000;
+    // Phiên ngoại tuyến dùng SessionId ÂM (-1, -2, ...) để không bao giờ trùng khoá với phiên thật trong CSDL (luôn dương).
+    private int _sessionSequence;
+    private readonly SemaphoreSlim _offlineSyncLock = new(1, 1);
+    // Số lần đồng bộ thất bại không do kết nối của từng phiên ngoại tuyến (trong bộ nhớ); đạt ngưỡng thì bỏ qua để không chặn phiên khác
+    private readonly Dictionary<ParkingSession, int> _offlineSyncFailures = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<ParkingSession> _offlineSyncAbandoned = new(ReferenceEqualityComparer.Instance);
+    internal const int MaxOfflineSyncAttempts = 3;
+
+    private const int MaxVehicleNoteLength = 200;
+
+    /// <summary>Tiền tố mã định danh của xe đạp gửi không biển số, ví dụ XD-261125-0001.</summary>
+    public const string PlatelessPrefix = "XD";
+
+    /// <summary>Mã định danh tạm của xe đạp không biển khi mất kết nối CSDL (có chữ N + đoạn ngẫu nhiên, không trùng mã có số thứ tự).</summary>
+    private static string OfflinePlatelessCode(DateTime utc)
+        => DocumentCodes.DailyPrefix(PlatelessPrefix, utc) + "N" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
 
     public GateControlService(
         IAuthorizationGuard guard,
@@ -72,7 +87,7 @@ public class GateControlService : IGateControlService
         {
             new VehicleType { VehicleTypeId = 1, TypeName = "Xe máy", Description = "Xe gắn máy hai bánh, xe tay ga, xe điện" },
             new VehicleType { VehicleTypeId = 2, TypeName = "Ô tô con", Description = "Xe du lịch từ 4 đến 7 chỗ ngồi" },
-            new VehicleType { VehicleTypeId = 3, TypeName = "Xe tải / Xe khách", Description = "Xe trọng tải lớn, xe du lịch trên 16 chỗ" }
+            new VehicleType { VehicleTypeId = 3, TypeName = "Xe đạp / Xe điện", Description = "Xe đạp truyền thống, xe đạp điện, xe máy điện mini" }
         });
 
         _memoryPricingRules.AddRange(new[]
@@ -90,9 +105,21 @@ public class GateControlService : IGateControlService
             new PricingRule
             {
                 RuleId = 3, VehicleTypeId = 3, Block4hPrice = 2000,
-                DailyPrice = 10000, OverQuotaDailyPrice = 10000, Monthly1Price = 50000, Description = "Biểu phí xe tải tiêu chuẩn"
+                DailyPrice = 10000, OverQuotaDailyPrice = 10000, Monthly1Price = 50000, Description = "Biểu phí xe đạp tiêu chuẩn"
             }
         });
+
+        for (int i = 1; i <= 5; i++)
+        {
+            _memorySlots.Add(new ParkingSlot
+            {
+                SlotId = 100 + i,
+                SlotCode = $"C-{i:D2}",
+                ZoneName = "Khu C - Xe đạp / Xe điện",
+                VehicleTypeId = 3,
+                Status = SlotStatus.Available
+            });
+        }
 
         for (int i = 1; i <= 20; i++)
         {
@@ -125,6 +152,7 @@ public class GateControlService : IGateControlService
                 VehicleTypeId = s.VehicleTypeId,
                 VehicleTypeName = s.VehicleType?.TypeName,
                 SlotId = s.SlotId,
+                VehicleNote = s.VehicleNote,
                 SlotCode = s.Slot?.SlotCode,
                 CheckInTime = s.CheckInTime,
                 CheckInImagePath = s.CheckInImagePath,
@@ -159,6 +187,13 @@ public class GateControlService : IGateControlService
 
             lock (_syncLock)
             {
+                // Tiếp tục dãy ID âm sau các phiên ngoại tuyến đã lưu để không cấp trùng
+                var minId = list.Min(i => i.SessionId);
+                if (minId < 0)
+                {
+                    _sessionSequence = Math.Max(_sessionSequence, -minId);
+                }
+
                 foreach (var item in list)
                 {
                     if (_memorySessions.Any(s => s.SessionId == item.SessionId || NormalizePlate(s.LicensePlate) == NormalizePlate(item.LicensePlate)))
@@ -177,6 +212,7 @@ public class GateControlService : IGateControlService
                         SessionId = item.SessionId,
                         TicketCode = item.TicketCode,
                         LicensePlate = item.LicensePlate,
+                        VehicleNote = item.VehicleNote,
                         VehicleTypeId = item.VehicleTypeId,
                         VehicleType = vType,
                         SlotId = item.SlotId,
@@ -334,8 +370,21 @@ public class GateControlService : IGateControlService
         }
     }
 
-    public Task<MonthlyTicket?> FindActiveMonthlyTicketAsync(string licensePlate, CancellationToken cancellationToken = default)
-        => FindActiveMonthlyTicketAsync(licensePlate, cancellationToken, null);
+    // Hàm đọc: người dùng cần ít nhất một quyền của phân hệ bãi xe (xem bãi, cho xe vào hoặc ra). Chạy trước mọi giao dịch có khoá nhật ký.
+    private static readonly string[] ParkingReadPermissions = { Permissions.ParkingView, Permissions.ParkingCheckIn, Permissions.ParkingCheckOut };
+    private static readonly string[] HistoryReadPermissions = { Permissions.ReportView, Permissions.ShiftView };
+
+    private Task DemandParkingReadAsync(CancellationToken cancellationToken)
+        => _guard.DemandAnyAsync(ParkingReadPermissions, "ParkingSession", null, cancellationToken);
+
+    private Task DemandHistoryReadAsync(CancellationToken cancellationToken)
+        => _guard.DemandAnyAsync(HistoryReadPermissions, "ParkingSession", null, cancellationToken);
+
+    public async Task<MonthlyTicket?> FindActiveMonthlyTicketAsync(string licensePlate, CancellationToken cancellationToken = default)
+    {
+        await DemandParkingReadAsync(cancellationToken);
+        return await FindActiveMonthlyTicketAsync(licensePlate, cancellationToken, null);
+    }
 
     private async Task<MonthlyTicket?> FindActiveMonthlyTicketAsync(string licensePlate, CancellationToken cancellationToken, DbProbe? probe)
     {
@@ -372,8 +421,11 @@ public class GateControlService : IGateControlService
         }
     }
 
-    public Task<Vehicle?> FindVehicleOwnerAsync(string licensePlate, CancellationToken cancellationToken = default)
-        => FindVehicleOwnerAsync(licensePlate, cancellationToken, null);
+    public async Task<Vehicle?> FindVehicleOwnerAsync(string licensePlate, CancellationToken cancellationToken = default)
+    {
+        await DemandParkingReadAsync(cancellationToken);
+        return await FindVehicleOwnerAsync(licensePlate, cancellationToken, null);
+    }
 
     private async Task<Vehicle?> FindVehicleOwnerAsync(string licensePlate, CancellationToken cancellationToken, DbProbe? probe)
     {
@@ -401,8 +453,11 @@ public class GateControlService : IGateControlService
         return null;
     }
 
-    public Task<BlacklistedVehicle?> CheckBlacklistAsync(string licensePlate, CancellationToken cancellationToken = default)
-        => CheckBlacklistAsync(licensePlate, cancellationToken, null);
+    public async Task<BlacklistedVehicle?> CheckBlacklistAsync(string licensePlate, CancellationToken cancellationToken = default)
+    {
+        await DemandParkingReadAsync(cancellationToken);
+        return await CheckBlacklistAsync(licensePlate, cancellationToken, null);
+    }
 
     private async Task<BlacklistedVehicle?> CheckBlacklistAsync(string licensePlate, CancellationToken cancellationToken, DbProbe? probe)
     {
@@ -456,12 +511,25 @@ public class GateControlService : IGateControlService
 
         var createdByUserId = request.CreatedByUserId ?? _guard.CurrentUserId;
 
-        if (string.IsNullOrWhiteSpace(request.LicensePlate))
+        // Xe đạp (loại 3) được phép gửi không biển số: khi đó bắt buộc có ghi chú mô tả xe và hệ thống tự sinh mã định danh.
+        var plateless = string.IsNullOrWhiteSpace(request.LicensePlate);
+        var vehicleNote = string.IsNullOrWhiteSpace(request.VehicleNote) ? null : request.VehicleNote.Trim();
+        if (vehicleNote is { Length: > MaxVehicleNoteLength })
+        {
+            vehicleNote = vehicleNote[..MaxVehicleNoteLength];
+        }
+
+        if (plateless && !VehicleTypeIds.IsBicycle(request.VehicleTypeId))
         {
             return new GateCheckInResult { Success = false, RejectReason = CheckInRejectReason.EmptyPlate, Message = AppText.Get("Msg_GateSvc_EmptyPlate") };
         }
 
-        if (!LicensePlateNormalizer.IsValid(request.LicensePlate))
+        if (plateless && vehicleNote == null)
+        {
+            return new GateCheckInResult { Success = false, RejectReason = CheckInRejectReason.VehicleNoteRequired, Message = AppText.Get("Msg_GateSvc_VehicleNoteRequired") };
+        }
+
+        if (!plateless && !LicensePlateNormalizer.IsValid(request.LicensePlate))
         {
             return new GateCheckInResult
             {
@@ -471,13 +539,18 @@ public class GateControlService : IGateControlService
             };
         }
 
-        var cleanPlate = request.LicensePlate.Trim().ToUpperInvariant();
+        var cleanPlate = plateless ? string.Empty : request.LicensePlate.Trim().ToUpperInvariant();
         var normPlate = NormalizePlate(cleanPlate);
 
         var probe = new DbProbe();
         VehicleClassification? classified = null;
 
-        if (_dbContextFactory != null)
+        if (plateless)
+        {
+            // Không có biển số để tra danh sách đen, chủ xe hay vé tháng: luôn là khách vãng lai
+            classified = VehicleClassification.Visitor(string.Empty);
+        }
+        else if (_dbContextFactory != null)
         {
             try
             {
@@ -548,6 +621,12 @@ public class GateControlService : IGateControlService
             classified = ClassifyFromMemory(normPlate);
         }
 
+        // Biển thuộc xe đã đăng ký hoặc vé tháng: ép đúng loại xe của xe/vé thay vì loại bảo vệ đã chọn
+        if (classified.Warning == ClassificationWarning.TicketVehicleTypeMismatch && classified.Owner != null)
+        {
+            classified = VehicleClassifier.Classify(normPlate, null, classified.Owner, 0, DateTime.UtcNow);
+        }
+
         var classification = classified;
         var dbReachable = _dbContextFactory != null && !probe.Failed;
 
@@ -555,7 +634,21 @@ public class GateControlService : IGateControlService
         var ticket = classification.Ticket;
         var owner = classification.Owner;
         var isMonthly = classification.IsMonthlyPass;
-        var vehicleTypeId = request.VehicleTypeId > 0 ? request.VehicleTypeId : (ticket?.VehicleTypeId ?? owner?.VehicleTypeId ?? 1);
+        int? registeredTypeId = ticket?.VehicleTypeId ?? (owner?.VehicleId != null && owner.VehicleTypeId > 0 ? owner.VehicleTypeId : null);
+        if (registeredTypeId is not > 0 && request.VehicleTypeId <= 0)
+        {
+            // Biển lạ: không đoán loại xe, bảo vệ phải chọn
+            return new GateCheckInResult
+            {
+                Success = false,
+                Category = category,
+                RejectReason = CheckInRejectReason.VehicleTypeRequired,
+                Message = AppText.Get("Msg_GateSvc_VehicleTypeRequired")
+            };
+        }
+
+        var vehicleTypeId = registeredTypeId is > 0 ? registeredTypeId.Value : request.VehicleTypeId;
+        var vehicleTypeForced = registeredTypeId is > 0 && request.VehicleTypeId > 0 && request.VehicleTypeId != vehicleTypeId;
         var activeOwner = owner is { OwnerIsActive: true, OwnerCustomerId: not null } ? owner : null;
 
         // Vé lượt nhận số thứ tự trong ngày (VL-yyMMdd-0001) bên trong giao dịch CSDL bên dưới.
@@ -566,10 +659,16 @@ public class GateControlService : IGateControlService
             : DocumentCodes.OfflineWalkInTicket(issuedAtUtc);
 
         // Lưu trữ an toàn vĩnh viễn tệp ảnh chụp khi xe vào (trước giao dịch có khoá nhật ký)
-        var archivedImagePath = await _imageStorageService.ArchiveCaptureAsync(request.ImagePath, "CheckIn", cleanPlate);
+        var archivedImagePath = await _imageStorageService.ArchiveCaptureAsync(request.ImagePath, "CheckIn", plateless ? PlatelessPrefix : cleanPlate);
 
         var vTypes = await GetVehicleTypesAsync(cancellationToken, probe);
         var matchedVType = vTypes.FirstOrDefault(v => v.VehicleTypeId == vehicleTypeId);
+        if (plateless)
+        {
+            // Mã tạm khi ngoại tuyến; khi có CSDL mã được cấp lại trong giao dịch
+            cleanPlate = OfflinePlatelessCode(issuedAtUtc);
+            normPlate = NormalizePlate(cleanPlate);
+        }
 
         dbReachable = dbReachable && !probe.Failed;
 
@@ -577,6 +676,7 @@ public class GateControlService : IGateControlService
         {
             TicketCode = ticketCode,
             LicensePlate = cleanPlate,
+            VehicleNote = vehicleNote,
             VehicleTypeId = vehicleTypeId,
             VehicleType = matchedVType,
             CheckInTime = DateTime.UtcNow,
@@ -614,6 +714,7 @@ public class GateControlService : IGateControlService
 
                     // Kiểm tra lại xe chưa ra bãi trong giao dịch: hai lượt vào song song cùng biển số chỉ một lượt thành công
                     var alreadyInside = blockedBy == null
+                        && !plateless
                         && await GateClassificationQueries.HasActiveSessionAsync(db, normPlate, cancellationToken);
                     if (alreadyInside)
                     {
@@ -621,6 +722,33 @@ public class GateControlService : IGateControlService
                     }
                     else if (blockedBy == null)
                     {
+                        // Ca trực của người thao tác: xe vào phải thuộc một ca đang mở (như xe ra)
+                        var openShift = await ShiftAccounting.FindActiveShiftAsync(db, createdByUserId ?? 0, cancellationToken);
+                        if (openShift == null)
+                        {
+                            return new GateCheckInResult
+                            {
+                                Success = false,
+                                Category = category,
+                                RejectReason = CheckInRejectReason.NoOpenShift,
+                                Message = AppText.Get("Msg_GateSvc_OpenShiftForCheckIn")
+                            };
+                        }
+
+                        if (plateless)
+                        {
+                            cleanPlate = await DocumentCodes.NextAsync(
+                                db.ParkingSessions.Select(s => s.LicensePlate),
+                                DocumentCodes.DailyPrefix(PlatelessPrefix, session.CheckInTime), 4, cancellationToken);
+                            normPlate = NormalizePlate(cleanPlate);
+                            session.LicensePlate = cleanPlate;
+                        }
+
+                        // Chốt bản giá lúc xe vào: lúc ra/tạo QR tính đúng bản này dù bảng giá đã đổi trong lúc xe gửi
+                        var snapshotVersionId = (await PricingContextResolver.ResolvePolicyAsync(
+                            db, vehicleTypeId, MemoryPricingRulesSnapshot(), cancellationToken)).PolicyVersionId;
+                        session.PricingPolicyVersionId = snapshotVersionId;
+
                         var (slot, reason) = await GateSlotAllocator.AllocateAsync(
                             db, vehicleTypeId, category, requestedSlotId, cleanPlate, cancellationToken);
                         if (reason != CheckInRejectReason.None)
@@ -643,7 +771,9 @@ public class GateControlService : IGateControlService
                             {
                                 TicketCode = session.TicketCode,
                                 LicensePlate = session.LicensePlate,
+                                VehicleNote = session.VehicleNote,
                                 VehicleTypeId = session.VehicleTypeId,
+                                PricingPolicyVersionId = snapshotVersionId,
                                 SlotId = slot?.SlotId,
                                 CheckInTime = session.CheckInTime,
                                 CheckInImagePath = session.CheckInImagePath,
@@ -766,7 +896,7 @@ public class GateControlService : IGateControlService
 
             if (session.SessionId <= 0)
             {
-                session.SessionId = Interlocked.Increment(ref _sessionSequence);
+                session.SessionId = -Interlocked.Increment(ref _sessionSequence);
             }
             if (assignedSlot != null)
             {
@@ -783,17 +913,25 @@ public class GateControlService : IGateControlService
             AppendAuditLog("CHECK_IN", session, dbAuditWritten: dbAuditWritten);
         }
 
+        var successMessage = category switch
+        {
+            VehicleCategory.Resident => AppText.Get("Msg_GateSvc_ResidentIn"),
+            VehicleCategory.MonthlyPass => AppText.Get("Msg_GateSvc_MonthlyIn"),
+            _ => AppText.Get("Msg_GateSvc_VisitorIn")
+        };
+        if (vehicleTypeForced)
+        {
+            successMessage += " " + AppText.Get("Msg_GateSvc_VehicleTypeForced", matchedVType?.TypeName ?? vehicleTypeId.ToString());
+        }
+
         return new GateCheckInResult
         {
             Success = true,
-            Message = category switch
-            {
-                VehicleCategory.Resident => AppText.Get("Msg_GateSvc_ResidentIn"),
-                VehicleCategory.MonthlyPass => AppText.Get("Msg_GateSvc_MonthlyIn"),
-                _ => AppText.Get("Msg_GateSvc_VisitorIn")
-            },
+            Message = successMessage,
             Session = session,
             Category = category,
+            VehicleTypeForced = vehicleTypeForced,
+            ForcedVehicleTypeName = vehicleTypeForced ? matchedVType?.TypeName : null,
             IsMonthlyTicket = isMonthly,
             IsResident = category == VehicleCategory.Resident,
             ApartmentCode = category == VehicleCategory.Resident ? owner?.ApartmentCode : null,
@@ -833,6 +971,7 @@ public class GateControlService : IGateControlService
             CheckInRejectReason.SlotVehicleTypeMismatch => AppText.Get("Msg_GateSvc_SlotTypeMismatch"),
             CheckInRejectReason.SlotAudienceNotAllowed => AppText.Get("Msg_GateSvc_SlotAudienceNotAllowed", CategoryGroupName(category)),
             CheckInRejectReason.SlotNotAvailable => AppText.Get("Msg_GateSvc_SlotNotAvailable"),
+            CheckInRejectReason.NoZoneForVehicleType => AppText.Get("Msg_GateSvc_NoZoneForVehicleType"),
             _ => AppText.Get("Msg_GateSvc_SlotAssignFailed")
         }
     };
@@ -846,13 +985,14 @@ public class GateControlService : IGateControlService
 
     public async Task<GateCheckOutCalculationResult> CalculateCheckOutAsync(string licensePlate, CancellationToken cancellationToken = default)
     {
+        await DemandParkingReadAsync(cancellationToken);
         if (string.IsNullOrWhiteSpace(licensePlate))
         {
             return new GateCheckOutCalculationResult { Success = false, Message = AppText.Get("Msg_GateSvc_EnterPlateOut") };
         }
 
         var norm = NormalizePlate(licensePlate);
-        var activeSessions = await GetActiveSessionsAsync(cancellationToken);
+        var activeSessions = await GetActiveSessionsAsync(cancellationToken, null);
         var session = activeSessions.FirstOrDefault(s => NormalizePlate(s.LicensePlate) == norm);
 
         if (session == null)
@@ -995,8 +1135,11 @@ public class GateControlService : IGateControlService
         }
     }
 
-    public Task<List<ParkingSession>> GetActiveSessionsAsync(CancellationToken cancellationToken = default)
-        => GetActiveSessionsAsync(cancellationToken, null);
+    public async Task<List<ParkingSession>> GetActiveSessionsAsync(CancellationToken cancellationToken = default)
+    {
+        await DemandParkingReadAsync(cancellationToken);
+        return await GetActiveSessionsAsync(cancellationToken, null);
+    }
 
     private async Task<List<ParkingSession>> GetActiveSessionsAsync(CancellationToken cancellationToken, DbProbe? probe)
     {
@@ -1004,6 +1147,7 @@ public class GateControlService : IGateControlService
         {
             try
             {
+                await SyncOfflineSessionsAsync(cancellationToken);
                 await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
                 var list = await db.ParkingSessions
                     .AsNoTracking()
@@ -1026,6 +1170,171 @@ public class GateControlService : IGateControlService
                 .Where(s => s.Status == SessionStatus.Active)
                 .OrderByDescending(s => s.CheckInTime)
                 .ToList();
+        }
+    }
+
+    /// <summary>
+    /// Đồng bộ MỘT LẦN các phiên ngoại tuyến (SessionId âm) vào CSDL khi kết nối trở lại. Idempotent: phiên được đồng bộ
+    /// đổi sang SessionId thật nên không được đồng bộ lần hai; biển số đã có phiên Active trong CSDL thì bỏ phiên ngoại tuyến.
+    /// Lỗi/mất kết nối: giữ nguyên phiên trong bộ nhớ để thử lại lần sau.
+    /// </summary>
+    internal async Task SyncOfflineSessionsAsync(CancellationToken cancellationToken)
+    {
+        if (_dbContextFactory == null)
+        {
+            return;
+        }
+
+        List<ParkingSession> pending;
+        lock (_syncLock)
+        {
+            pending = _memorySessions.Where(s => s.SessionId < 0 && s.Status == SessionStatus.Active && !_offlineSyncAbandoned.Contains(s)).ToList();
+        }
+
+        if (pending.Count == 0)
+        {
+            return;
+        }
+
+        await _offlineSyncLock.WaitAsync(cancellationToken);
+        try
+        {
+            foreach (var offline in pending)
+            {
+                lock (_syncLock)
+                {
+                    if (!_memorySessions.Contains(offline) || offline.SessionId >= 0) continue;
+                }
+
+                try
+                {
+                    await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
+                    var norm = NormalizePlate(offline.LicensePlate);
+                    int newId;
+                    string? slotCode = null;
+                    await using (var transaction = await _auditService.BeginAuditedTransactionAsync(db, System.Data.IsolationLevel.ReadCommitted, cancellationToken))
+                    {
+                        if (!string.IsNullOrEmpty(norm) && await GateClassificationQueries.HasActiveSessionAsync(db, norm, cancellationToken))
+                        {
+                            // Xe đã có phiên thật: bỏ bản ngoại tuyến, không nhân đôi
+                            lock (_syncLock)
+                            {
+                                _memorySessions.Remove(offline);
+                                ReleaseMemorySlot(offline);
+                                SaveOfflineSessions();
+                            }
+                            AppendAuditLog("OFFLINE_SYNC_SKIPPED_DUPLICATE", offline, dbAuditWritten: false);
+                            continue;
+                        }
+
+                        var category = offline.CustomerType == CustomerType.Resident ? VehicleCategory.Resident : VehicleCategory.Visitor;
+                        var (slot, reason) = await GateSlotAllocator.AllocateAsync(db, offline.VehicleTypeId, category, null, offline.LicensePlate, cancellationToken);
+                        var dbSession = new ParkingSession
+                        {
+                            TicketCode = offline.TicketCode,
+                            LicensePlate = offline.LicensePlate,
+                            VehicleNote = offline.VehicleNote,
+                            VehicleTypeId = offline.VehicleTypeId,
+                            SlotId = reason == CheckInRejectReason.None ? slot?.SlotId : null,
+                            CheckInTime = offline.CheckInTime,
+                            CheckInImagePath = offline.CheckInImagePath,
+                            Status = SessionStatus.Active,
+                            IsMonthlyPass = offline.IsMonthlyPass,
+                            CustomerId = offline.CustomerId,
+                            CustomerType = offline.CustomerType,
+                            CreatedByUserId = offline.CreatedByUserId,
+                            TotalFee = 0
+                        };
+                        db.ParkingSessions.Add(dbSession);
+                        await db.SaveChangesAsync(cancellationToken);
+                        if (offline.CustomerType == CustomerType.Resident)
+                        {
+                            dbSession.CustomerType = CustomerType.Resident;
+                            db.Entry(dbSession).Property(x => x.CustomerType).IsModified = true;
+                        }
+
+                        await _auditService.AppendAsync(db, new AuditEntry(
+                            AuditActions.ParkingCheckIn,
+                            AuditOutcome.Success,
+                            "ParkingSession",
+                            dbSession.SessionId.ToString(),
+                            new
+                            {
+                                LicensePlate = offline.LicensePlate,
+                                TicketCode = offline.TicketCode,
+                                VehicleTypeId = offline.VehicleTypeId,
+                                SlotCode = slot?.SlotCode,
+                                SyncedFromOffline = true,
+                                OfflineSessionId = offline.SessionId,
+                                // Audit ghi theo người đang đăng nhập lúc đồng bộ; giữ lại người tạo phiên gốc
+                                OriginalCreatedByUserId = offline.CreatedByUserId
+                            }), cancellationToken);
+                        await db.SaveChangesAsync(cancellationToken);
+                        await transaction.CommitAsync(cancellationToken);
+                        newId = dbSession.SessionId;
+                        slotCode = slot?.SlotCode;
+                    }
+
+                    lock (_syncLock)
+                    {
+                        // Giải phóng ô bộ nhớ của phiên ngoại tuyến; phiên mang ID thật từ nay
+                        ReleaseMemorySlot(offline);
+
+                        offline.SessionId = newId;
+                        offline.SlotId = null;
+                        offline.Slot = null;
+                        SaveOfflineSessions();
+                        AppendAuditLog("OFFLINE_SYNCED", offline, dbAuditWritten: true);
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) when (DbConnectionHelper.IsConnectionException(ex))
+                {
+                    // Mất kết nối: báo cho người gọi (đánh dấu CSDL không dùng được), giữ phiên ngoại tuyến để thử lại
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    // Lỗi không do kết nối (vd khoá ngoại không còn): xử lý độc lập từng phiên, không chặn các phiên sau
+                    System.Diagnostics.Debug.WriteLine($"[GateControlService OfflineSync Error]: {ex.GetType().Name}");
+                    bool abandoned;
+                    int attempts;
+                    lock (_syncLock)
+                    {
+                        _offlineSyncFailures.TryGetValue(offline, out attempts);
+                        attempts++;
+                        _offlineSyncFailures[offline] = attempts;
+                        abandoned = attempts >= MaxOfflineSyncAttempts;
+                        if (abandoned)
+                        {
+                            _offlineSyncAbandoned.Add(offline);
+                        }
+                    }
+
+                    if (abandoned)
+                    {
+                        AppendAuditLog("OFFLINE_SYNC_ABANDONED", offline, dbAuditWritten: false);
+                        System.Diagnostics.Debug.WriteLine($"[GateControlService OfflineSync]: bỏ đồng bộ phiên {offline.TicketCode} sau {attempts} lần lỗi ({ex.GetType().Name})");
+                    }
+                    continue;
+                }
+            }
+        }
+        finally
+        {
+            _offlineSyncLock.Release();
+        }
+    }
+
+    /// <summary>Giải phóng ô bộ nhớ đang giữ bởi phiên ngoại tuyến. Gọi trong _syncLock.</summary>
+    private void ReleaseMemorySlot(ParkingSession offline)
+    {
+        if (!offline.SlotId.HasValue) return;
+        var memSlot = _memorySlots.FirstOrDefault(s => s.SlotId == offline.SlotId.Value);
+        if (memSlot != null)
+        {
+            memSlot.Status = SlotStatus.Available;
+            memSlot.CurrentLicensePlate = null;
         }
     }
 
@@ -1064,6 +1373,7 @@ public class GateControlService : IGateControlService
 
     public async Task<List<ParkingSlot>> GetAllSlotsAsync(CancellationToken cancellationToken = default)
     {
+        await DemandParkingReadAsync(cancellationToken);
         if (_dbContextFactory != null)
         {
             try
@@ -1087,6 +1397,7 @@ public class GateControlService : IGateControlService
 
     public async Task<List<ParkingSession>> GetAllSessionsHistoryAsync(CancellationToken cancellationToken = default)
     {
+        await DemandHistoryReadAsync(cancellationToken);
         if (_dbContextFactory != null)
         {
             try
@@ -1116,6 +1427,7 @@ public class GateControlService : IGateControlService
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filter);
+        await DemandHistoryReadAsync(cancellationToken);
         if (filter.UserId <= 0)
         {
             return new List<ParkingSession>();

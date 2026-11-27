@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:SmartPS.ViewModels.GateControl"
+             xmlns:mode="clr-namespace:SmartPS.Services.Common"
              mc:Ignorable="d"
              d:DesignHeight="950" d:DesignWidth="1200">
 
@@ -168,6 +169,7 @@
 
                         <!-- Nút Chạy Mô Phỏng Tự Động (Auto Demo) -->
                         <Button Command="{Binding RunAutoSimulationCommand}"
+                                Visibility="{x:Static mode:AppMode.DeveloperVisibility}"
                                 Cursor="Hand" Height="34" Padding="14,0"
                                 Background="{StaticResource PrimaryButtonBrush}" BorderThickness="0">
                             <Button.Style>
@@ -399,10 +401,33 @@
                             <!-- Loại phương tiện -->
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="{DynamicResource Str_GateUi_VehicleType}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                                <ComboBox ItemsSource="{Binding VehicleTypes}"
-                                          SelectedItem="{Binding InSelectedVehicleType}"
-                                          DisplayMemberPath="TypeName"
-                                          Height="34" FontSize="12.5"/>
+                                <Grid>
+                                    <ComboBox ItemsSource="{Binding VehicleTypes}"
+                                              SelectedItem="{Binding InSelectedVehicleType}"
+                                              DisplayMemberPath="TypeName"
+                                              Height="34" FontSize="12.5"/>
+                                    <!-- Chưa chọn loại xe: nhắc bảo vệ chọn (nút xác nhận bị khoá tới khi chọn) -->
+                                    <TextBlock Text="{DynamicResource Str_GateUi_PickVehicleTypePlaceholder}" FontSize="12.5"
+                                               Foreground="{StaticResource TextDimBrush}" Margin="10,0,30,0"
+                                               VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding InSelectedVehicleType}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                                <!-- Xe đạp không biển: ghi chú mô tả xe, hệ thống tự sinh mã định danh -->
+                                <StackPanel Margin="0,8,0,0" Visibility="{Binding IsInBicycle, Converter={StaticResource BoolToVisConverter}}">
+                                    <TextBlock Text="{DynamicResource Str_GateUi_BicycleNoteLabel}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <TextBox Text="{Binding InVehicleNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="200"
+                                             Height="34" FontSize="12.5" VerticalContentAlignment="Center"/>
+                                </StackPanel>
                             </StackPanel>
 
                             <!-- Ô đỗ đề xuất -->
@@ -434,6 +459,7 @@
                             <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}"
                                     Height="36" Padding="10,0" Margin="0,0,6,0"
                                     Command="{Binding QuickTestInCommand}"
+                                    Visibility="{x:Static mode:AppMode.DeveloperVisibility}"
                                     ToolTip="{DynamicResource Str_GateUi_SampleInTip}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{DynamicResource Str_GateUi_SampleIn}" FontSize="12" FontWeight="SemiBold"/>
@@ -683,6 +709,7 @@
                             <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}"
                                     Height="36" Padding="10,0" Margin="0,0,6,0"
                                     Command="{Binding QuickTestOutCommand}"
+                                    Visibility="{x:Static mode:AppMode.DeveloperVisibility}"
                                     ToolTip="{DynamicResource Str_GateUi_SampleOutTip}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{DynamicResource Str_GateUi_SampleOut}" FontSize="12" FontWeight="SemiBold"/>
@@ -928,7 +955,7 @@
                     <!-- Biển số xe nổi bật -->
                     <Border Grid.Column="1" Background="#FFF3D6" BorderBrush="#FCD98B" BorderThickness="1" CornerRadius="8" Padding="14,6" Margin="0,0,14,0" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Xe: " FontSize="12.5" FontWeight="SemiBold" Foreground="#B86B14"/>
+                            <TextBlock Text="{DynamicResource Str_GateUi_VehicleLabel}" Margin="0,0,5,0" FontSize="12.5" FontWeight="SemiBold" Foreground="#B86B14"/>
                             <TextBlock Text="{Binding MatchedSession.LicensePlate}" FontSize="17" FontWeight="Bold" Foreground="#3A2A3C"/>
                         </StackPanel>
                     </Border>
@@ -1077,15 +1104,15 @@
                                 <Border Width="400" Background="White" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,20">
                                     <StackPanel>
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="Biển số xe:" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
+                                            <TextBlock Text="{DynamicResource Str_GateUi_PlateLabel}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                                             <TextBlock Text="{Binding MatchedSession.LicensePlate}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"/>
                                         </Grid>
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="Số tiền đã thu:" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
+                                            <TextBlock Text="{DynamicResource Str_GateUi_AmountCollectedLabel}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                                             <TextBlock Text="{Binding VietQrAmountFormatted}" FontSize="20" FontWeight="Bold" Foreground="#15803D" HorizontalAlignment="Right"/>
                                         </Grid>
                                         <Grid>
-                                            <TextBlock Text="Mã tham chiếu:" FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
+                                            <TextBlock Text="{DynamicResource Str_GateUi_ReferenceCodeLabel}" FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
                                             <TextBlock Text="{Binding VietQrTransactionReference}" FontSize="12" FontFamily="Consolas" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
                                         </Grid>
                                     </StackPanel>

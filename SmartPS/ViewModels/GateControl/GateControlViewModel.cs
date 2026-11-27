@@ -21,7 +21,7 @@ using System.Windows.Media.Imaging;
 
 namespace SmartPS.ViewModels.GateControl;
 
-public class GateControlViewModel : ViewModelBase
+public class GateControlViewModel : ViewModelBase, IPendingWorkGuard, IDisposable
 {
     private readonly IOcrLicensePlateService _ocrService;
     private readonly IGateControlService _gateControlService;
@@ -182,9 +182,20 @@ public class GateControlViewModel : ViewModelBase
         {
             if (SetProperty(ref _inSelectedVehicleType, value))
             {
+                OnPropertyChanged(nameof(IsInBicycle));
                 _ = SuggestSlotInAsync();
             }
         }
+    }
+
+    /// <summary>Loại xe đã chọn là xe đạp (loại 3): cho phép gửi không biển số, kèm ghi chú mô tả xe.</summary>
+    public bool IsInBicycle => InSelectedVehicleType != null && VehicleTypeIds.IsBicycle(InSelectedVehicleType.VehicleTypeId);
+
+    private string _inVehicleNote = string.Empty;
+    public string InVehicleNote
+    {
+        get => _inVehicleNote;
+        set => SetProperty(ref _inVehicleNote, value ?? string.Empty);
     }
 
     private string? _inSuggestedSlotCode;
@@ -625,7 +636,8 @@ public class GateControlViewModel : ViewModelBase
         SelectInImageCommand = new RelayCommand(ExecuteSelectInImage);
         QuickTestInCommand = new AsyncRelayCommand(ExecuteQuickTestInAsync);
         RunInOcrCommand = new AsyncRelayCommand(ExecuteRunInOcrAsync);
-        ConfirmCheckInCommand = new AsyncRelayCommand(ExecuteConfirmCheckInAsync, () => _permissionService.HasPermission(Permissions.ParkingCheckIn));
+        ConfirmCheckInCommand = new AsyncRelayCommand(ExecuteConfirmCheckInAsync,
+            () => _permissionService.HasPermission(Permissions.ParkingCheckIn) && InSelectedVehicleType != null);
         ToggleBarrierInCommand = new RelayCommand(() => IsBarrierInOpen = !IsBarrierInOpen);
 
         // Commands Làn Ra
@@ -709,7 +721,8 @@ public class GateControlViewModel : ViewModelBase
             {
                 VehicleTypes.Add(t);
             }
-            InSelectedVehicleType = VehicleTypes.FirstOrDefault();
+            // Không mặc định loại đầu tiên: biển lạ buộc bảo vệ chọn loại xe (biển đã đăng ký tự điền theo xe/vé)
+            InSelectedVehicleType = null;
 
             await LoadActiveSessionsAsync();
 
@@ -937,6 +950,8 @@ public class GateControlViewModel : ViewModelBase
             CheckInRejectReason.ClassificationFailed => _localizationService.GetString("Msg_Gate_ClassificationFailed"),
             CheckInRejectReason.AlreadyInside => _localizationService.GetString("Msg_Gate_AlreadyInside"),
             CheckInRejectReason.EmptyPlate => _localizationService.GetString("Msg_Gate_EmptyPlate"),
+            CheckInRejectReason.NoOpenShift or CheckInRejectReason.VehicleTypeRequired
+                or CheckInRejectReason.NoZoneForVehicleType or CheckInRejectReason.VehicleNoteRequired => result.Message,
             _ => _localizationService.GetString("Msg_Gate_CheckInFailed")
         };
     }
@@ -952,6 +967,11 @@ public class GateControlViewModel : ViewModelBase
         if (result.CustomerLockedWarning)
         {
             parts.Add(_localizationService.GetString("Str_Gate_Badge_CustomerLocked"));
+        }
+
+        if (result.VehicleTypeForced)
+        {
+            parts.Add(_localizationService.GetString("Msg_GateSvc_VehicleTypeForced", result.ForcedVehicleTypeName ?? string.Empty));
         }
 
         return string.Join("; ", parts);
@@ -971,18 +991,27 @@ public class GateControlViewModel : ViewModelBase
 
     private async Task<bool> PerformCheckInAsync(bool silent)
     {
-        if (string.IsNullOrWhiteSpace(InPlateText))
+        var platelessBicycle = string.IsNullOrWhiteSpace(InPlateText) && IsInBicycle && !string.IsNullOrWhiteSpace(InVehicleNote);
+        if (string.IsNullOrWhiteSpace(InPlateText) && !platelessBicycle)
         {
-            if (!silent) _dialogService.ShowWarning(_localizationService.GetString("Msg_GateUi_EnterPlateIn"));
+            if (!silent) _dialogService.ShowWarning(_localizationService.GetString(IsInBicycle ? "Msg_GateUi_EnterPlateOrBicycleNote" : "Msg_GateUi_EnterPlateIn"));
             return false;
         }
 
+        if (!silent && InSelectedVehicleType == null)
+        {
+            _dialogService.ShowWarning(_localizationService.GetString("Msg_GateUi_PickVehicleTypeFirst"));
+            return false;
+        }
+
+        // Loại xe 0 = chưa chọn: dịch vụ tự ép theo xe/vé đã đăng ký, còn biển lạ thì từ chối và yêu cầu chọn loại xe
         var request = new GateCheckInRequest
         {
             LicensePlate = InPlateText.Trim(),
             ImagePath = InAnnotatedImagePath ?? InImagePath,
             CropImagePath = InCropImagePath,
-            VehicleTypeId = InSelectedVehicleType?.VehicleTypeId ?? 1,
+            VehicleTypeId = InSelectedVehicleType?.VehicleTypeId ?? 0,
+            VehicleNote = string.IsNullOrWhiteSpace(InVehicleNote) ? null : InVehicleNote.Trim(),
             CreatedByUserId = _authService.CurrentUser?.UserId
         };
 
@@ -994,7 +1023,11 @@ public class GateControlViewModel : ViewModelBase
             LastInTicketCode = result.Session?.TicketCode ?? string.Empty;
             LastInSlotCode = result.AssignedSlotCode ?? _localizationService.GetString("Str_GateUi_FreeSlot");
 
-            InStatusMessage = _localizationService.GetString("Msg_GateUi_InSuccess", InPlateText, LastInTimeFormatted, LastInTicketCode, LastInSlotCode);
+            InStatusMessage = _localizationService.GetString("Msg_GateUi_InSuccess", result.Session?.LicensePlate ?? InPlateText, LastInTimeFormatted, LastInTicketCode, LastInSlotCode);
+            InVehicleNote = string.Empty;
+
+            // Xe kế tiếp phải được chọn/nhận loại xe lại: không mang loại xe của xe trước sang biển lạ
+            InSelectedVehicleType = null;
 
             var warning = BuildCheckInWarning(result);
             if (warning.Length > 0)
@@ -1459,9 +1492,31 @@ public class GateControlViewModel : ViewModelBase
         });
     }
 
+    /// <summary>Có thanh toán QR/VietQR đang chờ (Created/Pending): không được đăng xuất, thoát hay đóng thẻ cổng.</summary>
+    public bool HasPendingQrPayment => !_disposed && IsVietQrModalOpen && !IsVietQrPaidSuccess;
+
+    bool IPendingWorkGuard.HasPendingWork => HasPendingQrPayment;
+
+    private bool _disposed;
+
+    /// <summary>Dừng timer VietQR và huỷ đăng ký sự kiện: sau đăng xuất không còn tick nào gọi cổng thanh toán.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _vietQrPollTimer.Stop();
+        _vietQrPollTimer.Tick -= OnVietQrPollTick;
+        _barrierInTimer.Stop();
+        _barrierOutTimer.Stop();
+        _gateControlService.SessionCompleted -= OnSessionCompleted;
+        _cameraWatcherService.ImageArrivedAtInLane -= OnCameraImageIn;
+        _cameraWatcherService.ImageArrivedAtOutLane -= OnCameraImageOut;
+        _localizationService.LanguageChanged -= OnLanguageChanged;
+    }
+
     private async void OnVietQrPollTick(object? sender, EventArgs e)
     {
-        if (!IsVietQrModalOpen || VietQrPaymentId <= 0 || _paymentService == null)
+        if (_disposed || !IsVietQrModalOpen || VietQrPaymentId <= 0 || _paymentService == null)
         {
             _vietQrPollTimer.Stop();
             return;
@@ -1472,7 +1527,7 @@ public class GateControlViewModel : ViewModelBase
         // Cho khách hàng khoảng 3-4 giây để hướng camera quét mã VietQR trên màn hình
         if (_vietQrPollCount < 2)
         {
-            VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrWaiting") ?? "Đang chờ quét mã thanh toán...";
+            VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrWaiting");
             return;
         }
 
@@ -1480,6 +1535,7 @@ public class GateControlViewModel : ViewModelBase
         {
             VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrChecking");
             var status = await _paymentService.RefreshFromGatewayAsync(VietQrPaymentId);
+            if (_disposed) return;
             if (status.Success && status.Status == PaymentStatus.Paid && !IsVietQrPaidSuccess)
             {
                 _vietQrPollTimer.Stop();
@@ -1538,12 +1594,12 @@ public class GateControlViewModel : ViewModelBase
             }
             else
             {
-                VietQrStatusText = status.Message ?? "Không thể xác nhận giao dịch.";
+                VietQrStatusText = status.Message ?? _localizationService.GetString("Msg_GateUi_QrConfirmFailed");
             }
         }
         catch (Exception ex)
         {
-            VietQrStatusText = $"Lỗi: {ex.Message}";
+            VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrStatusError", ex.Message);
         }
         finally
         {
@@ -1586,13 +1642,22 @@ public class GateControlViewModel : ViewModelBase
         _vietQrPollTimer.Stop();
         if (VietQrPaymentId > 0 && _paymentService != null)
         {
-            var cancelResult = await _paymentService.CancelPaymentAsync(VietQrPaymentId);
-            if (cancelResult.IsPermissionDenied)
+            try
             {
-                // Không có quyền huỷ: giữ nguyên giao dịch đang chờ và tiếp tục theo dõi trạng thái
-                _dialogService.ShowWarning(_localizationService.GetString("Msg_Auth_PermissionDenied"));
-                _vietQrPollTimer.Start();
-                return;
+                var cancelResult = await _paymentService.CancelPaymentAsync(VietQrPaymentId);
+                if (cancelResult.IsPermissionDenied)
+                {
+                    // Không có quyền huỷ: giữ nguyên giao dịch đang chờ và tiếp tục theo dõi trạng thái
+                    _dialogService.ShowWarning(_localizationService.GetString("Msg_Auth_PermissionDenied"));
+                    _vietQrPollTimer.Start();
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Mất kết nối khi huỷ: giao dịch tự hết hạn sau 15 phút. Vẫn đóng khung QR để không chặn đăng xuất/thoát.
+                System.Diagnostics.Debug.WriteLine($"Cancel VietQR payment failed: {ex.Message}");
+                _dialogService.ShowWarning(_localizationService.GetString("Msg_GateUi_QrCancelFailed"));
             }
         }
 

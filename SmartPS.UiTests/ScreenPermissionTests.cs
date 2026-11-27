@@ -167,6 +167,9 @@ public class ScreenPermissionTests
     public void Gate_check_in_and_check_out_buttons_follow_their_permissions(string role) => UiHost.Run(() =>
     {
         var vm = new ScreenFactory(UserFor(role)).Gate();
+        // Nút xác nhận vào chỉ mở khi có quyền VÀ đã chọn loại xe (không còn loại xe mặc định)
+        Assert.False(vm.ConfirmCheckInCommand.CanExecute(null), $"[{role}] chưa chọn loại xe thì nút xác nhận vào phải khoá.");
+        vm.InSelectedVehicleType = new SmartPS.Models.Parking.VehicleType { VehicleTypeId = 1, TypeName = "Xe máy" };
         AssertCommands(vm, Has(role, Permissions.ParkingCheckIn), role, "ConfirmCheckInCommand");
         AssertCommands(vm, Has(role, Permissions.ParkingCheckOut), role, "ConfirmCheckOutCommand");
     });
@@ -294,6 +297,7 @@ public class ScreenPermissionTests
     public void Gate_view_confirm_buttons_follow_check_in_and_check_out_permissions(string role) => UiHost.Run(() =>
     {
         var vm = new ScreenFactory(UserFor(role)).Gate();
+        vm.InSelectedVehicleType = new SmartPS.Models.Parking.VehicleType { VehicleTypeId = 1, TypeName = "Xe máy" };
         var view = new SmartPS.Views.GateControl.GateControlView { DataContext = vm };
         UiHost.Layout(view);
         AssertButtons(view, role, Has(role, Permissions.ParkingCheckIn), "ConfirmCheckInCommand");

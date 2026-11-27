@@ -25,7 +25,19 @@ public static class PricingContextResolver
         IEnumerable<PricingRule>? fallbackRules = null,
         CancellationToken cancellationToken = default)
     {
-        var policy = await ResolvePolicyAsync(db, session.VehicleTypeId, fallbackRules, cancellationToken);
+        // Phiên đã chốt bản giá lúc vào: tính theo đúng bản chụp đó, không theo bảng giá hiện hành (phiên cũ chưa có thì dùng hiện hành)
+        PricingPolicy? policy = null;
+        if (session.PricingPolicyVersionId is int versionId)
+        {
+            var snapshot = await db.PricingPolicyVersions.AsNoTracking()
+                .FirstOrDefaultAsync(v => v.VersionId == versionId && v.VehicleTypeId == session.VehicleTypeId, cancellationToken);
+            if (snapshot is not null)
+            {
+                policy = FromVersion(snapshot);
+            }
+        }
+
+        policy ??= await ResolvePolicyAsync(db, session.VehicleTypeId, fallbackRules, cancellationToken);
         var pass = await ResolvePassAsync(db, session, cancellationToken);
         var overQuota = await IsOverQuotaAsync(db, session, cancellationToken);
         return new PricingContext(policy, pass, overQuota);

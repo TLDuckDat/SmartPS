@@ -151,10 +151,10 @@ public static class GateSlotAllocator
             excluded.Add(candidate.SlotId);
         }
 
-        // Loại xe chưa cấu hình ô nào: giữ hành vi cũ (không gán ô).
+        // Loại xe chưa có khu/ô nào: chặn (không cho xe vào mà không có chỗ đỗ).
         if (!await VehicleTypeHasSlotsAsync(db, vehicleTypeId, cancellationToken))
         {
-            return (null, CheckInRejectReason.None);
+            return (null, CheckInRejectReason.NoZoneForVehicleType);
         }
 
         return (null, CheckInRejectReason.NoSlotAvailable);
