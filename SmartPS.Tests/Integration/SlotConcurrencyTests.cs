@@ -24,7 +24,7 @@ public class SlotConcurrencyTests : IClassFixture<SqlServerDatabaseFixture>
     {
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         return sp;
     }
 
@@ -147,7 +147,7 @@ public class SlotConcurrencyTests : IClassFixture<SqlServerDatabaseFixture>
 
             var (legacy, legacyReason) = await GateSlotAllocator.AllocateAsync(db, noSlotsVt, VehicleCategory.Visitor, null, "ALLOC05");
             Assert.Null(legacy);
-            Assert.Equal(CheckInRejectReason.None, legacyReason);
+            Assert.Equal(CheckInRejectReason.NoZoneForVehicleType, legacyReason); // trước đây None (không gán ô); nay chặn
 
             await tx.CommitAsync();
         }

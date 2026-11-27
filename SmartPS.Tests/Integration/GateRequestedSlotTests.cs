@@ -23,7 +23,7 @@ public class GateRequestedSlotTests : IClassFixture<SqlServerDatabaseFixture>
     {
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         return sp;
     }
 

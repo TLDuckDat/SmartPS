@@ -43,7 +43,7 @@ public class GateFixRoundB2Round2Tests : IClassFixture<SqlServerDatabaseFixture>
     {
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         var sp = IntegrationServices.Create(_db, overrides);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         if (openShift)
         {
             await ParkingFlows.OpenShiftAsync(sp, op.UserId);
@@ -285,8 +285,83 @@ public class GateFixRoundB2Round2Tests : IClassFixture<SqlServerDatabaseFixture>
         await AssertPersistFailedAsync(result, plate, zone, idBefore, occupiedBefore);
     }
 
+    /// <summary>Real FK failure: rewrites the creator id of the ParkingSessions INSERT to a user that does not exist.</summary>
+    private sealed class DanglingCreatorInterceptor : Microsoft.EntityFrameworkCore.Diagnostics.DbCommandInterceptor
+    {
+        private readonly int _userId;
+        private int _rewritten;
+
+        public DanglingCreatorInterceptor(int userId) => _userId = userId;
+
+        public int Rewritten => Volatile.Read(ref _rewritten);
+
+        private void Rewrite(System.Data.Common.DbCommand command)
+        {
+            if (command.Transaction is null
+                || !command.CommandText.Contains("INSERT", StringComparison.OrdinalIgnoreCase)
+                || !command.CommandText.Contains("ParkingSessions", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            foreach (System.Data.Common.DbParameter parameter in command.Parameters)
+            {
+                if (parameter.Value is int value && value == _userId)
+                {
+                    parameter.Value = int.MaxValue;
+                    Interlocked.Increment(ref _rewritten);
+                }
+            }
+        }
+
+        public override Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader> ReaderExecuting(System.Data.Common.DbCommand command, Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData, Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader> result)
+        {
+            Rewrite(command);
+            return result;
+        }
+
+        public override ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader>> ReaderExecutingAsync(System.Data.Common.DbCommand command, Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData, Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            Rewrite(command);
+            return ValueTask.FromResult(result);
+        }
+
+        public override Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> NonQueryExecuting(System.Data.Common.DbCommand command, Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData, Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> result)
+        {
+            Rewrite(command);
+            return result;
+        }
+
+        public override ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int>> NonQueryExecutingAsync(System.Data.Common.DbCommand command, Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData, Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            Rewrite(command);
+            return ValueTask.FromResult(result);
+        }
+    }
+
     [Fact]
-    public async Task H7_unknown_vehicle_type_foreign_key_violation_is_PersistFailed_and_nothing_is_stored()
+    public async Task H7_real_foreign_key_violation_on_the_session_insert_is_PersistFailed_and_nothing_is_stored()
+    {
+        _db.RequireAvailable();
+        var vt = await _data.CreateIsolatedVehicleTypeAsync();
+        var zone = await _data.CreateZoneAsync(ZoneAudience.Mixed, vt, 1);
+        var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
+        var interceptor = new DanglingCreatorInterceptor(op.UserId);
+        var sp = IntegrationServices.Create(_db, InterceptorInstall.With(_db, interceptor));
+        using var scope = sp;
+        await sp.LoginWithShiftAsync(op.Username);
+        var plate = GateTestData.UniqueNormalizedPlate();
+        var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
+        var occupiedBefore = await _data.OccupiedSlotCountAsync();
+
+        var result = await CheckInAsync(sp, plate, vt);
+
+        Assert.True(interceptor.Rewritten > 0, "the FK violation was not forced");
+        await AssertPersistFailedAsync(result, plate, zone, idBefore, occupiedBefore);
+    }
+
+    [Fact]
+    public async Task H7_unknown_vehicle_type_is_rejected_for_having_no_zone_and_nothing_is_stored()
     {
         _db.RequireAvailable();
         var (sp, _) = await OperatorAsync();
@@ -298,7 +373,15 @@ public class GateFixRoundB2Round2Tests : IClassFixture<SqlServerDatabaseFixture>
 
         var result = await CheckInAsync(sp, plate, unknownVehicleType);
 
-        await AssertPersistFailedAsync(result, plate, null, idBefore, occupiedBefore);
+        // Đổi so với trước: loại xe không tồn tại giờ bị chặn sớm vì không có khu (NoZoneForVehicleType) thay vì vi phạm khoá ngoại.
+        Assert.False(result.Success);
+        Assert.Equal(CheckInRejectReason.NoZoneForVehicleType, result.RejectReason);
+        Assert.Null(result.Session);
+        Assert.Equal(0, await _data.SessionCountForPlateAsync(plate));
+        Assert.Equal(occupiedBefore, await _data.OccupiedSlotCountAsync());
+        Assert.Empty(await AuditDb.RowsAfterAsync(_db.Factory, idBefore));
+        Assert.False(InJsonl(plate), "no JSONL line may be written");
+        Assert.False(InOfflineSessions(plate), "no memory/offline session may be created");
     }
 
     [Fact]
@@ -306,7 +389,9 @@ public class GateFixRoundB2Round2Tests : IClassFixture<SqlServerDatabaseFixture>
     {
         Assert.True(Enum.TryParse<CheckInRejectReason>("PersistFailed", out var value), "CheckInRejectReason.PersistFailed is missing");
         Assert.Equal((int)CheckInRejectReason.ClassificationFailed + 1, (int)value);
-        Assert.Equal(value, Enum.GetValues<CheckInRejectReason>().Max());
+        // Các lý do mới của đợt sửa B được nối tiếp sau PersistFailed, không đổi số của các giá trị cũ.
+        Assert.Equal(CheckInRejectReason.VehicleNoteRequired, Enum.GetValues<CheckInRejectReason>().Max());
+        Assert.Equal((int)value + 1, (int)CheckInRejectReason.NoOpenShift);
 
         // Existing values keep their numbers.
         Assert.Equal(0, (int)CheckInRejectReason.None);

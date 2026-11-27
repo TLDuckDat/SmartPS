@@ -62,7 +62,7 @@ public class GateClassificationFailureTests : IClassFixture<SqlServerDatabaseFix
     {
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         var sp = IntegrationServices.Create(_db, CommandHookInterceptor.Install(_db, hook));
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         return sp;
     }
 
@@ -217,12 +217,12 @@ public class GateClassificationFailureTests : IClassFixture<SqlServerDatabaseFix
         var plate = GateTestData.UniqueNormalizedPlate();
         using (var sp = IntegrationServices.Create(_db, CommandHookInterceptor.Install(_db, hook)))
         {
-            await sp.LoginAsync(op.Username);
+            await sp.LoginWithShiftAsync(op.Username);
             Assert.False((await CheckInAsync(sp, plate, vt)).Success);
         }
 
         using var sp2 = IntegrationServices.Create(_db);
-        await sp2.LoginAsync(op.Username);
+        await sp2.LoginWithShiftAsync(op.Username);
         var retry = await CheckInAsync(sp2, plate, vt);
 
         Assert.True(retry.Success, retry.Message);

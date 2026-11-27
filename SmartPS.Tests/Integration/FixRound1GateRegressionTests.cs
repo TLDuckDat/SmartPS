@@ -29,7 +29,7 @@ public class FixRound1GateRegressionTests : IClassFixture<SqlServerDatabaseFixtu
     {
         var user = await TestUsers.CreateAsync(_db.Factory, roleName);
         var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(user.Username);
+        await sp.LoginWithShiftAsync(user.Username);
         return (sp, user.UserId);
     }
 
@@ -279,12 +279,14 @@ public class FixRound1GateRegressionTests : IClassFixture<SqlServerDatabaseFixtu
     // ---------------------------------------------------------------- G10 (CH1-09, Attacks.G2) ---------------------
 
     [Fact]
-    public async Task G10_ticket_for_another_vehicle_type_is_not_honoured()
+    public async Task G10_ticket_for_another_vehicle_type_forces_the_ticket_type()
     {
+        // Đổi so với trước (F3): loại xe chọn khác loại của vé/xe đã đăng ký thì ÉP theo vé/xe và vẫn tính là vé tháng,
+        // thay vì bỏ vé và tính như khách vãng lai kèm cảnh báo.
         _db.RequireAvailable();
         var moto = await _data.CreateIsolatedVehicleTypeAsync();
         var car = await _data.CreateIsolatedVehicleTypeAsync();
-        var carResident = await _data.CreateZoneAsync(ZoneAudience.ResidentOnly, car, 1);
+        await _data.CreateZoneAsync(ZoneAudience.Mixed, moto, 1);
         await _data.CreateZoneAsync(ZoneAudience.Mixed, car, 1);
         var sub = await _data.CreateExternalAsync(moto, withTicket: true); // ticket + vehicle are motorbike, no household
         var (sp, userId) = await LoginAsync("Operator");
@@ -294,24 +296,23 @@ public class FixRound1GateRegressionTests : IClassFixture<SqlServerDatabaseFixtu
         var result = await Gate(sp).ProcessCheckInAsync(Req(sub.NormalizedPlate, car));
 
         Assert.True(result.Success, result.Message);
-        Assert.Equal(VehicleCategory.Visitor, result.Category);
-        Assert.True(result.TicketVehicleTypeMismatchWarning);
-        Assert.False(result.IsMonthlyTicket);
+        Assert.Equal(VehicleCategory.MonthlyPass, result.Category);
+        Assert.True(result.VehicleTypeForced);
+        Assert.False(result.TicketVehicleTypeMismatchWarning);
+        Assert.True(result.IsMonthlyTicket);
         Assert.False(result.IsResident);
-        Assert.NotEqual(ZoneAudience.ResidentOnly, result.AssignedZoneAudience);
-        Assert.Equal(SlotStatus.Available, await _data.SlotStatusAsync(carResident.SlotIds[0]));
         await using (var ctx = _db.CreateContext())
         {
             var session = await ctx.ParkingSessions.AsNoTracking().SingleAsync(s => s.SessionId == result.Session!.SessionId);
-            Assert.False(session.IsMonthlyPass);
-            Assert.Equal(CustomerType.External, session.CustomerType);
+            Assert.True(session.IsMonthlyPass);
+            Assert.Equal(moto, session.VehicleTypeId);
             Assert.Equal(sub.CustomerId, session.CustomerId);
         }
 
         await SetCheckInAsync(result.Session!.SessionId, DateTime.UtcNow.AddHours(-3));
         var calc = await Gate(sp).CalculateCheckOutAsync(sub.NormalizedPlate);
-        Assert.False(calc.IsMonthlyTicket);
-        Assert.True(calc.TotalFee > 0);
+        Assert.True(calc.IsMonthlyTicket);
+        Assert.Equal(0m, calc.TotalFee);
     }
 
     [Fact]
@@ -344,7 +345,7 @@ public class FixRound1GateRegressionTests : IClassFixture<SqlServerDatabaseFixtu
         var hook = new CommandHookInterceptor("\"BlacklistedVehicles\"", occurrence: 1, throwInstead: true,
             exceptionFactory: () => new InvalidOperationException("Simulated query bug"));
         using var sp = IntegrationServices.Create(_db, CommandHookInterceptor.Install(_db, hook));
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         var plate = GateTestData.UniqueNormalizedPlate();
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
 
@@ -362,7 +363,7 @@ public class FixRound1GateRegressionTests : IClassFixture<SqlServerDatabaseFixtu
 
         // The plate is not considered inside afterwards (no memory session either)
         using var sp2 = IntegrationServices.Create(_db);
-        await sp2.LoginAsync(op.Username);
+        await sp2.LoginWithShiftAsync(op.Username);
         var retry = await Gate(sp2).ProcessCheckInAsync(Req(plate, vt));
         Assert.True(retry.Success, retry.Message);
     }

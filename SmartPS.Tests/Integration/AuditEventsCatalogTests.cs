@@ -210,7 +210,7 @@ public class AuditEventsCatalogTests : IClassFixture<SqlServerDatabaseFixture>
             case AuditActions.ParkingCheckIn:
             {
                 var op = await TestUsers.CreateAsync(factory, "Operator");
-                await sp.LoginAsync(op.Username);
+                await sp.LoginWithShiftAsync(op.Username);
                 var id = await Mark();
                 await ParkingFlows.CheckInAsync(sp, ParkingFlows.UniquePlate());
                 return (id, Array.Empty<string>());

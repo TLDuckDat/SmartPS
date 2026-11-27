@@ -100,7 +100,7 @@ public class ResidentVisitorAuditCatalogTests : IClassFixture<SqlServerDatabaseF
         _db.RequireAvailable();
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         var vt = await _data.CreateIsolatedVehicleTypeAsync();
         var zone = await _data.CreateZoneAsync(ZoneAudience.ResidentOnly, vt, 1);
         var resident = await _data.CreateResidentAsync(vt);
@@ -124,7 +124,7 @@ public class ResidentVisitorAuditCatalogTests : IClassFixture<SqlServerDatabaseF
     {
         var manager = await TestUsers.CreateAsync(_db.Factory, "Manager");
         using var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(manager.Username);
+        await sp.LoginWithShiftAsync(manager.Username);
         var gate = sp.GetRequiredService<IGateControlService>();
         Task<long> Mark() => AuditDb.MaxIdAsync(_db.Factory);
 

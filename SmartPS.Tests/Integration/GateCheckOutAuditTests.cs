@@ -88,7 +88,7 @@ public class GateCheckOutAuditTests : IClassFixture<SqlServerDatabaseFixture>
         _db.RequireAvailable();
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         var plate = ParkingFlows.UniquePlate();
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
 
@@ -114,9 +114,16 @@ public class GateCheckOutAuditTests : IClassFixture<SqlServerDatabaseFixture>
         _db.RequireAvailable();
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username); // check-in now needs an open shift too
         var plate = ParkingFlows.UniquePlate();
         var checkIn = await ParkingFlows.CheckInAsync(sp, plate);
+        // The shift ends before the vehicle leaves: check-out must be refused (no open shift)
+        await using (var shiftCtx = _db.CreateContext())
+        {
+            await shiftCtx.Shifts.Where(s => s.OpenedByUserId == op.UserId)
+                .ExecuteUpdateAsync(u => u.SetProperty(s => s.Status, SmartPS.Models.Shifts.ShiftStatus.Locked));
+        }
+
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
 
         var (_, result) = await ParkingFlows.CheckOutCashAsync(sp, plate, op.UserId);

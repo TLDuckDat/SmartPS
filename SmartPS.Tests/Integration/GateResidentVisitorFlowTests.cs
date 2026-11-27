@@ -29,7 +29,7 @@ public class GateResidentVisitorFlowTests : IClassFixture<SqlServerDatabaseFixtu
     {
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         return sp;
     }
 
@@ -362,35 +362,40 @@ public class GateResidentVisitorFlowTests : IClassFixture<SqlServerDatabaseFixtu
     // ---- ticket vehicle type ------------------------------------------------------------------------------------------
 
     [Fact]
-    public async Task Ticket_of_another_vehicle_type_is_ignored_for_a_non_resident_with_warning()
+    public async Task Ticket_of_another_vehicle_type_forces_the_ticket_type_for_a_non_resident()
     {
+        // Đổi so với trước (F3): ép đúng loại xe của vé; vé vẫn được áp dụng (MonthlyPass) thay vì bị bỏ kèm cảnh báo.
         _db.RequireAvailable();
         using var sp = await OperatorAsync();
         var moto = await _data.CreateIsolatedVehicleTypeAsync();
         var car = await _data.CreateIsolatedVehicleTypeAsync();
+        await _data.CreateZoneAsync(ZoneAudience.Mixed, moto, 1);
         await _data.CreateZoneAsync(ZoneAudience.Mixed, car, 1);
         var external = await _data.CreateExternalAsync(moto, withTicket: true); // vehicle + ticket are moto
 
         var result = await CheckInAsync(sp, external.NormalizedPlate, car);
 
         Assert.True(result.Success, result.Message);
-        Assert.Equal(VehicleCategory.Visitor, result.Category);
-        Assert.True(result.TicketVehicleTypeMismatchWarning);
-        Assert.False(result.IsMonthlyTicket);
+        Assert.Equal(VehicleCategory.MonthlyPass, result.Category);
+        Assert.True(result.VehicleTypeForced);
+        Assert.False(result.TicketVehicleTypeMismatchWarning);
+        Assert.True(result.IsMonthlyTicket);
         var session = await DbSessionAsync(result.Session!.SessionId);
-        Assert.False(session.IsMonthlyPass);
+        Assert.True(session.IsMonthlyPass);
         Assert.Equal(CustomerType.External, session.CustomerType);
-        Assert.Equal(car, session.VehicleTypeId);
+        Assert.Equal(moto, session.VehicleTypeId);
     }
 
     [Fact]
-    public async Task Ticket_of_another_vehicle_type_keeps_a_household_member_resident_but_not_free()
+    public async Task Ticket_of_another_vehicle_type_forces_the_ticket_type_for_a_household_member()
     {
+        // Đổi so với trước (F3): cư dân có vé khác loại xe chọn: ép loại theo vé, vẫn là cư dân và vé miễn phí.
         _db.RequireAvailable();
         using var sp = await OperatorAsync();
         var moto = await _data.CreateIsolatedVehicleTypeAsync();
         var car = await _data.CreateIsolatedVehicleTypeAsync();
-        var carResident = await _data.CreateZoneAsync(ZoneAudience.ResidentOnly, car, 1);
+        var motoResident = await _data.CreateZoneAsync(ZoneAudience.ResidentOnly, moto, 1);
+        await _data.CreateZoneAsync(ZoneAudience.Mixed, moto, 1);
         await _data.CreateZoneAsync(ZoneAudience.Mixed, car, 1);
         var resident = await _data.CreateResidentAsync(moto, withTicket: true);
 
@@ -398,12 +403,13 @@ public class GateResidentVisitorFlowTests : IClassFixture<SqlServerDatabaseFixtu
 
         Assert.True(result.Success, result.Message);
         Assert.Equal(VehicleCategory.Resident, result.Category);
-        Assert.True(result.TicketVehicleTypeMismatchWarning);
-        Assert.False(result.IsMonthlyTicket);
-        Assert.Equal(carResident.SlotIds[0], result.Session!.SlotId);
+        Assert.True(result.VehicleTypeForced);
+        Assert.False(result.TicketVehicleTypeMismatchWarning);
+        Assert.True(result.IsMonthlyTicket);
+        Assert.Equal(motoResident.SlotIds[0], result.Session!.SlotId);
         var session = await DbSessionAsync(result.Session.SessionId);
         Assert.Equal(CustomerType.Resident, session.CustomerType);
-        Assert.False(session.IsMonthlyPass);
+        Assert.Equal(moto, session.VehicleTypeId);
     }
 
     // ---- plate matching (AC-R4, F4) -----------------------------------------------------------------------------------

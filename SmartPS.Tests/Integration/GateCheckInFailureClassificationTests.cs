@@ -41,14 +41,17 @@ public class GateCheckInFailureClassificationTests : IClassFixture<SqlServerData
     }
 
     [Fact]
-    public async Task FY1_CH33_foreign_key_violation_fails_the_check_in_instead_of_going_offline()
+    public async Task FY1_CH33_deleted_operator_fails_the_check_in_instead_of_going_offline()
     {
-        // The operator's account is deleted while still logged in (fresh account, no history), so inserting the
-        // session violates FK ParkingSessions.CreatedByUserId → Users (23503) while the database is reachable.
+        // The operator's account is deleted while still logged in (fresh account, no history) while the database is
+        // reachable. Since check-in needs an open shift, the deleted user's shift goes too, so the check-in is now refused
+        // up front (NoOpenShift) instead of failing on FK ParkingSessions.CreatedByUserId → Users (23503). Either way it
+        // must not be admitted "offline" and nothing may be stored.
         _db.RequireAvailable();
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
+        await _db.ExecuteAsync("DELETE FROM \"Shifts\" WHERE \"OpenedByUserId\" = @u", ("u", op.UserId));
         await _db.ExecuteAsync("DELETE FROM \"Users\" WHERE \"UserId\" = @u", ("u", op.UserId));
         var plate = ParkingFlows.UniquePlate();
         var typeId = await ParkingFlows.MotorbikeTypeIdAsync(_db.Factory);
@@ -70,7 +73,7 @@ public class GateCheckInFailureClassificationTests : IClassFixture<SqlServerData
         _db.RequireAvailable();
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         var plate = ParkingFlows.UniquePlate();
         var typeId = await ParkingFlows.MotorbikeTypeIdAsync(_db.Factory);
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);

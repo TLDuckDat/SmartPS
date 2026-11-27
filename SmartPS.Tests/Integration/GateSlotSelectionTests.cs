@@ -23,7 +23,7 @@ public class GateSlotSelectionTests : IClassFixture<SqlServerDatabaseFixture>
     {
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         return sp;
     }
 
@@ -167,17 +167,20 @@ public class GateSlotSelectionTests : IClassFixture<SqlServerDatabaseFixture>
     }
 
     [Fact]
-    public async Task A5_vehicle_type_without_any_slot_checks_in_without_slot()
+    public async Task A5_vehicle_type_without_any_slot_is_rejected_with_NoZoneForVehicleType()
     {
+        // Đổi so với trước: loại xe chưa có khu/ô nào từng vào được mà không gán ô; nay bị chặn.
         _db.RequireAvailable();
         using var sp = await OperatorAsync();
         var vt = await _data.CreateIsolatedVehicleTypeAsync();
+        var plate = GateTestData.UniqueNormalizedPlate();
 
-        var result = await CheckInAsync(sp, GateTestData.UniqueNormalizedPlate(), vt);
+        var result = await CheckInAsync(sp, plate, vt);
 
-        Assert.True(result.Success, result.Message);
-        Assert.Null(result.Session!.SlotId);
-        Assert.Equal(CheckInRejectReason.None, result.RejectReason);
+        Assert.False(result.Success);
+        Assert.Equal(CheckInRejectReason.NoZoneForVehicleType, result.RejectReason);
+        Assert.Contains("chưa có khu đỗ", result.Message, StringComparison.Ordinal);
+        Assert.Equal(0, await _data.SessionCountForPlateAsync(plate));
     }
 
     [Fact]

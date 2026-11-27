@@ -31,7 +31,7 @@ public class PricingSnapshotTests : IClassFixture<SqlServerDatabaseFixture>
     {
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         await ParkingFlows.OpenShiftAsync(sp, op.UserId);
         return (sp, op.UserId);
     }

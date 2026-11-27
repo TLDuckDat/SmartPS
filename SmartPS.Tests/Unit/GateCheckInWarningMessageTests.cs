@@ -51,6 +51,8 @@ public class GateCheckInWarningMessageTests
 
     private static async Task CheckInAsync(GateControlViewModel vm, FakeDialogService dialogs)
     {
+        // Từ khi bỏ loại xe mặc định, nút xác nhận chỉ mở khi bảo vệ đã chọn loại xe
+        vm.InSelectedVehicleType = new VehicleType { VehicleTypeId = 1, TypeName = "Xe máy" };
         vm.InPlateText = Plate;
         vm.ConfirmCheckInCommand.Execute(null);
 

@@ -113,7 +113,7 @@ public class AuditAtomicityTests : IClassFixture<SqlServerDatabaseFixture>
         _db.RequireAvailable();
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db, IntegrationServices.FailAppendFor(AuditActions.ParkingCheckOut));
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         await ParkingFlows.OpenShiftAsync(sp, op.UserId);
         var plate = ParkingFlows.UniquePlate();
         var checkIn = await ParkingFlows.CheckInAsync(sp, plate);
@@ -150,7 +150,7 @@ public class AuditAtomicityTests : IClassFixture<SqlServerDatabaseFixture>
         _db.RequireAvailable();
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db, IntegrationServices.FailAppendFor(AuditActions.ParkingCheckIn));
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         var plate = ParkingFlows.UniquePlate();
         var vehicleTypeId = await ParkingFlows.MotorbikeTypeIdAsync(_db.Factory);
 
@@ -179,7 +179,7 @@ public class AuditAtomicityTests : IClassFixture<SqlServerDatabaseFixture>
         _db.RequireAvailable();
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         var plate = ParkingFlows.UniquePlate();
         var vehicleTypeId = await ParkingFlows.MotorbikeTypeIdAsync(_db.Factory);
 

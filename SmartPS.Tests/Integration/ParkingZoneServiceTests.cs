@@ -25,7 +25,7 @@ public class ParkingZoneServiceTests : IClassFixture<SqlServerDatabaseFixture>
     {
         var user = await TestUsers.CreateAsync(_db.Factory, roleName);
         var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(user.Username);
+        await sp.LoginWithShiftAsync(user.Username);
         return (sp, user.UserId);
     }
 

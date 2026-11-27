@@ -29,7 +29,7 @@ public class TicketCodeUniquenessTests : IClassFixture<SqlServerDatabaseFixture>
         {
             var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
             using var sp = IntegrationServices.Create(_db);
-            await sp.LoginAsync(op.Username);
+            await sp.LoginWithShiftAsync(op.Username);
             var gate = sp.GetRequiredService<IGateControlService>();
 
             var plate = $"77R{run}-{Guid.NewGuid().ToString("N")[..5].ToUpperInvariant()}";

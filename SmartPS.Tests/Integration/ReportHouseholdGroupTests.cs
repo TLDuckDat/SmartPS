@@ -58,7 +58,7 @@ public class ReportHouseholdGroupTests : IClassFixture<SqlServerDatabaseFixture>
         var startUtc = DateTime.UtcNow;
         var op = await TestUsers.CreateAsync(_db.Factory, "Operator");
         using var sp = IntegrationServices.Create(_db);
-        await sp.LoginAsync(op.Username);
+        await sp.LoginWithShiftAsync(op.Username);
         await ParkingFlows.OpenShiftAsync(sp, op.UserId);
 
         var vt = await _data.CreateIsolatedVehicleTypeAsync(block4hPrice: Block4h, dailyPrice: Daily);
