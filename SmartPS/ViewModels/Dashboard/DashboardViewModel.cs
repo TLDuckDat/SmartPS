@@ -203,8 +203,16 @@ public class DashboardViewModel : ViewModelBase
 
         NavigateCommand = new RelayCommand<NavigationMenuItem>(ExecuteNavigate);
         OpenByShortcutCommand = new RelayCommand<string>(OpenByShortcut);
-        CloseTabCommand = new RelayCommand<TabItemViewModel>(CloseTab, tab => (tab ?? SelectedTab) != null);
-        CloseAllTabsCommand = new RelayCommand(_ => CloseAllTabs(), _ => HasOpenTabs);
+        CloseTabCommand = new RelayCommand<TabItemViewModel>(tab =>
+        {
+            if (IsBlockedByPendingWork(OpenTabs.Where(t => t == (tab ?? SelectedTab)))) return;
+            CloseTab(tab);
+        }, tab => (tab ?? SelectedTab) != null);
+        CloseAllTabsCommand = new RelayCommand(_ =>
+        {
+            if (IsBlockedByPendingWork(OpenTabs)) return;
+            CloseAllTabs();
+        }, _ => HasOpenTabs);
         SetLanguageCommand = new RelayCommand<string>(langCode =>
         {
             if (!string.IsNullOrEmpty(langCode))
@@ -215,16 +223,21 @@ public class DashboardViewModel : ViewModelBase
 
         LogoutCommand = new AsyncRelayCommand(async () =>
         {
+            if (IsBlockedByPendingWork(null)) return;
+
             await _authService.LogoutAsync();
+            DisposeCachedViewModels();
             _currentUserContext.Changed -= OnCurrentUserChanged;
             LogoutRequested?.Invoke();
         });
 
         ExitCommand = new AsyncRelayCommand(async () =>
         {
+            if (IsBlockedByPendingWork(null)) return;
             if (!_dialogService.ShowConfirm(_localizationService.GetString("Msg_MainMenu_ExitConfirm"))) return;
 
             await _authService.LogoutAsync();
+            DisposeCachedViewModels();
             _currentUserContext.Changed -= OnCurrentUserChanged;
             ExitRequested?.Invoke();
         });
@@ -351,6 +364,13 @@ public class DashboardViewModel : ViewModelBase
         foreach (var tab in OpenTabs.Where(t => !t.Item.IsVisible).ToList())
         {
             CloseTab(tab);
+
+            // Màn hình mất quyền không còn giao diện nào để hoàn tất việc dang dở (vd. QR đang chờ): giải phóng luôn
+            // để không còn chặn đăng xuất/thoát và không còn timer chạy ngầm với người dùng đã mất quyền.
+            if (_viewModelCache.Remove(tab.Item.Id, out var cached) && cached is IDisposable disposable)
+            {
+                disposable.Dispose();
+            }
         }
     }
 
@@ -421,6 +441,32 @@ public class DashboardViewModel : ViewModelBase
         {
             ExecuteNavigate(item);
         }
+    }
+
+    /// <summary>
+    /// Có màn hình đang có việc dang dở (thanh toán QR đang chờ)? Khi <paramref name="tabs"/> là null thì xét mọi màn hình
+    /// đã tạo (đăng xuất/thoát). Có thì báo cảnh báo và trả true: người gọi phải dừng thao tác.
+    /// </summary>
+    private bool IsBlockedByPendingWork(IEnumerable<TabItemViewModel>? tabs)
+    {
+        var contents = tabs == null ? _viewModelCache.Values : tabs.Select(t => t.Content);
+        if (!contents.OfType<IPendingWorkGuard>().Any(g => g.HasPendingWork)) return false;
+
+        _dialogService.ShowWarning(_localizationService.GetString("Msg_MainMenu_PendingQrBlocks"));
+        return true;
+    }
+
+    /// <summary>Dùng khi đóng cửa sổ chính (nút X): true nếu còn việc dang dở và đã cảnh báo.</summary>
+    public bool IsClosingBlockedByPendingWork() => IsBlockedByPendingWork(null);
+
+    private void DisposeCachedViewModels()
+    {
+        foreach (var vm in _viewModelCache.Values.OfType<IDisposable>())
+        {
+            vm.Dispose();
+        }
+
+        _viewModelCache.Clear();
     }
 
     private void CloseTab(TabItemViewModel? tab)

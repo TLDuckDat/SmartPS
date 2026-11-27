@@ -31,7 +31,17 @@ public partial class DashboardView : Window
         _preferences = preferences;
 
         RestorePlacement();
-        Closing += (_, _) => SavePlacement();
+        Closing += (_, e) =>
+        {
+            // Đóng cửa sổ bằng nút X khi còn thanh toán QR chờ: huỷ đóng và cảnh báo
+            if (ViewModel.IsClosingBlockedByPendingWork())
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            SavePlacement();
+        };
 
         ViewModel.LogoutRequested += OnLogoutRequested;
         ViewModel.ExitRequested += OnExitRequested;
