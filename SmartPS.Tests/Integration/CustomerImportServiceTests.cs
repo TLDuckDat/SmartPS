@@ -1,6 +1,7 @@
 using System.Text;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using SmartPS.DTOs.Customers;
 using SmartPS.Models.Parking;
 using SmartPS.Services.Customers;
@@ -36,6 +37,11 @@ public class CustomerImportServiceTests : IClassFixture<SqlServerDatabaseFixture
 
     public void Dispose()
     {
+        foreach (var sp in _providers)
+        {
+            sp.Dispose();
+        }
+
         try
         {
             Directory.Delete(_dir, recursive: true);
@@ -45,7 +51,25 @@ public class CustomerImportServiceTests : IClassFixture<SqlServerDatabaseFixture
         }
     }
 
-    private CustomerImportService Service() => new(_db.Factory);
+    private readonly List<ServiceProvider> _providers = new();
+
+    /// <summary>Dịch vụ nhập chạy dưới tài khoản Admin (có Parking.Configure) với guard/audit thật.</summary>
+    private CustomerImportService Service()
+    {
+        var sp = IntegrationServices.Create(_db);
+        _providers.Add(sp);
+        sp.LoginAdminAsync().GetAwaiter().GetResult();
+        return new CustomerImportService(sp.DbFactory(), sp.GetRequiredService<IAuthorizationGuard>(), sp.GetRequiredService<IAuditService>());
+    }
+
+    private async Task<CustomerImportService> ServiceForRoleAsync(string roleName)
+    {
+        var user = await TestUsers.CreateAsync(_db.Factory, roleName);
+        var sp = IntegrationServices.Create(_db);
+        _providers.Add(sp);
+        await sp.LoginAsync(user.Username);
+        return new CustomerImportService(sp.DbFactory(), sp.GetRequiredService<IAuthorizationGuard>(), sp.GetRequiredService<IAuditService>());
+    }
 
     private string WriteCsv(string content, string name = "import.csv", bool bom = false)
     {
@@ -102,7 +126,7 @@ public class CustomerImportServiceTests : IClassFixture<SqlServerDatabaseFixture
         Assert.Equal("Trần Thị Bình", preview.Rows[0].OwnerName);
     }
 
-    [Fact(Skip = "BUG-IMP-2: NormalizeHeader chỉ bỏ dấu bằng FormD nên chữ đ/Đ không được đổi thành d; tiêu đề tiếng Việt 'Số điện thoại' (và 'SĐT') không khớp bí danh 'sodienthoai'/'sdt' nên tệp bị từ chối 'Thiếu cột bắt buộc: PhoneNumber'")]
+    [Fact]
     public async Task Vietnamese_phone_header_with_d_stroke_is_recognised()
     {
         _db.RequireAvailable();
@@ -462,6 +486,30 @@ public class CustomerImportServiceTests : IClassFixture<SqlServerDatabaseFixture
     }
 
     [Fact]
+    public async Task Save_does_not_throw_when_the_database_has_apartments_that_differ_only_by_the_stroked_d()
+    {
+        _db.RequireAvailable();
+        var suffix = NewApartment().Replace("-", "");
+        var withStroke = "Đ" + suffix;
+        var plain = "D" + suffix;
+        await using (var seed = _db.CreateContext())
+        {
+            seed.Households.Add(new Household { ApartmentCode = withStroke, MaxVehicles = 2 });
+            seed.Households.Add(new Household { ApartmentCode = plain, MaxVehicles = 2 });
+            await seed.SaveChangesAsync();
+        }
+
+        var preview = await Service().PreviewAsync(CsvFile(Row(plain, "An", NewPhone(), NewPlate())));
+        var result = await Service().SaveAsync(preview);
+
+        Assert.Equal(0, result.CreatedHouseholds);
+        Assert.Equal(1, result.CreatedVehicles);
+        await using var ctx = _db.CreateContext();
+        var household = await ctx.Households.SingleAsync(h => h.ApartmentCode == plain);
+        Assert.Single(await ctx.Customers.Where(c => c.HouseholdId == household.HouseholdId).ToListAsync());
+    }
+
+    [Fact]
     public async Task Household_without_max_vehicles_takes_the_default_from_settings()
     {
         _db.RequireAvailable();
@@ -650,10 +698,38 @@ public class CustomerImportServiceTests : IClassFixture<SqlServerDatabaseFixture
     [Fact]
     public void Constructor_rejects_a_null_factory()
     {
-        Assert.Throws<ArgumentNullException>(() => new CustomerImportService(null!));
+        var sp = IntegrationServices.Create(_db);
+        _providers.Add(sp);
+        Assert.Throws<ArgumentNullException>(() => new CustomerImportService(
+            null!, sp.GetRequiredService<IAuthorizationGuard>(), sp.GetRequiredService<IAuditService>()));
     }
 
-    [Fact(Skip = "BUG-IMP-1: CustomerImportService.SaveAsync tạo hộ, chủ xe và phương tiện nhưng không ghi nhật ký kiểm toán (HOUSEHOLD_CREATE / CUSTOMER_CREATE / VEHICLE_CREATE) và không kiểm tra quyền ở tầng dịch vụ, trong khi CustomersService ghi nhật ký cho cùng các thao tác")]
+    [Fact]
+    public async Task Save_without_Parking_Configure_is_denied_and_logs_ACCESS_DENIED()
+    {
+        _db.RequireAvailable();
+        var apartment = NewApartment();
+        var preview = await Service().PreviewAsync(CsvFile(Row(apartment, "An", NewPhone(), NewPlate())));
+        var denied = await ServiceForRoleAsync("Operator");
+        var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
+
+        await Assert.ThrowsAsync<PermissionDeniedException>(() => denied.SaveAsync(preview));
+
+        Assert.Single(await AuditDb.RowsAfterAsync(_db.Factory, idBefore, AuditActions.AccessDenied));
+        await using var ctx = _db.CreateContext();
+        Assert.False(await ctx.Households.AnyAsync(h => h.ApartmentCode == apartment));
+    }
+
+    [Fact]
+    public async Task Preview_without_Parking_Configure_is_denied()
+    {
+        _db.RequireAvailable();
+        var denied = await ServiceForRoleAsync("Operator");
+
+        await Assert.ThrowsAsync<PermissionDeniedException>(() => denied.PreviewAsync(CsvFile(Row(NewApartment(), "An", NewPhone(), NewPlate()))));
+    }
+
+    [Fact]
     public async Task Save_writes_audit_rows_for_created_households_customers_and_vehicles()
     {
         _db.RequireAvailable();

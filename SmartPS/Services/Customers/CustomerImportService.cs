@@ -7,9 +7,12 @@ using System.Text;
 using System.Text.RegularExpressions;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
+using SmartPS.Constants;
 using SmartPS.Data;
 using SmartPS.DTOs.Customers;
 using SmartPS.Models.Parking;
+using SmartPS.Services.Audit;
+using SmartPS.Services.Authorization;
 using SmartPS.Services.Localization;
 
 namespace SmartPS.Services.Customers;
@@ -37,16 +40,28 @@ public sealed class CustomerImportService : ICustomerImportService
 
     private readonly IDbContextFactory<SmartPsDbContext> _dbFactory;
 
-    public CustomerImportService(IDbContextFactory<SmartPsDbContext> dbFactory)
+    private readonly IAuthorizationGuard _guard;
+    private readonly IAuditService _audit;
+
+    public CustomerImportService(
+        IDbContextFactory<SmartPsDbContext> dbFactory,
+        IAuthorizationGuard guard,
+        IAuditService audit)
     {
         _dbFactory = dbFactory ?? throw new ArgumentNullException(nameof(dbFactory));
+        _guard = guard ?? throw new ArgumentNullException(nameof(guard));
+        _audit = audit ?? throw new ArgumentNullException(nameof(audit));
     }
+
+    private Task DemandAsync(CancellationToken ct)
+        => _guard.DemandAsync(Permissions.ParkingConfigure, "CustomerImport", null, ct);
 
     public async Task<CustomerImportPreview> PreviewAsync(
         string filePath,
         IProgress<CustomerImportProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
+        await DemandAsync(cancellationToken);
         EnsureSupportedFile(filePath);
 
         var rawRows = await Task.Run(
@@ -76,6 +91,9 @@ public sealed class CustomerImportService : ICustomerImportService
     {
         ArgumentNullException.ThrowIfNull(preview);
 
+        // Kiểm tra quyền TRƯỚC khi mở audited transaction (guard ghi ACCESS_DENIED khi từ chối).
+        await DemandAsync(cancellationToken);
+
         if (!preview.CanSave)
         {
             throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportHasErrors"));
@@ -87,149 +105,177 @@ public sealed class CustomerImportService : ICustomerImportService
             .ToList();
 
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-
-        var households = await db.Households.ToListAsync(cancellationToken);
-        var customers = await db.Customers.ToListAsync(cancellationToken);
-        var vehicles = await db.Vehicles.Where(x => x.IsActive).ToListAsync(cancellationToken);
-        var vehicleTypes = await db.VehicleTypes.ToListAsync(cancellationToken);
-        var settings = await db.ParkingSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
-        var defaultMaxVehicles = settings?.DefaultMaxVehiclesPerHousehold is > 0
-            ? settings.DefaultMaxVehiclesPerHousehold
-            : 2;
-
-        var vehicleTypesByName = vehicleTypes.ToDictionary(x => NormalizeLookup(x.TypeName), StringComparer.Ordinal);
-        var householdsByApartment = households.ToDictionary(x => NormalizeLookup(x.ApartmentCode), StringComparer.Ordinal);
-        var activeVehiclesByPlate = vehicles.ToDictionary(x => NormalizePlate(x.LicensePlate), StringComparer.Ordinal);
-        var householdStates = new Dictionary<string, ImportHouseholdState>(StringComparer.Ordinal);
-        var createdHouseholds = 0;
-        var createdCustomers = 0;
-        var createdVehicles = 0;
-        var skippedVehicles = 0;
-
-        foreach (var record in records)
+        await using (var transaction = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, cancellationToken))
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            var households = await db.Households.ToListAsync(cancellationToken);
+            var customers = await db.Customers.ToListAsync(cancellationToken);
+            var vehicles = await db.Vehicles.Where(x => x.IsActive).ToListAsync(cancellationToken);
+            var vehicleTypes = await db.VehicleTypes.ToListAsync(cancellationToken);
+            var settings = await db.ParkingSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+            var defaultMaxVehicles = settings?.DefaultMaxVehiclesPerHousehold is > 0
+                ? settings.DefaultMaxVehiclesPerHousehold
+                : 2;
 
-            var apartmentKey = NormalizeLookup(record.ApartmentCode);
-            if (!householdsByApartment.TryGetValue(apartmentKey, out var household))
-            {
-                household = new Household
-                {
-                    ApartmentCode = record.ApartmentCode,
-                    MaxVehicles = record.MaxVehicles ?? defaultMaxVehicles,
-                    Notes = record.Notes,
-                    CreatedAt = DateTime.UtcNow,
-                    IsActive = true
-                };
-                db.Households.Add(household);
-                households.Add(household);
-                householdsByApartment[apartmentKey] = household;
-                createdHouseholds++;
-            }
+            var vehicleTypesByName = ToLookupDictionary(vehicleTypes, x => NormalizeLookup(x.TypeName));
+            var householdsByApartment = ToLookupDictionary(households, x => NormalizeLookup(x.ApartmentCode));
+            var activeVehiclesByPlate = ToLookupDictionary(vehicles, x => NormalizePlate(x.LicensePlate));
+            var householdStates = new Dictionary<string, ImportHouseholdState>(StringComparer.Ordinal);
+            var newHouseholds = new List<Household>();
+            var newCustomers = new List<Customer>();
+            var newVehicles = new List<Vehicle>();
+            var createdHouseholds = 0;
+            var createdCustomers = 0;
+            var createdVehicles = 0;
+            var skippedVehicles = 0;
 
-            if (!householdStates.TryGetValue(apartmentKey, out var state))
+            foreach (var record in records)
             {
-                var maxVehicles = household.MaxVehicles ?? records.First(x =>
-                    string.Equals(NormalizeLookup(x.ApartmentCode), apartmentKey, StringComparison.Ordinal)).MaxVehicles ?? defaultMaxVehicles;
-                if (!household.MaxVehicles.HasValue && maxVehicles != defaultMaxVehicles)
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var apartmentKey = NormalizeLookup(record.ApartmentCode);
+                if (!householdsByApartment.TryGetValue(apartmentKey, out var household))
                 {
-                    household.MaxVehicles = maxVehicles;
+                    household = new Household
+                    {
+                        ApartmentCode = record.ApartmentCode,
+                        MaxVehicles = record.MaxVehicles ?? defaultMaxVehicles,
+                        Notes = record.Notes,
+                        CreatedAt = DateTime.UtcNow,
+                        IsActive = true
+                    };
+                    db.Households.Add(household);
+                    households.Add(household);
+                    newHouseholds.Add(household);
+                    householdsByApartment[apartmentKey] = household;
+                    createdHouseholds++;
                 }
 
-                state = new ImportHouseholdState(household, CountActiveVehicles(household, customers, vehicles), maxVehicles);
-                householdStates[apartmentKey] = state;
-            }
-
-            var customer = FindCustomer(record, household, customers);
-            if (customer != null && !IsCustomerInHousehold(customer, household))
-            {
-                throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportConcurrentCustomer", record.RowNumber));
-            }
-
-            if (customer == null)
-            {
-                customer = new Customer
+                if (!householdStates.TryGetValue(apartmentKey, out var state))
                 {
-                    FullName = record.FullName,
-                    PhoneNumber = record.PhoneNumber,
-                    Email = record.Email,
-                    IdentityCard = record.IdentityCard,
-                    Type = CustomerType.Resident,
-                    Household = household,
-                    CreatedAt = DateTime.UtcNow,
-                    IsActive = true
-                };
-                db.Customers.Add(customer);
-                customers.Add(customer);
-                createdCustomers++;
-            }
+                    var maxVehicles = household.MaxVehicles ?? records.First(x =>
+                        string.Equals(NormalizeLookup(x.ApartmentCode), apartmentKey, StringComparison.Ordinal)).MaxVehicles ?? defaultMaxVehicles;
+                    if (!household.MaxVehicles.HasValue && maxVehicles != defaultMaxVehicles)
+                    {
+                        household.MaxVehicles = maxVehicles;
+                    }
 
-            var plateKey = NormalizePlate(record.LicensePlate);
-            if (activeVehiclesByPlate.TryGetValue(plateKey, out var existingVehicle))
-            {
-                if (existingVehicle.OwnerCustomerId != customer.CustomerId)
-                {
-                    throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportConcurrentPlate", record.RowNumber, record.LicensePlate));
+                    state = new ImportHouseholdState(household, CountActiveVehicles(household, customers, vehicles), maxVehicles);
+                    householdStates[apartmentKey] = state;
                 }
 
-                skippedVehicles++;
-                continue;
+                var customer = FindCustomer(record, household, customers);
+                if (customer != null && !IsCustomerInHousehold(customer, household))
+                {
+                    throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportConcurrentCustomer", record.RowNumber));
+                }
+
+                if (customer == null)
+                {
+                    customer = new Customer
+                    {
+                        FullName = record.FullName,
+                        PhoneNumber = record.PhoneNumber,
+                        Email = record.Email,
+                        IdentityCard = record.IdentityCard,
+                        Type = CustomerType.Resident,
+                        Household = household,
+                        CreatedAt = DateTime.UtcNow,
+                        IsActive = true
+                    };
+                    db.Customers.Add(customer);
+                    customers.Add(customer);
+                    newCustomers.Add(customer);
+                    createdCustomers++;
+                }
+
+                var plateKey = NormalizePlate(record.LicensePlate);
+                if (activeVehiclesByPlate.TryGetValue(plateKey, out var existingVehicle))
+                {
+                    if (existingVehicle.OwnerCustomerId != customer.CustomerId)
+                    {
+                        throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportConcurrentPlate", record.RowNumber, record.LicensePlate));
+                    }
+
+                    skippedVehicles++;
+                    continue;
+                }
+
+                if (state.CurrentVehicleCount >= state.MaxVehicles)
+                {
+                    throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportLimitChanged", record.RowNumber, record.ApartmentCode, state.MaxVehicles));
+                }
+
+                if (!vehicleTypesByName.TryGetValue(NormalizeLookup(record.VehicleTypeName), out var vehicleType))
+                {
+                    throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportVehicleTypeMissing", record.RowNumber, record.VehicleTypeName));
+                }
+
+                var vehicle = new Vehicle
+                {
+                    LicensePlate = plateKey,
+                    VehicleTypeId = vehicleType.VehicleTypeId,
+                    VehicleType = vehicleType,
+                    Color = record.Color,
+                    Brand = record.Brand,
+                    OwnerCustomer = customer,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                db.Vehicles.Add(vehicle);
+                vehicles.Add(vehicle);
+                newVehicles.Add(vehicle);
+                activeVehiclesByPlate[plateKey] = vehicle;
+                state.CurrentVehicleCount++;
+                createdVehicles++;
+
+                progress?.Report(new CustomerImportProgress
+                {
+                    Phase = AppText.Get("Str_Customers_ImportSaving"),
+                    ProcessedRows = createdVehicles + skippedVehicles,
+                    TotalRows = records.Count
+                });
             }
 
-            if (state.CurrentVehicleCount >= state.MaxVehicles)
+            await db.SaveChangesAsync(cancellationToken);
+
+            // Audit từng thực thể được tạo (Old = null, New = ảnh chụp) trong cùng audited transaction.
+            foreach (var h in newHouseholds)
             {
-                throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportLimitChanged", record.RowNumber, record.ApartmentCode, state.MaxVehicles));
+                await _audit.AppendChangeAsync(db, AuditActions.HouseholdCreate, "Household", h.HouseholdId, null,
+                    new { h.ApartmentCode, h.MaxVehicles, h.Notes, h.IsActive }, cancellationToken, new { Source = "Import" });
             }
 
-            if (!vehicleTypesByName.TryGetValue(NormalizeLookup(record.VehicleTypeName), out var vehicleType))
+            foreach (var c in newCustomers)
             {
-                throw new InvalidOperationException(AppText.Get("Msg_Customers_ImportVehicleTypeMissing", record.RowNumber, record.VehicleTypeName));
+                await _audit.AppendChangeAsync(db, AuditActions.CustomerCreate, "Customer", c.CustomerId, null,
+                    new { c.FullName, c.HouseholdId, Type = c.Type.ToString() }, cancellationToken, new { Source = "Import" });
             }
 
-            var vehicle = new Vehicle
+            foreach (var v in newVehicles)
             {
-                LicensePlate = plateKey,
-                VehicleTypeId = vehicleType.VehicleTypeId,
-                VehicleType = vehicleType,
-                Color = record.Color,
-                Brand = record.Brand,
-                OwnerCustomer = customer,
-                IsActive = true,
-                CreatedAt = DateTime.UtcNow
-            };
+                await _audit.AppendChangeAsync(db, AuditActions.VehicleCreate, "Vehicle", v.VehicleId, null,
+                    new { v.LicensePlate, v.VehicleTypeId, v.OwnerCustomerId, v.IsActive }, cancellationToken, new { Source = "Import" });
+            }
 
-            db.Vehicles.Add(vehicle);
-            vehicles.Add(vehicle);
-            activeVehiclesByPlate[plateKey] = vehicle;
-            state.CurrentVehicleCount++;
-            createdVehicles++;
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
 
             progress?.Report(new CustomerImportProgress
             {
-                Phase = AppText.Get("Str_Customers_ImportSaving"),
-                ProcessedRows = createdVehicles + skippedVehicles,
+                Phase = AppText.Get("Str_Customers_ImportCompleted"),
+                ProcessedRows = records.Count,
                 TotalRows = records.Count
             });
+
+            return new CustomerImportSaveResult
+            {
+                CreatedHouseholds = createdHouseholds,
+                CreatedCustomers = createdCustomers,
+                CreatedVehicles = createdVehicles,
+                SkippedVehicles = skippedVehicles
+            };
         }
-
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-
-        progress?.Report(new CustomerImportProgress
-        {
-            Phase = AppText.Get("Str_Customers_ImportCompleted"),
-            ProcessedRows = records.Count,
-            TotalRows = records.Count
-        });
-
-        return new CustomerImportSaveResult
-        {
-            CreatedHouseholds = createdHouseholds,
-            CreatedCustomers = createdCustomers,
-            CreatedVehicles = createdVehicles,
-            SkippedVehicles = skippedVehicles
-        };
     }
 
     private async Task<ImportLookup> LoadLookupAsync(SmartPsDbContext db, CancellationToken cancellationToken)
@@ -255,8 +301,7 @@ public sealed class CustomerImportService : ICustomerImportService
         CancellationToken cancellationToken)
     {
         var parsed = new List<ParsedImportRow>(rawRows.Count);
-        var vehicleTypesByName = lookup.VehicleTypes
-            .ToDictionary(x => NormalizeLookup(x.TypeName), StringComparer.Ordinal);
+        var vehicleTypesByName = ToLookupDictionary(lookup.VehicleTypes, x => NormalizeLookup(x.TypeName));
 
         for (var index = 0; index < rawRows.Count; index++)
         {
@@ -737,7 +782,8 @@ public sealed class CustomerImportService : ICustomerImportService
 
     private static string RemoveDiacritics(string value)
     {
-        var normalized = value.Normalize(NormalizationForm.FormD);
+        // đ/Đ không phân rã được bằng FormD nên đổi tay trước khi bỏ dấu.
+        var normalized = value.Replace('đ', 'd').Replace('Đ', 'D').Normalize(NormalizationForm.FormD);
         var builder = new StringBuilder(normalized.Length);
         foreach (var character in normalized)
         {
@@ -748,6 +794,18 @@ public sealed class CustomerImportService : ICustomerImportService
         }
 
         return builder.ToString().Normalize(NormalizationForm.FormC);
+    }
+
+    /// <summary>Từ điển tra cứu không ném lỗi khi dữ liệu có hai bản ghi trùng khoá chuẩn hoá: giữ bản ghi đầu tiên.</summary>
+    private static Dictionary<string, T> ToLookupDictionary<T>(IEnumerable<T> items, Func<T, string> keySelector)
+    {
+        var result = new Dictionary<string, T>(StringComparer.Ordinal);
+        foreach (var item in items)
+        {
+            result.TryAdd(keySelector(item), item);
+        }
+
+        return result;
     }
 
     private static string NormalizeLookup(string? value)
