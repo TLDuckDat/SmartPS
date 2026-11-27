@@ -82,19 +82,7 @@ public class ViewDisplayTests
         return problems.Distinct().ToList();
     }
 
-    // Khoá đã biết là thiếu ở cả ba ngôn ngữ (BUG-RES-1).
-    private static readonly string[] KnownMissingKeys = ["Str_Customers_DlgAptCode", "Str_Customers_DlgAptMaxVehicles"];
-
     [Fact]
-    public void No_new_unresolved_Static_or_Dynamic_resource_references_in_any_language()
-    {
-        List<string> problems = [];
-        UiHost.Run(() => problems = UnresolvedReferences());
-        var unexpected = problems.Where(p => !KnownMissingKeys.Any(k => p.Contains($"'{k}'", StringComparison.Ordinal))).ToList();
-        Assert.True(unexpected.Count == 0, string.Join(Environment.NewLine, unexpected));
-    }
-
-    [Fact(Skip = "BUG-RES-1: SmartPS/Views/Customers/HouseholdDialog.xaml:14 và :17 dùng DynamicResource 'Str_Customers_DlgAptCode' và 'Str_Customers_DlgAptMaxVehicles' nhưng khoá không có trong Strings.vi-VN/en-US/ja-JP.xaml nên hai nhãn 'Mã căn hộ' và 'Số xe tối đa' hiển thị trống.")]
     public void Every_Static_and_Dynamic_resource_reference_in_views_resolves_in_every_language()
     {
         List<string> problems = [];
@@ -148,40 +136,11 @@ public class ViewDisplayTests
         return hits;
     }
 
-    // Các chuỗi cứng đã biết (BUG-I18N-1); test dưới đây không cho phép phát sinh thêm chuỗi cứng mới.
-    private static readonly string[] KnownHardcodedFiles =
-    [
-        "Views/Customers/ChangePlateDialog.xaml",
-        "Views/Customers/CustomersView.xaml",
-        "Views/Customers/HouseholdDialog.xaml",
-        "Views/GateControl/GateControlView.xaml",
-        "Views/Reports/ReportPreviewWindow.xaml"
-    ];
-
     [Fact]
-    public void No_new_hardcoded_display_text_appears_outside_the_known_files()
-    {
-        var unexpected = HardcodedTexts()
-            .Where(h => !KnownHardcodedFiles.Any(f => h.StartsWith(f + ":", StringComparison.Ordinal)))
-            .ToList();
-        Assert.True(unexpected.Count == 0, "Chuỗi cứng mới trong view:" + Environment.NewLine + string.Join(Environment.NewLine, unexpected));
-    }
-
-    [Fact(Skip = "BUG-I18N-1: 5 tệp XAML còn chuỗi tiếng Việt viết cứng trong Content/Header/Text/ToolTip (không đổi theo ngôn ngữ en-US/ja-JP): ChangePlateDialog.xaml (Title, 'Biển số hiện tại:', 'Phương tiện mới:', 'Lý do đổi:', 'Đổi Biển Số'), CustomersView.xaml:410,440,504,567,571,589-603, HouseholdDialog.xaml:20, GateControlView.xaml:931,1080,1084,1088, ReportPreviewWindow.xaml:7,25,27,43,51,60,66. Chạy lại với nhóm Fact này để xem danh sách đầy đủ.")]
     public void Views_contain_no_hardcoded_display_text()
     {
         var hits = HardcodedTexts();
         Assert.True(hits.Count == 0, $"{hits.Count} chuỗi cứng:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
-    }
-
-    [Fact]
-    public void Known_hardcoded_file_list_is_not_stale()
-    {
-        var hits = HardcodedTexts();
-        foreach (var file in KnownHardcodedFiles)
-        {
-            Assert.Contains(hits, h => h.StartsWith(file + ":", StringComparison.Ordinal));
-        }
     }
 
     private static bool IsBound(MenuItem m) => System.Windows.Data.BindingOperations.IsDataBound(m, ItemsControl.ItemsSourceProperty);
@@ -214,7 +173,7 @@ public class ViewDisplayTests
         });
     }
 
-    [Fact(Skip = "BUG-MENU-1: các mục lá của menu 'Hệ thống' và 'Trợ giúp' trong DashboardView.xaml (dòng 304-345: Ngôn ngữ, Thông tin cá nhân, Làm mới, Đóng thẻ, Đóng tất cả, Đăng xuất, Thoát, Hướng dẫn, Phím tắt, Giới thiệu) không đặt Icon, trong khi mọi mục của Nghiệp vụ/Danh mục/Báo cáo/Quản trị đều có Icon (NavMenuItemStyle) nên cột biểu tượng của menu bị lệch/trống.")]
+    [Fact]
     public void System_and_Help_menu_leaf_items_have_an_icon_like_the_other_menus()
     {
         UiHost.Run(() =>

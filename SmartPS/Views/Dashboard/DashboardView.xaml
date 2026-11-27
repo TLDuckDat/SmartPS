@@ -302,22 +302,41 @@
                 <Menu Grid.Column="1" Background="Transparent" VerticalAlignment="Center" FontSize="12.5">
                     <MenuItem Header="{DynamicResource Str_MainMenu_System}">
                         <MenuItem Header="{DynamicResource Str_MainMenu_Language}" Visibility="{x:Static mode:AppMode.DeveloperVisibility}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Globe}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
                             <MenuItem Header="{DynamicResource Str_Lang_VI}" IsCheckable="False" IsChecked="{Binding IsLanguageVi, Mode=OneWay}"
-                                      Command="{Binding SetLanguageCommand}" CommandParameter="vi-VN"/>
+                                      Command="{Binding SetLanguageCommand}" CommandParameter="vi-VN">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Globe}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
                             <MenuItem Header="{DynamicResource Str_Lang_EN}" IsCheckable="False" IsChecked="{Binding IsLanguageEn, Mode=OneWay}"
-                                      Command="{Binding SetLanguageCommand}" CommandParameter="en-US"/>
+                                      Command="{Binding SetLanguageCommand}" CommandParameter="en-US">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Globe}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
                             <MenuItem Header="{DynamicResource Str_Lang_JA}" IsCheckable="False" IsChecked="{Binding IsLanguageJa, Mode=OneWay}"
-                                      Command="{Binding SetLanguageCommand}" CommandParameter="ja-JP"/>
+                                      Command="{Binding SetLanguageCommand}" CommandParameter="ja-JP">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Globe}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
                         </MenuItem>
                         <MenuItem Header="{DynamicResource Str_MainMenu_Profile}" InputGestureText="Ctrl+I"
-                                  Command="{Binding ShowProfileCommand}"/>
+                                  Command="{Binding ShowProfileCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_User}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
                         <Separator/>
-                        <MenuItem Header="{DynamicResource Str_MainMenu_Refresh}" InputGestureText="F5" Command="{Binding RefreshCommand}"/>
-                        <MenuItem Header="{DynamicResource Str_MainMenu_CloseTab}" InputGestureText="Ctrl+W" Command="{Binding CloseTabCommand}"/>
-                        <MenuItem Header="{DynamicResource Str_MainMenu_CloseAllTabs}" InputGestureText="Ctrl+Shift+W" Command="{Binding CloseAllTabsCommand}"/>
+                        <MenuItem Header="{DynamicResource Str_MainMenu_Refresh}" InputGestureText="F5" Command="{Binding RefreshCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Refresh}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource Str_MainMenu_CloseTab}" InputGestureText="Ctrl+W" Command="{Binding CloseTabCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Close}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource Str_MainMenu_CloseAllTabs}" InputGestureText="Ctrl+Shift+W" Command="{Binding CloseAllTabsCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_CloseAll}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
                         <Separator/>
-                        <MenuItem Header="{DynamicResource Str_MainMenu_Logout}" InputGestureText="Ctrl+L" Command="{Binding LogoutCommand}"/>
-                        <MenuItem Header="{DynamicResource Str_MainMenu_Exit}" InputGestureText="Alt+F4" Command="{Binding ExitCommand}"/>
+                        <MenuItem Header="{DynamicResource Str_MainMenu_Logout}" InputGestureText="Ctrl+L" Command="{Binding LogoutCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Logout}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource Str_MainMenu_Exit}" InputGestureText="Alt+F4" Command="{Binding ExitCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Power}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
                     </MenuItem>
 
                     <MenuItem Header="{DynamicResource Str_MainMenu_Operations}"
@@ -338,10 +357,16 @@
                               Visibility="{Binding AdminMenu.IsVisible, Converter={StaticResource BoolToVisConverter}}"/>
 
                     <MenuItem Header="{DynamicResource Str_MainMenu_Help}">
-                        <MenuItem Header="{DynamicResource Str_MainMenu_UserGuide}" InputGestureText="F1" Command="{Binding OpenUserGuideCommand}"/>
-                        <MenuItem Header="{DynamicResource Str_MainMenu_Shortcuts}" InputGestureText="F2" Command="{Binding ShowShortcutsCommand}"/>
+                        <MenuItem Header="{DynamicResource Str_MainMenu_UserGuide}" InputGestureText="F1" Command="{Binding OpenUserGuideCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Book}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource Str_MainMenu_Shortcuts}" InputGestureText="F2" Command="{Binding ShowShortcutsCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Keyboard}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
                         <Separator/>
-                        <MenuItem Header="{DynamicResource Str_MainMenu_About}" Command="{Binding AboutCommand}"/>
+                        <MenuItem Header="{DynamicResource Str_MainMenu_About}" Command="{Binding AboutCommand}">
+                            <MenuItem.Icon><Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_InfoCircle}" Width="16" Height="16" StrokeThickness="1.6"/></MenuItem.Icon>
+                        </MenuItem>
                     </MenuItem>
                 </Menu>
 

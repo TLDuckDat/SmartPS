@@ -83,11 +83,12 @@
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="{StaticResource TableRowSelectedBrush}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
 
-    <!-- Ô dữ liệu: không viền focus, không đổi màu chữ khi chọn (màu chọn nằm ở dòng) -->
+    <!-- Ô dữ liệu: không viền focus; dòng chọn dùng chữ tối (trigger của style thắng trigger HighlightText của theme, cả khi lưới có/mất focus) -->
     <Style x:Key="ModernDataGridCellStyle" TargetType="DataGridCell">
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="Template">
@@ -99,6 +100,11 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="ModernDataGridStyle" TargetType="DataGrid">

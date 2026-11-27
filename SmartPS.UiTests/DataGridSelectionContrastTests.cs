@@ -178,7 +178,7 @@ public class DataGridSelectionContrastTests
     public void Selected_row_text_is_readable_when_grid_has_lost_focus()
         => AssertEnoughContrast(active: false);
 
-    [Fact(Skip = "BUG-DG-1: chọn dòng khi lưới đang có focus thì chữ trắng (#FFFFFF, HighlightText của theme) trên nền dòng chọn #FFF0E8 = 1.11:1; riêng ShiftsView nền #E8735A = 2.99:1. SmartPS/Resources/DataGrids.xaml:77 (ModernDataGridRowStyle) và :95 (ModernDataGridCellStyle) không đặt Foreground; Inputs.xaml:6-7 đặt HighlightTextBrush trắng.")]
+    [Fact]
     public void Selected_row_text_is_readable_when_grid_has_focus()
         => AssertEnoughContrast(active: true);
 }

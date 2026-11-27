@@ -34,6 +34,12 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="8,5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource TableRowSelectedBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="ShiftFormLabelStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11.5"/>
