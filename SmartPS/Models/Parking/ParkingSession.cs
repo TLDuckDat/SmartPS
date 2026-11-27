@@ -24,6 +24,9 @@ public class ParkingSession
 
     public decimal TotalFee { get; set; }
 
+    /// <summary>Ghi chú mô tả xe (màu, hãng...) - bắt buộc với xe đạp gửi không biển; null với các xe khác.</summary>
+    public string? VehicleNote { get; set; }
+
     /// <summary>Bản chụp bảng giá đã dùng để tính TotalFee khi xe ra; null với phiên chưa tính hoặc phiên cũ.</summary>
     public int? PricingPolicyVersionId { get; set; }
     public PricingPolicyVersion? PricingPolicyVersion { get; set; }

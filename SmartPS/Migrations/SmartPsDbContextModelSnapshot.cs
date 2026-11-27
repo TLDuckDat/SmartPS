@@ -622,6 +622,10 @@ namespace SmartPS.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasDefaultValue(0.0m);
 
+                    b.Property<string>("VehicleNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int>("VehicleTypeId")
                         .HasColumnType("int");
 

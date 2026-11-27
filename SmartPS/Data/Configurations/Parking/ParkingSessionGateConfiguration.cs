@@ -9,6 +9,9 @@ public class ParkingSessionGateConfiguration : IEntityTypeConfiguration<ParkingS
 {
     public void Configure(EntityTypeBuilder<ParkingSession> builder)
     {
+        // Ghi chú mô tả xe (xe đạp gửi không biển số)
+        builder.Property(x => x.VehicleNote).HasMaxLength(200);
+
         // Giữ chỉ mục FK thường và thêm chỉ mục duy nhất một phiên đang hoạt động trên mỗi ô.
         builder.HasIndex(x => x.SlotId, "IX_ParkingSessions_SlotId");
         builder.HasIndex(x => x.SlotId, "IX_ParkingSessions_SlotId_Active")
