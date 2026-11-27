@@ -23,8 +23,11 @@ public sealed class FakePaymentService : IPaymentService
         return Task.FromResult(History.ToList());
     }
 
+    /// <summary>When set, <see cref="GetPaymentDetailsAsync"/> throws it (the details modal must then show an error, not open empty).</summary>
+    public Exception? DetailsFailure { get; set; }
+
     public Task<PaymentDetailsResult?> GetPaymentDetailsAsync(int paymentId, CancellationToken cancellationToken = default)
-        => Task.FromResult(Details.TryGetValue(paymentId, out var d) ? d : null);
+        => DetailsFailure is not null ? Task.FromException<PaymentDetailsResult?>(DetailsFailure) : Task.FromResult(Details.TryGetValue(paymentId, out var d) ? d : null);
 
     public Task<PaymentStatusResult> ConfirmManualRefundAsync(int paymentId, string? reason = null, int actorUserId = 0, CancellationToken cancellationToken = default)
     {

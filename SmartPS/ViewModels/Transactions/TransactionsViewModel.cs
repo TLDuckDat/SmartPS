@@ -8,6 +8,7 @@ using SmartPS.Models.Payment;
 using SmartPS.Services.GateControl;
 using SmartPS.Services.Payment;
 using SmartPS.Services.Auth;
+using SmartPS.Services.Dialog;
 using SmartPS.Services.Authorization;
 using SmartPS.Services.Audit;
 using SmartPS.Services.Localization;
@@ -26,6 +27,7 @@ public class TransactionsViewModel : ViewModelBase
     private readonly IShiftService _shiftService;
     private readonly IPermissionService _permissionService;
     private readonly ILocalizationService _localizationService;
+    private readonly IDialogService? _dialogService;
     private readonly List<ParkingSession> _allSessions = new();
     private readonly List<PaymentHistoryItem> _allPayments = new();
     private readonly List<FinancialTransaction> _allFinancialTransactions = new();
@@ -277,8 +279,10 @@ public class TransactionsViewModel : ViewModelBase
         IAuthService authService,
         IShiftService shiftService,
         IPermissionService permissionService,
-        ILocalizationService localizationService)
+        ILocalizationService localizationService,
+        IDialogService? dialogService = null)
     {
+        _dialogService = dialogService;
         _gateControlService = gateControlService ?? throw new ArgumentNullException(nameof(gateControlService));
         _paymentService = paymentService ?? throw new ArgumentNullException(nameof(paymentService));
         _authService = authService ?? throw new ArgumentNullException(nameof(authService));
@@ -441,17 +445,42 @@ public class TransactionsViewModel : ViewModelBase
         try
         {
             IsLoadingDetails = true;
+            var details = await _paymentService.GetPaymentDetailsAsync(paymentId);
+            if (details == null)
+            {
+                ShowDetailsError(_localizationService.GetString("Msg_Tx_DetailsNotFound"));
+                return;
+            }
+
+            // Chỉ mở khung chi tiết khi đã có dữ liệu: lỗi thì không mở khung rỗng
+            SelectedPaymentDetails = details;
             IsPaymentDetailsOpen = true;
-            SelectedPaymentDetails = await _paymentService.GetPaymentDetailsAsync(paymentId);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[ExecuteViewPaymentDetailsAsync Error]: {ex.Message}");
+            SelectedPaymentDetails = null;
+            IsPaymentDetailsOpen = false;
+            ShowDetailsError(ex is PermissionDeniedException
+                ? _localizationService.GetString("Msg_Auth_PermissionDenied")
+                : _localizationService.GetString("Msg_Tx_DetailsLoadError"));
         }
         finally
         {
             IsLoadingDetails = false;
         }
+    }
+
+    private void ShowDetailsError(string message)
+    {
+        if (_dialogService != null)
+        {
+            _dialogService.ShowError(message);
+            return;
+        }
+
+        System.Windows.MessageBox.Show(message, AppText.Get("Str_Tx_DetailsTitle"),
+            System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
     }
 
     private bool CanRefundPayment(object? param)
