@@ -67,8 +67,17 @@ public sealed class FakeGateControlService : IGateControlService
     public Task<BlacklistedVehicle?> CheckBlacklistAsync(string licensePlate, CancellationToken cancellationToken = default)
         => throw new NotSupportedException();
 
+    /// <summary>Check-in requests received (set <see cref="CheckInResult"/> to script the answer).</summary>
+    public List<GateCheckInRequest> CheckInRequests { get; } = new();
+
+    public GateCheckInResult? CheckInResult { get; set; }
+
     public Task<GateCheckInResult> ProcessCheckInAsync(GateCheckInRequest request, CancellationToken cancellationToken = default)
-        => throw new NotSupportedException();
+    {
+        if (CheckInResult is null) throw new NotSupportedException();
+        CheckInRequests.Add(request);
+        return Task.FromResult(CheckInResult);
+    }
 
     public Task<GateCheckOutCalculationResult> CalculateCheckOutAsync(string licensePlate, CancellationToken cancellationToken = default)
         => throw new NotSupportedException();

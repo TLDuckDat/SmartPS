@@ -56,6 +56,7 @@ public static class IntegrationServices
         services.AddSingleton<IVehiclesService, VehiclesService>();
         services.AddSingleton<ITicketsService, TicketsService>();
         services.AddSingleton<ICustomersService, CustomersService>();
+        services.AddSingleton<ICustomerImportService, CustomerImportService>();
         services.AddSingleton<SmartPS.Services.Incidents.IIncidentService, SmartPS.Services.Incidents.IncidentService>();
         services.AddSingleton<SmartPS.Services.Settings.ISystemSettingsService, SmartPS.Services.Settings.SystemSettingsService>();
 
@@ -103,4 +104,32 @@ public static class IntegrationServices
 
     public static Task<User> LoginAdminAsync(this IServiceProvider sp)
         => sp.LoginAsync(TestUsers.SeedAdminUsername, TestUsers.SeedAdminPassword);
+
+    /// <summary>
+    /// Logs in and makes sure the user has an open shift (when the role may open one): a vehicle can only be checked in
+    /// inside an open shift, like check-out. Idempotent.
+    /// </summary>
+    public static async Task<User> LoginWithShiftAsync(this IServiceProvider sp, string username, string password = TestUsers.DefaultPassword)
+    {
+        var user = await sp.LoginAsync(username, password);
+        await sp.EnsureShiftOpenAsync();
+        return user;
+    }
+
+    public static async Task EnsureShiftOpenAsync(this IServiceProvider sp)
+    {
+        var current = sp.GetRequiredService<SmartPS.Services.Authorization.ICurrentUserContext>();
+        var userId = current.User?.UserId ?? 0;
+        if (userId <= 0 || !(current.IsSystemAdmin || current.Permissions.Contains(SmartPS.Constants.Permissions.ShiftOpen)))
+        {
+            return;
+        }
+
+        await using var db = await sp.DbFactory().CreateDbContextAsync();
+        var hasShift = await db.Shifts.AnyAsync(s => s.OpenedByUserId == userId && s.Status == SmartPS.Models.Shifts.ShiftStatus.Active);
+        if (!hasShift)
+        {
+            await sp.GetRequiredService<IShiftService>().OpenShiftAsync(userId, 100_000m);
+        }
+    }
 }

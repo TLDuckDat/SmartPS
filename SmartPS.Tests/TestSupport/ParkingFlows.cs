@@ -22,8 +22,13 @@ public static class ParkingFlows
         return await db.VehicleTypes.Where(v => v.TypeName == "Xe máy").Select(v => v.VehicleTypeId).SingleAsync();
     }
 
+    /// <summary>Opens a shift for the user, or returns the one already open (check-in now needs an open shift too).</summary>
     public static async Task<Shift> OpenShiftAsync(IServiceProvider sp, int userId, decimal beginningCash = 100_000m)
-        => await sp.GetRequiredService<IShiftService>().OpenShiftAsync(userId, beginningCash);
+    {
+        await using var db = await sp.DbFactory().CreateDbContextAsync();
+        var existing = await db.Shifts.AsNoTracking().FirstOrDefaultAsync(s => s.OpenedByUserId == userId && s.Status == ShiftStatus.Active);
+        return existing ?? await sp.GetRequiredService<IShiftService>().OpenShiftAsync(userId, beginningCash);
+    }
 
     /// <summary>
     /// Thời gian đã gửi mà CheckInAsync tạo ra cho phiên: lớn hơn thời gian ân hạn của bảng giá (15 phút) để lúc ra
