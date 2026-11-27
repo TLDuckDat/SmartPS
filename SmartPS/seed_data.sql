@@ -251,4 +251,31 @@ WHERE z.[ZoneCode] = N'ZONE_R'
   AND NOT EXISTS (SELECT 1 FROM [ParkingSlots] x WHERE x.[SlotCode] = N'R-C' + RIGHT(N'0' + CAST(n.s AS nvarchar(2)), 2))
 ORDER BY n.s;
 
+-- -----------------------------------------------------------------------------------
+-- 12. KHU XE ĐẠP / XE ĐIỆN (ZONE_C): loại xe 3 phải có khu/ô, nếu không xe loại này bị chặn khi vào bãi.
+-- Idempotent: chỉ thêm khi chưa có mã khu / mã ô (dữ liệu cũ giữ nguyên).
+-- -----------------------------------------------------------------------------------
+INSERT INTO [ParkingZones] ([ZoneCode], [ZoneName], [TotalCapacity], [Description], [VehicleTypeId])
+SELECT N'ZONE_C', N'Khu C - Xe đạp / Xe điện', 10, N'Khu đỗ xe đạp, xe điện (có thể gửi không biển số)', t.[VehicleTypeId]
+FROM [VehicleTypes] t
+WHERE t.[TypeName] = N'Xe đạp / Xe điện'
+  AND NOT EXISTS (SELECT 1 FROM [ParkingZones] z WHERE z.[ZoneCode] = N'ZONE_C');
+
+INSERT INTO [ParkingSlots] ([SlotCode], [ZoneName], [ZoneId], [VehicleTypeId], [Status], [CoordX], [CoordY], [Width], [Height])
+SELECT
+    N'C-' + RIGHT(N'0' + CAST(n.s AS nvarchar(2)), 2),
+    z.[ZoneName],
+    z.[ZoneId],
+    z.[VehicleTypeId],
+    0, -- SlotStatus.Available
+    40.0 + ((n.s - 1) % 5) * 70.0,
+    40.0 + ((n.s - 1) / 5) * 100.0,
+    55.0,
+    80.0
+FROM [ParkingZones] z
+CROSS JOIN (VALUES (1), (2), (3), (4), (5), (6), (7), (8), (9), (10)) AS n(s)
+WHERE z.[ZoneCode] = N'ZONE_C'
+  AND NOT EXISTS (SELECT 1 FROM [ParkingSlots] x WHERE x.[SlotCode] = N'C-' + RIGHT(N'0' + CAST(n.s AS nvarchar(2)), 2))
+ORDER BY n.s;
+
 COMMIT TRANSACTION;

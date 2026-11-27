@@ -59,6 +59,21 @@ public class ZoneSeedTests : IClassFixture<SqlServerDatabaseFixture>
     }
 
     [Fact]
+    public async Task Zone_C_gives_the_bicycle_electric_vehicle_type_ten_slots()
+    {
+        _db.RequireAvailable();
+
+        Assert.Equal(1, await CountAsync("""
+            SELECT count(*) FROM "ParkingZones" z JOIN "VehicleTypes" v ON v."VehicleTypeId" = z."VehicleTypeId"
+            WHERE z."ZoneCode"='ZONE_C' AND v."TypeName"=N'Xe đạp / Xe điện' AND z."Audience" = 0
+            """));
+        Assert.Equal(10, await CountAsync("""
+            SELECT count(*) FROM "ParkingSlots" s JOIN "ParkingZones" z ON z."ZoneId" = s."ZoneId" JOIN "VehicleTypes" v ON v."VehicleTypeId" = s."VehicleTypeId"
+            WHERE z."ZoneCode"='ZONE_C' AND v."TypeName"=N'Xe đạp / Xe điện'
+            """));
+    }
+
+    [Fact]
     public async Task Seed_creates_no_customers_vehicles_tickets_or_blacklist_rows()
     {
         _db.RequireAvailable();
@@ -81,7 +96,7 @@ public class ZoneSeedTests : IClassFixture<SqlServerDatabaseFixture>
         await SeedAsync(cs);
 
         Assert.Equal(before, await SnapshotAsync(cs));
-        Assert.Equal(3, before["ParkingZones"]);
+        Assert.Equal(4, before["ParkingZones"]);
     }
 
     [Fact]
