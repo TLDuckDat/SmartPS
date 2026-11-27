@@ -20,4 +20,5 @@ public class OfflineSessionDto
     public CustomerType CustomerType { get; set; }
     public int? CreatedByUserId { get; set; }
     public decimal TotalFee { get; set; }
+    public string? VehicleNote { get; set; }
 }

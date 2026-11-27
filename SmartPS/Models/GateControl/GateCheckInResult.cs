@@ -22,6 +22,9 @@ public class GateCheckInResult
     public DateTime? TicketValidUntilUtc { get; set; }
     public bool CustomerLockedWarning { get; set; }
     public bool TicketVehicleTypeMismatchWarning { get; set; }
+    /// <summary>Loại xe bị ép theo xe đã đăng ký hoặc vé tháng của biển số, khác loại bảo vệ đã chọn.</summary>
+    public bool VehicleTypeForced { get; set; }
+    public string? ForcedVehicleTypeName { get; set; }
     public string? AssignedZoneCode { get; set; }
     public ZoneAudience? AssignedZoneAudience { get; set; }
 }

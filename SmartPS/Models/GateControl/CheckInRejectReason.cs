@@ -15,5 +15,9 @@ public enum CheckInRejectReason
     SlotNotAvailable,
     PlateInvalid,
     ClassificationFailed,
-    PersistFailed
+    PersistFailed,
+    NoOpenShift,
+    VehicleTypeRequired,
+    NoZoneForVehicleType,
+    VehicleNoteRequired
 }
