@@ -407,7 +407,7 @@
                                 <TextBlock Grid.Column="0" Text="{DynamicResource Str_Customers_PassesTitle}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                                     <Button Content="{DynamicResource Str_Customers_IssuePass}" Command="{Binding AddTicketCommand}" Style="{StaticResource PrimaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0"/>
-                                    <Button Content="Đổi Biển Số" Command="{Binding ChangePlateCommand}" CommandParameter="{Binding SelectedTicket}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0" ToolTip="Đổi phương tiện / biển số cho vé tháng đang chọn"/>
+                                    <Button Content="{DynamicResource Str_Customers_ChangePlate}" Command="{Binding ChangePlateCommand}" CommandParameter="{Binding SelectedTicket}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0" ToolTip="{DynamicResource Str_Customers_ChangePlateTip}"/>
                                     <Button Content="{DynamicResource Str_Customers_LockToggle}" Command="{Binding ToggleTicketCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0" ToolTip="{DynamicResource Str_Customers_LockToggleTip}"/>
                                     <Button Content="{DynamicResource Str_Customers_Renew}" Command="{Binding RenewTicketCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0" ToolTip="{DynamicResource Str_Customers_RenewTip}"/>
                                     <Button Content="{DynamicResource Str_Customers_DeletePass}" Command="{Binding DeleteTicketCommand}" Style="{StaticResource DangerButtonStyle}" Height="32" Padding="12,0" FontSize="12" ToolTip="{DynamicResource Str_Customers_DeletePassTip}"/>
@@ -437,7 +437,7 @@
                                         <TextBlock Text="{DynamicResource Str_Customers_SortBy}" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" Margin="0,0,8,0"/>
                                         <ComboBox ItemsSource="{Binding TicketSortOptions}" SelectedIndex="{Binding SelectedTicketSortIndex}" Width="220" Height="34" VerticalContentAlignment="Center"/>
                                     </StackPanel>
-                                    <CheckBox Grid.Column="1" Content="Chỉ xem vé sắp hết hạn trong 15 ngày" IsChecked="{Binding OnlyExpiringSoonTickets, Mode=TwoWay}" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold" Foreground="#D97706"/>
+                                    <CheckBox Grid.Column="1" Content="{DynamicResource Str_Customers_OnlyExpiringSoon}" IsChecked="{Binding OnlyExpiringSoonTickets, Mode=TwoWay}" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold" Foreground="#D97706"/>
                                 </Grid>
                             </Border>
 
@@ -501,7 +501,7 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <Button Content="Đổi biển" ToolTip="Đổi biển số / xe cho vé" Command="{Binding DataContext.ChangePlateCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Padding="6,2" Height="26" Margin="0,0,6,0" Background="#CCFBF1" Foreground="#0F766E" BorderBrush="#99F6E4" BorderThickness="1" FontSize="11" FontWeight="SemiBold" Cursor="Hand"><Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="3"/></Style></Button.Resources></Button>
+                                                    <Button Content="{DynamicResource Str_Customers_ChangePlateShort}" ToolTip="{DynamicResource Str_Customers_ChangePlateRowTip}" Command="{Binding DataContext.ChangePlateCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Padding="6,2" Height="26" Margin="0,0,6,0" Background="#CCFBF1" Foreground="#0F766E" BorderBrush="#99F6E4" BorderThickness="1" FontSize="11" FontWeight="SemiBold" Cursor="Hand"><Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="3"/></Style></Button.Resources></Button>
                                                     <Button Content="{DynamicResource Str_Customers_CancelPass}"
                                                             ToolTip="{DynamicResource Str_Customers_CancelPassTip}"
                                                             Command="{Binding DataContext.CancelTicketCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
@@ -564,11 +564,11 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_AuditLog}" Width="15" Height="15" Stroke="#E8735A" Margin="0,0,7,0"/>
-                                            <TextBlock Text="Lịch Sử Thay Đổi Của Vé:" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_Customers_HistoryTitle}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                             <TextBlock Text="{Binding SelectedTicket.TicketCode, TargetNullValue='(Chưa chọn vé)'}" FontSize="13" FontWeight="Bold" Foreground="#E8735A" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="{Binding SelectedTicket.RegisteredLicensePlate, StringFormat=' - {0}'}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="Đang tải dữ liệu..." Foreground="#64748B" FontSize="11.5" FontStyle="Italic" VerticalAlignment="Center">
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Str_Customers_HistoryLoading}" Foreground="#64748B" FontSize="11.5" FontStyle="Italic" VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -586,8 +586,8 @@
                                               GridLinesVisibility="All" HorizontalGridLinesBrush="{StaticResource DividerBrush}"
                                               Background="White" BorderThickness="1" BorderBrush="{StaticResource DividerBrush}" RowHeaderWidth="0" HeadersVisibility="Column">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Thời Gian" Binding="{Binding CreatedAt, Converter={StaticResource UtcToVietnamTimeConverter}, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="130"/>
-                                            <DataGridTextColumn Header="Hành Động" Binding="{Binding Action}" Width="100">
+                                            <DataGridTextColumn Header="{DynamicResource Str_Customers_HistoryCol_Time}" Binding="{Binding CreatedAt, Converter={StaticResource UtcToVietnamTimeConverter}, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="130"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Customers_HistoryCol_Action}" Binding="{Binding Action}" Width="100">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -595,12 +595,12 @@
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="Biển Cũ -> Mới" Binding="{Binding NewLicensePlate, TargetNullValue='--'}" Width="130"/>
-                                            <DataGridTextColumn Header="Hạn Mới" Binding="{Binding NewEndDate, Converter={StaticResource UtcToVietnamTimeConverter}, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='--'}" Width="110"/>
-                                            <DataGridTextColumn Header="Thêm Tháng" Binding="{Binding AddedMonths, TargetNullValue='--'}" Width="90"/>
-                                            <DataGridTextColumn Header="Số Tiền" Binding="{Binding Amount, StringFormat='{}{0:N0} đ'}" Width="100"/>
-                                            <DataGridTextColumn Header="Thanh Toán" Binding="{Binding PaymentMethod, TargetNullValue='--'}" Width="100"/>
-                                            <DataGridTextColumn Header="Lý Do / Ghi Chú" Binding="{Binding Reason}" Width="*"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Customers_HistoryCol_Plate}" Binding="{Binding NewLicensePlate, TargetNullValue='--'}" Width="130"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Customers_HistoryCol_NewExpiry}" Binding="{Binding NewEndDate, Converter={StaticResource UtcToVietnamTimeConverter}, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='--'}" Width="110"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Customers_HistoryCol_AddedMonths}" Binding="{Binding AddedMonths, TargetNullValue='--'}" Width="90"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Customers_HistoryCol_Amount}" Binding="{Binding Amount, StringFormat='{}{0:N0} đ'}" Width="100"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Customers_HistoryCol_Payment}" Binding="{Binding PaymentMethod, TargetNullValue='--'}" Width="100"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Customers_HistoryCol_Reason}" Binding="{Binding Reason}" Width="*"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>

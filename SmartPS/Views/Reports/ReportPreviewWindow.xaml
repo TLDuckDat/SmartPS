@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Xem trước báo cáo - SmartPS"
+        Title="{DynamicResource Str_ReportPreview_WindowTitle}"
         Width="1100" Height="800"
         MinWidth="850" MinHeight="600"
         WindowStartupLocation="CenterOwner"
@@ -22,9 +22,9 @@
             <StackPanel VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="{StaticResource Illust_Reports}" Width="28" Height="28" Stretch="Uniform" Margin="0,0,10,0"/>
-                    <TextBlock Text="Xem trước báo cáo thống kê" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Str_ReportPreview_Heading}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
-                <TextBlock x:Name="TxtSubtitle" Text="Báo cáo được tạo theo đúng thông tin dữ liệu bộ lọc hiện tại" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="38,2,0,0"/>
+                <TextBlock x:Name="TxtSubtitle" Text="{DynamicResource Str_ReportPreview_Subtitle}" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="38,2,0,0"/>
             </StackPanel>
         </Border>
 
@@ -40,7 +40,7 @@
             <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
                     <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Bulb}" Width="14" Height="14" Stroke="#D9821E" Margin="0,0,6,0"/>
-                    <TextBlock Text="Bấm Lưu báo cáo để chọn lưu dạng Excel, CSV hoặc PDF" FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
+                    <TextBlock Text="{DynamicResource Str_ReportPreview_SaveHint}" FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
@@ -48,7 +48,7 @@
                     <Button x:Name="BtnPrint" Click="BtnPrint_Click" Style="{StaticResource PrimaryButtonStyle}" Height="36" Padding="16,0" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Printer}" Width="14" Height="14" Stroke="White" Margin="0,0,6,0"/>
-                            <TextBlock Text="In báo cáo" FontSize="12.5"/>
+                            <TextBlock Text="{DynamicResource Str_ReportPreview_Print}" FontSize="12.5"/>
                         </StackPanel>
                     </Button>
 
@@ -57,13 +57,13 @@
                             Background="#168A5B" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Save}" Width="14" Height="14" Stroke="White" Margin="0,0,6,0"/>
-                            <TextBlock Text="Lưu báo cáo" FontSize="12.5"/>
+                            <TextBlock Text="{DynamicResource Str_ReportPreview_Save}" FontSize="12.5"/>
                         </StackPanel>
                     </Button>
 
                     <!-- Nút 3: Đóng -->
                     <Button x:Name="BtnClose" Click="BtnClose_Click" Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="16,0" Margin="0">
-                        <TextBlock Text="Đóng" FontSize="12.5"/>
+                        <TextBlock Text="{DynamicResource Str_Common_Close}" FontSize="12.5"/>
                     </Button>
                 </StackPanel>
             </DockPanel>

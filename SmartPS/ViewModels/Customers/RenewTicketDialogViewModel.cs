@@ -121,7 +121,7 @@ public class RenewTicketDialogViewModel : ViewModelBase
     {
         if (AddedMonths <= 0)
         {
-            ErrorMessage = "Số tháng gia hạn không hợp lệ.";
+            ErrorMessage = AppText.Get("Msg_Customers_RenewMonthsInvalid");
             return false;
         }
 

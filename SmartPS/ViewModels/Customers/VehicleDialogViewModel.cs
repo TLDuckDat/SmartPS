@@ -124,7 +124,7 @@ public class VehicleDialogViewModel : ViewModelBase
 
         if (SelectedVehicleType == null)
         {
-            ErrorMessage = "Vui lòng chọn loại phương tiện.";
+            ErrorMessage = AppText.Get("Msg_Customers_VehicleTypeRequired");
             return false;
         }
 

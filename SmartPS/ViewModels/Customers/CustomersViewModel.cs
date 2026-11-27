@@ -845,7 +845,7 @@ public class CustomersViewModel : ViewModelBase
 
         if (ticket.Status == MonthlyTicketStatus.Cancelled)
         {
-            _dialogService.ShowWarning("Vé này đã bị hủy, không thể đổi biển số.");
+            _dialogService.ShowWarning(AppText.Get("Msg_Customers_VmTicketCancelledNoChangePlate"));
             return;
         }
 
@@ -858,7 +858,7 @@ public class CustomersViewModel : ViewModelBase
 
             if (available.Count == 0)
             {
-                _dialogService.ShowWarning("Khách hàng này không có phương tiện khác cùng loại phương tiện để chuyển vé sang. Vui lòng thêm phương tiện mới trước khi đổi biển.");
+                _dialogService.ShowWarning(AppText.Get("Msg_Customers_VmNoOtherVehicle"));
                 return;
             }
 
@@ -872,7 +872,7 @@ public class CustomersViewModel : ViewModelBase
                 if (res.Success)
                 {
                     await LoadDataAsync();
-                    _dialogService.ShowSuccess("Đổi biển số cho vé tháng thành công.");
+                    _dialogService.ShowSuccess(AppText.Get("Msg_Customers_VmChangePlateSuccess"));
                 }
                 else
                 {

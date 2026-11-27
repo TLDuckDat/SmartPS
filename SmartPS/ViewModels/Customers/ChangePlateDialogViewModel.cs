@@ -76,13 +76,13 @@ public class ChangePlateDialogViewModel : ViewModelBase
     {
         if (SelectedNewVehicle == null)
         {
-            ErrorMessage = "Vui lòng chọn phương tiện mới để gán cho vé.";
+            ErrorMessage = AppText.Get("Msg_Customers_ChangePlateSelectVehicle");
             return false;
         }
 
         if (SelectedNewVehicle.VehicleId == _ticket.VehicleId)
         {
-            ErrorMessage = "Phương tiện mới trùng với phương tiện hiện tại của vé.";
+            ErrorMessage = AppText.Get("Msg_Customers_ChangePlateSameVehicle");
             return false;
         }
 
