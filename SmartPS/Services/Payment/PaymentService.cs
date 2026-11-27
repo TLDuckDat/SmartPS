@@ -293,7 +293,17 @@ public class PaymentService : IPaymentService
         };
     }
 
+    /// <summary>Xem trạng thái thanh toán: cần quyền thu tiền ở cổng (Parking.CheckOut) hoặc xem báo cáo (Report.View).</summary>
     public async Task<PaymentStatusResult> GetPaymentStatusAsync(int paymentId, CancellationToken cancellationToken = default)
+    {
+        await DemandPaymentReadAsync(paymentId, cancellationToken);
+        return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
+    }
+
+    private Task DemandPaymentReadAsync(int paymentId, CancellationToken cancellationToken)
+        => _guard.DemandAnyAsync(new[] { Permissions.ParkingCheckOut, Permissions.ReportView }, "Payment", paymentId.ToString(), cancellationToken);
+
+    private async Task<PaymentStatusResult> GetPaymentStatusCoreAsync(int paymentId, CancellationToken cancellationToken)
     {
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
         var payment = await db.Payments
@@ -338,6 +348,7 @@ public class PaymentService : IPaymentService
 
     public async Task<PaymentStatusResult> RefreshFromGatewayAsync(int paymentId, CancellationToken cancellationToken = default)
     {
+        await DemandPaymentReadAsync(paymentId, cancellationToken);
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
         var payment = await db.Payments
             .Include(p => p.Transactions)
@@ -355,13 +366,13 @@ public class PaymentService : IPaymentService
             payment.Status = PaymentStatus.Expired;
             payment.UpdatedAt = DateTime.UtcNow;
             await db.SaveChangesAsync(cancellationToken);
-            return await GetPaymentStatusAsync(paymentId, cancellationToken);
+            return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
         }
 
         var tx = payment.Transactions.OrderByDescending(t => t.PaymentTransactionId).FirstOrDefault();
         if (tx == null)
         {
-            return await GetPaymentStatusAsync(paymentId, cancellationToken);
+            return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
         }
 
         var verify = await _gateway.VerifyPaymentAsync(new PaymentGatewayVerifyRequest
@@ -378,7 +389,7 @@ public class PaymentService : IPaymentService
             if (Math.Round(verifiedAmount, 0) != Math.Round(payment.Amount, 0))
             {
                 PaymentLog.Event("PaymentAmountMismatch", $"Gateway verify amount {verifiedAmount} != {payment.Amount}");
-                return await GetPaymentStatusAsync(paymentId, cancellationToken);
+                return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
             }
 
             try
@@ -408,7 +419,7 @@ public class PaymentService : IPaymentService
             }
         }
 
-        return await GetPaymentStatusAsync(paymentId, cancellationToken);
+        return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
     }
 
     public async Task<PaymentStatusResult> CancelPaymentAsync(int paymentId, CancellationToken cancellationToken = default)
@@ -506,7 +517,7 @@ public class PaymentService : IPaymentService
             return failure;
         }
 
-        return await GetPaymentStatusAsync(paymentId, cancellationToken);
+        return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
     }
 
     public async Task<PaymentStatusResult> ConfirmPaymentReceivedAsync(
@@ -514,6 +525,26 @@ public class PaymentService : IPaymentService
         int actorUserId = 0,
         CancellationToken cancellationToken = default)
     {
+        // Xác nhận đã nhận tiền cần quyền Parking.CheckOut (chạy trước giao dịch có khoá nhật ký). Người thao tác luôn là
+        // người đang đăng nhập; tham số actorUserId chỉ còn để tương thích: nếu truyền (>0) mà khác người đăng nhập thì bị từ chối.
+        try
+        {
+            if (actorUserId > 0)
+            {
+                await _guard.DemandActorAsync(actorUserId, Permissions.ParkingCheckOut, "Payment", paymentId.ToString(), cancellationToken);
+            }
+            else
+            {
+                await _guard.DemandAsync(Permissions.ParkingCheckOut, "Payment", paymentId.ToString(), cancellationToken);
+            }
+        }
+        catch (PermissionDeniedException ex)
+        {
+            return new PaymentStatusResult { Success = false, IsPermissionDenied = true, PaymentId = paymentId, Message = ex.Message };
+        }
+
+        actorUserId = _currentUser.User?.UserId ?? 0;
+
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
         var payment = await db.Payments
             .Include(p => p.Transactions)
@@ -526,13 +557,13 @@ public class PaymentService : IPaymentService
 
         if (payment.Status == PaymentStatus.Paid)
         {
-            return await GetPaymentStatusAsync(paymentId, cancellationToken);
+            return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
         }
 
         var tx = payment.Transactions.OrderByDescending(t => t.PaymentTransactionId).FirstOrDefault();
         if (tx == null)
         {
-            return await GetPaymentStatusAsync(paymentId, cancellationToken);
+            return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
         }
 
         try
@@ -562,7 +593,7 @@ public class PaymentService : IPaymentService
             return new PaymentStatusResult { Success = false, Message = ex.Message };
         }
 
-        return await GetPaymentStatusAsync(paymentId, cancellationToken);
+        return await GetPaymentStatusCoreAsync(paymentId, cancellationToken);
     }
 
     public async Task<PaymentStatusResult> ConfirmManualRefundAsync(
@@ -1128,6 +1159,7 @@ public class PaymentService : IPaymentService
         PaymentHistoryFilterRequest? filter = null,
         CancellationToken cancellationToken = default)
     {
+        await _guard.DemandAsync(Permissions.ReportView, "Payment", null, cancellationToken);
         filter ??= new PaymentHistoryFilterRequest();
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
         var query = db.Payments
@@ -1156,6 +1188,7 @@ public class PaymentService : IPaymentService
 
     public async Task<PaymentDetailsResult?> GetPaymentDetailsAsync(int paymentId, CancellationToken cancellationToken = default)
     {
+        await _guard.DemandAsync(Permissions.ReportView, "Payment", paymentId.ToString(), cancellationToken);
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
         var payment = await db.Payments
             .AsNoTracking()

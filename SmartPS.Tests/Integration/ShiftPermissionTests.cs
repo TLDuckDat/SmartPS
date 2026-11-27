@@ -215,7 +215,7 @@ public class ShiftPermissionTests : IClassFixture<SqlServerDatabaseFixture>
     public async Task User_without_Shift_Open_cannot_open_a_shift()
     {
         _db.RequireAvailable();
-        var role = await TestUsers.CreateRoleAsync(_db.Factory, TestUsers.UniqueName("noshift"), Permissions.ParkingView);
+        var role = await TestUsers.CreateRoleAsync(_db.Factory, TestUsers.UniqueName("noshift"), Permissions.ParkingView, Permissions.ShiftView);
         var user = await TestUsers.CreateAsync(_db.Factory, role.RoleName);
         using var sp = IntegrationServices.Create(_db);
         await sp.LoginAsync(user.Username);

@@ -26,8 +26,13 @@ public class ShiftService : IShiftService
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
     }
 
+    // Hàm đọc: cần quyền xem ca (hoặc xem báo cáo cho màn giao dịch). Chạy trước mọi giao dịch có khoá nhật ký.
+    private Task DemandShiftReadAsync(string? entityId, CancellationToken cancellationToken)
+        => _guard.DemandAnyAsync(new[] { Permissions.ShiftView, Permissions.ReportView }, "Shift", entityId, cancellationToken);
+
     public async Task<Shift?> GetActiveShiftAsync(int userId, CancellationToken cancellationToken = default)
     {
+        await _guard.DemandAnyAsync(new[] { Permissions.ShiftView, Permissions.ShiftOpen }, "Shift", null, cancellationToken);
         if (userId <= 0) return null;
 
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
@@ -101,6 +106,7 @@ public class ShiftService : IShiftService
 
     public async Task<ShiftDashboardData> GetShiftDashboardAsync(int shiftId, CancellationToken cancellationToken = default)
     {
+        await DemandShiftReadAsync(shiftId.ToString(), cancellationToken);
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
 
         var shift = await db.Shifts
@@ -177,6 +183,7 @@ public class ShiftService : IShiftService
     public async Task<List<Shift>> GetShiftHistoryAsync(ShiftFilterRequest filter, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filter);
+        await DemandShiftReadAsync(null, cancellationToken);
 
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
         var query = db.Shifts
@@ -203,6 +210,7 @@ public class ShiftService : IShiftService
 
     public async Task<Shift?> GetShiftDetailAsync(int shiftId, CancellationToken cancellationToken = default)
     {
+        await DemandShiftReadAsync(shiftId.ToString(), cancellationToken);
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
         return await db.Shifts
             .AsNoTracking()
@@ -214,6 +222,7 @@ public class ShiftService : IShiftService
     public async Task<List<FinancialTransaction>> GetTransactionsAsync(FinancialTransactionFilterRequest? filter = null, CancellationToken cancellationToken = default)
     {
         filter ??= new FinancialTransactionFilterRequest();
+        await DemandShiftReadAsync(null, cancellationToken);
 
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
         var query = db.FinancialTransactions

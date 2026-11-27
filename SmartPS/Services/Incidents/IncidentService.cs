@@ -42,6 +42,7 @@ public sealed class IncidentService : IIncidentService
 
     public async Task<IReadOnlyList<IncidentInfo>> GetIncidentsAsync(CancellationToken cancellationToken = default)
     {
+        await _guard.DemandAnyAsync(new[] { Permissions.ParkingView, Permissions.IncidentManage }, "Incident", null, cancellationToken);
         try
         {
             await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);

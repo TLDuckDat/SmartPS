@@ -174,17 +174,31 @@ namespace SmartPS.Services.Auth
 
         public async Task<List<Role>> GetRolesAsync()
         {
+            await _guard.DemandAnyAsync(new[] { Permissions.UserView, Permissions.RoleView }, "Role", null);
             await using var db = await _contextFactory.CreateDbContextAsync();
             return await db.Roles.AsNoTracking().OrderBy(r => r.RoleId).ToListAsync();
         }
 
         public async Task<List<User>> GetUsersAsync()
         {
+            // Danh sách người dùng còn dùng làm bộ lọc thu ngân ở màn Ca trực và Giao dịch
+            await _guard.DemandAnyAsync(new[] { Permissions.UserView, Permissions.ShiftView, Permissions.ReportView }, "User", null);
             await using var db = await _contextFactory.CreateDbContextAsync();
             return await db.Users
                 .AsNoTracking()
-                .Include(u => u.Role)
                 .OrderByDescending(u => u.UserId)
+                .Select(u => new User
+                {
+                    // Cố ý không nạp PasswordHash: danh sách này mở cho cả vai trò chỉ có Shift.View/Report.View
+                    UserId = u.UserId,
+                    Username = u.Username,
+                    FullName = u.FullName,
+                    PhoneNumber = u.PhoneNumber,
+                    Email = u.Email,
+                    IsActive = u.IsActive,
+                    RoleId = u.RoleId,
+                    Role = u.Role
+                })
                 .ToListAsync();
         }
 

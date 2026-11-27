@@ -25,6 +25,7 @@ public sealed class ParkingZoneService : IParkingZoneService
 
     public async Task<IReadOnlyList<ParkingZoneInfo>> GetZonesAsync(CancellationToken cancellationToken = default)
     {
+        await _guard.DemandAnyAsync(new[] { Permissions.ParkingView, Permissions.ParkingConfigure }, "ParkingZone", null, cancellationToken);
         try
         {
             await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
