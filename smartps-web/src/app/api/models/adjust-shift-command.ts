@@ -8,5 +8,5 @@ export interface AdjustShiftCommand {
   direction: AdjustmentDirection;
   note: string;
   paymentMethod: PaymentMethod;
-  referenceCode: string | null;
+  referenceCode: (string | null);
 }

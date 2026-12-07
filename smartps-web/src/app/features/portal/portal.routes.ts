@@ -12,49 +12,49 @@ export const PORTAL_ROUTES: Routes = [
       {
         path: 'dashboard',
         loadComponent: () => import('./dashboard.page').then((m) => m.PortalDashboardPage),
-        title: 'Tổng quan – SmartPS',
+        title: 'portal.nav.dashboard',
       },
       {
         path: 'tickets',
         loadComponent: () => import('./tickets.page').then((m) => m.PortalTicketsPage),
-        title: 'Vé tháng – SmartPS',
+        title: 'portal.nav.tickets',
       },
       {
         path: 'registrations',
         loadComponent: () => import('./registrations.page').then((m) => m.PortalRegistrationsPage),
-        title: 'Đơn đăng ký – SmartPS',
+        title: 'portal.nav.registrations',
       },
       {
         path: 'registrations/new',
         loadComponent: () =>
           import('./registration-new.page').then((m) => m.PortalRegistrationNewPage),
-        title: 'Đăng ký vé tháng – SmartPS',
+        title: 'portal.registrations.newTitle',
       },
       {
         path: 'registrations/:requestCode',
         loadComponent: () =>
           import('./registration-detail.page').then((m) => m.PortalRegistrationDetailPage),
-        title: 'Đơn đăng ký – SmartPS',
+        title: 'portal.nav.registrations',
       },
       {
         path: 'vehicles',
         loadComponent: () => import('./vehicles.page').then((m) => m.PortalVehiclesPage),
-        title: 'Xe của tôi – SmartPS',
+        title: 'portal.nav.vehicles',
       },
       {
         path: 'sessions',
         loadComponent: () => import('./sessions.page').then((m) => m.PortalSessionsPage),
-        title: 'Lịch sử gửi xe – SmartPS',
+        title: 'portal.nav.sessions',
       },
       {
         path: 'notifications',
         loadComponent: () => import('./notifications.page').then((m) => m.PortalNotificationsPage),
-        title: 'Thông báo – SmartPS',
+        title: 'portal.nav.notifications',
       },
       {
         path: 'account',
         loadComponent: () => import('./account.page').then((m) => m.PortalAccountPage),
-        title: 'Tài khoản – SmartPS',
+        title: 'portal.nav.account',
       },
     ],
   },

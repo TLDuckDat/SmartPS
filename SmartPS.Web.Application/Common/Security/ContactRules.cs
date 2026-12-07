@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using System.Text.RegularExpressions;
+using SmartPS.Services.Security;
 
 namespace SmartPS.Web.Application.Common.Security;
 
@@ -8,7 +9,7 @@ public static partial class ContactRules
 {
     public const int EmailMaxLength = 254;
 
-    public static string NormalizeEmail(string email) => (email ?? string.Empty).Trim().Normalize().ToLowerInvariant();
+    public static string NormalizeEmail(string email) => CredentialNormalizer.NormalizeEmail(email);
 
     public static bool IsValidEmail(string email)
     {

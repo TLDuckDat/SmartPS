@@ -11,26 +11,23 @@ import { ReasonCommand } from '../../models/reason-command';
 
 export interface ToggleMonthlyTicketLock$Params {
   ticketId: number;
-  body: ReasonCommand;
+      body: ReasonCommand
 }
 
-export function toggleMonthlyTicketLock(
-  http: HttpClient,
-  rootUrl: string,
-  params: ToggleMonthlyTicketLock$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function toggleMonthlyTicketLock(http: HttpClient, rootUrl: string, params: ToggleMonthlyTicketLock$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, toggleMonthlyTicketLock.PATH, 'post');
   if (params) {
     rb.path('ticketId', params.ticketId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

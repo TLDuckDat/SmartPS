@@ -11,25 +11,22 @@ import { MonthlyTicketRevenue } from '../../models/monthly-ticket-revenue';
 import { ReportQuery } from '../../models/report-query';
 
 export interface GetMonthlyTicketRevenue$Params {
-  body: ReportQuery;
+      body: ReportQuery
 }
 
-export function getMonthlyTicketRevenue(
-  http: HttpClient,
-  rootUrl: string,
-  params: GetMonthlyTicketRevenue$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<MonthlyTicketRevenue>> {
+export function getMonthlyTicketRevenue(http: HttpClient, rootUrl: string, params: GetMonthlyTicketRevenue$Params, context?: HttpContext): Observable<StrictHttpResponse<MonthlyTicketRevenue>> {
   const rb = new RequestBuilder(rootUrl, getMonthlyTicketRevenue.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<MonthlyTicketRevenue>;
-    }),
+    })
   );
 }
 

@@ -5,6 +5,7 @@ using SmartPS.Models.Audit;
 using SmartPS.Models.Auth;
 using SmartPS.Services.Audit;
 using SmartPS.Services.Authorization;
+using SmartPS.Services.Security;
 using SmartPS.Web.Application.Common.Results;
 using SmartPS.Web.Application.Common.Security;
 
@@ -22,7 +23,11 @@ internal static class StaffAccounts
     public static void BurnPasswordCheck(string password) => BCrypt.Net.BCrypt.Verify(password, s_dummyHash.Value);
 
     public static Task<User?> FindByUsernameAsync(SmartPsDbContext db, string username, CancellationToken ct)
-        => WithRoleAndMfa(db).FirstOrDefaultAsync(u => u.Username == username, ct);
+    {
+        var normalized = CredentialNormalizer.NormalizeUsername(username);
+        return WithRoleAndMfa(db).FirstOrDefaultAsync(
+            u => EF.Functions.Collate(u.Username, SmartPsDbContext.CaseInsensitiveCollation) == normalized, ct);
+    }
 
     public static Task<User?> FindByIdAsync(SmartPsDbContext db, int userId, CancellationToken ct)
         => WithRoleAndMfa(db).FirstOrDefaultAsync(u => u.UserId == userId, ct);

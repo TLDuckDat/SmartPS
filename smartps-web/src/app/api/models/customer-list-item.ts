@@ -4,12 +4,12 @@
 import { CustomerType } from '../models/customer-type';
 export interface CustomerListItem {
   activeTicketCount: number;
-  apartmentCode: string | null;
+  apartmentCode: (string | null);
   createdAt: string;
   customerId: number;
-  email: string | null;
+  email: (string | null);
   fullName: string;
-  identityCardMasked: string | null;
+  identityCardMasked: (string | null);
   isActive: boolean;
   phoneNumber: string;
   type: CustomerType;

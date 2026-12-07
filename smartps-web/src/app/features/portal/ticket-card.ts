@@ -5,7 +5,13 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../api/api';
 import { getMyMonthlyTicketHistory } from '../../api/functions';
 import { TicketListItem } from '../../api/models';
-import { MoneyPipe, VnDatePipe, VnDateTimePipe } from '../../shared/format/format.pipes';
+import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
+import {
+  ConvertedHintPipe,
+  MoneyPipe,
+  VnDatePipe,
+  VnDateTimePipe,
+} from '../../shared/format/format.pipes';
 import { ListStatus } from '../../shared/ui/list-status';
 import { statusTone } from '../../shared/ui/status-tone';
 
@@ -17,6 +23,8 @@ import { statusTone } from '../../shared/ui/status-tone';
     MatButtonModule,
     RouterLink,
     TranslocoDirective,
+    CatalogNamePipe,
+    ConvertedHintPipe,
     MoneyPipe,
     VnDatePipe,
     VnDateTimePipe,
@@ -27,7 +35,9 @@ import { statusTone } from '../../shared/ui/status-tone';
       <header class="head">
         <div>
           <div class="code sps-mono">{{ ticket().ticketCode }}</div>
-          <div class="plate">{{ ticket().licensePlate }} · {{ ticket().vehicleTypeName }}</div>
+          <div class="plate">
+            {{ ticket().licensePlate }} · {{ ticket().vehicleTypeName | catalogName }}
+          </div>
         </div>
         <span class="sps-chip" [class]="tone(ticket().status)">
           {{ t('enums.MonthlyTicketStatus.' + ticket().status) }}
@@ -35,11 +45,12 @@ import { statusTone } from '../../shared/ui/status-tone';
       </header>
       <dl>
         <dt>{{ t('portal.tickets.period') }}</dt>
-        <dd>{{ ticket().startDate | vnDate }} – {{ ticket().endDate | vnDate }}</dd>
+        <dd class="sps-tabular">{{ ticket().startDate | vnDate }} – {{ ticket().endDate | vnDate }}</dd>
         <dt>{{ t('portal.tickets.package') }}</dt>
-        <dd>
+        <dd class="sps-tabular">
           {{ t('portal.tickets.months', { count: ticket().durationMonths }) }} ·
-          {{ ticket().monthlyPrice | money }}
+          {{ ticket().monthlyPrice | money
+          }}<span class="sps-muted">{{ ticket().monthlyPrice | convertedHint }}</span>
         </dd>
       </dl>
       @if (withHistory() && (ticket().status === 'Active' || ticket().status === 'Expired')) {
@@ -92,23 +103,30 @@ import { statusTone } from '../../shared/ui/status-tone';
       gap: 8px;
     }
     .code {
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--sps-ink);
     }
     .plate {
-      font-size: 0.9rem;
-      opacity: 0.8;
+      font-size: 0.88rem;
+      color: var(--sps-text-secondary);
+      margin-top: 2px;
     }
     dl {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: 4px 12px;
-      margin: 12px 0 4px;
+      gap: 6px 14px;
+      margin: 14px 0 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--sps-border);
+      font-size: 0.9rem;
     }
     dt {
-      opacity: 0.75;
+      color: var(--sps-text-secondary);
     }
     dd {
       margin: 0;
+      font-weight: 500;
+      color: var(--sps-ink);
     }
     .history {
       list-style: none;

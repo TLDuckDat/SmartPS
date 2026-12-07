@@ -93,7 +93,7 @@ internal static class RegistrationEndpoints
                     ? TypedResults.Created($"/api/v1/portal/registrations/{result.Value.RequestCode}", result.Value)
                     : result.Error.ToProblem();
             })
-            .WithName("SubmitRegistration").RequireRateLimiting(RateLimitPolicies.Auth)
+            .WithName("SubmitRegistration").RequireRateLimiting(RateLimitPolicies.PortalWrite)
             .WithSummary("Submit an online monthly pass application; renewals may be approved automatically.");
 
         portal.MapPost("/{requestCode}/cancel", (string requestCode, HttpContext context, PortalRegistrations registrations, CancellationToken ct)
@@ -116,7 +116,7 @@ internal static class RegistrationEndpoints
                 var result = await payments.StartAsync(accountId, requestCode, ct);
                 return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Error.ToProblem();
             })
-            .WithName("StartRegistrationPayment").RequireRateLimiting(RateLimitPolicies.Auth)
+            .WithName("StartRegistrationPayment").RequireRateLimiting(RateLimitPolicies.PortalWrite)
             .WithSummary("Create (or reuse) a VietQR payment for an approved application; 404 while online payment is turned off.");
 
         portal.MapGet("/{requestCode}/payment", async Task<Results<Ok<OnlinePaymentInfo>, ProblemHttpResult>> (
@@ -168,7 +168,8 @@ internal static class RegistrationEndpoints
             })
             .WithName("UploadRegistrationAttachment").DisableAntiforgery()
             .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(6 * 1024 * 1024))
-            .RequireRateLimiting(RateLimitPolicies.Auth);
+            .WithRequestTimeout(RequestTimeoutPolicies.Upload)
+            .RequireRateLimiting(RateLimitPolicies.PortalWrite);
 
         portal.MapGet("/{requestCode}/attachments/{attachmentId:int}", async Task<Results<FileStreamHttpResult, ProblemHttpResult>> (
                 string requestCode, int attachmentId, HttpContext context, RegistrationAttachments attachments, CancellationToken ct) =>

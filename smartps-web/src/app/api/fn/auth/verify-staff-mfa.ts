@@ -11,25 +11,22 @@ import { MfaVerifyRequest } from '../../models/mfa-verify-request';
 import { StageResponse } from '../../models/stage-response';
 
 export interface VerifyStaffMfa$Params {
-  body: MfaVerifyRequest;
+      body: MfaVerifyRequest
 }
 
-export function verifyStaffMfa(
-  http: HttpClient,
-  rootUrl: string,
-  params: VerifyStaffMfa$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<StageResponse>> {
+export function verifyStaffMfa(http: HttpClient, rootUrl: string, params: VerifyStaffMfa$Params, context?: HttpContext): Observable<StrictHttpResponse<StageResponse>> {
   const rb = new RequestBuilder(rootUrl, verifyStaffMfa.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<StageResponse>;
-    }),
+    })
   );
 }
 

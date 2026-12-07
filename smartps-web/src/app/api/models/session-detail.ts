@@ -4,12 +4,12 @@
 import { SessionListItem } from '../models/session-list-item';
 import { SessionPayment } from '../models/session-payment';
 export interface SessionDetail {
-  createdBy: string | null;
+  createdBy: (string | null);
 
   /**
    * Chi tiết cước (JSON) đã chốt lúc xe ra; null với phiên chưa ra hoặc phiên cũ.
    */
-  feeBreakdownJson: string | null;
+  feeBreakdownJson: (string | null);
   payments: Array<SessionPayment>;
   session: SessionListItem;
 }

@@ -11,25 +11,22 @@ import { StaffLoginCommand } from '../../models/staff-login-command';
 import { StageResponse } from '../../models/stage-response';
 
 export interface StaffLogin$Params {
-  body: StaffLoginCommand;
+      body: StaffLoginCommand
 }
 
-export function staffLogin(
-  http: HttpClient,
-  rootUrl: string,
-  params: StaffLogin$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<StageResponse>> {
+export function staffLogin(http: HttpClient, rootUrl: string, params: StaffLogin$Params, context?: HttpContext): Observable<StrictHttpResponse<StageResponse>> {
   const rb = new RequestBuilder(rootUrl, staffLogin.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<StageResponse>;
-    }),
+    })
   );
 }
 

@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { PublicConfig } from '../../models/public-config';
 
-export interface GetPublicConfig$Params {}
+export interface GetPublicConfig$Params {
+}
 
-export function getPublicConfig(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetPublicConfig$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PublicConfig>> {
+export function getPublicConfig(http: HttpClient, rootUrl: string, params?: GetPublicConfig$Params, context?: HttpContext): Observable<StrictHttpResponse<PublicConfig>> {
   const rb = new RequestBuilder(rootUrl, getPublicConfig.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PublicConfig>;
-    }),
+    })
   );
 }
 

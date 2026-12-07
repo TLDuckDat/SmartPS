@@ -10,25 +10,22 @@ import { RequestBuilder } from '../../request-builder';
 import { ReportIncidentCommand } from '../../models/report-incident-command';
 
 export interface ReportIncident$Params {
-  body: ReportIncidentCommand;
+      body: ReportIncidentCommand
 }
 
-export function reportIncident(
-  http: HttpClient,
-  rootUrl: string,
-  params: ReportIncident$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function reportIncident(http: HttpClient, rootUrl: string, params: ReportIncident$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, reportIncident.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

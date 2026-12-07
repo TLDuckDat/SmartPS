@@ -4,7 +4,9 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { getDashboard } from '../../../api/functions';
 import { SessionStore } from '../../../core/auth/session.store';
+import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { DurationPipe, MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import { SpsIcon } from '../../../shared/ui/icon';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { statusTone } from '../../../shared/ui/status-tone';
 
@@ -15,10 +17,12 @@ import { statusTone } from '../../../shared/ui/status-tone';
   imports: [
     MatTableModule,
     TranslocoDirective,
+    CatalogNamePipe,
     DurationPipe,
     MoneyPipe,
     VnDateTimePipe,
     ListStatus,
+    SpsIcon,
   ],
   template: `
     <ng-container *transloco="let t">
@@ -34,28 +38,46 @@ import { statusTone } from '../../../shared/ui/status-tone';
       @if (data.value(); as d) {
         <section class="sps-tiles" aria-label="KPI">
           <div class="sps-tile">
-            <div class="label">{{ t('admin.dashboard.occupancy') }}</div>
+            <div class="tile-top">
+              <div class="label">{{ t('admin.dashboard.occupancy') }}</div>
+              <span class="tile-icon"><sps-icon name="chart" [size]="18" /></span>
+            </div>
             <div class="value">{{ d.overview.occupancyPercent }}%</div>
             <div class="sub">{{ d.overview.occupiedNow }} / {{ d.overview.totalSlots }}</div>
           </div>
           <div class="sps-tile">
-            <div class="label">{{ t('admin.dashboard.available') }}</div>
+            <div class="tile-top">
+              <div class="label">{{ t('admin.dashboard.available') }}</div>
+              <span class="tile-icon ok"><sps-icon name="parking" [size]="18" /></span>
+            </div>
             <div class="value">{{ d.overview.availableSlots }}</div>
           </div>
           <div class="sps-tile">
-            <div class="label">{{ t('admin.dashboard.checkIns') }}</div>
+            <div class="tile-top">
+              <div class="label">{{ t('admin.dashboard.checkIns') }}</div>
+              <span class="tile-icon slate"><sps-icon name="arrow-right" [size]="18" /></span>
+            </div>
             <div class="value">{{ d.overview.todayCheckIns }}</div>
           </div>
           <div class="sps-tile">
-            <div class="label">{{ t('admin.dashboard.checkOuts') }}</div>
+            <div class="tile-top">
+              <div class="label">{{ t('admin.dashboard.checkOuts') }}</div>
+              <span class="tile-icon slate"><sps-icon name="arrow-left" [size]="18" /></span>
+            </div>
             <div class="value">{{ d.overview.todayCheckOuts }}</div>
           </div>
           <div class="sps-tile">
-            <div class="label">{{ t('admin.dashboard.revenue') }}</div>
+            <div class="tile-top">
+              <div class="label">{{ t('admin.dashboard.revenue') }}</div>
+              <span class="tile-icon ok"><sps-icon name="wallet" [size]="18" /></span>
+            </div>
             <div class="value">{{ d.overview.todayNetRevenue | money }}</div>
           </div>
           <div class="sps-tile">
-            <div class="label">{{ t('admin.dashboard.parkedNow') }}</div>
+            <div class="tile-top">
+              <div class="label">{{ t('admin.dashboard.parkedNow') }}</div>
+              <span class="tile-icon"><sps-icon name="car" [size]="18" /></span>
+            </div>
             <div class="value">{{ d.overview.occupiedNow }}</div>
             <div class="sub">
               {{ t('admin.dashboard.residents') }} {{ d.overview.parkedResidents }} ·
@@ -70,7 +92,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
           <section class="sps-tiles">
             @for (row of d.overview.parkedByVehicleType; track row.vehicleTypeId) {
               <div class="sps-tile">
-                <div class="label">{{ row.name }}</div>
+                <div class="label">{{ row.name | catalogName }}</div>
                 <div class="value">{{ row.count }}</div>
               </div>
             }
@@ -86,15 +108,19 @@ import { statusTone } from '../../../shared/ui/status-tone';
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>
-              <td mat-cell *matCellDef="let s">{{ s.vehicleTypeName }}</td>
+              <td mat-cell *matCellDef="let s">{{ s.vehicleTypeName | catalogName }}</td>
             </ng-container>
             <ng-container matColumnDef="checkIn">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.sessions.checkIn') }}</th>
-              <td mat-cell *matCellDef="let s">{{ s.checkInTime | vnDateTime }}</td>
+              <td mat-cell *matCellDef="let s" class="sps-tabular">
+                {{ s.checkInTime | vnDateTime }}
+              </td>
             </ng-container>
             <ng-container matColumnDef="duration">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.sessions.duration') }}</th>
-              <td mat-cell *matCellDef="let s">{{ s.checkInTime | duration: s.checkOutTime }}</td>
+              <td mat-cell *matCellDef="let s" class="sps-tabular">
+                {{ s.checkInTime | duration: s.checkOutTime }}
+              </td>
             </ng-container>
             <ng-container matColumnDef="fee">
               <th mat-header-cell *matHeaderCellDef class="sps-num">

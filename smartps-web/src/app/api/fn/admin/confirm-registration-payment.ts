@@ -12,26 +12,23 @@ import { RegistrationActionResult } from '../../models/registration-action-resul
 
 export interface ConfirmRegistrationPayment$Params {
   requestCode: string;
-  body: ConfirmPaymentRequest;
+      body: ConfirmPaymentRequest
 }
 
-export function confirmRegistrationPayment(
-  http: HttpClient,
-  rootUrl: string,
-  params: ConfirmRegistrationPayment$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<RegistrationActionResult>> {
+export function confirmRegistrationPayment(http: HttpClient, rootUrl: string, params: ConfirmRegistrationPayment$Params, context?: HttpContext): Observable<StrictHttpResponse<RegistrationActionResult>> {
   const rb = new RequestBuilder(rootUrl, confirmRegistrationPayment.PATH, 'post');
   if (params) {
     rb.path('requestCode', params.requestCode, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<RegistrationActionResult>;
-    }),
+    })
   );
 }
 

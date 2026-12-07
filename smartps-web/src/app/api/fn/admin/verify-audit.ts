@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { AuditVerificationResult } from '../../models/audit-verification-result';
 
-export interface VerifyAudit$Params {}
+export interface VerifyAudit$Params {
+}
 
-export function verifyAudit(
-  http: HttpClient,
-  rootUrl: string,
-  params?: VerifyAudit$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<AuditVerificationResult>> {
+export function verifyAudit(http: HttpClient, rootUrl: string, params?: VerifyAudit$Params, context?: HttpContext): Observable<StrictHttpResponse<AuditVerificationResult>> {
   const rb = new RequestBuilder(rootUrl, verifyAudit.PATH, 'post');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<AuditVerificationResult>;
-    }),
+    })
   );
 }
 

@@ -4,6 +4,7 @@ using SmartPS.Constants;
 using SmartPS.Data;
 using SmartPS.Models.Portal;
 using SmartPS.Services.Audit;
+using SmartPS.Services.Security;
 using SmartPS.Web.Application.Abstractions;
 using SmartPS.Web.Application.Common.Results;
 using SmartPS.Web.Application.Common.Security;
@@ -195,8 +196,15 @@ internal static class CustomerAccountSettings
             return CustomerAccounts.LockedOut();
         }
 
-        if (BCrypt.Net.BCrypt.Verify(password, account.PasswordHash))
+        if (CredentialNormalizer.VerifyPassword(password, account.PasswordHash, out var needsLegacyRehash))
         {
+            if (needsLegacyRehash)
+            {
+                account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(
+                    CredentialNormalizer.NormalizePassword(password), PasswordPolicy.BcryptWorkFactor);
+                await db.SaveChangesAsync(ct);
+            }
+
             return null;
         }
 

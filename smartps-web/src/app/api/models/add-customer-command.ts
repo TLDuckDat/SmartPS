@@ -3,9 +3,9 @@
 
 export interface AddCustomerCommand {
   fullName: string;
-  householdId: number | null;
-  identityCard: string | null;
-  initialPlate: string | null;
-  initialVehicleTypeId: number | null;
+  householdId: (number | null);
+  identityCard: (string | null);
+  initialPlate: (string | null);
+  initialVehicleTypeId: (number | null);
   phoneNumber: string;
 }

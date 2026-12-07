@@ -3,10 +3,10 @@
 
 export interface RegisterCustomerCommand {
   acceptPrivacyPolicy: boolean;
-  captchaToken: string | null;
+  captchaToken: (string | null);
   contactPhone: string;
   displayName: string;
   email: string;
   password: string;
-  preferredLanguage?: string | null;
+  preferredLanguage?: (string | null);
 }

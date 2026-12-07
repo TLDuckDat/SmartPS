@@ -11,26 +11,23 @@ import { AddVehicleCommand } from '../../models/add-vehicle-command';
 
 export interface AddVehicle$Params {
   customerId: number;
-  body: AddVehicleCommand;
+      body: AddVehicleCommand
 }
 
-export function addVehicle(
-  http: HttpClient,
-  rootUrl: string,
-  params: AddVehicle$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function addVehicle(http: HttpClient, rootUrl: string, params: AddVehicle$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, addVehicle.PATH, 'post');
   if (params) {
     rb.path('customerId', params.customerId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

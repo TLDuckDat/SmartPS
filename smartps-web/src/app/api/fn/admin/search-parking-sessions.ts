@@ -12,14 +12,15 @@ import { PagedResultOfSessionListItem } from '../../models/paged-result-of-sessi
 import { SessionStatus } from '../../models/session-status';
 
 export interface SearchParkingSessions$Params {
-  /**
-   * Ngày bắt đầu theo giờ Việt Nam (lọc theo giờ vào).
-   */
+
+/**
+ * Ngày bắt đầu theo giờ Việt Nam (lọc theo giờ vào).
+ */
   FromDate?: string;
 
-  /**
-   * Ngày kết thúc theo giờ Việt Nam (tính cả ngày này).
-   */
+/**
+ * Ngày kết thúc theo giờ Việt Nam (tính cả ngày này).
+ */
   ToDate?: string;
   Plate?: string;
   Status?: SessionStatus;
@@ -28,12 +29,7 @@ export interface SearchParkingSessions$Params {
   PageSize?: number;
 }
 
-export function searchParkingSessions(
-  http: HttpClient,
-  rootUrl: string,
-  params?: SearchParkingSessions$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PagedResultOfSessionListItem>> {
+export function searchParkingSessions(http: HttpClient, rootUrl: string, params?: SearchParkingSessions$Params, context?: HttpContext): Observable<StrictHttpResponse<PagedResultOfSessionListItem>> {
   const rb = new RequestBuilder(rootUrl, searchParkingSessions.PATH, 'get');
   if (params) {
     rb.query('FromDate', params.FromDate, {});
@@ -45,11 +41,13 @@ export function searchParkingSessions(
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PagedResultOfSessionListItem>;
-    }),
+    })
   );
 }
 

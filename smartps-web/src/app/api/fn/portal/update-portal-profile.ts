@@ -10,25 +10,22 @@ import { RequestBuilder } from '../../request-builder';
 import { UpdatePreferencesRequest } from '../../models/update-preferences-request';
 
 export interface UpdatePortalProfile$Params {
-  body: UpdatePreferencesRequest;
+      body: UpdatePreferencesRequest
 }
 
-export function updatePortalProfile(
-  http: HttpClient,
-  rootUrl: string,
-  params: UpdatePortalProfile$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function updatePortalProfile(http: HttpClient, rootUrl: string, params: UpdatePortalProfile$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, updatePortalProfile.PATH, 'put');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

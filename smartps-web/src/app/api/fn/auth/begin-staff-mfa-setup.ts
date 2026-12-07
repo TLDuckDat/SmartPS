@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { StaffMfaSetup } from '../../models/staff-mfa-setup';
 
-export interface BeginStaffMfaSetup$Params {}
+export interface BeginStaffMfaSetup$Params {
+}
 
-export function beginStaffMfaSetup(
-  http: HttpClient,
-  rootUrl: string,
-  params?: BeginStaffMfaSetup$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<StaffMfaSetup>> {
+export function beginStaffMfaSetup(http: HttpClient, rootUrl: string, params?: BeginStaffMfaSetup$Params, context?: HttpContext): Observable<StrictHttpResponse<StaffMfaSetup>> {
   const rb = new RequestBuilder(rootUrl, beginStaffMfaSetup.PATH, 'post');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<StaffMfaSetup>;
-    }),
+    })
   );
 }
 

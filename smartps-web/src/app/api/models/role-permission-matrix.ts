@@ -5,8 +5,8 @@ import { PermissionInfo } from '../models/permission-info';
 import { RoleInfo } from '../models/role-info';
 export interface RolePermissionMatrix {
   grantsByRoleId: {
-    [key: string]: Array<string>;
-  };
+[key: string]: Array<string>;
+};
   permissions: Array<PermissionInfo>;
   roles: Array<RoleInfo>;
 }

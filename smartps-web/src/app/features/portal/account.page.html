@@ -168,6 +168,7 @@
           <mat-form-field appearance="outline">
             <mat-label>{{ t('auth.staff.changePassword.current') }}</mat-label>
             <input
+              #emailPwd
               matInput
               type="password"
               formControlName="currentPassword"
@@ -175,6 +176,7 @@
               required
               maxlength="128"
             />
+            <sps-password-toggle matSuffix [target]="emailPwd" />
           </mat-form-field>
           <p class="error" role="alert" aria-live="assertive">
             {{ errorText.message(emailChange.error()) }}
@@ -192,6 +194,7 @@
         <mat-form-field appearance="outline">
           <mat-label>{{ t('auth.staff.changePassword.current') }}</mat-label>
           <input
+            #acctCurPwd
             matInput
             type="password"
             formControlName="currentPassword"
@@ -199,10 +202,12 @@
             required
             maxlength="128"
           />
+          <sps-password-toggle matSuffix [target]="acctCurPwd" />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ t('auth.customer.newPassword') }}</mat-label>
           <input
+            #acctNewPwd
             matInput
             type="password"
             formControlName="newPassword"
@@ -210,6 +215,7 @@
             required
             maxlength="128"
           />
+          <sps-password-toggle matSuffix [target]="acctNewPwd" />
           <mat-hint>{{ t('auth.customer.passwordHint', { min: passwordMin }) }}</mat-hint>
           @if (passwordForm.controls.newPassword.invalid) {
             <mat-error>{{ t('errors.Password.TooShort') }}</mat-error>

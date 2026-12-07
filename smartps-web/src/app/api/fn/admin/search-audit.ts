@@ -11,14 +11,15 @@ import { AuditOutcome } from '../../models/audit-outcome';
 import { PagedResultOfAuditEntryItem } from '../../models/paged-result-of-audit-entry-item';
 
 export interface SearchAudit$Params {
-  /**
-   * Ngày theo giờ Việt Nam.
-   */
+
+/**
+ * Ngày theo giờ Việt Nam.
+ */
   FromDate?: string;
 
-  /**
-   * Ngày theo giờ Việt Nam (tính cả ngày này).
-   */
+/**
+ * Ngày theo giờ Việt Nam (tính cả ngày này).
+ */
   ToDate?: string;
   Username?: string;
   Action?: string;
@@ -28,12 +29,7 @@ export interface SearchAudit$Params {
   PageSize?: number;
 }
 
-export function searchAudit(
-  http: HttpClient,
-  rootUrl: string,
-  params?: SearchAudit$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PagedResultOfAuditEntryItem>> {
+export function searchAudit(http: HttpClient, rootUrl: string, params?: SearchAudit$Params, context?: HttpContext): Observable<StrictHttpResponse<PagedResultOfAuditEntryItem>> {
   const rb = new RequestBuilder(rootUrl, searchAudit.PATH, 'get');
   if (params) {
     rb.query('FromDate', params.FromDate, {});
@@ -46,11 +42,13 @@ export function searchAudit(
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PagedResultOfAuditEntryItem>;
-    }),
+    })
   );
 }
 

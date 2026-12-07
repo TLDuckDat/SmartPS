@@ -5,8 +5,8 @@ export interface HouseholdListItem {
   apartmentCode: string;
   householdId: number;
   isActive: boolean;
-  maxVehicles: number | null;
-  notes: string | null;
+  maxVehicles: (number | null);
+  notes: (string | null);
   residentCount: number;
   vehicleCount: number;
 }

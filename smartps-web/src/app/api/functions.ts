@@ -171,6 +171,8 @@ export type { UpdatePortalProfile$Params as UpdatePortalProfile$Params } from '.
 export { updatePortalProfile as updatePortalProfile } from './fn/portal/update-portal-profile';
 export type { GetPortalDashboard$Params as GetPortalDashboard$Params } from './fn/portal/get-portal-dashboard';
 export { getPortalDashboard as getPortalDashboard } from './fn/portal/get-portal-dashboard';
+export type { GetPortalAvailability$Params as GetPortalAvailability$Params } from './fn/portal/get-portal-availability';
+export { getPortalAvailability as getPortalAvailability } from './fn/portal/get-portal-availability';
 export type { GetMyMonthlyTickets$Params as GetMyMonthlyTickets$Params } from './fn/portal/get-my-monthly-tickets';
 export { getMyMonthlyTickets as getMyMonthlyTickets } from './fn/portal/get-my-monthly-tickets';
 export type { GetMyMonthlyTicketHistory$Params as GetMyMonthlyTicketHistory$Params } from './fn/portal/get-my-monthly-ticket-history';
@@ -213,8 +215,6 @@ export type { GetPublicConfig$Params as GetPublicConfig$Params } from './fn/publ
 export { getPublicConfig as getPublicConfig } from './fn/public/get-public-config';
 export type { GetPublicPricing$Params as GetPublicPricing$Params } from './fn/public/get-public-pricing';
 export { getPublicPricing as getPublicPricing } from './fn/public/get-public-pricing';
-export type { GetAvailability$Params as GetAvailability$Params } from './fn/public/get-availability';
-export { getAvailability as getAvailability } from './fn/public/get-availability';
 export type { LookupSession$Params as LookupSession$Params } from './fn/public/lookup-session';
 export { lookupSession as lookupSession } from './fn/public/lookup-session';
 export type { LookupMonthlyTicket$Params as LookupMonthlyTicket$Params } from './fn/public/lookup-monthly-ticket';

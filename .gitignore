@@ -98,9 +98,24 @@ SmartPS/Services/OcrLisencePlate/LicensePlateEngine.exe
 # Thư mục kết quả engine OCR ghi cạnh exe (<tên ảnh>_<thời gian>/)
 SmartPS/Services/OcrLisencePlate/*/
 
-# Tài liệu .md chỉ dùng nội bộ, không đưa lên GitHub
+# Tài liệu nội bộ & file tài liệu/PDF không đưa lên GitHub (chỉ giữ README.md)
 *.md
 !README.md
+!smartps-web/README.md
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+[Dd]ocs/
+SmartPS/Docs/
+
+# Khoá bảo mật & mã khôi phục MFA xuất ra tệp
+*.keys
+*.keypkg
+smartps-recovery-codes*.txt
 
 # Angular / Node (cổng web smartps-web)
 node_modules/

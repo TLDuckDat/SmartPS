@@ -23,6 +23,15 @@ import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
 import { LANGUAGES } from '../../core/i18n/languages';
 import {
+  collapsePasswordSpaces,
+  normalizedEmailValidator,
+  normalizedPasswordMinLengthValidator,
+  normalizedRequiredValidator,
+  normalizeEmailInput,
+  normalizePasswordInput,
+} from '../../shared/credential-normalize';
+import { SpsPasswordToggle } from '../../shared/ui/password-toggle';
+import {
   CUSTOMER_PASSWORD_MIN,
   OTP_PATTERN,
   VN_MOBILE_PATTERN,
@@ -66,6 +75,7 @@ class FormState {
     MatSelectModule,
     MatSlideToggleModule,
     TranslocoDirective,
+    SpsPasswordToggle,
   ],
   templateUrl: './account.page.html',
   styleUrl: './account.page.scss',
@@ -91,17 +101,34 @@ export class PortalAccountPage {
     value: ['', [Validators.required, Validators.maxLength(20)]],
   });
   protected readonly emailForm = this.fb.group({
-    newEmail: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    currentPassword: ['', [Validators.required, Validators.maxLength(128)]],
+    newEmail: [
+      '',
+      [
+        normalizedRequiredValidator(normalizeEmailInput),
+        normalizedEmailValidator,
+        Validators.maxLength(254),
+      ],
+    ],
+    currentPassword: [
+      '',
+      [normalizedRequiredValidator(normalizePasswordInput), Validators.maxLength(128)],
+    ],
   });
   protected readonly emailCodeForm = this.fb.group({
     code: ['', [Validators.required, Validators.pattern(OTP_PATTERN)]],
   });
   protected readonly passwordForm = this.fb.group({
-    currentPassword: ['', [Validators.required, Validators.maxLength(128)]],
+    currentPassword: [
+      '',
+      [normalizedRequiredValidator(normalizePasswordInput), Validators.maxLength(128)],
+    ],
     newPassword: [
       '',
-      [Validators.required, Validators.minLength(CUSTOMER_PASSWORD_MIN), Validators.maxLength(128)],
+      [
+        normalizedRequiredValidator(normalizePasswordInput),
+        normalizedPasswordMinLengthValidator(CUSTOMER_PASSWORD_MIN),
+        Validators.maxLength(128),
+      ],
     ],
   });
 
@@ -169,11 +196,11 @@ export class PortalAccountPage {
     }
 
     const { newEmail, currentPassword } = this.emailForm.getRawValue();
-    const email = newEmail.trim();
+    const email = normalizeEmailInput(newEmail);
     this.emailForm.controls.currentPassword.reset();
     await this.emailChange.run(async () => {
       await this.api.invoke(requestCustomerEmailChange, {
-        body: { newEmail: email, currentPassword },
+        body: { newEmail: email, currentPassword: collapsePasswordSpaces(currentPassword) },
       });
       this.pendingEmail.set(email);
     });
@@ -208,10 +235,15 @@ export class PortalAccountPage {
       return;
     }
 
-    const body = this.passwordForm.getRawValue();
+    const { currentPassword, newPassword } = this.passwordForm.getRawValue();
     this.passwordForm.reset();
     await this.password.run(async () => {
-      await this.api.invoke(changeCustomerPassword, { body });
+      await this.api.invoke(changeCustomerPassword, {
+        body: {
+          currentPassword: collapsePasswordSpaces(currentPassword),
+          newPassword: normalizePasswordInput(newPassword),
+        },
+      });
       // Server cấp lại phiên (các thiết bị khác bị đăng xuất) và token XSRF mới
       await this.session.load();
     });

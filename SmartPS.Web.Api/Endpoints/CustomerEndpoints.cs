@@ -77,7 +77,7 @@ internal static class CustomerEndpoints
                     return invalid;
                 }
 
-                return await SignInAsync(context, signIn, await handler.HandleAsync(request, ct));
+                return await SignInAsync(context, signIn, await handler.HandleAsync(request, ct), request.RememberMe);
             })
             .WithName("CustomerLogin").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Auth);
 
@@ -207,6 +207,9 @@ internal static class CustomerEndpoints
                 => ForAccountAsync(context, accountId => q.GetDashboardAsync(accountId, ct)))
             .WithName("GetPortalDashboard");
 
+        portal.MapGet("/availability", (PublicQueries q, CancellationToken ct) => q.GetAvailabilityAsync(ct))
+            .WithName("GetPortalAvailability");
+
         portal.MapGet("/monthly-tickets", (HttpContext context, PortalQueries q, CancellationToken ct)
                 => ForAccountAsync(context, async accountId => Result.Success(await q.GetTicketsAsync(accountId, ct))))
             .WithName("GetMyMonthlyTickets");
@@ -281,10 +284,6 @@ internal static class CustomerEndpoints
             .WithName("GetPublicPricing").RequireRateLimiting(RateLimitPolicies.PublicRead)
             .CacheOutput(p => p.Expire(TimeSpan.FromMinutes(1)));
 
-        publicApi.MapGet("/availability", (PublicQueries q, CancellationToken ct) => q.GetAvailabilityAsync(ct))
-            .WithName("GetAvailability").RequireRateLimiting(RateLimitPolicies.PublicRead)
-            .CacheOutput(p => p.Expire(TimeSpan.FromSeconds(10)));
-
         publicApi.MapPost("/lookup/session", async Task<Results<Ok<SessionLookupResult>, ProblemHttpResult>> (
                 LookupSessionQuery request, RequestValidator validator, PublicQueries q, CancellationToken ct) =>
             {
@@ -313,14 +312,14 @@ internal static class CustomerEndpoints
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> SignInAsync(
-        HttpContext context, CustomerSignInService signIn, Result<CustomerSignInTicket> result)
+        HttpContext context, CustomerSignInService signIn, Result<CustomerSignInTicket> result, bool isPersistent = true)
     {
         if (!result.IsSuccess)
         {
             return result.Error.ToProblem();
         }
 
-        await signIn.SignInAsync(context, result.Value);
+        await signIn.SignInAsync(context, result.Value, isPersistent);
         return TypedResults.NoContent();
     }
 

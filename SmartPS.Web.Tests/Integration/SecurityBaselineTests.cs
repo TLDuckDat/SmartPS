@@ -67,6 +67,18 @@ public sealed class SecurityBaselineTests(WebAppFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task Health_live_supports_head_requests_for_uptime_monitors()
+    {
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Head, new Uri("/health/live", UriKind.Relative));
+
+        using var response = await client.SendAsync(request);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Headers.GetValues("X-Content-Type-Options").ShouldContain("nosniff");
+    }
+
+    [Fact]
     public async Task Unknown_api_route_returns_404_not_the_spa()
     {
         using var client = factory.CreateSmartPsClient();

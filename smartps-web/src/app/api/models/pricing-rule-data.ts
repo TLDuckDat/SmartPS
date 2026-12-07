@@ -4,9 +4,9 @@
 export interface PricingRuleData {
   block4hPrice?: number;
   dailyPrice?: number;
-  description?: string | null;
+  description?: (string | null);
   gracePeriodMinutes?: number;
-  loadedStamp?: string | null;
+  loadedStamp?: (string | null);
   monthly1Price?: number;
   monthly3Price?: number;
   monthly6Price?: number;

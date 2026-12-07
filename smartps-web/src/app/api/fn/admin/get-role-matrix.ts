@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { RolePermissionMatrix } from '../../models/role-permission-matrix';
 
-export interface GetRoleMatrix$Params {}
+export interface GetRoleMatrix$Params {
+}
 
-export function getRoleMatrix(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetRoleMatrix$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<RolePermissionMatrix>> {
+export function getRoleMatrix(http: HttpClient, rootUrl: string, params?: GetRoleMatrix$Params, context?: HttpContext): Observable<StrictHttpResponse<RolePermissionMatrix>> {
   const rb = new RequestBuilder(rootUrl, getRoleMatrix.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<RolePermissionMatrix>;
-    }),
+    })
   );
 }
 

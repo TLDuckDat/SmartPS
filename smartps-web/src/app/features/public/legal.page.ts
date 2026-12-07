@@ -23,38 +23,53 @@ interface LegalDocument {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (content(); as doc) {
-      <main class="page">
-        <h1>{{ doc.title }}</h1>
-        <p class="sps-muted">{{ doc.updated }}</p>
-        @for (section of doc.sections; track section.heading) {
-          <section>
-            <h2>{{ section.heading }}</h2>
-            @for (p of section.paragraphs; track $index) {
-              <p>{{ p }}</p>
-            }
-          </section>
-        }
+      <main class="legal-wrap">
+        <article class="sps-card doc">
+          <h1>{{ doc.title }}</h1>
+          <p class="updated">{{ doc.updated }}</p>
+          @for (section of doc.sections; track section.heading) {
+            <section>
+              <h2>{{ section.heading }}</h2>
+              @for (p of section.paragraphs; track $index) {
+                <p>{{ p }}</p>
+              }
+            </section>
+          }
+        </article>
       </main>
     }
   `,
   styles: `
-    .page {
+    .legal-wrap {
       width: 100%;
-      max-width: 760px;
+      max-width: 820px;
       margin: 0 auto;
-      padding: var(--sps-space);
-      line-height: 1.65;
+      padding: clamp(24px, 4vw, 44px) 16px 88px;
+    }
+    .doc {
+      padding: clamp(24px, 4vw, 40px);
+      line-height: 1.7;
     }
     h1 {
-      font-size: 1.6rem;
-      margin-bottom: 4px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .updated {
+      color: var(--sps-text-secondary);
+      font-size: 0.88rem;
+      margin: 0 0 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--sps-border);
     }
     h2 {
-      font-size: 1.1rem;
-      margin: 24px 0 8px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 26px 0 8px;
     }
     p {
       margin: 0 0 10px;
+      color: var(--sps-text-secondary);
     }
   `,
 })

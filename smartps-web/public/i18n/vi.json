@@ -3,6 +3,18 @@
     "name": "SmartPS",
     "tagline": "Bãi đỗ xe thông minh"
   },
+  "catalog": {
+    "vehicleTypes": {
+      "motorbike": "Xe máy",
+      "car": "Xe ô tô",
+      "bicycle": "Xe đạp / Xe điện"
+    },
+    "zones": {
+      "zoneA": "Khu A - Xe Máy (Tầng B1)",
+      "zoneB": "Khu B - Ô Tô (Tầng B2)",
+      "zoneR": "Khu Cư dân (B2)"
+    }
+  },
   "common": {
     "signIn": "Đăng nhập",
     "signOut": "Đăng xuất",
@@ -35,7 +47,9 @@
     "amount": "Số tiền",
     "time": "Thời gian",
     "user": "Người dùng",
-    "loadError": "Không tải được dữ liệu."
+    "loadError": "Không tải được dữ liệu.",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép"
   },
   "nav": {
     "dashboard": "Tổng quan",
@@ -59,13 +73,96 @@
   },
   "home": {
     "title": "SmartPS – Bãi đỗ xe thông minh",
-    "subtitle": "Xem bảng giá, chỗ trống theo thời gian thực, tra cứu lượt gửi và theo dõi vé tháng của bạn.",
+    "subtitle": "Xem bảng giá minh bạch, đăng ký vé tháng trực tuyến, tra cứu lượt gửi và quản lý xe của bạn tại Cổng Cư dân.",
     "staffSignIn": "Đăng nhập dành cho nhân viên",
     "register": "Đăng ký tài khoản",
     "lookup": "Tra cứu lượt gửi",
+    "platformBadge": "Hệ sinh thái đỗ xe thông minh CBC",
+    "showcaseHeading": "Hệ thống vận hành tích hợp toàn diện",
+    "showcaseSubtitle": "Từ kiểm soát cổng tự động đến cổng cư dân trực tuyến và thanh toán VietQR minh bạch.",
+    "showcaseCta": "Xem chi tiết dịch vụ",
+    "showcaseItems": [
+      {
+        "id": "gate",
+        "tab": "Kiểm soát cổng ANPR",
+        "icon": "car",
+        "title": "Nhận diện biển số & Kiểm soát ra vào tự động",
+        "desc": "Tự động đọc biển số khi xe qua cổng, phân biệt cư dân, vé tháng và khách vãng lai theo thời gian thực.",
+        "points": [
+          "Nhận diện nhanh xe máy, ô tô và xe đạp điện trong điều kiện ánh sáng hầm xe",
+          "Tự động đối chiếu vé tháng còn hạn và cảnh báo phương tiện trong danh sách đen",
+          "Tính cước tự động theo bảng giá linh hoạt 4h, trọn ngày và phụ thu qua đêm"
+        ]
+      },
+      {
+        "id": "portal",
+        "tab": "Cổng cư dân & Vé tháng",
+        "icon": "ticket",
+        "title": "Đăng ký, gia hạn vé tháng và kiểm tra chỗ trống sau khi đăng nhập",
+        "desc": "Cư dân có tài khoản riêng với Dashboard trực quan để kiểm tra sức chứa bãi xe, tình trạng vé và lịch sử ra vào.",
+        "points": [
+          "Kiểm tra chỗ trống theo từng khu vực (xe máy, ô tô, khu cư dân) ngay trên Dashboard",
+          "Nộp đơn đăng ký vé mới, gia hạn hoặc đổi biển số hoàn toàn trực tuyến",
+          "Nhận thông báo tự động khi vé sắp hết hạn và xem lịch sử gửi xe mọi lúc"
+        ]
+      },
+      {
+        "id": "vietqr",
+        "tab": "Thanh toán VietQR",
+        "icon": "qr",
+        "title": "Thanh toán không tiền mặt xác nhận tức thì qua PayOS",
+        "desc": "Sinh mã VietQR động cho từng lượt gửi hoặc đơn đăng ký vé tháng, xác nhận tự động qua webhook không cần đối chiếu thủ công.",
+        "points": [
+          "Quét mã bằng mọi ứng dụng ngân hàng tại Việt Nam chuẩn Napas VietQR",
+          "Tự động gạch nợ đơn đăng ký vé tháng ngay khi giao dịch hoàn tất",
+          "Đối soát doanh thu tiền mặt và chuyển khoản rõ ràng theo từng ca trực"
+        ]
+      },
+      {
+        "id": "ops",
+        "tab": "Quản trị & Kiểm toán",
+        "icon": "shield",
+        "title": "Quản trị tập trung, phân quyền chặt chẽ và bảo mật hai lớp",
+        "desc": "Ban quản lý theo dõi sơ đồ bãi, duyệt đơn online, quản lý ca trực và kiểm toán toàn bộ thao tác hệ thống.",
+        "points": [
+          "Bắt buộc xác thực hai lớp (MFA/TOTP) cho mọi tài khoản quản trị trên web",
+          "Mã hoá dữ liệu CCCD và phân quyền chi tiết đến từng chức năng nghiệp vụ",
+          "Xuất báo cáo doanh thu, lưu lượng ra Excel/PDF kèm nhật ký kiểm toán toàn vẹn"
+        ]
+      }
+    ],
+    "bentoCap1Label": "Vận hành liên tục",
+    "bentoCap1Value": "24/7",
+    "bentoCap2Label": "Miễn phí ân hạn",
+    "bentoCap2Value": "15p",
+    "bentoCap3Label": "Thanh toán số",
+    "bentoCap3Value": "VietQR",
+    "bentoCap4Label": "Bảo mật quản trị",
+    "bentoCap4Value": "MFA",
+    "liveBadge": "Cập nhật thời gian thực",
+    "welcomeTab": "Chào mừng đến với CBC SmartPS",
+    "allZones": "Tất cả khu vực",
+    "bentoTitle": "Giải pháp đơn giản, hiệu quả và minh bạch.",
+    "bentoDesc": "Tích hợp kiểm soát cổng tự động, theo dõi chỗ trống thời gian thực, vé tháng trực tuyến và đối soát VietQR tập trung.",
+    "bentoAvailable": "Chỗ trống hiện tại",
+    "bentoTotal": "Tổng sức chứa",
+    "bentoOccupancy": "Tỉ lệ lấp đầy",
+    "bentoZones": "Khu vực hoạt động",
+    "ctaTitle": "Quản lý và gửi xe thông minh chỉ trong vài thao tác.",
+    "ctaAction": "Bắt đầu ngay",
+    "heroMetricLabel": "Chỗ trống toàn bãi",
+    "occupancyRate": "Tỉ lệ lấp đầy",
+    "spacesAvailable": "{{count}} chỗ trống",
     "availability": "Chỗ trống hiện tại",
+    "availabilitySubtitle": "Theo dõi sức chứa từng khu vực trước khi đến bãi.",
     "allVehicles": "Mọi loại xe",
+    "zoneStatus": {
+      "open": "Còn chỗ",
+      "low": "Sắp đầy",
+      "full": "Đã đầy"
+    },
     "pricing": "Bảng giá",
+    "pricingSubtitle": "Cước phí minh bạch cho cả lượt gửi vãng lai và gói vé tháng.",
     "price": {
       "block4h": "Mỗi 4 giờ",
       "daily": "Trọn ngày",
@@ -73,10 +170,43 @@
       "monthly1": "Vé 1 tháng",
       "monthly3": "Vé 3 tháng",
       "monthly6": "Vé 6 tháng",
-      "grace": "Miễn phí {{minutes}} phút đầu."
+      "grace": "Miễn phí {{minutes}} phút đầu.",
+      "groupHourly": "Gửi theo lượt",
+      "groupMonthly": "Gói vé tháng",
+      "freeTag": "Miễn phí",
+      "saveBadge": "Tiết kiệm",
+      "currencyLabel": "Đơn vị tiền tệ",
+      "rateNote": "Giá quy đổi mang tính tham khảo (1 USD ≈ 25.500 ₫ · 1 JPY ≈ 165 ₫). Thanh toán thực tế luôn quyết toán bằng VND."
+    },
+    "stepsHeading": "Quy trình gửi xe thông minh",
+    "stepsSubtitle": "Ba bước đơn giản từ lúc vào cổng đến khi thanh toán.",
+    "steps": {
+      "step1Title": "Gửi xe nhanh chóng",
+      "step1Desc": "Nhận diện biển số tự động, kiểm soát vé lượt và vé tháng trong vài giây.",
+      "step2Title": "Tra cứu & quản lý trực tuyến",
+      "step2Desc": "Xem chỗ trống theo thời gian thực, tra cứu phí gửi xe và quản lý vé tháng mọi lúc.",
+      "step3Title": "Thanh toán VietQR tiện lợi",
+      "step3Desc": "Quét mã VietQR xác nhận tức thì, đối soát minh bạch không cần tiền mặt."
     }
   },
   "auth": {
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "panel": {
+      "customerBadge": "Cổng khách hàng",
+      "customerHeadline": "Quản lý vé tháng và lượt gửi xe dễ dàng hơn.",
+      "customerDesc": "Theo dõi thời hạn vé, đăng ký hoặc gia hạn trực tuyến và thanh toán nhanh qua VietQR.",
+      "customerPoint1": "Đăng ký & gia hạn vé tháng trực tuyến",
+      "customerPoint2": "Xem lịch sử vào/ra và vị trí xe đang đỗ",
+      "customerPoint3": "Bảo mật tài khoản, dữ liệu cá nhân được mã hoá",
+      "staffBadge": "Khu quản trị vận hành",
+      "staffHeadline": "Vận hành bãi đỗ xe tập trung, minh bạch và an toàn.",
+      "staffDesc": "Giám sát sơ đồ bãi, duyệt đơn vé tháng, đối soát ca trực và kiểm toán hệ thống theo thời gian thực.",
+      "staffPoint1": "Xác thực hai lớp (MFA) bắt buộc bảo vệ tài khoản",
+      "staffPoint2": "Phân quyền chi tiết theo từng vai trò vận hành",
+      "staffPoint3": "Nhật ký kiểm toán toàn vẹn cho mọi thao tác",
+      "backHome": "Về trang chủ"
+    },
     "staff": {
       "title": "Đăng nhập quản trị",
       "username": "Tên đăng nhập",
@@ -87,18 +217,23 @@
         "intro": "Đây là lần đầu bạn đăng nhập trên web. Hãy đặt mật khẩu mới chỉ mình bạn biết.",
         "current": "Mật khẩu hiện tại",
         "new": "Mật khẩu mới",
-        "hint": "Ít nhất 12 ký tự. Nên dùng một cụm từ dài dễ nhớ.",
+        "hint": "Ít nhất 6 ký tự. Nên dùng một cụm từ dài dễ nhớ.",
         "submit": "Đổi mật khẩu"
       },
       "mfaSetup": {
         "title": "Bật xác thực hai lớp",
         "intro": "Quét mã QR bằng ứng dụng Google Authenticator hoặc Microsoft Authenticator, rồi nhập mã 6 số hiển thị trong ứng dụng.",
+        "step1Title": "Bước 1: Quét mã QR",
+        "step2Title": "Bước 2: Nhập mã xác thực 6 số",
         "qrAlt": "Mã QR để thêm SmartPS vào ứng dụng xác thực",
         "secretLabel": "Không quét được? Nhập khoá này vào ứng dụng:",
         "code": "Mã 6 số",
         "submit": "Xác nhận",
         "recoveryTitle": "Lưu mã khôi phục",
         "recoveryIntro": "Mỗi mã dùng được một lần khi bạn mất điện thoại. Hãy in hoặc chép ra nơi an toàn – mã sẽ không hiển thị lại.",
+        "copyRecovery": "Sao chép tất cả mã",
+        "downloadRecovery": "Tải về file .txt",
+        "downloaded": "Đã tải file",
         "recoveryDone": "Tôi đã lưu mã, vào hệ thống"
       },
       "mfaVerify": {
@@ -115,10 +250,12 @@
       "loginTitle": "Đăng nhập khách hàng",
       "resetDone": "Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.",
       "password": "Mật khẩu",
+      "rememberMe": "Ghi nhớ đăng nhập",
       "forgot": "Quên mật khẩu?",
       "noAccount": "Chưa có tài khoản?",
       "registerLink": "Đăng ký",
       "registerTitle": "Tạo tài khoản",
+      "stepOtpTitle": "Xác minh email của bạn",
       "codeSent": "Nếu {{email}} dùng được để đăng ký, chúng tôi vừa gửi mã 6 số tới hộp thư đó. Mã có hiệu lực 5 phút.",
       "code": "Mã xác minh",
       "verify": "Xác minh",
@@ -367,7 +504,7 @@
       "resetPassword": "Đặt mật khẩu tạm",
       "resetPasswordTitle": "Đặt mật khẩu tạm cho {{name}}",
       "tempPassword": "Mật khẩu tạm",
-      "tempPasswordHint": "Ít nhất 12 ký tự; người dùng phải đổi ở lần đăng nhập web kế tiếp.",
+      "tempPasswordHint": "Ít nhất 6 ký tự; người dùng phải đổi ở lần đăng nhập web kế tiếp.",
       "resetMfa": "Đặt lại MFA",
       "resetMfaTitle": "Đặt lại xác thực hai lớp cho {{name}}",
       "reauthIntro": "Xác nhận lại bằng mật khẩu và mã 6 số trong ứng dụng xác thực của bạn.",
@@ -668,10 +805,201 @@
     "nav": {
       "label": "Điều hướng chính",
       "home": "Trang chủ",
+      "services": "Dịch vụ",
       "lookup": "Tra cứu",
+      "about": "Về chúng tôi",
+      "news": "Tin tức",
+      "careers": "Tuyển dụng",
       "portal": "Cổng khách hàng",
       "privacy": "Chính sách quyền riêng tư",
       "terms": "Điều khoản sử dụng"
+    },
+    "footer": {
+      "tagline": "Giải pháp vận hành bãi đỗ xe thông minh cho chung cư và tòa nhà.",
+      "companyHeading": "Công ty",
+      "legalHeading": "Pháp lý",
+      "accessHeading": "Truy cập"
+    },
+    "services": {
+      "eyebrow": "Dịch vụ & Giải pháp",
+      "title": "Hệ sinh thái quản lý bãi đỗ xe toàn diện",
+      "subtitle": "Kết nối mượt mà giữa phần mềm kiểm soát cổng tại chỗ, cổng cư dân trực tuyến và bảng điều khiển quản trị tập trung.",
+      "ctaPrimary": "Đăng ký trải nghiệm",
+      "ctaSecondary": "Xem bảng giá",
+      "solutionsHeading": "Các phân hệ cốt lõi",
+      "sectorsHeading": "Phù hợp cho mọi mô hình bãi xe",
+      "items": [
+        {
+          "icon": "car",
+          "tag": "Kiểm soát cổng",
+          "title": "Nhận diện biển số & Soát vé tự động",
+          "desc": "Kiểm soát xe vào/ra theo thời gian thực, phân loại cư dân, vé tháng và khách vãng lai, tự động cảnh báo danh sách đen."
+        },
+        {
+          "icon": "ticket",
+          "tag": "Cổng cư dân",
+          "title": "Quản lý vé tháng & Hộ dân trực tuyến",
+          "desc": "Cư dân tự đăng ký, gia hạn, đổi biển số và theo dõi lịch sử gửi xe ngay trên web mà không cần chờ tại quầy."
+        },
+        {
+          "icon": "qr",
+          "tag": "Không tiền mặt",
+          "title": "Thanh toán VietQR & Đối soát tức thì",
+          "desc": "Tạo mã VietQR động theo từng lượt gửi hoặc đơn vé tháng, tự động xác nhận qua webhook và đối soát minh bạch theo ca."
+        },
+        {
+          "icon": "chart",
+          "tag": "Quản trị & Kiểm toán",
+          "title": "Báo cáo doanh thu & Nhật ký toàn vẹn",
+          "desc": "Theo dõi sơ đồ bãi trực tiếp, đối soát ca trực, xuất báo cáo Excel/PDF và bảo vệ toàn vẹn mọi thao tác kiểm toán."
+        }
+      ],
+      "sectors": [
+        {
+          "code": "01",
+          "title": "Chung cư & Khu đô thị",
+          "desc": "Quản lý hộ dân, định mức xe theo căn hộ, vé tháng dài hạn và thông báo gia hạn tự động."
+        },
+        {
+          "code": "02",
+          "title": "Tòa nhà văn phòng",
+          "desc": "Tối ưu lưu lượng giờ cao điểm, tách luồng nhân viên và khách đối tác, xuất báo cáo minh bạch."
+        },
+        {
+          "code": "03",
+          "title": "Trung tâm thương mại",
+          "desc": "Tính cước linh hoạt theo chu kỳ giờ, ân hạn 15 phút đầu và thanh toán VietQR nhanh chóng."
+        },
+        {
+          "code": "04",
+          "title": "Bệnh viện & Trường học",
+          "desc": "Phân khu rõ ràng cho xe máy, ô tô, xe đạp điện với độ ổn định cao 24/7."
+        }
+      ]
+    },
+    "about": {
+      "eyebrow": "Về CBC SmartPS",
+      "title": "Kiến tạo trải nghiệm đỗ xe minh bạch, nhanh gọn và an toàn",
+      "subtitle": "CBC SmartPS được phát triển bởi đội ngũ kỹ sư công nghệ với mục tiêu số hóa toàn bộ quy trình vận hành bãi đỗ xe hiện đại tại Việt Nam.",
+      "metrics": [
+        { "label": "Sẵn sàng vận hành", "value": "24/7" },
+        { "label": "Ngôn ngữ hỗ trợ", "value": "3" },
+        { "label": "Bảo mật xác thực", "value": "MFA" },
+        { "label": "Thanh toán số", "value": "VietQR" }
+      ],
+      "valuesHeading": "Giá trị cốt lõi",
+      "values": [
+        {
+          "icon": "shield",
+          "title": "Bảo mật làm nền tảng",
+          "desc": "Áp dụng xác thực hai lớp (MFA), mã hóa dữ liệu CCCD và nhật ký kiểm toán chống chỉnh sửa trên mọi thao tác."
+        },
+        {
+          "icon": "sparkles",
+          "title": "Đơn giản cho người dùng",
+          "desc": "Cư dân và khách gửi xe có thể tra cứu lượt gửi, đăng ký vé tháng và thanh toán chỉ trong vài thao tác."
+        },
+        {
+          "icon": "dashboard",
+          "title": "Dữ liệu đồng bộ tức thì",
+          "desc": "Ứng dụng Desktop tại bốt kiểm soát và Cổng Web quản trị dùng chung dữ liệu thời gian thực, không lệch số liệu."
+        }
+      ],
+      "ctaTitle": "Sẵn sàng đồng hành cùng hệ thống bãi xe của bạn?",
+      "ctaAction": "Khám phá dịch vụ"
+    },
+    "news": {
+      "eyebrow": "Tin tức & Cập nhật",
+      "title": "Thông tin mới nhất từ CBC SmartPS",
+      "subtitle": "Cập nhật tính năng sản phẩm, giải pháp thanh toán không tiền mặt và kinh nghiệm vận hành bãi đỗ xe thông minh.",
+      "allCategory": "Tất cả",
+      "readMore": "Xem chi tiết",
+      "posts": [
+        {
+          "id": "vietqr-2026",
+          "category": "Sản phẩm",
+          "date": "02/12/2026",
+          "title": "Tích hợp thanh toán VietQR tự động xác nhận qua PayOS cho vé lượt và vé tháng",
+          "summary": "Giảm thời gian chờ tại cổng ra và tự động gạch nợ đơn đăng ký vé tháng ngay khi khách hoàn tất chuyển khoản."
+        },
+        {
+          "id": "resident-portal",
+          "category": "Cổng khách hàng",
+          "date": "24/11/2026",
+          "title": "Ra mắt Cổng Cư dân trực tuyến: tự đăng ký vé tháng và theo dõi vị trí xe đang đỗ",
+          "summary": "Khách hàng có thể quản lý danh sách phương tiện, nhận cảnh báo sắp hết hạn vé và đính kèm hồ sơ ngay trên trình duyệt."
+        },
+        {
+          "id": "mfa-security",
+          "category": "Bảo mật",
+          "date": "15/11/2026",
+          "title": "Chuẩn hóa bảo mật khu quản trị với xác thực hai lớp (MFA) và mã hóa CCCD",
+          "summary": "Mọi tài khoản nhân viên web bắt buộc kích hoạt TOTP Authenticator và phân quyền chi tiết theo từng nghiệp vụ."
+        },
+        {
+          "id": "smart-map",
+          "category": "Vận hành",
+          "date": "05/11/2026",
+          "title": "Theo dõi chỗ trống theo thời gian thực trên cả trang công khai và sơ đồ bãi quản trị",
+          "summary": "Giúp người lái xe chủ động nắm bắt tình trạng từng khu đỗ trước khi di chuyển vào hầm gửi xe."
+        }
+      ]
+    },
+    "careers": {
+      "eyebrow": "Tuyển dụng",
+      "title": "Cùng CBC xây dựng hạ tầng đô thị thông minh",
+      "subtitle": "Chúng tôi tìm kiếm những kỹ sư và nhà thiết kế sản phẩm yêu thích bài toán thực tế, đề cao chất lượng code và trải nghiệm người dùng.",
+      "perksHeading": "Môi trường làm việc tại CBC",
+      "perks": [
+        {
+          "icon": "dashboard",
+          "title": "Sản phẩm thực chiến",
+          "desc": "Trực tiếp xây dựng hệ thống .NET 10, Angular 21, AI nhận diện biển số và tích hợp thanh toán chạy thực tế mỗi ngày."
+        },
+        {
+          "icon": "users",
+          "title": "Đội ngũ tinh gọn",
+          "desc": "Trao đổi thẳng thắn, ít thủ tục rườm rà, trao quyền chủ động từ thiết kế kiến trúc đến triển khai."
+        },
+        {
+          "icon": "shield",
+          "title": "Chuẩn kỹ thuật cao",
+          "desc": "Chú trọng kiểm thử tự động, bảo mật dữ liệu và hiệu năng ở mọi phiên bản phát hành."
+        }
+      ],
+      "openingsHeading": "Vị trí đang mở",
+      "applyAction": "Ứng tuyển ngay",
+      "applyHint": "Gửi CV kèm tiêu đề vị trí ứng tuyển về địa chỉ careers@2dtech.id.vn hoặc liên hệ trực tiếp văn phòng CBC.",
+      "jobs": [
+        {
+          "title": "Senior .NET Backend Engineer",
+          "dept": "Kỹ thuật Backend",
+          "location": "Hà Nội / Hybrid",
+          "type": "Toàn thời gian",
+          "summary": "Phát triển lõi nghiệp vụ .NET 10, ASP.NET Core Minimal API, EF Core, tối ưu SQL Server và bảo mật hệ thống."
+        },
+        {
+          "title": "Angular Frontend Engineer",
+          "dept": "Kỹ thuật Frontend",
+          "location": "Hà Nội / Hybrid",
+          "type": "Toàn thời gian",
+          "summary": "Xây dựng giao diện Angular 21 + Material 3, tối ưu trải nghiệm người dùng, đa ngôn ngữ và kiểm thử E2E Playwright."
+        },
+        {
+          "title": "Computer Vision / LPR Engineer",
+          "dept": "AI & Thiết bị biên",
+          "location": "Hà Nội",
+          "type": "Toàn thời gian",
+          "summary": "Tối ưu mô hình nhận diện biển số xe (ANPR/OCR) trong điều kiện ánh sáng hầm xe và tích hợp camera cổng."
+        },
+        {
+          "title": "QA & Automation Engineer",
+          "dept": "Đảm bảo chất lượng",
+          "location": "Hà Nội / Remote",
+          "type": "Toàn thời gian",
+          "summary": "Thiết kế kịch bản kiểm thử tích hợp API, giao diện đa thiết bị và kiểm tra chuẩn truy cập WCAG."
+        }
+      ]
     }
   },
   "lookup": {
@@ -710,6 +1038,10 @@
     },
     "dashboard": {
       "hello": "Xin chào, {{name}}",
+      "subtitle": "Theo dõi chỗ trống bãi xe theo thời gian thực, vé tháng và xe của bạn.",
+      "refresh": "Làm mới",
+      "quickApply": "Đăng ký / Gia hạn vé",
+      "totalAvailable": "Chỗ trống toàn bãi",
       "linkTitle": "Liên kết với hồ sơ ở bãi xe",
       "linkIntro": "Để xem vé tháng, xe và lịch sử gửi xe, hãy liên kết tài khoản với hồ sơ mà nhân viên đã tạo cho bạn tại quầy.",
       "linkAction": "Liên kết ngay",

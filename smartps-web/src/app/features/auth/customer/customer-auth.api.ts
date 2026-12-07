@@ -35,9 +35,10 @@ export class CustomerAuthApi {
     email: string,
     password: string,
     captchaToken: string | null,
+    rememberMe: boolean,
     returnUrl?: string,
   ): Promise<void> {
-    await this.api.invoke(customerLogin, { body: { email, password, captchaToken } });
+    await this.api.invoke(customerLogin, { body: { email, password, captchaToken, rememberMe } });
     await this.enterPortal(returnUrl);
   }
 

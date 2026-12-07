@@ -1340,6 +1340,29 @@
         }
       }
     },
+    "/api/v1/portal/availability": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GetPortalAvailability",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ZoneAvailability"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/portal/monthly-tickets": {
       "get": {
         "tags": [
@@ -1583,29 +1606,6 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/PublicPrice"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/public/availability": {
-      "get": {
-        "tags": [
-          "Public"
-        ],
-        "operationId": "GetAvailability",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ZoneAvailability"
                   }
                 }
               }
@@ -4032,6 +4032,10 @@
               "null",
               "string"
             ]
+          },
+          "rememberMe": {
+            "type": "boolean",
+            "default": true
           }
         }
       },

@@ -11,25 +11,22 @@ import { MfaCodeRequest } from '../../models/mfa-code-request';
 import { MfaEnabledResponse } from '../../models/mfa-enabled-response';
 
 export interface EnableStaffMfa$Params {
-  body: MfaCodeRequest;
+      body: MfaCodeRequest
 }
 
-export function enableStaffMfa(
-  http: HttpClient,
-  rootUrl: string,
-  params: EnableStaffMfa$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<MfaEnabledResponse>> {
+export function enableStaffMfa(http: HttpClient, rootUrl: string, params: EnableStaffMfa$Params, context?: HttpContext): Observable<StrictHttpResponse<MfaEnabledResponse>> {
   const rb = new RequestBuilder(rootUrl, enableStaffMfa.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<MfaEnabledResponse>;
-    }),
+    })
   );
 }
 

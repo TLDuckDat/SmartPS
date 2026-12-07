@@ -2,6 +2,25 @@
 
 export const VIETNAM_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 
+export type DisplayCurrency = 'VND' | 'USD' | 'JPY';
+
+/** Tỉ giá quy đổi tham khảo từ VND (thanh toán thực tế luôn quyết toán bằng VND). */
+export const REFERENCE_EXCHANGE_RATES: Readonly<Record<DisplayCurrency, number>> = {
+  VND: 1,
+  USD: 25_500,
+  JPY: 165,
+};
+
+export function defaultCurrencyForLang(lang: string): DisplayCurrency {
+  if (lang === 'en') {
+    return 'USD';
+  }
+  if (lang === 'ja') {
+    return 'JPY';
+  }
+  return 'VND';
+}
+
 const LOCALES: Record<string, string> = { vi: 'vi-VN', en: 'en-GB', ja: 'ja-JP' };
 
 export function locale(lang: string): string {
@@ -13,16 +32,38 @@ export function parseUtc(value: string): Date {
   return new Date(/[zZ]|[+-]\d{2}:\d{2}$/.test(value) ? value : `${value}Z`);
 }
 
-export function formatMoney(value: number | null | undefined, lang = 'vi'): string {
+export function formatMoney(
+  value: number | null | undefined,
+  lang = 'vi',
+  currency: DisplayCurrency = 'VND',
+): string {
   if (value === null || value === undefined) {
     return '—';
   }
 
+  if (currency === 'VND') {
+    return new Intl.NumberFormat(locale(lang), {
+      style: 'currency',
+      currency: 'VND',
+      maximumFractionDigits: 0,
+    }).format(value);
+  }
+
+  const converted = value / REFERENCE_EXCHANGE_RATES[currency];
+  if (currency === 'USD') {
+    return new Intl.NumberFormat(locale(lang), {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(converted);
+  }
+
   return new Intl.NumberFormat(locale(lang), {
     style: 'currency',
-    currency: 'VND',
+    currency: 'JPY',
     maximumFractionDigits: 0,
-  }).format(value);
+  }).format(Math.round(converted));
 }
 
 export function formatDateTime(

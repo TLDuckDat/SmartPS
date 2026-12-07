@@ -9,6 +9,14 @@ import { AppError, toAppError } from '../../../core/http/app-error';
 import { ErrorText } from '../../../core/http/error-text';
 import { AuthCard } from '../../../core/layout/auth-card';
 import { Captcha } from '../../../shared/ui/captcha';
+import {
+  normalizedEmailValidator,
+  normalizedPasswordMinLengthValidator,
+  normalizedRequiredValidator,
+  normalizeEmailInput,
+  normalizePasswordInput,
+} from '../../../shared/credential-normalize';
+import { SpsPasswordToggle } from '../../../shared/ui/password-toggle';
 import { CustomerAuthApi } from './customer-auth.api';
 import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
 
@@ -25,6 +33,7 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
     TranslocoDirective,
     AuthCard,
     Captcha,
+    SpsPasswordToggle,
   ],
   template: `
     <ng-container *transloco="let t">
@@ -32,7 +41,7 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
         @if (sentTo(); as email) {
           <form [formGroup]="resetForm" (ngSubmit)="reset(email)" novalidate>
             <p class="intro" role="status">{{ t('auth.customer.resetCodeSent', { email }) }}</p>
-            <mat-form-field appearance="outline" class="field">
+            <mat-form-field appearance="outline" class="field sps-otp-field">
               <mat-label>{{ t('auth.customer.code') }}</mat-label>
               <input
                 matInput
@@ -40,6 +49,8 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
                 inputmode="numeric"
                 autocomplete="one-time-code"
                 maxlength="6"
+                placeholder="000000"
+                (input)="normalizeCode($event)"
                 required
               />
               @if (resetForm.controls.code.invalid) {
@@ -49,13 +60,16 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
             <mat-form-field appearance="outline" class="field">
               <mat-label>{{ t('auth.customer.newPassword') }}</mat-label>
               <input
+                #newPwd
                 matInput
+                name="newPassword"
                 type="password"
                 formControlName="newPassword"
                 autocomplete="new-password"
                 required
                 maxlength="128"
               />
+              <sps-password-toggle matSuffix [target]="newPwd" />
               <mat-hint>{{ t('auth.customer.passwordHint', { min: passwordMin }) }}</mat-hint>
               @if (resetForm.controls.newPassword.invalid) {
                 <mat-error>{{ t('errors.Password.TooShort') }}</mat-error>
@@ -76,6 +90,7 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
                 type="email"
                 formControlName="email"
                 autocomplete="email"
+                (blur)="normalizeEmail()"
                 required
                 maxlength="254"
               />
@@ -105,13 +120,24 @@ export class CustomerForgotPasswordPage {
 
   protected readonly passwordMin = CUSTOMER_PASSWORD_MIN;
   protected readonly form = this.fb.group({
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+    email: [
+      '',
+      [
+        normalizedRequiredValidator(normalizeEmailInput),
+        normalizedEmailValidator,
+        Validators.maxLength(254),
+      ],
+    ],
   });
   protected readonly resetForm = this.fb.group({
     code: ['', [Validators.required, Validators.pattern(OTP_PATTERN)]],
     newPassword: [
       '',
-      [Validators.required, Validators.minLength(CUSTOMER_PASSWORD_MIN), Validators.maxLength(128)],
+      [
+        normalizedRequiredValidator(normalizePasswordInput),
+        normalizedPasswordMinLengthValidator(CUSTOMER_PASSWORD_MIN),
+        Validators.maxLength(128),
+      ],
     ],
   });
   protected readonly captchaToken = signal<string | null>(null);
@@ -119,7 +145,15 @@ export class CustomerForgotPasswordPage {
   protected readonly submitting = signal(false);
   protected readonly error = signal<AppError | null>(null);
 
+  protected normalizeEmail(): void {
+    const normalized = normalizeEmailInput(this.form.controls.email.value);
+    if (normalized !== this.form.controls.email.value) {
+      this.form.controls.email.setValue(normalized);
+    }
+  }
+
   protected async request(): Promise<void> {
+    this.normalizeEmail();
     if (this.form.invalid || this.submitting()) {
       this.form.markAllAsTouched();
       return;
@@ -128,7 +162,7 @@ export class CustomerForgotPasswordPage {
     this.submitting.set(true);
     this.error.set(null);
     try {
-      const email = this.form.getRawValue().email.trim();
+      const email = normalizeEmailInput(this.form.getRawValue().email);
       await this.auth.forgotPassword(email, this.captchaToken());
       this.sentTo.set(email);
     } catch (error) {
@@ -136,6 +170,15 @@ export class CustomerForgotPasswordPage {
       this.captcha()?.reset();
     } finally {
       this.submitting.set(false);
+    }
+  }
+
+  protected normalizeCode(event: Event): void {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 6);
+    if (digits !== inputEl.value) {
+      inputEl.value = digits;
+      this.resetForm.controls.code.setValue(digits);
     }
   }
 
@@ -149,11 +192,12 @@ export class CustomerForgotPasswordPage {
     this.error.set(null);
     try {
       const { code, newPassword } = this.resetForm.getRawValue();
-      await this.auth.resetPassword(email, code, newPassword);
+      await this.auth.resetPassword(email, code, normalizePasswordInput(newPassword));
       await this.router.navigate(['/login'], { queryParams: { reset: 'done' } });
     } catch (error) {
       this.error.set(toAppError(error));
       this.resetForm.controls.code.reset();
+      this.resetForm.controls.code.markAsUntouched();
     } finally {
       this.submitting.set(false);
     }

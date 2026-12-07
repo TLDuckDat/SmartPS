@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -18,6 +18,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
+import { SpsIcon } from './icon';
 
 export interface ActionOption {
   readonly value: string | number;
@@ -65,6 +66,7 @@ export type ActionValues = Record<string, string | number | null>;
     MatInputModule,
     MatSelectModule,
     TranslocoDirective,
+    SpsIcon,
   ],
   template: `
     <ng-container *transloco="let t">
@@ -98,7 +100,7 @@ export type ActionValues = Record<string, string | number | null>;
                 @case ('password') {
                   <input
                     matInput
-                    type="password"
+                    [type]="isVisible(f.key) ? 'text' : 'password'"
                     autocomplete="off"
                     [formControlName]="f.key"
                     [attr.maxlength]="f.maxLength ?? 128"
@@ -121,6 +123,18 @@ export type ActionValues = Record<string, string | number | null>;
                     autocomplete="off"
                   />
                 }
+              }
+              @if (f.kind === 'password') {
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="toggleVisibility(f.key)"
+                  [attr.aria-label]="isVisible(f.key) ? t('auth.hidePassword') : t('auth.showPassword')"
+                  [attr.aria-pressed]="isVisible(f.key)"
+                >
+                  <sps-icon [name]="isVisible(f.key) ? 'eye-off' : 'eye'" [size]="18" />
+                </button>
               }
               @if (f.hintKey) {
                 <mat-hint>{{ t(f.hintKey) }}</mat-hint>
@@ -175,6 +189,16 @@ export class ActionDialog {
       }),
     ),
   );
+
+  private readonly visiblePasswords = signal<Record<string, boolean>>({});
+
+  protected isVisible(key: string): boolean {
+    return this.visiblePasswords()[key] === true;
+  }
+
+  protected toggleVisibility(key: string): void {
+    this.visiblePasswords.update((current) => ({ ...current, [key]: !current[key] }));
+  }
 
   protected confirm(): void {
     if (this.form.invalid) {

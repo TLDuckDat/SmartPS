@@ -10,11 +10,33 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 import { Api } from '../../api/api';
 import { countPendingRegistrations } from '../../api/functions';
+import { SpsIcon, SpsIconName } from '../../shared/ui/icon';
 import { ADMIN_AREAS, PERMISSIONS } from '../auth/permissions';
 import { SessionStore } from '../auth/session.store';
 import { LanguageSwitcher } from './language-switcher';
 
-/** Khung khu quản trị: thanh trên, menu bên (thu gọn trên màn hình hẹp), ngôn ngữ, đăng xuất. */
+const NAV_ICONS: Readonly<Record<string, SpsIconName>> = {
+  dashboard: 'dashboard',
+  'parking-map': 'map',
+  sessions: 'car',
+  registrations: 'list',
+  customers: 'users',
+  households: 'building',
+  tickets: 'ticket',
+  blacklist: 'shield-ban',
+  shifts: 'clock',
+  incidents: 'alert',
+  reports: 'chart',
+  audit: 'audit',
+  'customer-accounts': 'user-check',
+  users: 'users',
+  roles: 'key',
+  pricing: 'tag',
+  settings: 'settings',
+  account: 'user',
+};
+
+/** Khung khu quản trị: thanh trên kính mờ, menu bên có icon đồng bộ và huy hiệu đơn chờ duyệt. */
 @Component({
   selector: 'sps-admin-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +50,7 @@ import { LanguageSwitcher } from './language-switcher';
     RouterOutlet,
     TranslocoDirective,
     LanguageSwitcher,
+    SpsIcon,
   ],
   templateUrl: './admin-shell.html',
   styleUrl: './admin-shell.scss',
@@ -64,6 +87,10 @@ export class AdminShell {
         : undefined,
     loader: () => this.api.invoke(countPendingRegistrations),
   });
+
+  protected iconFor(path: string): SpsIconName {
+    return NAV_ICONS[path] ?? 'dashboard';
+  }
 
   protected async signOut(): Promise<void> {
     await this.session.logout();

@@ -3,13 +3,14 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../api/api';
 import { getMyVehicles } from '../../api/functions';
 import { PortalVehicle } from '../../api/models';
+import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
 import { ListStatus } from '../../shared/ui/list-status';
 
 /** Xe đã đăng ký trong hồ sơ của khách (thêm/sửa xe làm tại quầy). */
 @Component({
   selector: 'sps-portal-vehicles-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, ListStatus],
+  imports: [TranslocoDirective, CatalogNamePipe, ListStatus],
   template: `
     <ng-container *transloco="let t">
       <h1 class="title">{{ t('portal.nav.vehicles') }}</h1>
@@ -24,7 +25,7 @@ import { ListStatus } from '../../shared/ui/list-status';
           @for (v of vehicles.value(); track v.vehicleId) {
             <li class="sps-card">
               <strong class="plate">{{ v.licensePlate }}</strong>
-              <span>{{ v.vehicleTypeName }}</span>
+              <span>{{ v.vehicleTypeName | catalogName }}</span>
               @if (v.brand || v.color) {
                 <span class="sps-muted">{{ details(v) }}</span>
               }

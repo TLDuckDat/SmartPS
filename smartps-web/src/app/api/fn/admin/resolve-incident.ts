@@ -11,26 +11,23 @@ import { ResolveIncidentCommand } from '../../models/resolve-incident-command';
 
 export interface ResolveIncident$Params {
   incidentId: number;
-  body: ResolveIncidentCommand;
+      body: ResolveIncidentCommand
 }
 
-export function resolveIncident(
-  http: HttpClient,
-  rootUrl: string,
-  params: ResolveIncident$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function resolveIncident(http: HttpClient, rootUrl: string, params: ResolveIncident$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, resolveIncident.PATH, 'post');
   if (params) {
     rb.path('incidentId', params.incidentId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

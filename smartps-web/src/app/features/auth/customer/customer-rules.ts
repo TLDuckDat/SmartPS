@@ -1,5 +1,5 @@
 /** Quy tắc nhập liệu phía trình duyệt – chỉ để báo lỗi sớm, server kiểm lại (ContactRules, PasswordPolicy). */
-export const CUSTOMER_PASSWORD_MIN = 10;
+export const CUSTOMER_PASSWORD_MIN = 6;
 
 /** Mã xác minh gửi qua email: đúng 6 chữ số. */
 export const OTP_PATTERN = /^[0-9]{6}$/;

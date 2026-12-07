@@ -1,6 +1,13 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { formatDate, formatDateTime, formatDuration, formatMoney } from './format';
+import {
+  DisplayCurrency,
+  defaultCurrencyForLang,
+  formatDate,
+  formatDateTime,
+  formatDuration,
+  formatMoney,
+} from './format';
 
 /** Pipe không thuần (impure) để định dạng lại khi đổi ngôn ngữ; chi phí nhỏ vì chỉ dùng Intl. */
 abstract class LocalizedPipe {
@@ -13,8 +20,24 @@ abstract class LocalizedPipe {
 
 @Pipe({ name: 'money', pure: false })
 export class MoneyPipe extends LocalizedPipe implements PipeTransform {
+  transform(value: number | null | undefined, currency: DisplayCurrency = 'VND'): string {
+    return formatMoney(value, this.lang, currency);
+  }
+}
+
+/** Hiển thị giá quy đổi tham khảo bên cạnh VND khi xem bằng tiếng Anh (USD) hoặc tiếng Nhật (JPY). */
+@Pipe({ name: 'convertedHint', pure: false })
+export class ConvertedHintPipe extends LocalizedPipe implements PipeTransform {
   transform(value: number | null | undefined): string {
-    return formatMoney(value, this.lang);
+    if (!value || value <= 0) {
+      return '';
+    }
+    const target = defaultCurrencyForLang(this.lang);
+    if (target === 'VND') {
+      return '';
+    }
+    const formatted = formatMoney(value, this.lang, target);
+    return this.lang === 'ja' ? `（約${formatted}）` : ` (~${formatted})`;
   }
 }
 

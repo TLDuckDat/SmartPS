@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { RegistrationSummary } from '../../models/registration-summary';
 
-export interface GetMyRegistrations$Params {}
+export interface GetMyRegistrations$Params {
+}
 
-export function getMyRegistrations(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetMyRegistrations$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<Array<RegistrationSummary>>> {
+export function getMyRegistrations(http: HttpClient, rootUrl: string, params?: GetMyRegistrations$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<RegistrationSummary>>> {
   const rb = new RequestBuilder(rootUrl, getMyRegistrations.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<Array<RegistrationSummary>>;
-    }),
+    })
   );
 }
 

@@ -12,28 +12,25 @@ import { IFormFile } from '../../models/i-form-file';
 
 export interface UploadRegistrationAttachment$Params {
   requestCode: string;
-  body: {
-    file: IFormFile;
-  };
+      body: {
+'file': IFormFile;
+}
 }
 
-export function uploadRegistrationAttachment(
-  http: HttpClient,
-  rootUrl: string,
-  params: UploadRegistrationAttachment$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<AttachmentItem>> {
+export function uploadRegistrationAttachment(http: HttpClient, rootUrl: string, params: UploadRegistrationAttachment$Params, context?: HttpContext): Observable<StrictHttpResponse<AttachmentItem>> {
   const rb = new RequestBuilder(rootUrl, uploadRegistrationAttachment.PATH, 'post');
   if (params) {
     rb.path('requestCode', params.requestCode, {});
     rb.body(params.body, 'multipart/form-data');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<AttachmentItem>;
-    }),
+    })
   );
 }
 

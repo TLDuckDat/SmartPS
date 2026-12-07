@@ -10,6 +10,7 @@ using SmartPS.Models.Auth;
 using SmartPS.Services.Audit;
 using SmartPS.Services.Authorization;
 using SmartPS.Services.Localization;
+using SmartPS.Services.Security;
 
 namespace SmartPS.Services.Auth
 {
@@ -47,7 +48,7 @@ namespace SmartPS.Services.Auth
                 throw new ArgumentException(AppText.Get("Msg_Auth_PasswordRequired"), nameof(request.Password));
             }
 
-            var userName = request.Username.Trim().ToLowerInvariant();
+            var userName = CredentialNormalizer.NormalizeUsername(request.Username);
 
             await using var db = await _contextFactory.CreateDbContextAsync();
 
@@ -70,12 +71,23 @@ namespace SmartPS.Services.Auth
                 throw new InvalidOperationException(AppText.Get("Msg_Auth_AccountLocked"));
             }
 
-            var passwordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
+            var passwordValid = CredentialNormalizer.VerifyPassword(request.Password, user.PasswordHash, out var needsRehash);
 
             if (!passwordValid)
             {
                 await LogLoginFailedAsync(user, userName, "InvalidPassword");
                 throw new UnauthorizedAccessException(AppText.Get("Msg_Auth_InvalidCredentials"));
+            }
+
+            if (needsRehash)
+            {
+                var tracked = await db.Users.FirstOrDefaultAsync(x => x.UserId == user.UserId);
+                if (tracked is not null)
+                {
+                    tracked.PasswordHash = BCrypt.Net.BCrypt.HashPassword(CredentialNormalizer.NormalizePassword(request.Password));
+                    await db.SaveChangesAsync();
+                    user.PasswordHash = tracked.PasswordHash;
+                }
             }
 
             _currentUser.SetUser(user);
@@ -104,7 +116,8 @@ namespace SmartPS.Services.Auth
                 throw new ArgumentException(AppText.Get("Msg_Auth_FullNameRequired"));
             }
 
-            if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 6)
+            var normalizedPassword = CredentialNormalizer.NormalizePassword(request.Password);
+            if (normalizedPassword.Length < 6)
             {
                 throw new ArgumentException(AppText.Get("Msg_Auth_PasswordTooShort"));
             }
@@ -114,7 +127,7 @@ namespace SmartPS.Services.Auth
                 throw new ArgumentException(AppText.Get("Msg_Auth_RoleRequired"));
             }
 
-            var userName = request.Username.Trim().ToLowerInvariant();
+            var userName = CredentialNormalizer.NormalizeUsername(request.Username);
             var fullName = request.FullName.Trim();
 
             await using var db = await _contextFactory.CreateDbContextAsync();
@@ -137,7 +150,7 @@ namespace SmartPS.Services.Auth
                 await DemandSystemAdminAsync(null);
             }
 
-            var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            var passwordHash = BCrypt.Net.BCrypt.HashPassword(normalizedPassword);
             var user = new User
             {
                 Username = userName,
@@ -207,7 +220,10 @@ namespace SmartPS.Services.Auth
                 throw new ArgumentException(AppText.Get("Msg_Auth_RoleRequired"));
             }
 
-            if (!string.IsNullOrEmpty(request.NewPassword) && request.NewPassword.Length < 6)
+            var normalizedNewPassword = string.IsNullOrEmpty(request.NewPassword)
+                ? null
+                : CredentialNormalizer.NormalizePassword(request.NewPassword);
+            if (!string.IsNullOrEmpty(request.NewPassword) && (normalizedNewPassword is null || normalizedNewPassword.Length < 6))
             {
                 throw new ArgumentException(AppText.Get("Msg_Auth_NewPasswordTooShort"));
             }
@@ -256,8 +272,8 @@ namespace SmartPS.Services.Auth
             }
 
             var newFullName = request.FullName.Trim();
-            var passwordChanged = !string.IsNullOrWhiteSpace(request.NewPassword);
-            var newPasswordHash = passwordChanged ? BCrypt.Net.BCrypt.HashPassword(request.NewPassword) : null;
+            var passwordChanged = !string.IsNullOrEmpty(normalizedNewPassword);
+            var newPasswordHash = passwordChanged ? BCrypt.Net.BCrypt.HashPassword(normalizedNewPassword!) : null;
             var lastAdminViolation = false;
             var notFound = false;
             var adminRequired = false;
@@ -395,12 +411,13 @@ namespace SmartPS.Services.Auth
                     throw new ArgumentException(AppText.Get("Msg_Profile_NewPasswordRequired"), nameof(request.NewPassword));
                 }
 
-                if (request.NewPassword.Length < 6)
+                var normalizedNewPassword = CredentialNormalizer.NormalizePassword(request.NewPassword);
+                if (normalizedNewPassword.Length < 6)
                 {
                     throw new ArgumentException(AppText.Get("Msg_Profile_PasswordTooShort"), nameof(request.NewPassword));
                 }
 
-                if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, current.PasswordHash))
+                if (!CredentialNormalizer.VerifyPassword(request.CurrentPassword, current.PasswordHash, out _))
                 {
                     await _audit.LogAsync(new AuditEntry(
                         AuditActions.UserUpdate,
@@ -413,12 +430,12 @@ namespace SmartPS.Services.Auth
                     throw new UnauthorizedAccessException(AppText.Get("Msg_Profile_InvalidCurrentPassword"));
                 }
 
-                if (BCrypt.Net.BCrypt.Verify(request.NewPassword, current.PasswordHash))
+                if (CredentialNormalizer.VerifyPassword(normalizedNewPassword, current.PasswordHash, out _))
                 {
                     throw new ArgumentException(AppText.Get("Msg_Profile_NewPasswordSame"), nameof(request.NewPassword));
                 }
 
-                newPasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+                newPasswordHash = BCrypt.Net.BCrypt.HashPassword(normalizedNewPassword);
             }
 
             await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);

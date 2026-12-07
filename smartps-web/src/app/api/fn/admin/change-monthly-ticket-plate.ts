@@ -11,26 +11,23 @@ import { ChangeTicketPlateCommand } from '../../models/change-ticket-plate-comma
 
 export interface ChangeMonthlyTicketPlate$Params {
   ticketId: number;
-  body: ChangeTicketPlateCommand;
+      body: ChangeTicketPlateCommand
 }
 
-export function changeMonthlyTicketPlate(
-  http: HttpClient,
-  rootUrl: string,
-  params: ChangeMonthlyTicketPlate$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function changeMonthlyTicketPlate(http: HttpClient, rootUrl: string, params: ChangeMonthlyTicketPlate$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, changeMonthlyTicketPlate.PATH, 'post');
   if (params) {
     rb.path('ticketId', params.ticketId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

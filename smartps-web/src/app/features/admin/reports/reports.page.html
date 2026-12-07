@@ -178,7 +178,7 @@
         <table mat-table [dataSource]="r.vehicleTypes">
           <ng-container matColumnDef="type">
             <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>
-            <td mat-cell *matCellDef="let v">{{ v.vehicleTypeName }}</td>
+            <td mat-cell *matCellDef="let v">{{ v.vehicleTypeName | catalogName }}</td>
           </ng-container>
           <ng-container matColumnDef="checkIns">
             <th mat-header-cell *matHeaderCellDef class="sps-num">

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Timeouts;
@@ -14,8 +15,15 @@ using SmartPS.Web.Infrastructure;
 
 namespace SmartPS.Web.Api;
 
+/// <summary>Tên chính sách timeout theo từng loại request.</summary>
+internal static class RequestTimeoutPolicies
+{
+    /// <summary>Tải lên tệp đính kèm cần thêm thời gian để Microsoft Defender quét virus (tối đa 60 giây).</summary>
+    public const string Upload = "upload";
+}
+
 /// <summary>Cấu hình service và pipeline HTTP của cổng web; Program.cs chỉ gọi hai hàm này.</summary>
-internal static class WebApiHosting
+internal static partial class WebApiHosting
 {
     public static WebApplicationBuilder ConfigureSmartPsWeb(this WebApplicationBuilder builder)
     {
@@ -62,7 +70,11 @@ internal static class WebApiHosting
         services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
             ctx.ProblemDetails.Extensions["traceId"] = ctx.HttpContext.TraceIdentifier);
         services.AddExceptionHandler<GlobalExceptionHandler>();
-        services.AddRequestTimeouts(o => o.DefaultPolicy = new RequestTimeoutPolicy { Timeout = TimeSpan.FromSeconds(30) });
+        services.AddRequestTimeouts(o =>
+        {
+            o.DefaultPolicy = new RequestTimeoutPolicy { Timeout = TimeSpan.FromSeconds(30) };
+            o.AddPolicy(RequestTimeoutPolicies.Upload, TimeSpan.FromSeconds(65));
+        });
         services.AddOpenApi();
 
         AddAuthentication(services);
@@ -106,15 +118,29 @@ internal static class WebApiHosting
             o.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0} ms");
 
         app.UseDefaultFiles();
-        app.UseStaticFiles();
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            OnPrepareResponse = ctx =>
+            {
+                var name = ctx.File.Name;
+                if (name.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+                {
+                    ctx.Context.Response.Headers.CacheControl = "no-cache";
+                }
+                else if (HashedBundleRegex().IsMatch(name))
+                {
+                    ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+                }
+            },
+        });
 
         app.UseAuthentication();
         app.UseMiddleware<CurrentUserMiddleware>();
         // Sau xác thực để giới hạn theo tài khoản dùng được người dùng hiện tại; trước phân quyền để mọi request đều bị đếm
         app.UseRateLimiter();
-        // Chỉ cache GET công khai của người ẩn danh (chính sách mặc định bỏ qua request đã đăng nhập)
-        app.UseOutputCache();
         app.UseAuthorization();
+        // Sau phân quyền theo khuyến nghị ASP.NET Core; chính sách mặc định chỉ cache GET công khai của người ẩn danh
+        app.UseOutputCache();
         app.UseRequestTimeouts();
 
         if (app.Environment.IsDevelopment())
@@ -245,4 +271,7 @@ internal static class WebApiHosting
             .RequireAuthenticatedUser()
             .RequireClaim(SmartPsClaims.Stage, stage.ToString())
             .Build();
+
+    [GeneratedRegex(@"-[A-Z0-9]{8}\.(js|css)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HashedBundleRegex();
 }

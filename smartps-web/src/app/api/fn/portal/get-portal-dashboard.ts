@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { PortalDashboard } from '../../models/portal-dashboard';
 
-export interface GetPortalDashboard$Params {}
+export interface GetPortalDashboard$Params {
+}
 
-export function getPortalDashboard(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetPortalDashboard$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PortalDashboard>> {
+export function getPortalDashboard(http: HttpClient, rootUrl: string, params?: GetPortalDashboard$Params, context?: HttpContext): Observable<StrictHttpResponse<PortalDashboard>> {
   const rb = new RequestBuilder(rootUrl, getPortalDashboard.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PortalDashboard>;
-    }),
+    })
   );
 }
 

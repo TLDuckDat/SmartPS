@@ -6,6 +6,7 @@ using SmartPS.Data;
 using SmartPS.Models.Audit;
 using SmartPS.Models.Auth;
 using SmartPS.Services.Audit;
+using SmartPS.Services.Security;
 using SmartPS.Web.Application.Common.Security;
 
 namespace SmartPS.Web.Application.Features.Admin.Staff;
@@ -17,21 +18,22 @@ namespace SmartPS.Web.Application.Features.Admin.Staff;
 /// </summary>
 public static class StaffBootstrap
 {
-    private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-#";
+    private const string Alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
 
     public static async Task<string> CreateAsync(SmartPsDbContext db, IAuditService audit, string username, string roleName, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(audit);
-        var name = (username ?? string.Empty).Trim();
-        if (name.Length is < 3 or > 50 || !name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-'))
+        var name = CredentialNormalizer.NormalizeUsername(username);
+        if (name.Length is < 3 or > 50 || !name.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c is '.' or '_' or '-'))
         {
             throw new ArgumentException("Username must be 3–50 characters: letters, digits, '.', '_' or '-'.", nameof(username));
         }
 
         var role = await db.Roles.FirstOrDefaultAsync(r => r.RoleName == roleName, ct)
             ?? throw new ArgumentException($"Role '{roleName}' does not exist.", nameof(roleName));
-        if (await db.Users.AnyAsync(u => u.Username == name, ct))
+        if (await db.Users.AnyAsync(
+            u => EF.Functions.Collate(u.Username, SmartPsDbContext.CaseInsensitiveCollation) == name, ct))
         {
             throw new InvalidOperationException($"User '{name}' already exists.");
         }

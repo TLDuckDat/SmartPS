@@ -6,6 +6,6 @@ export interface ZoneAvailability {
   audience: ZoneAudience;
   available: number;
   total: number;
-  vehicleTypeName: string | null;
+  vehicleTypeName: (string | null);
   zoneName: string;
 }

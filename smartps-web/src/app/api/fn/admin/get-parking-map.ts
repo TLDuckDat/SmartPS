@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { MapZone } from '../../models/map-zone';
 
-export interface GetParkingMap$Params {}
+export interface GetParkingMap$Params {
+}
 
-export function getParkingMap(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetParkingMap$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<Array<MapZone>>> {
+export function getParkingMap(http: HttpClient, rootUrl: string, params?: GetParkingMap$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<MapZone>>> {
   const rb = new RequestBuilder(rootUrl, getParkingMap.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<Array<MapZone>>;
-    }),
+    })
   );
 }
 

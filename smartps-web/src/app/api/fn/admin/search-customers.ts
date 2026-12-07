@@ -18,12 +18,7 @@ export interface SearchCustomers$Params {
   PageSize?: number;
 }
 
-export function searchCustomers(
-  http: HttpClient,
-  rootUrl: string,
-  params?: SearchCustomers$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PagedResultOfCustomerListItem>> {
+export function searchCustomers(http: HttpClient, rootUrl: string, params?: SearchCustomers$Params, context?: HttpContext): Observable<StrictHttpResponse<PagedResultOfCustomerListItem>> {
   const rb = new RequestBuilder(rootUrl, searchCustomers.PATH, 'get');
   if (params) {
     rb.query('Search', params.Search, {});
@@ -33,11 +28,13 @@ export function searchCustomers(
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PagedResultOfCustomerListItem>;
-    }),
+    })
   );
 }
 

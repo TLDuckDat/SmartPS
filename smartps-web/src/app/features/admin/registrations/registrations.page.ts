@@ -9,6 +9,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { searchRegistrations } from '../../../api/functions';
 import { AdminRegistrationItem, RegistrationStatus } from '../../../api/models';
+import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { injectListQuery, toNumber } from '../../../shared/ui/list-query';
 import { ListStatus } from '../../../shared/ui/list-status';
@@ -37,6 +38,7 @@ export const REGISTRATION_STATUSES: readonly RegistrationStatus[] = [
     MatSelectModule,
     MatTableModule,
     TranslocoDirective,
+    CatalogNamePipe,
     MoneyPipe,
     VnDateTimePipe,
     ListStatus,
@@ -93,7 +95,9 @@ export const REGISTRATION_STATUSES: readonly RegistrationStatus[] = [
             </ng-container>
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let r">{{ r.licensePlate }} · {{ r.vehicleTypeName }}</td>
+              <td mat-cell *matCellDef="let r">
+                {{ r.licensePlate }} · {{ r.vehicleTypeName | catalogName }}
+              </td>
             </ng-container>
             <ng-container matColumnDef="amount">
               <th mat-header-cell *matHeaderCellDef class="sps-num">{{ t('common.amount') }}</th>

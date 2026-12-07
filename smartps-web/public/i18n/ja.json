@@ -3,6 +3,18 @@
     "name": "SmartPS",
     "tagline": "スマート駐車場"
   },
+  "catalog": {
+    "vehicleTypes": {
+      "motorbike": "バイク",
+      "car": "乗用車",
+      "bicycle": "自転車・電動自転車"
+    },
+    "zones": {
+      "zoneA": "エリアA・バイク（B1）",
+      "zoneB": "エリアB・乗用車（B2）",
+      "zoneR": "居住者専用エリア（B2）"
+    }
+  },
   "common": {
     "signIn": "サインイン",
     "signOut": "サインアウト",
@@ -35,7 +47,9 @@
     "amount": "金額",
     "time": "日時",
     "user": "ユーザー",
-    "loadError": "データを読み込めませんでした。"
+    "loadError": "データを読み込めませんでした。",
+    "copy": "コピー",
+    "copied": "コピーしました"
   },
   "nav": {
     "dashboard": "概要",
@@ -59,13 +73,96 @@
   },
   "home": {
     "title": "SmartPS – スマート駐車場",
-    "subtitle": "料金表とリアルタイムの空き状況の確認、駐車記録の照会、月極券の管理ができます。",
+    "subtitle": "明確な料金表の確認、月極券のオンライン申込み、駐車記録の照会、ログイン後の専用ダッシュボードをご利用いただけます。",
     "staffSignIn": "スタッフ用サインイン",
     "register": "アカウント登録",
     "lookup": "駐車記録を照会",
+    "platformBadge": "CBC スマート駐車場プラットフォーム",
+    "showcaseHeading": "統合型・モジュラー駐車場管理システム",
+    "showcaseSubtitle": "自動ゲート制御から住民向けオンラインポータル、透明なVietQR決済まで一貫対応。",
+    "showcaseCta": "サービス詳細を見る",
+    "showcaseItems": [
+      {
+        "id": "gate",
+        "tab": "ANPRゲート制御",
+        "icon": "car",
+        "title": "ナンバー自動認識・スマート入出庫管理",
+        "desc": "車両通過時にナンバーを自動認識し、居住者・月極・時間貸しをリアルタイムで正確に判別します。",
+        "points": [
+          "地下駐車場の暗所環境でもバイク・乗用車・電動自転車を高速認識",
+          "有効な月極券の自動照合とブラックリスト車両の即時アラート",
+          "4時間単位・終日・夜間追加料金を柔軟に自動計算"
+        ]
+      },
+      {
+        "id": "portal",
+        "tab": "住民ポータル・月極券",
+        "icon": "ticket",
+        "title": "ログイン後のダッシュボードで空き確認と月極管理",
+        "desc": "居住者専用のダッシュボードから、エリア別の空き状況、月極券の有効期限、入出庫履歴をいつでも確認できます。",
+        "points": [
+          "ログイン後にエリア別（バイク・乗用車・居住者専用）の空き区画をリアルタイム確認",
+          "月極券の新規申込み・更新・ナンバー変更をオンラインで完結",
+          "期限間近の自動通知と駐車履歴の常時閲覧に対応"
+        ]
+      },
+      {
+        "id": "vietqr",
+        "tab": "VietQR決済",
+        "icon": "qr",
+        "title": "PayOS連携による即時キャッシュレス精算",
+        "desc": "時間貸しの出庫精算やオンライン月極申込みごとに動的VietQRを発行し、Webhookで自動消込します。",
+        "points": [
+          "ベトナム国内の主要なNapas VietQR対応銀行アプリすべてに対応",
+          "振込完了と同時に月極申込みの入金確認を自動化",
+          "現金・振込売上をシフト単位で透明に精算・照合"
+        ]
+      },
+      {
+        "id": "ops",
+        "tab": "管理・監査セキュリティ",
+        "icon": "shield",
+        "title": "集中管理コンソール・厳格な権限と2段階認証",
+        "desc": "管理者は駐車マップの監視、オンライン申込み承認、シフト精算、監査ログ確認を一元管理できます。",
+        "points": [
+          "すべてのWebスタッフアカウントに2段階認証（MFA/TOTP）を標準適用",
+          "身分証番号の暗号化保存と業務ごとの細やかな権限管理",
+          "売上・入出庫レポートのExcel/PDF出力と改ざん検知付き監査ログ"
+        ]
+      }
+    ],
+    "bentoCap1Label": "24時間安定稼働",
+    "bentoCap1Value": "24/7",
+    "bentoCap2Label": "無料猶予時間",
+    "bentoCap2Value": "15分",
+    "bentoCap3Label": "デジタル決済",
+    "bentoCap3Value": "VietQR",
+    "bentoCap4Label": "管理者保護",
+    "bentoCap4Value": "MFA",
+    "liveBadge": "リアルタイム更新",
+    "welcomeTab": "CBC SmartPS へようこそ",
+    "allZones": "すべてのエリア",
+    "bentoTitle": "シンプルで効果的な駐車場管理ソリューション。",
+    "bentoDesc": "自動ゲート制御、リアルタイム空き監視、オンライン月極管理、VietQR精算を一元化。",
+    "bentoAvailable": "現在の空き区画",
+    "bentoTotal": "総収容台数",
+    "bentoOccupancy": "稼働率",
+    "bentoZones": "稼働エリア数",
+    "ctaTitle": "よりスマートな駐車場体験を、今すぐ。",
+    "ctaAction": "今すぐ始める",
+    "heroMetricLabel": "全体の空き区画",
+    "occupancyRate": "稼働率",
+    "spacesAvailable": "空き {{count}} 台",
     "availability": "現在の空き状況",
+    "availabilitySubtitle": "到着前に各エリアの空き状況を確認できます。",
     "allVehicles": "全車種",
+    "zoneStatus": {
+      "open": "空きあり",
+      "low": "残りわずか",
+      "full": "満車"
+    },
     "pricing": "料金表",
+    "pricingSubtitle": "時間貸しと月極プランの明確な料金体系です。",
     "price": {
       "block4h": "4時間ごと",
       "daily": "終日",
@@ -73,10 +170,43 @@
       "monthly1": "1か月券",
       "monthly3": "3か月券",
       "monthly6": "6か月券",
-      "grace": "最初の{{minutes}}分は無料です。"
+      "grace": "最初の{{minutes}}分は無料です。",
+      "groupHourly": "時間貸し",
+      "groupMonthly": "月極プラン",
+      "freeTag": "無料",
+      "saveBadge": "お得",
+      "currencyLabel": "表示通貨",
+      "rateNote": "換算価格は参考表示です（1 USD ≈ 25,500 VND · 1 JPY ≈ 165 VND）。実際のお支払いは VND 建てとなります。"
+    },
+    "stepsHeading": "ご利用の流れ",
+    "stepsSubtitle": "入庫から決済までのシンプルな3ステップ。",
+    "steps": {
+      "step1Title": "スムーズな入庫",
+      "step1Desc": "ナンバー自動認識で時間貸し・月極の入出庫を数秒で完了。",
+      "step2Title": "オンライン照会・管理",
+      "step2Desc": "空き状況の確認、駐車料金の照会、月極券の管理をいつでも可能に。",
+      "step3Title": "便利なVietQR決済",
+      "step3Desc": "VietQRをスキャンして即時確認、キャッシュレスで透明な精算。"
     }
   },
   "auth": {
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを隠す",
+    "panel": {
+      "customerBadge": "お客様ポータル",
+      "customerHeadline": "月極券と駐車履歴をもっとスマートに管理。",
+      "customerDesc": "有効期限の確認、オンライン申込み・更新、VietQR決済まで一括対応。",
+      "customerPoint1": "月極券のオンライン申込み・更新",
+      "customerPoint2": "入出庫履歴と現在の駐車区画を確認",
+      "customerPoint3": "個人データを暗号化し安全に保護",
+      "staffBadge": "管理コンソール",
+      "staffHeadline": "集中管理で透明かつ安全な駐車場運用を。",
+      "staffDesc": "駐車マップ監視、申込み承認、シフト精算、監査ログをリアルタイムに管理。",
+      "staffPoint1": "必須の2段階認証（MFA）でアカウントを保護",
+      "staffPoint2": "役割に応じたきめ細かな権限管理",
+      "staffPoint3": "すべての操作に改ざん検知付き監査ログ",
+      "backHome": "ホームへ戻る"
+    },
     "staff": {
       "title": "管理者サインイン",
       "username": "ユーザー名",
@@ -87,18 +217,23 @@
         "intro": "Webでの初回サインインです。自分だけが知る新しいパスワードを設定してください。",
         "current": "現在のパスワード",
         "new": "新しいパスワード",
-        "hint": "12文字以上。長いフレーズがおすすめです。",
+        "hint": "6文字以上。長いフレーズがおすすめです。",
         "submit": "パスワードを変更"
       },
       "mfaSetup": {
         "title": "2段階認証を有効化",
         "intro": "Google Authenticator または Microsoft Authenticator でQRコードを読み取り、表示された6桁のコードを入力してください。",
+        "step1Title": "ステップ1: QRコードをスキャン",
+        "step2Title": "ステップ2: 6桁のコードを入力",
         "qrAlt": "認証アプリにSmartPSを追加するQRコード",
         "secretLabel": "読み取れない場合はこのキーを入力：",
         "code": "6桁のコード",
         "submit": "確認",
         "recoveryTitle": "リカバリーコードを保存",
         "recoveryIntro": "各コードはスマートフォン紛失時に1回だけ使えます。安全な場所に保存してください。再表示されません。",
+        "copyRecovery": "すべてコピー",
+        "downloadRecovery": ".txtファイルで保存",
+        "downloaded": "保存しました",
         "recoveryDone": "保存しました。続行"
       },
       "mfaVerify": {
@@ -115,10 +250,12 @@
       "loginTitle": "お客様ログイン",
       "resetDone": "パスワードを再設定しました。新しいパスワードでログインしてください。",
       "password": "パスワード",
+      "rememberMe": "ログイン状態を保持",
       "forgot": "パスワードをお忘れですか？",
       "noAccount": "アカウントをお持ちでない方",
       "registerLink": "登録",
       "registerTitle": "アカウント作成",
+      "stepOtpTitle": "メールアドレスの確認",
       "codeSent": "{{email}} が登録に使用できる場合、6桁のコードを送信しました。コードの有効期限は5分です。",
       "code": "確認コード",
       "verify": "確認",
@@ -367,7 +504,7 @@
       "resetPassword": "仮パスワードを設定",
       "resetPasswordTitle": "{{name}} に仮パスワードを設定",
       "tempPassword": "仮パスワード",
-      "tempPasswordHint": "12文字以上。次回のWebログイン時に変更が必要です。",
+      "tempPasswordHint": "6文字以上。次回のWebログイン時に変更が必要です。",
       "resetMfa": "MFAをリセット",
       "resetMfaTitle": "{{name}} の二要素認証をリセット",
       "reauthIntro": "ご自身のパスワードと認証アプリの6桁コードで確認してください。",
@@ -668,10 +805,201 @@
     "nav": {
       "label": "メインナビゲーション",
       "home": "ホーム",
+      "services": "サービス",
       "lookup": "照会",
+      "about": "会社情報",
+      "news": "ニュース",
+      "careers": "採用情報",
       "portal": "お客様ポータル",
       "privacy": "プライバシーポリシー",
       "terms": "利用規約"
+    },
+    "footer": {
+      "tagline": "集合住宅・商業施設向けのスマート駐車場運用システム。",
+      "companyHeading": "企業情報",
+      "legalHeading": "法的情報",
+      "accessHeading": "アクセス"
+    },
+    "services": {
+      "eyebrow": "サービス・ソリューション",
+      "title": "統合型スマート駐車場管理エコシステム",
+      "subtitle": "現場ゲート制御ソフト、住民向けオンラインポータル、集中管理コンソールをシームレスに連携します。",
+      "ctaPrimary": "今すぐ始める",
+      "ctaSecondary": "料金を見る",
+      "solutionsHeading": "主要モジュール",
+      "sectorsHeading": "あらゆる施設タイプに対応",
+      "items": [
+        {
+          "icon": "car",
+          "tag": "ゲート制御",
+          "title": "ナンバー自動認識・入出庫管理",
+          "desc": "住民・月極・時間貸し車両をリアルタイムで判別し、ブラックリスト車両を即時検知します。"
+        },
+        {
+          "icon": "ticket",
+          "tag": "お客様ポータル",
+          "title": "月極券・世帯のオンライン管理",
+          "desc": "窓口に並ばず、Webから新規申込み、更新、ナンバー変更、駐車履歴の確認が可能です。"
+        },
+        {
+          "icon": "qr",
+          "tag": "キャッシュレス",
+          "title": "VietQR決済・自動消込",
+          "desc": "出庫精算や月極申込みごとに動的VietQRを発行し、Webhook連携で即時確認・シフト精算します。"
+        },
+        {
+          "icon": "chart",
+          "tag": "運用・監査",
+          "title": "売上分析・改ざん検知付き監査ログ",
+          "desc": "リアルタイム駐車マップ、シフト精算、Excel/PDF出力、すべての操作の監査証跡を提供します。"
+        }
+      ],
+      "sectors": [
+        {
+          "code": "01",
+          "title": "集合住宅・マンション",
+          "desc": "世帯ごとの車両枠管理、長期月極契約、有効期限のリマインド通知に対応。"
+        },
+        {
+          "code": "02",
+          "title": "オフィスビル",
+          "desc": "通勤ピーク時のスムーズな入出庫、社員・来客レーン分離、透明なレポート出力を実現。"
+        },
+        {
+          "code": "03",
+          "title": "商業施設",
+          "desc": "柔軟な時間帯料金、最初の15分無料設定、スピーディなVietQR精算に対応。"
+        },
+        {
+          "code": "04",
+          "title": "病院・学校",
+          "desc": "バイク・自動車・電動自転車のエリア分離と24時間365日の安定運用を実現。"
+        }
+      ]
+    },
+    "about": {
+      "eyebrow": "CBC SmartPS について",
+      "title": "透明でスピーディ、安全な駐車体験を創る",
+      "subtitle": "CBC SmartPSは、ベトナムの集合住宅や商業施設の駐車場運用をデジタル化するために開発された統合プラットフォームです。",
+      "metrics": [
+        { "label": "安定稼働", "value": "24/7" },
+        { "label": "対応言語", "value": "3" },
+        { "label": "管理者保護", "value": "MFA" },
+        { "label": "デジタル決済", "value": "VietQR" }
+      ],
+      "valuesHeading": "私たちの価値観",
+      "values": [
+        {
+          "icon": "shield",
+          "title": "セキュリティ最優先",
+          "desc": "必須の2段階認証（MFA）、身分証データの暗号化、改ざん検知付き監査ログを標準装備しています。"
+        },
+        {
+          "icon": "sparkles",
+          "title": "誰でも使いやすい体験",
+          "desc": "住民も来訪者も、数回の操作で駐車照会、月極申込み、オンライン決済まで完結できます。"
+        },
+        {
+          "icon": "dashboard",
+          "title": "リアルタイムデータ連携",
+          "desc": "現場のデスクトップ端末とWeb管理画面が単一データベースを共有し、集計ズレを防止します。"
+        }
+      ],
+      "ctaTitle": "駐車場のスマート化を始めてみませんか？",
+      "ctaAction": "サービスを見る"
+    },
+    "news": {
+      "eyebrow": "ニュース・お知らせ",
+      "title": "CBC SmartPS の最新情報",
+      "subtitle": "新機能のリリース、VietQR決済連携、スマート駐車場運用のノウハウをお届けします。",
+      "allCategory": "すべて",
+      "readMore": "詳細を見る",
+      "posts": [
+        {
+          "id": "vietqr-2026",
+          "category": "製品",
+          "date": "2026/12/02",
+          "title": "PayOS連携による時間貸し・月極向けVietQR自動決済確認を導入",
+          "summary": "出庫時の待ち時間を短縮し、振込完了と同時にオンライン月極申込みを自動消込します。"
+        },
+        {
+          "id": "resident-portal",
+          "category": "ポータル",
+          "date": "2026/11/24",
+          "title": "住民向けオンラインポータルを公開：月極申込みと駐車区画をリアルタイム確認",
+          "summary": "ブラウザから車両管理、更新リマインド通知、書類添付までワンストップで完結できます。"
+        },
+        {
+          "id": "mfa-security",
+          "category": "セキュリティ",
+          "date": "2026/11/15",
+          "title": "管理コンソールに2段階認証（MFA）と身分証暗号化を標準適用",
+          "summary": "すべてのWebスタッフアカウントにTOTP認証アプリときめ細かな権限管理を適用しました。"
+        },
+        {
+          "id": "smart-map",
+          "category": "運用",
+          "date": "2026/11/05",
+          "title": "公開トップページと管理マップで空き区画をリアルタイム同期",
+          "summary": "ドライバーは到着前にエリア別の空き状況を確認でき、管理者は稼働率を即座に把握できます。"
+        }
+      ]
+    },
+    "careers": {
+      "eyebrow": "採用情報",
+      "title": "CBCと共にスマート都市インフラを創ろう",
+      "subtitle": "現場で本当に使われる品質、クリーンな設計、優れたUXにこだわるエンジニア・デザイナーを募集しています。",
+      "perksHeading": "CBCで働く魅力",
+      "perks": [
+        {
+          "icon": "dashboard",
+          "title": "実社会に届くプロダクト",
+          "desc": ".NET 10、Angular 21、AIナンバー認識、決済連携など毎日稼働するシステムを構築できます。"
+        },
+        {
+          "icon": "users",
+          "title": "少数精鋭のチーム",
+          "desc": "率直なコミュニケーションと高い裁量で、設計からリリースまで一貫して関われます。"
+        },
+        {
+          "icon": "shield",
+          "title": "高いエンジニアリング基準",
+          "desc": "自動テスト、セキュリティ設計、パフォーマンス基準をすべてのリリースで重視しています。"
+        }
+      ],
+      "openingsHeading": "募集中のポジション",
+      "applyAction": "応募する",
+      "applyHint": "応募職種を明記のうえ careers@2dtech.id.vn まで履歴書をお送りいただくか、CBCオフィスまでご連絡ください。",
+      "jobs": [
+        {
+          "title": "Senior .NET Backend Engineer",
+          "dept": "バックエンド開発",
+          "location": "ハノイ / ハイブリッド",
+          "type": "正社員",
+          "summary": ".NET 10コア業務ロジック、ASP.NET Core Minimal API、EF Core設計およびセキュリティ強化を担当。"
+        },
+        {
+          "title": "Angular Frontend Engineer",
+          "dept": "フロントエンド開発",
+          "location": "ハノイ / ハイブリッド",
+          "type": "正社員",
+          "summary": "Angular 21 + Material 3によるUI構築、多言語対応、アクセシビリティ改善、Playwrightテストを担当。"
+        },
+        {
+          "title": "Computer Vision / LPR Engineer",
+          "dept": "AI・エッジシステム",
+          "location": "ハノイ",
+          "type": "正社員",
+          "summary": "地下駐車場の暗所環境向けナンバー認識（ANPR/OCR）モデルの最適化とゲートカメラ連携を担当。"
+        },
+        {
+          "title": "QA & Automation Engineer",
+          "dept": "品質保証",
+          "location": "ハノイ / リモート",
+          "type": "正社員",
+          "summary": "API結合テスト、マルチデバイスE2Eテスト、WCAGアクセシビリティ自動検証の設計・運用を担当。"
+        }
+      ]
     }
   },
   "lookup": {
@@ -710,6 +1038,10 @@
     },
     "dashboard": {
       "hello": "こんにちは、{{name}}さん",
+      "subtitle": "リアルタイムの空き状況、月極券、駐車中の車両をまとめて確認できます。",
+      "refresh": "更新",
+      "quickApply": "月極券の申込み・更新",
+      "totalAvailable": "全体の空き区画",
       "linkTitle": "駐車場の顧客情報と連携",
       "linkIntro": "月極券・車両・駐車履歴を見るには、窓口で作成された顧客情報とこのアカウントを連携してください。",
       "linkAction": "今すぐ連携",

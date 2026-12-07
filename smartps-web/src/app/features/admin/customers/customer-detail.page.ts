@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import {
   addVehicle,
@@ -35,6 +35,10 @@ import { SessionStore } from '../../../core/auth/session.store';
 import { PERMISSIONS } from '../../../core/auth/permissions';
 import { ActionOption, openActionDialog } from '../../../shared/ui/action-dialog';
 import {
+  CatalogNamePipe,
+  localizeCatalogName,
+} from '../../../shared/format/catalog-name.pipe';
+import {
   DurationPipe,
   MoneyPipe,
   VnDatePipe,
@@ -52,6 +56,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
     MatTableModule,
     RouterLink,
     TranslocoDirective,
+    CatalogNamePipe,
     DurationPipe,
     MoneyPipe,
     VnDatePipe,
@@ -118,7 +123,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>
-              <td mat-cell *matCellDef="let v">{{ v.vehicleTypeName }}</td>
+              <td mat-cell *matCellDef="let v">{{ v.vehicleTypeName | catalogName }}</td>
             </ng-container>
             <ng-container matColumnDef="brand">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.customers.brand') }}</th>
@@ -283,6 +288,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
 })
 export class CustomerDetailPage {
   private readonly api = inject(Api);
+  private readonly transloco = inject(TranslocoService);
 
   /** Từ tham số đường dẫn /admin/customers/:customerId. */
   readonly customerId = input.required({ transform: numberAttribute });
@@ -317,7 +323,10 @@ export class CustomerDetailPage {
   private vehicleOptions(vehicles: readonly CustomerVehicle[]): ActionOption[] {
     return vehicles
       .filter((v) => v.isActive)
-      .map((v) => ({ value: v.vehicleId, label: `${v.licensePlate} · ${v.vehicleTypeName}` }));
+      .map((v) => ({
+        value: v.vehicleId,
+        label: `${v.licensePlate} · ${localizeCatalogName(v.vehicleTypeName, this.transloco)}`,
+      }));
   }
 
   protected async viewIdentity(): Promise<void> {
@@ -359,7 +368,7 @@ export class CustomerDetailPage {
           required: true,
           options: (this.pricing.value() ?? []).map((p) => ({
             value: p.vehicleTypeId,
-            label: p.vehicleTypeName,
+            label: localizeCatalogName(p.vehicleTypeName, this.transloco),
           })),
         },
       ],

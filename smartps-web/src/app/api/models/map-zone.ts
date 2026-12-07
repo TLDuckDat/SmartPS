@@ -9,7 +9,7 @@ export interface MapZone {
   maintenance: number;
   occupied: number;
   slots: Array<MapSlot>;
-  vehicleTypeName: string | null;
+  vehicleTypeName: (string | null);
   zoneCode: string;
   zoneId: number;
   zoneName: string;

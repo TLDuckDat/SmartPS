@@ -4,6 +4,6 @@
 import { PricingRuleData } from '../models/pricing-rule-data';
 export interface PricingConfiguration {
   defaultMaxVehiclesPerHousehold: number;
-  loadedDefaultMaxVehicles?: number | null;
+  loadedDefaultMaxVehicles?: (number | null);
   rules: Array<PricingRuleData>;
 }

@@ -11,25 +11,22 @@ import { LookupMonthlyTicketQuery } from '../../models/lookup-monthly-ticket-que
 import { MonthlyTicketLookupResult } from '../../models/monthly-ticket-lookup-result';
 
 export interface LookupMonthlyTicket$Params {
-  body: LookupMonthlyTicketQuery;
+      body: LookupMonthlyTicketQuery
 }
 
-export function lookupMonthlyTicket(
-  http: HttpClient,
-  rootUrl: string,
-  params: LookupMonthlyTicket$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<MonthlyTicketLookupResult>> {
+export function lookupMonthlyTicket(http: HttpClient, rootUrl: string, params: LookupMonthlyTicket$Params, context?: HttpContext): Observable<StrictHttpResponse<MonthlyTicketLookupResult>> {
   const rb = new RequestBuilder(rootUrl, lookupMonthlyTicket.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<MonthlyTicketLookupResult>;
-    }),
+    })
   );
 }
 

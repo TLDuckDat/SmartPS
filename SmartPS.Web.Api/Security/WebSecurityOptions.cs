@@ -31,4 +31,8 @@ public sealed class WebSecurityOptions
 
     [Range(1, 10_000)]
     public int PublicReadPermitPerMinute { get; set; } = 60;
+
+    /// <summary>Thao tác ghi trên cổng khách (gửi đơn, tải giấy tờ, khởi tạo thanh toán): mỗi phút theo tài khoản.</summary>
+    [Range(1, 10_000)]
+    public int PortalWritePermitPerMinute { get; set; } = 20;
 }

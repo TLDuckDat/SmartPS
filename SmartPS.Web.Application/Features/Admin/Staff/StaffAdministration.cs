@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using SmartPS.Constants;
@@ -9,6 +10,7 @@ using SmartPS.Services.Audit;
 using SmartPS.Services.Auth;
 using SmartPS.Services.Authorization;
 using SmartPS.Services.RolePermissions;
+using SmartPS.Services.Security;
 using SmartPS.Web.Application.Abstractions;
 using SmartPS.Web.Application.Common.Results;
 using SmartPS.Web.Application.Common.Security;
@@ -34,7 +36,10 @@ public sealed class CreateStaffValidator : AbstractValidator<CreateStaffCommand>
 {
     public CreateStaffValidator()
     {
-        RuleFor(x => x.Username).NotEmpty().MaximumLength(50).Matches("^[A-Za-z0-9._-]+$");
+        RuleFor(x => x.Username)
+            .Must(u => !string.IsNullOrEmpty(CredentialNormalizer.NormalizeUsername(u)))
+            .Must(u => CredentialNormalizer.NormalizeUsername(u).Length <= 50)
+            .Must(u => Regex.IsMatch(CredentialNormalizer.NormalizeUsername(u), "^[a-z0-9._-]+$"));
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.RoleId).GreaterThan(0);
         RuleFor(x => x.Password).NotEmpty().MaximumLength(PasswordPolicy.MaxLength);
@@ -107,14 +112,16 @@ public sealed class StaffAdministration(
     public async Task<Result> CreateAsync(CreateStaffCommand command, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (await CheckPasswordAsync(command.Password, command.Username, "password", ct) is { } weak)
+        var username = CredentialNormalizer.NormalizeUsername(command.Username);
+        var password = CredentialNormalizer.NormalizePassword(command.Password);
+        if (await CheckPasswordAsync(password, username, "password", ct) is { } weak)
         {
             return weak;
         }
 
         return await GuardedAsync(() => auth.RegisterAsync(new RegisterRequest
         {
-            Username = command.Username.Trim(), FullName = command.FullName.Trim(), RoleId = command.RoleId, Password = command.Password,
+            Username = username, FullName = command.FullName.Trim(), RoleId = command.RoleId, Password = password,
         }));
     }
 
@@ -138,7 +145,8 @@ public sealed class StaffAdministration(
             return Error.NotFound("Operation.NotFound", "The user does not exist.");
         }
 
-        if (await CheckPasswordAsync(command.NewPassword, user.Username, "newPassword", ct) is { } weak)
+        var newPassword = CredentialNormalizer.NormalizePassword(command.NewPassword);
+        if (await CheckPasswordAsync(newPassword, user.Username, "newPassword", ct) is { } weak)
         {
             return weak;
         }
@@ -146,7 +154,7 @@ public sealed class StaffAdministration(
         return await GuardedAsync(() => auth.UpdateUserAsync(new UpdateUserRequest
         {
             UserId = userId, FullName = user.FullName, PhoneNumber = user.PhoneNumber, Email = user.Email,
-            RoleId = user.RoleId, IsActive = user.IsActive, NewPassword = command.NewPassword,
+            RoleId = user.RoleId, IsActive = user.IsActive, NewPassword = newPassword,
         }));
     }
 
@@ -243,12 +251,18 @@ public sealed class StaffAdministration(
     {
         var me = await db.Users.Include(u => u.Mfa).FirstOrDefaultAsync(u => u.UserId == currentUser.User!.UserId, ct);
         var secret = me?.Mfa is { EnabledAt: not null } mfa ? protector.Unprotect(mfa.SecretProtected) : null;
-        if (me is null || secret is null || !BCrypt.Net.BCrypt.Verify(command.Password, me.PasswordHash)
+        if (me is null || secret is null || !CredentialNormalizer.VerifyPassword(command.Password, me.PasswordHash, out var needsLegacyRehash)
             || !totp.TryVerify(secret, command.Code, me.Mfa!.LastUsedTimeStep, out var step))
         {
             await audit.LogAsync(new AuditEntry(AuditActions.AuthLoginFailed, AuditOutcome.Failed, "User",
                 me?.UserId.ToString(CultureInfo.InvariantCulture), new { Reason = "ReauthenticationFailed" }), ct);
             return Error.Validation("Auth.ReauthenticationFailed", "The password or authenticator code is incorrect.");
+        }
+
+        if (needsLegacyRehash)
+        {
+            me.PasswordHash = BCrypt.Net.BCrypt.HashPassword(
+                CredentialNormalizer.NormalizePassword(command.Password), PasswordPolicy.BcryptWorkFactor);
         }
 
         me.Mfa.LastUsedTimeStep = step;
@@ -258,8 +272,9 @@ public sealed class StaffAdministration(
 
     private async Task<Error?> CheckPasswordAsync(string password, string username, string field, CancellationToken ct)
     {
-        var code = PasswordPolicy.Check(password, PasswordPolicy.StaffMinLength, username)
-            ?? (await breachChecker.IsBreachedAsync(password, ct) ? "Password.Breached" : null);
+        var normalized = CredentialNormalizer.NormalizePassword(password);
+        var code = PasswordPolicy.Check(normalized, PasswordPolicy.StaffMinLength, username)
+            ?? (await breachChecker.IsBreachedAsync(normalized, ct) ? "Password.Breached" : null);
         return code is null
             ? null
             : Error.Validation(code, "The password does not meet the password policy.", new Dictionary<string, string[]> { [field] = [code] });

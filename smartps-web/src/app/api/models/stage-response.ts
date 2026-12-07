@@ -7,5 +7,5 @@ import { StaffSignInStage } from '../models/staff-sign-in-stage';
  * Bước tiếp theo; null = đã đăng nhập đầy đủ.
  */
 export interface StageResponse {
-  stage: null | StaffSignInStage;
+  stage: (null | StaffSignInStage);
 }

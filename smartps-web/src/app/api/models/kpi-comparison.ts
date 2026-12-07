@@ -3,8 +3,8 @@
 
 import { KpiTrend } from '../models/kpi-trend';
 export interface KpiComparison {
-  changePercent: number | null;
+  changePercent: (number | null);
   current: number;
-  previous: number | null;
+  previous: (number | null);
   trend: KpiTrend;
 }

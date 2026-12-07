@@ -18,6 +18,7 @@ import { Api } from '../../../api/api';
 import { searchParkingSessions } from '../../../api/functions';
 import { CustomerType, SessionListItem, SessionStatus } from '../../../api/models';
 import { addDays, todayInVietnam } from '../../../shared/format/format';
+import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { DurationPipe, MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { injectListQuery, toNumber } from '../../../shared/ui/list-query';
 import { ListStatus } from '../../../shared/ui/list-status';
@@ -39,6 +40,7 @@ const CUSTOMER_TYPES: readonly CustomerType[] = ['Resident', 'External'];
     MatSelectModule,
     MatTableModule,
     TranslocoDirective,
+    CatalogNamePipe,
     DurationPipe,
     MoneyPipe,
     VnDateTimePipe,
@@ -120,7 +122,7 @@ const CUSTOMER_TYPES: readonly CustomerType[] = ['Resident', 'External'];
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>
-              <td mat-cell *matCellDef="let s">{{ s.vehicleTypeName }}</td>
+              <td mat-cell *matCellDef="let s">{{ s.vehicleTypeName | catalogName }}</td>
             </ng-container>
             <ng-container matColumnDef="checkIn">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.sessions.checkIn') }}</th>

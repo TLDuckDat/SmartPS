@@ -4,5 +4,5 @@
 import { RegistrationStatus } from '../models/registration-status';
 export interface RegistrationActionResult {
   status: RegistrationStatus;
-  ticketCode: string | null;
+  ticketCode: (string | null);
 }

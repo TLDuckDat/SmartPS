@@ -6,14 +6,14 @@ import { PaymentMethod } from '../models/payment-method';
 import { SessionStatus } from '../models/session-status';
 export interface SessionListItem {
   checkInTime: string;
-  checkOutTime: string | null;
-  customerName: string | null;
+  checkOutTime: (string | null);
+  customerName: (string | null);
   customerType: CustomerType;
   isMonthlyPass: boolean;
   licensePlate: string;
   paymentMethod: PaymentMethod;
   sessionId: number;
-  slotCode: string | null;
+  slotCode: (string | null);
   status: SessionStatus;
   ticketCode: string;
   totalFee: number;

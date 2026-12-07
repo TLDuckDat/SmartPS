@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartPS.Constants;
 using SmartPS.Data;
 using SmartPS.Services.Audit;
+using SmartPS.Services.Security;
 using SmartPS.Web.Application.Abstractions;
 using SmartPS.Web.Application.Common.Results;
 using SmartPS.Web.Application.Common.Security;
@@ -51,7 +52,7 @@ public sealed class ChangeStaffPasswordHandler(
             return StaffAccounts.LockedOut();
         }
 
-        if (!BCrypt.Net.BCrypt.Verify(command.CurrentPassword, user.PasswordHash))
+        if (!CredentialNormalizer.VerifyPassword(command.CurrentPassword, user.PasswordHash, out _))
         {
             var lockedNow = StaffAccounts.RegisterFailure(user, now);
             await db.SaveChangesAsync(ct);
@@ -65,26 +66,27 @@ public sealed class ChangeStaffPasswordHandler(
                 Field(nameof(command.CurrentPassword), StaffAuthErrors.InvalidCredentials));
         }
 
-        var policyError = PasswordPolicy.Check(command.NewPassword, PasswordPolicy.StaffMinLength, user.Username);
+        var normalizedNewPassword = CredentialNormalizer.NormalizePassword(command.NewPassword);
+        var policyError = PasswordPolicy.Check(normalizedNewPassword, PasswordPolicy.StaffMinLength, user.Username);
         if (policyError is not null)
         {
             return Error.Validation(policyError, "The new password does not meet the password policy.",
                 Field(nameof(command.NewPassword), policyError));
         }
 
-        if (BCrypt.Net.BCrypt.Verify(command.NewPassword, user.PasswordHash))
+        if (CredentialNormalizer.VerifyPassword(normalizedNewPassword, user.PasswordHash, out _))
         {
             return Error.Validation(StaffAuthErrors.PasswordReused, "The new password must differ from the current one.",
                 Field(nameof(command.NewPassword), StaffAuthErrors.PasswordReused));
         }
 
-        if (await breachChecker.IsBreachedAsync(command.NewPassword, ct))
+        if (await breachChecker.IsBreachedAsync(normalizedNewPassword, ct))
         {
             return Error.Validation(StaffAuthErrors.PasswordBreached, "This password appears in known data breaches.",
                 Field(nameof(command.NewPassword), StaffAuthErrors.PasswordBreached));
         }
 
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(command.NewPassword, PasswordPolicy.BcryptWorkFactor);
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(normalizedNewPassword, PasswordPolicy.BcryptWorkFactor);
         user.PasswordChangedAt = now;
         user.SecurityStamp = Guid.NewGuid().ToString("N");
         StaffAccounts.ResetFailures(user);

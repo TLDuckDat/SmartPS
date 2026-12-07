@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { PendingCount } from '../../models/pending-count';
 
-export interface CountPendingRegistrations$Params {}
+export interface CountPendingRegistrations$Params {
+}
 
-export function countPendingRegistrations(
-  http: HttpClient,
-  rootUrl: string,
-  params?: CountPendingRegistrations$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PendingCount>> {
+export function countPendingRegistrations(http: HttpClient, rootUrl: string, params?: CountPendingRegistrations$Params, context?: HttpContext): Observable<StrictHttpResponse<PendingCount>> {
   const rb = new RequestBuilder(rootUrl, countPendingRegistrations.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PendingCount>;
-    }),
+    })
   );
 }
 

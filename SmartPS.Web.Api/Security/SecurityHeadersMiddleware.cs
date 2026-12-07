@@ -48,6 +48,12 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnvir
                 // Dữ liệu cá nhân/nghiệp vụ không được lưu cache ở trình duyệt hay proxy
                 headers.CacheControl = "no-store";
             }
+            else if (string.IsNullOrEmpty(headers.CacheControl)
+                     && context.Response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                // HTML (gồm cả index.html của SPA fallback) luôn kiểm tra bản mới sau mỗi lần deploy
+                headers.CacheControl = "no-cache";
+            }
 
             return Task.CompletedTask;
         });

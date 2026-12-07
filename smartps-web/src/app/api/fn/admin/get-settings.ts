@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { SystemSettingsView } from '../../models/system-settings-view';
 
-export interface GetSettings$Params {}
+export interface GetSettings$Params {
+}
 
-export function getSettings(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetSettings$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<SystemSettingsView>> {
+export function getSettings(http: HttpClient, rootUrl: string, params?: GetSettings$Params, context?: HttpContext): Observable<StrictHttpResponse<SystemSettingsView>> {
   const rb = new RequestBuilder(rootUrl, getSettings.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<SystemSettingsView>;
-    }),
+    })
   );
 }
 

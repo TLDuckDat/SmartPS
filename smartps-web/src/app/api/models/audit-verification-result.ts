@@ -4,7 +4,7 @@
 import { AuditChainFailureReason } from '../models/audit-chain-failure-reason';
 export interface AuditVerificationResult {
   checkedCount: number;
-  failureReason: null | AuditChainFailureReason;
-  firstInvalidAuditLogId: number | null;
+  failureReason: (null | AuditChainFailureReason);
+  firstInvalidAuditLogId: (number | null);
   isValid: boolean;
 }

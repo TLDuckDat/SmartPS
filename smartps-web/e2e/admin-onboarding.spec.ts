@@ -37,7 +37,7 @@ test('admin mới đổi mật khẩu, bật MFA và dùng được các khu qu�
 
   await page.goto('/admin/login');
   await page.getByLabel('Tên đăng nhập').fill(user!);
-  await page.getByLabel('Mật khẩu').fill(tempPassword!);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(tempPassword!);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
 
   await expect(page.getByRole('heading', { name: 'Đổi mật khẩu' })).toBeVisible({

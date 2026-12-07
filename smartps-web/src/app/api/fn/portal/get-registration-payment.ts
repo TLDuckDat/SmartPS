@@ -13,22 +13,19 @@ export interface GetRegistrationPayment$Params {
   requestCode: string;
 }
 
-export function getRegistrationPayment(
-  http: HttpClient,
-  rootUrl: string,
-  params: GetRegistrationPayment$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<OnlinePaymentInfo>> {
+export function getRegistrationPayment(http: HttpClient, rootUrl: string, params: GetRegistrationPayment$Params, context?: HttpContext): Observable<StrictHttpResponse<OnlinePaymentInfo>> {
   const rb = new RequestBuilder(rootUrl, getRegistrationPayment.PATH, 'get');
   if (params) {
     rb.path('requestCode', params.requestCode, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<OnlinePaymentInfo>;
-    }),
+    })
   );
 }
 

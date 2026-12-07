@@ -11,26 +11,23 @@ import { AdjustShiftCommand } from '../../models/adjust-shift-command';
 
 export interface AdjustShift$Params {
   shiftId: number;
-  body: AdjustShiftCommand;
+      body: AdjustShiftCommand
 }
 
-export function adjustShift(
-  http: HttpClient,
-  rootUrl: string,
-  params: AdjustShift$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function adjustShift(http: HttpClient, rootUrl: string, params: AdjustShift$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, adjustShift.PATH, 'post');
   if (params) {
     rb.path('shiftId', params.shiftId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

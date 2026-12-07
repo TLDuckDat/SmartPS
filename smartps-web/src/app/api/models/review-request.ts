@@ -4,7 +4,7 @@
 import { ReviewDecision } from '../models/review-decision';
 export interface ReviewRequest {
   decision: ReviewDecision;
-  note: string | null;
-  reasonCode: string | null;
+  note: (string | null);
+  reasonCode: (string | null);
   rowVersion: string;
 }

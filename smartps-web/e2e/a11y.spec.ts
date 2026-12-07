@@ -4,7 +4,11 @@ import { expect, test } from '@playwright/test';
 /** PLAN 6.5: không có lỗi truy cập mức nghiêm trọng (serious/critical, WCAG 2.1 AA) trên các trang chính công khai. */
 const PAGES = [
   '/',
+  '/services',
   '/lookup',
+  '/about',
+  '/news',
+  '/careers',
   '/login',
   '/register',
   '/forgot-password',

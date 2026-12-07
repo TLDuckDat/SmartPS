@@ -8,7 +8,7 @@ import { SessionStatus } from '../models/session-status';
  */
 export interface SessionLookupResult {
   checkInTime: string;
-  checkOutTime: string | null;
+  checkOutTime: (string | null);
   fee: number;
   isEstimate: boolean;
   isMonthlyPass: boolean;

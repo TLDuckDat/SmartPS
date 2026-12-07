@@ -7,30 +7,27 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+
 export interface GetRegistrationAttachment$Params {
   requestCode: string;
   attachmentId: number;
 }
 
-export function getRegistrationAttachment(
-  http: HttpClient,
-  rootUrl: string,
-  params: GetRegistrationAttachment$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function getRegistrationAttachment(http: HttpClient, rootUrl: string, params: GetRegistrationAttachment$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, getRegistrationAttachment.PATH, 'get');
   if (params) {
     rb.path('requestCode', params.requestCode, {});
     rb.path('attachmentId', params.attachmentId, {});
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 
-getRegistrationAttachment.PATH =
-  '/api/v1/admin/registrations/{requestCode}/attachments/{attachmentId}';
+getRegistrationAttachment.PATH = '/api/v1/admin/registrations/{requestCode}/attachments/{attachmentId}';

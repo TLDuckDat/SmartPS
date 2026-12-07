@@ -10,25 +10,22 @@ import { RequestBuilder } from '../../request-builder';
 import { LinkProfileRequest } from '../../models/link-profile-request';
 
 export interface LinkCustomerProfile$Params {
-  body: LinkProfileRequest;
+      body: LinkProfileRequest
 }
 
-export function linkCustomerProfile(
-  http: HttpClient,
-  rootUrl: string,
-  params: LinkCustomerProfile$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function linkCustomerProfile(http: HttpClient, rootUrl: string, params: LinkCustomerProfile$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, linkCustomerProfile.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

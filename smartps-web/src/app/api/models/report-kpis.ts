@@ -4,20 +4,20 @@
 import { KpiComparison } from '../models/kpi-comparison';
 export interface ReportKpis {
   adjustmentTotal: number;
-  averageDurationMinutes: null | KpiComparison;
-  averageOccupancyPercent: null | KpiComparison;
+  averageDurationMinutes: (null | KpiComparison);
+  averageOccupancyPercent: (null | KpiComparison);
   cardRevenue: KpiComparison;
   cashRevenue: KpiComparison;
   checkIns: KpiComparison;
   checkOuts: KpiComparison;
   freeCheckOuts: KpiComparison;
   netRevenue: KpiComparison;
-  peakHour: number | null;
-  peakOccupancyPercent: null | KpiComparison;
-  previousPeakHour: number | null;
+  peakHour: (number | null);
+  peakOccupancyPercent: (null | KpiComparison);
+  previousPeakHour: (number | null);
   refundTotal: number;
-  residentSharePercent: null | KpiComparison;
+  residentSharePercent: (null | KpiComparison);
   vehiclesInLotNow: number;
   vietQrRevenue: KpiComparison;
-  visitorSharePercent: number | null;
+  visitorSharePercent: (number | null);
 }

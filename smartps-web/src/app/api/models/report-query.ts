@@ -9,13 +9,13 @@ export interface ReportQuery {
   /**
    * Ngày bắt đầu (giờ Việt Nam) khi Preset là Custom.
    */
-  from: string | null;
+  from: (string | null);
   preset: ReportPeriodPreset;
 
   /**
    * Ngày kết thúc (giờ Việt Nam, tính cả ngày này) khi Preset là Custom.
    */
-  to: string | null;
-  vehicleTypeId: number | null;
-  zoneId: number | null;
+  to: (string | null);
+  vehicleTypeId: (number | null);
+  zoneId: (number | null);
 }

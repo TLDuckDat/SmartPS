@@ -7,19 +7,30 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  TitleStrategy,
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+} from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
 import { routes } from './app.routes';
 import { SessionStore } from './core/auth/session.store';
 import { sessionExpiredInterceptor } from './core/http/session-expired.interceptor';
 import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
+import { TranslocoTitleStrategy } from './core/i18n/transloco-title.strategy';
 import { DEFAULT_LANGUAGE, LANGUAGES } from './core/i18n/languages';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
+    ),
+    { provide: TitleStrategy, useClass: TranslocoTitleStrategy },
     provideHttpClient(
       withInterceptors([sessionExpiredInterceptor]),
       // Chống CSRF (SEC-30): Angular đọc cookie XSRF do API cấp và gửi lại trong header cho mọi lệnh ghi cùng origin

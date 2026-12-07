@@ -1,4 +1,5 @@
-// Theme SmartPS (Material 3). Màu thương hiệu lấy từ app desktop: SmartPS/Resources/Colors.xaml.
+// Theme CBC SmartPS (Material 3) – Tham khảo phong cách Smart Parking UK
+// Kiến trúc tương phản mạnh: Cam Smart (#FF5811 / #D44004 đạt chuẩn WCAG AA), Trắng (#FFFFFF), Xám (#F5F6F7), Đen (#090C12), nút dạng pill.
 @use '@angular/material' as mat;
 
 html {
@@ -8,23 +9,163 @@ html {
     (
       color: (
         primary: mat.$orange-palette,
-        tertiary: mat.$magenta-palette,
+        tertiary: mat.$azure-palette,
       ),
       typography: 'Be Vietnam Pro',
       density: 0,
     )
   );
 
-  // Token dùng chung trong component – không hard-code màu (CONVENTIONS.md §3.2)
-  --sps-brand: #e8735a;
-  --sps-brand-strong: #b84b34;
-  --sps-text: #3a2a3c;
-  --sps-surface: #fffaf7;
-  --sps-border: #eadfd9;
-  --sps-danger: #b3261e;
-  --sps-success: #2e7d32;
-  --sps-radius: 12px;
-  --sps-space: 16px;
+  // Material 3 system tokens đồng bộ bảng màu Smart Parking UK + chuẩn tương phản WCAG AA
+  --mat-sys-primary: #d44004;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #fff4ed;
+  --mat-sys-on-primary-container: #9a2e02;
+  --mat-sys-secondary: #4b5563;
+  --mat-sys-on-secondary: #ffffff;
+  --mat-sys-secondary-container: #f5f6f7;
+  --mat-sys-on-secondary-container: #090c12;
+  --mat-sys-surface: #ffffff;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #f5f6f7;
+  --mat-sys-surface-container: #f5f6f7;
+  --mat-sys-surface-container-high: #eceef0;
+  --mat-sys-surface-container-highest: #e2e5e9;
+  --mat-sys-on-surface: #090c12;
+  --mat-sys-on-surface-variant: #4b5563;
+  --mat-sys-outline: #c6c6c6;
+  --mat-sys-outline-variant: #d9d9d9;
+  --mat-sys-error: #dc2626;
+  --mat-sys-on-error: #ffffff;
+  --mat-sys-error-container: #fef2f2;
+  --mat-sys-on-error-container: #b91c1c;
+  --mat-sys-corner-extra-small: 8px;
+  --mat-sys-corner-small: 12px;
+  --mat-sys-corner-medium: 16px;
+  --mat-sys-corner-large: 24px;
+  --mat-sys-corner-full: 9999px;
+
+  // Design Tokens dùng chung
+  --sps-orange: #ff5811;
+  --sps-brand: #d44004;
+  --sps-brand-strong: #b83502;
+  --sps-brand-tint: #fff4ed;
+  --sps-brand-border: #ffd4bf;
+  --sps-peach: #ffeece;
+  --sps-cyan: #0ea5e9;
+
+  --sps-ink: #090c12;
+  --sps-text: #090c12;
+  --sps-text-secondary: #4b5563;
+  --sps-text-muted: #4b5563;
+  --sps-text-subtle: #6b7280;
+
+  --sps-canvas: #ffffff;
+  --sps-surface: #f5f6f7;
+  --sps-surface-elevated: #ffffff;
+  --sps-surface-muted: #f0f1f3;
+  --sps-border: #d9d9d9;
+  --sps-border-strong: #b8bcc2;
+
+  // Semantic status (đạt chuẩn WCAG AA >= 4.5:1)
+  --sps-success: #059669;
+  --sps-success-text: #047857;
+  --sps-success-bg: #ecfdf5;
+  --sps-success-border: #a7f3d0;
+
+  --sps-warn: #d97706;
+  --sps-warn-text: #b45309;
+  --sps-warn-bg: #fffbeb;
+  --sps-warn-border: #fde68a;
+
+  --sps-danger: #dc2626;
+  --sps-danger-text: #b91c1c;
+  --sps-danger-bg: #fef2f2;
+  --sps-danger-border: #fecaca;
+
+  // Hình khối kiến trúc Smart Parking UK (nút pill, card bo tròn mạnh, phẳng sắc nét)
+  --sps-radius: 20px;
+  --sps-radius-lg: 36px;
+  --sps-radius-md: 12px;
+  --sps-radius-sm: 8px;
+  --sps-radius-pill: 9999px;
+  --sps-space: 20px;
+  --sps-container: 1240px;
+  --sps-shadow-sm: 0 2px 8px rgb(0 0 0 / 5%);
+  --sps-shadow-md: 0 12px 30px -10px rgb(0 0 0 / 10%);
+
+  // Nút Material dạng full-pill giống smartparking.com/uk/
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 9999px,
+      outlined-container-shape: 9999px,
+      text-container-shape: 9999px,
+      protected-container-shape: 9999px,
+      tonal-container-shape: 9999px,
+      filled-container-color: #d44004,
+      filled-label-text-color: #ffffff,
+      outlined-outline-color: #c6c6c6,
+      outlined-label-text-color: #090c12,
+      text-label-text-color: #b83502,
+      filled-label-text-weight: 600,
+      outlined-label-text-weight: 600,
+      text-label-text-weight: 600,
+    )
+  );
+
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 12px,
+      outlined-outline-color: #c6c6c6,
+      outlined-hover-outline-color: #6b7280,
+      outlined-focus-outline-color: #d44004,
+      outlined-label-text-color: #4b5563,
+      outlined-focus-label-text-color: #b83502,
+      outlined-error-outline-color: #dc2626,
+      outlined-error-label-text-color: #b91c1c,
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-shape: 16px,
+      container-color: #ffffff,
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: 24px,
+      container-color: #ffffff,
+    )
+  );
+
+  @include mat.table-overrides(
+    (
+      background-color: #ffffff,
+      header-headline-color: #4b5563,
+      header-headline-size: 0.74rem,
+      header-headline-weight: 600,
+      header-headline-tracking: 0.04em,
+      row-item-outline-color: #e5e7eb,
+    )
+  );
+
+  @include mat.button-toggle-overrides(
+    (
+      shape: 9999px,
+      selected-state-background-color: #d44004,
+      selected-state-text-color: #ffffff,
+      text-color: #090c12,
+      divider-color: #d9d9d9,
+    )
+  );
+
+  @include mat.paginator-overrides(
+    (
+      container-background-color: #ffffff,
+    )
+  );
 }
 
 * {
@@ -38,14 +179,28 @@ body {
 
 body {
   margin: 0;
-  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--sps-text);
-  background: var(--sps-surface);
+  background: var(--sps-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
 }
 
-// Hiển thị rõ vị trí focus khi điều hướng bằng bàn phím (WCAG 2.1 AA)
+h1,
+h2,
+h3,
+h4 {
+  color: var(--sps-ink);
+  letter-spacing: -0.03em;
+}
+
+a {
+  color: var(--sps-brand-strong);
+}
+
 :focus-visible {
-  outline: 3px solid var(--sps-brand);
+  outline: 2px solid var(--sps-orange);
   outline-offset: 2px;
 }
 
@@ -58,18 +213,53 @@ body {
   white-space: nowrap;
 }
 
-// ---- Bố cục chung của trang quản trị (đặt ở đây để style của từng component nhỏ gọn) ----
+// Đồng bộ font Be Vietnam Pro & hiệu ứng hover cho nút Material
+.mat-mdc-button-base {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.mat-mdc-unelevated-button.mat-unthemed:not(:disabled):hover,
+.mat-mdc-unelevated-button:not(:disabled):hover {
+  --mdc-filled-button-container-color: var(--sps-brand-strong);
+  --mat-button-filled-container-color: var(--sps-brand-strong);
+}
+
+.mat-mdc-outlined-button:not(:disabled):hover {
+  background: var(--sps-surface);
+}
+
+.mat-mdc-form-field-appearance-outline .mdc-text-field--outlined {
+  background: var(--sps-surface-elevated);
+  border-radius: var(--sps-radius-md);
+}
+
+// ---- Tiện ích căn chỉnh container & số học dạng bảng ----
+.sps-container {
+  width: 100%;
+  max-width: var(--sps-container);
+  margin: 0 auto;
+  padding-inline: clamp(16px, 3vw, 32px);
+}
+
+.sps-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+// ---- Bố cục chung của trang quản trị & cổng khách ----
 .sps-page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 18px;
 
   h1 {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
+    font-weight: 700;
     margin: 0;
+    color: var(--sps-ink);
   }
 }
 
@@ -78,16 +268,21 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  background: var(--sps-surface-elevated);
+  border: 1px solid var(--sps-border);
+  border-radius: var(--sps-radius);
 
   mat-form-field {
-    min-width: 160px;
+    min-width: 165px;
+    margin-bottom: -1.25em;
   }
 }
 
 .sps-table-wrap {
   overflow-x: auto;
-  background: #fff;
+  background: var(--sps-surface-elevated);
   border: 1px solid var(--sps-border);
   border-radius: var(--sps-radius);
 
@@ -95,98 +290,726 @@ body {
     width: 100%;
   }
 
-  // Bảng hẹp (điện thoại) cuộn ngang thay vì ngắt chữ thành nhiều dòng
+  .mat-mdc-header-row {
+    background: var(--sps-surface);
+  }
+
+  .mat-mdc-header-cell {
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--sps-text-secondary);
+    border-bottom-color: var(--sps-border);
+  }
+
+  .mat-mdc-row {
+    transition: background-color 140ms ease;
+
+    &:hover {
+      background: var(--sps-surface);
+    }
+  }
+
   th,
   td {
     white-space: nowrap;
   }
 
   tr.sps-clickable:hover {
-    background: var(--sps-surface);
+    background: var(--sps-brand-tint);
     cursor: pointer;
   }
 }
 
+// KPI tiles
 .sps-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .sps-tile {
-  background: #fff;
+  background: var(--sps-surface-elevated);
   border: 1px solid var(--sps-border);
   border-radius: var(--sps-radius);
-  padding: 14px 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .tile-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sps-brand-tint);
+    color: var(--sps-brand-strong);
+
+    &.ok {
+      background: var(--sps-success-bg);
+      color: var(--sps-success-text);
+    }
+
+    &.warn {
+      background: var(--sps-warn-bg);
+      color: var(--sps-warn-text);
+    }
+
+    &.bad {
+      background: var(--sps-danger-bg);
+      color: var(--sps-danger-text);
+    }
+
+    &.slate {
+      background: var(--sps-surface);
+      color: var(--sps-text-secondary);
+    }
+  }
 
   .label {
     font-size: 0.85rem;
-    opacity: 0.75;
+    font-weight: 500;
+    color: var(--sps-text-secondary);
   }
 
   .value {
-    font-size: 1.5rem;
-    font-weight: 600;
-    margin-top: 4px;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--sps-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    margin-top: 2px;
   }
 
   .sub {
     font-size: 0.8rem;
-    opacity: 0.7;
+    color: var(--sps-text-secondary);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
   }
 }
 
 .sps-section {
-  margin: 20px 0 8px;
-  font-size: 1.1rem;
+  margin: 26px 0 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--sps-ink);
 }
 
+// Semantic status chips
 .sps-chip {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: var(--sps-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
   white-space: nowrap;
-  background: #eee;
+  background: var(--sps-surface);
+  color: var(--sps-text-secondary);
+  border: 1px solid var(--sps-border);
 
   &.ok {
-    background: #e3f4e5;
-    color: #1b5e20;
+    background: var(--sps-success-bg);
+    color: var(--sps-success-text);
+    border-color: var(--sps-success-border);
   }
 
   &.warn {
-    background: #fff3d6;
-    color: #7a4b00;
+    background: var(--sps-warn-bg);
+    color: var(--sps-warn-text);
+    border-color: var(--sps-warn-border);
   }
 
   &.bad {
-    background: #fde4e1;
-    color: #8c1d18;
+    background: var(--sps-danger-bg);
+    color: var(--sps-danger-text);
+    border-color: var(--sps-danger-border);
+  }
+
+  &.brand {
+    background: var(--sps-brand-tint);
+    color: var(--sps-brand-strong);
+    border-color: var(--sps-brand-border);
   }
 }
 
 .sps-error {
-  color: var(--sps-danger);
+  color: var(--sps-danger-text);
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 .sps-muted {
-  opacity: 0.7;
+  color: var(--sps-text-secondary);
 }
 
 .sps-mono {
-  font-family: ui-monospace, monospace;
+  font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .sps-num {
   text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-// Thẻ nội dung của trang công khai / cổng khách
 .sps-card {
-  background: #fff;
+  background: var(--sps-surface-elevated);
   border: 1px solid var(--sps-border);
   border-radius: var(--sps-radius);
-  padding: 14px 16px;
+  padding: 20px 22px;
+}
+
+.sps-otp-field {
+  input.mat-mdc-input-element {
+    text-align: center;
+    font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.45em;
+    padding-left: 0.45em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sps-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--sps-brand-tint);
+  color: var(--sps-brand-strong);
+
+  &.open {
+    background: var(--sps-success-bg);
+    color: var(--sps-success-text);
+  }
+
+  &.low {
+    background: var(--sps-warn-bg);
+    color: var(--sps-warn-text);
+  }
+
+  &.full {
+    background: var(--sps-danger-bg);
+    color: var(--sps-danger-text);
+  }
+}
+
+.sps-progress-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.sps-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--sps-orange);
+  transition: width 300ms ease;
+
+  &.open {
+    background: var(--sps-success);
+  }
+
+  &.low {
+    background: var(--sps-warn);
+  }
+
+  &.full {
+    background: var(--sps-danger);
+  }
+}
+
+.sps-btn-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sps-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid rgb(255 255 255 / 20%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sps-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #ff5811;
+  box-shadow: 0 0 0 0 rgb(255 88 17 / 60%);
+  animation: sps-pulse 2.2s infinite;
+}
+
+@keyframes sps-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 88 17 / 60%);
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgb(255 88 17 / 0%);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 88 17 / 0%);
+  }
+}
+
+// Eyebrow chuẩn Smart Parking UK (chữ cam đậm đạt tương phản WCAG AA trên nền trắng)
+.sps-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sps-brand);
+}
+
+// Khối kiến trúc trang chủ theo phong cách Smart Parking UK
+.sps-hero {
+  position: relative;
+  background-color: #090c12;
+  background-image:
+    radial-gradient(circle at 82% 20%, rgb(255 88 17 / 32%), transparent 46%),
+    radial-gradient(circle at 14% 78%, rgb(14 165 233 / 24%), transparent 44%),
+    linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  color: #ffffff;
+  padding: clamp(104px, 11vw, 136px) 0 88px;
+
+  h1 {
+    margin: 0 0 24px;
+    max-width: 980px;
+    text-wrap: balance;
+    font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    color: #ffffff;
+  }
+}
+
+a.sps-pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 26px;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.96rem;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+
+  &.ghost {
+    color: #ffffff;
+    background: transparent;
+    border: 1.5px solid rgb(255 255 255 / 78%);
+
+    &:hover {
+      background: #ffffff;
+      color: #090c12;
+    }
+  }
+
+  &.orange-outline {
+    color: #ffffff;
+    background: transparent;
+    border: 1.5px solid #ff5811;
+
+    &:hover {
+      background: #ff5811;
+      color: #090c12;
+    }
+  }
+
+  &.cta-white {
+    background: #ffffff;
+    color: #090c12;
+    height: 52px;
+    padding: 0 30px;
+
+    &:hover {
+      background: #090c12;
+      color: #ffffff;
+    }
+  }
+}
+
+.sps-dark-bento {
+  background: #090c12;
+  color: #ffffff;
+  border-radius: var(--sps-radius-lg);
+  padding: clamp(28px, 4.5vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 36px;
+  align-items: center;
+
+  h2 {
+    margin: 12px 0 14px;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    line-height: 1.12;
+    color: #ffffff;
+  }
+
+  p {
+    margin: 0 0 28px;
+    color: #cbd5e1;
+    line-height: 1.65;
+  }
+}
+
+.sps-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sps-bento-tile {
+  border-radius: 20px;
+  padding: 22px;
+  min-height: 164px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .cap {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .big {
+    align-self: flex-end;
+    font-size: clamp(2rem, 3.2vw, 2.85rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  &.orange {
+    background: #ff5811;
+    color: #090c12;
+  }
+
+  &.white {
+    background: #ffffff;
+    color: #090c12;
+  }
+
+  &.slate {
+    background: #222630;
+    color: #ffffff;
+  }
+
+  &.cbc {
+    background: linear-gradient(135deg, #0d233a 0%, #163a5c 60%, #4d2212 100%);
+    color: #ffffff;
+    border: 1px solid rgb(255 255 255 / 12%);
+  }
+}
+
+.sps-cta-band {
+  background: #ff5811;
+  padding: clamp(44px, 6vw, 72px) 0 clamp(84px, 9vw, 116px);
+
+  h2 {
+    margin: 0;
+    max-width: 660px;
+    font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+    line-height: 1.12;
+    color: #090c12;
+  }
+}
+
+@media (max-width: 960px) {
+  .sps-dark-bento {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sps-steps-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 28px;
+    height: 1px;
+    background: #c6c6c6;
+  }
+
+  li {
+    position: relative;
+  }
+
+  h3 {
+    margin: 18px 0 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--sps-text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding: 0 22px;
+    border-radius: 9999px;
+    background: #090c12;
+    color: #ffffff;
+    font-weight: 700;
+    border: 4px solid #ffffff;
+
+    sps-icon {
+      color: #ff5811;
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .sps-steps-grid {
+    grid-template-columns: 1fr;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.sps-footer {
+  position: relative;
+  background: #ffffff;
+  border-top: 1px solid var(--sps-border);
+
+  .footer-tab-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: -40px;
+    pointer-events: none;
+  }
+
+  .footer-tab {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    padding: 16px 44px 10px;
+    border-radius: 32px 32px 0 0;
+    text-decoration: none;
+  }
+
+  .footer-body {
+    padding: 24px 0 28px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+    gap: 28px 36px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--sps-border);
+  }
+
+  .footer-tagline {
+    margin: 0 0 18px;
+    font-size: 0.92rem;
+    color: var(--sps-text-secondary);
+    max-width: 340px;
+    line-height: 1.6;
+  }
+
+  .footer-cta {
+    height: 42px;
+    padding: 0 22px;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .footer-heading {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sps-text-subtle);
+    margin-bottom: 2px;
+  }
+
+  .chevron-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--sps-ink);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    width: fit-content;
+    transition: color 140ms ease;
+
+    &:hover {
+      color: var(--sps-brand);
+    }
+  }
+
+  .chev,
+  .chev-icon {
+    color: var(--sps-orange);
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .footer-bottom {
+    padding-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.84rem;
+    color: var(--sps-text-secondary);
+  }
+
+  .bottom-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    a {
+      color: var(--sps-text-secondary);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--sps-ink);
+      }
+    }
+  }
+}
+
+@media (max-width: 1080px) {
+  .sps-footer .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sps-footer {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .footer-tab-wrap {
+      margin-top: -28px;
+    }
+
+    .footer-tab {
+      padding: 12px 28px 8px;
+    }
+  }
+}
+
+.sps-pricing-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  .left-head {
+    margin-bottom: 0;
+  }
+}
+
+.sps-curr-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--sps-surface);
+  border: 1px solid var(--sps-border);
+  gap: 4px;
+}
+
+.sps-curr-btn {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: var(--sps-text-secondary);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+
+  &.active {
+    background: var(--sps-ink);
+    color: #ffffff;
+  }
+}
+
+.sps-rate-note {
+  margin: 14px 0 0;
+  font-size: 0.84rem;
+  color: var(--sps-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -4,6 +4,6 @@
 export interface ReportDateRange {
   dayCount?: number;
   fromVn?: string;
-  key?: string | null;
+  key?: (string | null);
   toVn?: string;
 }

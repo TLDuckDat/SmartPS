@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { PublicPrice } from '../../models/public-price';
 
-export interface GetPublicPricing$Params {}
+export interface GetPublicPricing$Params {
+}
 
-export function getPublicPricing(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetPublicPricing$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<Array<PublicPrice>>> {
+export function getPublicPricing(http: HttpClient, rootUrl: string, params?: GetPublicPricing$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<PublicPrice>>> {
   const rb = new RequestBuilder(rootUrl, getPublicPricing.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<Array<PublicPrice>>;
-    }),
+    })
   );
 }
 

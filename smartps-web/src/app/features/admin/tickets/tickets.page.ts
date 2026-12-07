@@ -10,6 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { searchMonthlyTickets } from '../../../api/functions';
 import { MonthlyTicketStatus, TicketListItem } from '../../../api/models';
+import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { MoneyPipe, VnDatePipe } from '../../../shared/format/format.pipes';
 import { injectListQuery, toNumber } from '../../../shared/ui/list-query';
 import { ListStatus } from '../../../shared/ui/list-status';
@@ -31,6 +32,7 @@ const EXPIRING_DAYS = 7;
     MatSelectModule,
     MatTableModule,
     TranslocoDirective,
+    CatalogNamePipe,
     MoneyPipe,
     VnDatePipe,
     ListStatus,
@@ -92,7 +94,7 @@ const EXPIRING_DAYS = 7;
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>
-              <td mat-cell *matCellDef="let tk">{{ tk.vehicleTypeName }}</td>
+              <td mat-cell *matCellDef="let tk">{{ tk.vehicleTypeName | catalogName }}</td>
             </ng-container>
             <ng-container matColumnDef="period">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.tickets.period') }}</th>

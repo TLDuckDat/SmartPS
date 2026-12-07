@@ -7,7 +7,7 @@ import { SessionListItem } from '../models/session-list-item';
 import { TicketListItem } from '../models/ticket-list-item';
 export interface CustomerDetail {
   customer: CustomerListItem;
-  notes: string | null;
+  notes: (string | null);
   recentSessions: Array<SessionListItem>;
   tickets: Array<TicketListItem>;
   vehicles: Array<CustomerVehicle>;

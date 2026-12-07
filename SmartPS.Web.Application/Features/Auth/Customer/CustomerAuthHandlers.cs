@@ -4,6 +4,7 @@ using SmartPS.Constants;
 using SmartPS.Data;
 using SmartPS.Models.Portal;
 using SmartPS.Services.Audit;
+using SmartPS.Services.Security;
 using SmartPS.Web.Application.Abstractions;
 using SmartPS.Web.Application.Common.Results;
 using SmartPS.Web.Application.Common.Security;
@@ -17,7 +18,7 @@ public sealed record RegisterCustomerCommand(
 
 public sealed record VerifyCustomerEmailCommand(string Email, string Code);
 
-public sealed record CustomerLoginCommand(string Email, string Password, string? CaptchaToken);
+public sealed record CustomerLoginCommand(string Email, string Password, string? CaptchaToken, bool RememberMe = true);
 
 public sealed record ForgotCustomerPasswordCommand(string Email, string? CaptchaToken);
 
@@ -102,13 +103,14 @@ public sealed class RegisterCustomerHandler(
         }
 
         var address = ContactRules.NormalizeEmail(command.Email);
-        var policyError = PasswordPolicy.Check(command.Password, PasswordPolicy.CustomerMinLength, address.Split('@')[0]);
+        var normalizedPassword = CredentialNormalizer.NormalizePassword(command.Password);
+        var policyError = PasswordPolicy.Check(normalizedPassword, PasswordPolicy.CustomerMinLength, address.Split('@')[0]);
         if (policyError is not null)
         {
             return PasswordError(policyError);
         }
 
-        if (await breachChecker.IsBreachedAsync(command.Password, ct))
+        if (await breachChecker.IsBreachedAsync(normalizedPassword, ct))
         {
             return PasswordError("Password.Breached");
         }
@@ -127,7 +129,7 @@ public sealed class RegisterCustomerHandler(
         account ??= db.CustomerAccounts.Add(new CustomerAccount { Email = address, CreatedAt = now }).Entity;
         account.DisplayName = command.DisplayName.Trim();
         account.ContactPhone = ContactRules.NormalizePhone(command.ContactPhone);
-        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(command.Password, PasswordPolicy.BcryptWorkFactor);
+        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(normalizedPassword, PasswordPolicy.BcryptWorkFactor);
         account.ConsentVersion = CustomerAccounts.CurrentConsentVersion;
         account.ConsentAt = now;
         account.PreferredLanguage = CustomerEmails.Normalize(command.PreferredLanguage);
@@ -213,7 +215,7 @@ public sealed class CustomerLoginHandler(
             return CustomerAccounts.LockedOut();
         }
 
-        if (!BCrypt.Net.BCrypt.Verify(command.Password, account.PasswordHash))
+        if (!CredentialNormalizer.VerifyPassword(command.Password, account.PasswordHash, out var needsLegacyRehash))
         {
             var lockedNow = CustomerAccounts.RegisterFailure(account, now);
             await db.SaveChangesAsync(ct);
@@ -230,6 +232,12 @@ public sealed class CustomerLoginHandler(
         {
             await CustomerAccounts.LogFailedAsync(audit, account, address, account.Status.ToString());
             return CustomerAccounts.InvalidCredentials();
+        }
+
+        if (needsLegacyRehash)
+        {
+            account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(
+                CredentialNormalizer.NormalizePassword(command.Password), PasswordPolicy.BcryptWorkFactor);
         }
 
         CustomerAccounts.ResetFailures(account);
@@ -280,13 +288,14 @@ public sealed class ResetCustomerPasswordHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
         var address = ContactRules.NormalizeEmail(command.Email);
-        var policyError = PasswordPolicy.Check(command.NewPassword, PasswordPolicy.CustomerMinLength, address.Split('@')[0]);
+        var normalizedNewPassword = CredentialNormalizer.NormalizePassword(command.NewPassword);
+        var policyError = PasswordPolicy.Check(normalizedNewPassword, PasswordPolicy.CustomerMinLength, address.Split('@')[0]);
         if (policyError is not null)
         {
             return Error.Validation(policyError, "The password does not meet the password policy.");
         }
 
-        if (await breachChecker.IsBreachedAsync(command.NewPassword, ct))
+        if (await breachChecker.IsBreachedAsync(normalizedNewPassword, ct))
         {
             return Error.Validation("Password.Breached", "This password appears in known data breaches.");
         }
@@ -304,7 +313,7 @@ public sealed class ResetCustomerPasswordHandler(
         }
 
         var now = clock.GetUtcNow().UtcDateTime;
-        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(command.NewPassword, PasswordPolicy.BcryptWorkFactor);
+        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(normalizedNewPassword, PasswordPolicy.BcryptWorkFactor);
         account.SecurityStamp = Guid.NewGuid().ToString("N");
         CustomerAccounts.ResetFailures(account);
         account.UpdatedAt = now;
@@ -342,7 +351,7 @@ public sealed class ChangeCustomerPasswordHandler(
             return CustomerAccounts.LockedOut();
         }
 
-        if (!BCrypt.Net.BCrypt.Verify(command.CurrentPassword, account.PasswordHash))
+        if (!CredentialNormalizer.VerifyPassword(command.CurrentPassword, account.PasswordHash, out _))
         {
             CustomerAccounts.RegisterFailure(account, now);
             await db.SaveChangesAsync(ct);
@@ -350,15 +359,16 @@ public sealed class ChangeCustomerPasswordHandler(
                 new Dictionary<string, string[]> { ["currentPassword"] = [CustomerAuthErrors.InvalidCredentials] });
         }
 
-        var policyError = PasswordPolicy.Check(command.NewPassword, PasswordPolicy.CustomerMinLength, account.Email.Split('@')[0])
-            ?? (await breachChecker.IsBreachedAsync(command.NewPassword, ct) ? "Password.Breached" : null);
+        var normalizedNewPassword = CredentialNormalizer.NormalizePassword(command.NewPassword);
+        var policyError = PasswordPolicy.Check(normalizedNewPassword, PasswordPolicy.CustomerMinLength, account.Email.Split('@')[0])
+            ?? (await breachChecker.IsBreachedAsync(normalizedNewPassword, ct) ? "Password.Breached" : null);
         if (policyError is not null)
         {
             return Error.Validation(policyError, "The new password does not meet the password policy.",
                 new Dictionary<string, string[]> { ["newPassword"] = [policyError] });
         }
 
-        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(command.NewPassword, PasswordPolicy.BcryptWorkFactor);
+        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(normalizedNewPassword, PasswordPolicy.BcryptWorkFactor);
         account.SecurityStamp = Guid.NewGuid().ToString("N");
         CustomerAccounts.ResetFailures(account);
         account.UpdatedAt = now;

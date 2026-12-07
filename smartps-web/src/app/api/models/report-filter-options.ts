@@ -3,8 +3,8 @@
 
 import { LookupItem } from '../models/lookup-item';
 export interface ReportFilterOptions {
-  shifts?: Array<LookupItem> | null;
-  staffUsers?: Array<LookupItem> | null;
+  shifts?: (Array<LookupItem> | null);
+  staffUsers?: (Array<LookupItem> | null);
   vehicleTypes: Array<LookupItem>;
   zones: Array<LookupItem>;
 }

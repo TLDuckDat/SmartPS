@@ -7,12 +7,12 @@ export interface IncidentInfo {
   description: string;
   incidentCode: string;
   incidentId: number;
-  licensePlate: string | null;
+  licensePlate: (string | null);
   reportedAt: string;
   reportedBy: string;
-  resolutionNotes: string | null;
-  resolvedAt: string | null;
-  resolvedBy: string | null;
+  resolutionNotes: (string | null);
+  resolvedAt: (string | null);
+  resolvedBy: (string | null);
   status: IncidentStatus;
   type: IncidentType;
 }

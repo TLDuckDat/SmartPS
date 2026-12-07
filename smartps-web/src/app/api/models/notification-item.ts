@@ -8,9 +8,9 @@ import { NotificationType } from '../models/notification-type';
  */
 export interface NotificationItem {
   createdAt: string;
-  data: {
-    [key: string]: string;
-  } | null;
+  data: ({
+[key: string]: string;
+} | null);
   isRead: boolean;
   notificationId: number;
   type: NotificationType;

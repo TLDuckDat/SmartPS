@@ -221,7 +221,7 @@ public sealed class StaffSignInTests(WebAppFactory factory) : IClassFixture<WebA
     }
 
     [Theory]
-    [InlineData("short1A!", "Password.TooShort")]
+    [InlineData("a1b2!", "Password.TooShort")]
     [InlineData("Breached-Password-2024", "Password.Breached")]
     public async Task Password_change_enforces_the_policy(string newPassword, string expectedCode)
     {
@@ -235,6 +235,34 @@ public sealed class StaffSignInTests(WebAppFactory factory) : IClassFixture<WebA
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await response.ProblemCodeAsync()).ShouldBe(expectedCode);
+    }
+
+    [Fact]
+    public async Task Login_normalizes_case_and_whitespace_and_accepts_six_char_new_password()
+    {
+        var staff = await StaffSeed.CreateAsync(factory, "Manager", passwordChanged: false);
+        using var client = factory.CreateSmartPsClient();
+        await client.GetSessionAsync();
+
+        // Đăng nhập bằng tài khoản in hoa + khoảng trắng thừa (hash cũ có chữ hoa tự nâng cấp về chữ thường)
+        using var login = await client.PostAsync("/api/v1/auth/staff/login",
+            new { Username = $"  {staff.Username.ToUpperInvariant()}  ", Password = $"  {StaffSeed.Password}  " });
+        login.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await login.JsonAsync()).GetProperty("stage").GetString().ShouldBe("ChangePassword");
+
+        // Đổi sang mật khẩu 6 ký tự có chữ hoa + khoảng trắng thừa
+        using var change = await client.PostAsync("/api/v1/auth/staff/password",
+            new { CurrentPassword = StaffSeed.Password.ToLowerInvariant(), NewPassword = "  K9m#2Q  " });
+        change.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await change.JsonAsync()).GetProperty("stage").GetString().ShouldBe("SetupMfa");
+
+        // Đăng nhập lại bằng phiên mới, gõ chữ thường + hoa lẫn lộn và khoảng trắng thừa
+        using var second = factory.CreateSmartPsClient();
+        await second.GetSessionAsync();
+        using var relogin = await second.PostAsync("/api/v1/auth/staff/login",
+            new { Username = $" {staff.Username.ToUpperInvariant()} ", Password = " k9M#2q " });
+        relogin.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await relogin.JsonAsync()).GetProperty("stage").GetString().ShouldBe("SetupMfa");
     }
 
     [Fact]

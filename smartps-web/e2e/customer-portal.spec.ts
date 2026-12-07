@@ -19,14 +19,14 @@ test('khách đăng ký bằng email và vào cổng khách', async ({ page }, t
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Bảng giá' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Chỗ trống hiện tại' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chỗ trống hiện tại' })).toBeHidden();
   await page.screenshot({ path: testInfo.outputPath('home.png'), fullPage: true });
 
-  await page.getByRole('link', { name: 'Đăng ký tài khoản' }).click();
+  await page.getByRole('link', { name: 'Đăng ký tài khoản' }).first().click();
   await page.getByLabel('Họ và tên').fill('Khách E2E');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Điện thoại').fill('0912345678');
-  await page.getByLabel('Mật khẩu').fill(password);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Đăng ký' }).click();
 
@@ -38,6 +38,7 @@ test('khách đăng ký bằng email và vào cổng khách', async ({ page }, t
   await expect(page).toHaveURL(/\/portal\/dashboard/);
   await expect(page.getByRole('heading', { name: 'Xin chào, Khách E2E' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Liên kết với hồ sơ ở bãi xe' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chỗ trống hiện tại' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('portal.png'), fullPage: true });
 
   for (const tab of ['Vé tháng', 'Xe của tôi', 'Lịch sử gửi xe', 'Thông báo', 'Tài khoản']) {
@@ -56,7 +57,7 @@ test('khách đăng ký bằng email và vào cổng khách', async ({ page }, t
   await expect(page).toHaveURL(/\/login/);
 
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Mật khẩu').fill(password);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
   await expect(page).toHaveURL(/\/portal/);
 
@@ -102,7 +103,7 @@ test('khách mới gửi đơn đăng ký vé tháng và theo dõi trạng thái
   await page.getByLabel('Họ và tên').fill('Khách Đăng Ký');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Điện thoại').fill('0987654321');
-  await page.getByLabel('Mật khẩu').fill('Mot-Cum-Tu-Rat-Dai-2026');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('Mot-Cum-Tu-Rat-Dai-2026');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Đăng ký' }).click();
   await page.getByLabel('Mã xác minh').fill(await latestCode(email));

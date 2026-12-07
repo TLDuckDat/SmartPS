@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { DashboardData } from '../../models/dashboard-data';
 
-export interface GetDashboard$Params {}
+export interface GetDashboard$Params {
+}
 
-export function getDashboard(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetDashboard$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<DashboardData>> {
+export function getDashboard(http: HttpClient, rootUrl: string, params?: GetDashboard$Params, context?: HttpContext): Observable<StrictHttpResponse<DashboardData>> {
   const rb = new RequestBuilder(rootUrl, getDashboard.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<DashboardData>;
-    }),
+    })
   );
 }
 

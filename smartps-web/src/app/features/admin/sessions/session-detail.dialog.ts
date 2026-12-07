@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { getParkingSession } from '../../../api/functions';
+import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { DurationPipe, MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { statusTone } from '../../../shared/ui/status-tone';
@@ -16,6 +17,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
     MatDialogModule,
     MatButtonModule,
     TranslocoDirective,
+    CatalogNamePipe,
     DurationPipe,
     MoneyPipe,
     VnDateTimePipe,
@@ -33,7 +35,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
             <dt>{{ t('common.plate') }}</dt>
             <dd class="sps-mono">{{ d.session.licensePlate }}</dd>
             <dt>{{ t('common.vehicleType') }}</dt>
-            <dd>{{ d.session.vehicleTypeName }}</dd>
+            <dd>{{ d.session.vehicleTypeName | catalogName }}</dd>
             <dt>{{ t('admin.sessions.slot') }}</dt>
             <dd>{{ d.session.slotCode ?? '—' }}</dd>
             <dt>{{ t('common.customer') }}</dt>

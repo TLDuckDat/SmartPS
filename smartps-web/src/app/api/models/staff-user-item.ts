@@ -4,8 +4,8 @@
 export interface StaffUserItem {
   fullName: string;
   isActive: boolean;
-  lastWebLoginAt: string | null;
-  lockedUntil: string | null;
+  lastWebLoginAt: (string | null);
+  lockedUntil: (string | null);
   mfaEnabled: boolean;
   mustChangePassword: boolean;
   roleId: number;

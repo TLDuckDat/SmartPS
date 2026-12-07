@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartPS.Constants;
 using SmartPS.Data;
 using SmartPS.Services.Audit;
+using SmartPS.Services.Security;
 using SmartPS.Web.Application.Common.Results;
 using SmartPS.Web.Application.Common.Security;
 
@@ -32,14 +33,15 @@ public sealed class StaffLoginHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
         var now = clock.GetUtcNow().UtcDateTime;
-        var username = command.Username.Trim();
+        var username = CredentialNormalizer.NormalizeUsername(command.Username);
+        var normalizedPassword = CredentialNormalizer.NormalizePassword(command.Password);
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var user = await StaffAccounts.FindByUsernameAsync(db, username, ct);
 
         if (user is null)
         {
-            StaffAccounts.BurnPasswordCheck(command.Password);
+            StaffAccounts.BurnPasswordCheck(normalizedPassword);
             await StaffAccounts.LogFailedAsync(audit, null, username, "UnknownUser");
             return StaffAccounts.InvalidCredentials();
         }
@@ -50,7 +52,7 @@ public sealed class StaffLoginHandler(
             return StaffAccounts.LockedOut();
         }
 
-        if (!BCrypt.Net.BCrypt.Verify(command.Password, user.PasswordHash))
+        if (!CredentialNormalizer.VerifyPassword(command.Password, user.PasswordHash, out var needsLegacyRehash))
         {
             var lockedNow = StaffAccounts.RegisterFailure(user, now);
             await db.SaveChangesAsync(ct);
@@ -75,11 +77,11 @@ public sealed class StaffLoginHandler(
             return Error.Forbidden(StaffAuthErrors.NoWebAccess, "This account is not allowed to use the web admin portal.");
         }
 
-        // Mật khẩu đúng: xoá đếm sai; nâng work factor của hash cũ (desktop dùng mặc định thấp hơn)
+        // Mật khẩu đúng: xoá đếm sai; chuẩn hoá hash cũ về chữ thường hoặc nâng work factor
         StaffAccounts.ResetFailures(user);
-        if (BCrypt.Net.BCrypt.PasswordNeedsRehash(user.PasswordHash, PasswordPolicy.BcryptWorkFactor))
+        if (needsLegacyRehash || BCrypt.Net.BCrypt.PasswordNeedsRehash(user.PasswordHash, PasswordPolicy.BcryptWorkFactor))
         {
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(command.Password, PasswordPolicy.BcryptWorkFactor);
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(normalizedPassword, PasswordPolicy.BcryptWorkFactor);
         }
 
         await db.SaveChangesAsync(ct);

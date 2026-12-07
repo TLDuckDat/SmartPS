@@ -72,6 +72,7 @@ public class WebAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Storage:AttachmentsPath", Path.Combine(Path.GetTempPath(), "smartps-test-attachments"));
         builder.UseSetting("WebSecurity:PublicLookupPermitPerMinute", "10000");
         builder.UseSetting("WebSecurity:PublicReadPermitPerMinute", "10000");
+        builder.UseSetting("WebSecurity:PortalWritePermitPerMinute", "10000");
         foreach (var (key, value) in ExtraSettings)
         {
             builder.UseSetting(key, value);

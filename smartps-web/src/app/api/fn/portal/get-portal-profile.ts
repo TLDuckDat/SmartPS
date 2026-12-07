@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { PortalProfile } from '../../models/portal-profile';
 
-export interface GetPortalProfile$Params {}
+export interface GetPortalProfile$Params {
+}
 
-export function getPortalProfile(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetPortalProfile$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PortalProfile>> {
+export function getPortalProfile(http: HttpClient, rootUrl: string, params?: GetPortalProfile$Params, context?: HttpContext): Observable<StrictHttpResponse<PortalProfile>> {
   const rb = new RequestBuilder(rootUrl, getPortalProfile.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PortalProfile>;
-    }),
+    })
   );
 }
 

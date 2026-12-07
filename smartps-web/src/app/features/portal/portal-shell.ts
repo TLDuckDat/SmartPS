@@ -16,7 +16,7 @@ const TABS = [
   { path: 'account', labelKey: 'portal.nav.account' },
 ] as const;
 
-/** Khung cổng khách (mobile-first): thanh trên + thanh điều hướng cuộn ngang trên điện thoại. */
+/** Khung cổng khách (mobile-first): thanh trên kính mờ + thanh tab điều hướng cuộn ngang mượt mà. */
 @Component({
   selector: 'sps-portal-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,88 +30,120 @@ const TABS = [
   ],
   template: `
     <ng-container *transloco="let t">
-      <header class="header">
-        <a routerLink="/" class="brand">
-          <img src="logo.svg" alt="" width="32" height="32" />
-          <span class="brand-name">SmartPS</span>
-        </a>
-        <span class="spacer"></span>
-        <sps-language-switcher />
-        <button mat-stroked-button type="button" class="sign-out" (click)="signOut()">
-          {{ t('common.signOut') }}
-        </button>
-      </header>
-      <nav class="tabs" [attr.aria-label]="t('portal.nav.label')">
-        @for (tab of tabs; track tab.path) {
-          <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">
-            {{ t(tab.labelKey) }}
-            @if (tab.path === 'notifications' && notifications.unread() > 0) {
-              <span
-                class="badge"
-                [attr.aria-label]="
-                  t('portal.notifications.unread', { count: notifications.unread() })
-                "
-                >{{ notifications.unread() }}</span
-              >
+      <div class="chrome">
+        <header class="header">
+          <div class="inner">
+            <a routerLink="/" class="brand">
+              <img src="cbc-logo.png" alt="CBC SmartPS" class="logo-img" height="34" />
+            </a>
+            <span class="spacer"></span>
+            <sps-language-switcher />
+            <button mat-stroked-button type="button" class="sign-out" (click)="signOut()">
+              {{ t('common.signOut') }}
+            </button>
+          </div>
+        </header>
+        <nav class="tabs" [attr.aria-label]="t('portal.nav.label')">
+          <div class="tabs-inner">
+            @for (tab of tabs; track tab.path) {
+              <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+                {{ t(tab.labelKey) }}
+                @if (tab.path === 'notifications' && notifications.unread() > 0) {
+                  <span
+                    class="badge sps-tabular"
+                    [attr.aria-label]="
+                      t('portal.notifications.unread', { count: notifications.unread() })
+                    "
+                    >{{ notifications.unread() }}</span
+                  >
+                }
+              </a>
             }
-          </a>
-        }
-      </nav>
+          </div>
+        </nav>
+      </div>
       <main class="content">
         <router-outlet />
       </main>
     </ng-container>
   `,
   styles: `
+    .chrome {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgb(255 255 255 / 92%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--sps-border);
+    }
     .header {
+      border-bottom: 1px solid var(--sps-surface-muted);
+    }
+    .inner {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 8px var(--sps-space);
-      background: #fff;
+      gap: 10px;
+      min-height: 60px;
+      padding: 0 clamp(16px, 3vw, 28px);
     }
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      color: var(--sps-brand-strong);
       text-decoration: none;
+    }
+    .logo-img {
+      display: block;
+      width: auto;
+      object-fit: contain;
     }
     .spacer {
       flex: 1;
     }
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       min-width: 20px;
-      margin-left: 4px;
+      height: 20px;
+      margin-left: 6px;
       padding: 0 6px;
-      border-radius: 999px;
-      background: var(--sps-brand-strong);
-      color: #fff;
-      font-size: 0.75rem;
-      line-height: 20px;
-      text-align: center;
+      border-radius: 9999px;
+      background: var(--sps-brand);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
     }
     .sign-out {
+      height: 38px;
       white-space: nowrap;
     }
-    /* Cuộn ngang tự nhiên trên điện thoại (không có nút phân trang như mat-tab-nav-bar) */
     .tabs {
-      display: flex;
-      gap: 4px;
       overflow-x: auto;
       scrollbar-width: none;
-      padding: 0 var(--sps-space);
-      background: #fff;
-      border-bottom: 1px solid var(--sps-border);
+    }
+    .tabs-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      padding: 0 clamp(12px, 3vw, 24px);
       a {
         flex: none;
+        display: inline-flex;
+        align-items: center;
         padding: 12px 14px;
-        color: inherit;
+        color: var(--sps-text-secondary);
+        font-size: 0.9rem;
+        font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
-        border-bottom: 3px solid transparent;
+        border-bottom: 2px solid transparent;
+        transition: color 140ms ease;
+      }
+      a:hover {
+        color: var(--sps-ink);
       }
       a.active {
         border-bottom-color: var(--sps-brand);
@@ -125,9 +157,9 @@ const TABS = [
       }
     }
     .content {
-      max-width: 960px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: var(--sps-space);
+      padding: clamp(20px, 3vw, 28px) clamp(16px, 3vw, 28px) 40px;
     }
   `,
 })

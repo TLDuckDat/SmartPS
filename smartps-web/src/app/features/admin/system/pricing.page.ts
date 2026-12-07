@@ -13,6 +13,7 @@ import { Api } from '../../../api/api';
 import { getPricing, savePricing } from '../../../api/functions';
 import { PricingConfiguration, PricingRuleData } from '../../../api/models';
 import { ErrorText } from '../../../core/http/error-text';
+import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { ActionRunner } from '../../../shared/ui/action-runner';
 import { ListStatus } from '../../../shared/ui/list-status';
 
@@ -44,7 +45,7 @@ const COLUMNS: readonly PriceKey[] = [
 @Component({
   selector: 'sps-pricing-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatButtonModule, TranslocoDirective, ListStatus],
+  imports: [FormsModule, MatButtonModule, TranslocoDirective, CatalogNamePipe, ListStatus],
   template: `
     <ng-container *transloco="let t">
       <header class="sps-page-header">
@@ -78,7 +79,7 @@ const COLUMNS: readonly PriceKey[] = [
             <tbody>
               @for (rule of d.rules; track rule.vehicleTypeId; let i = $index) {
                 <tr>
-                  <td>{{ rule.vehicleTypeName }}</td>
+                  <td>{{ rule.vehicleTypeName | catalogName }}</td>
                   @for (c of columns; track c) {
                     <td>
                       <input
@@ -87,7 +88,9 @@ const COLUMNS: readonly PriceKey[] = [
                         [step]="c === 'gracePeriodMinutes' ? 1 : 1000"
                         [ngModel]="rule[c]"
                         (ngModelChange)="set(i, c, $event)"
-                        [attr.aria-label]="rule.vehicleTypeName + ' – ' + t('admin.pricing.' + c)"
+                        [attr.aria-label]="
+                          (rule.vehicleTypeName | catalogName) + ' – ' + t('admin.pricing.' + c)
+                        "
                       />
                     </td>
                   }

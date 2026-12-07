@@ -11,25 +11,22 @@ import { SubmitRegistrationRequest } from '../../models/submit-registration-requ
 import { SubmittedRegistration } from '../../models/submitted-registration';
 
 export interface SubmitRegistration$Params {
-  body: SubmitRegistrationRequest;
+      body: SubmitRegistrationRequest
 }
 
-export function submitRegistration(
-  http: HttpClient,
-  rootUrl: string,
-  params: SubmitRegistration$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<SubmittedRegistration>> {
+export function submitRegistration(http: HttpClient, rootUrl: string, params: SubmitRegistration$Params, context?: HttpContext): Observable<StrictHttpResponse<SubmittedRegistration>> {
   const rb = new RequestBuilder(rootUrl, submitRegistration.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<SubmittedRegistration>;
-    }),
+    })
   );
 }
 

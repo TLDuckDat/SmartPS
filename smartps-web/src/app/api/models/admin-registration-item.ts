@@ -6,7 +6,7 @@ import { RegistrationStatus } from '../models/registration-status';
 import { RegistrationType } from '../models/registration-type';
 export interface AdminRegistrationItem {
   applicantName: string;
-  expiresAt: string | null;
+  expiresAt: (string | null);
   licensePlate: string;
   paymentPreference: PaymentPreference;
   quotedAmount: number;

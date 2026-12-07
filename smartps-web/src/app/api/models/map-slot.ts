@@ -3,7 +3,7 @@
 
 import { SlotStatus } from '../models/slot-status';
 export interface MapSlot {
-  currentLicensePlate: string | null;
+  currentLicensePlate: (string | null);
   slotCode: string;
   slotId: number;
   status: SlotStatus;

@@ -3,15 +3,15 @@
 
 import { ShiftStatus } from '../models/shift-status';
 export interface ShiftListItem {
-  actualCash: number | null;
+  actualCash: (number | null);
   beginningCash: number;
-  closedAt: string | null;
-  difference: number | null;
-  expectedCash: number | null;
+  closedAt: (string | null);
+  difference: (number | null);
+  expectedCash: (number | null);
   openedAt: string;
   openedBy: string;
-  reviewedAt: string | null;
-  reviewedBy: string | null;
+  reviewedAt: (string | null);
+  reviewedBy: (string | null);
   shiftCode: string;
   shiftId: number;
   status: ShiftStatus;

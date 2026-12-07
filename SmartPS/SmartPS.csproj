@@ -20,8 +20,8 @@
     <None Update="appsettings.local.json" Condition="Exists('appsettings.local.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <!-- Hướng dẫn sử dụng mở bằng F1 / Trợ giúp. Sửa nội dung ở Docs/source/HuongDanSuDung.html rồi in lại ra PDF. -->
-    <None Update="Docs\HuongDanSuDung.pdf">
+    <!-- Hướng dẫn sử dụng mở bằng F1 / Trợ giúp (tài liệu PDF giữ nội bộ, không push lên GitHub). -->
+    <None Update="Docs\HuongDanSuDung.pdf" Condition="Exists('Docs\HuongDanSuDung.pdf')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <Resource Include="Resources\Fonts\*.ttf" />

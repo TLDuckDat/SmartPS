@@ -9,24 +9,22 @@ import { RequestBuilder } from '../../request-builder';
 
 import { ZoneAvailability } from '../../models/zone-availability';
 
-export interface GetAvailability$Params {}
+export interface GetPortalAvailability$Params {
+}
 
-export function getAvailability(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetAvailability$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<Array<ZoneAvailability>>> {
-  const rb = new RequestBuilder(rootUrl, getAvailability.PATH, 'get');
+export function getPortalAvailability(http: HttpClient, rootUrl: string, params?: GetPortalAvailability$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<ZoneAvailability>>> {
+  const rb = new RequestBuilder(rootUrl, getPortalAvailability.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<Array<ZoneAvailability>>;
-    }),
+    })
   );
 }
 
-getAvailability.PATH = '/api/v1/public/availability';
+getPortalAvailability.PATH = '/api/v1/portal/availability';

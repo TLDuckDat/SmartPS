@@ -11,26 +11,23 @@ import { AccountActionCommand } from '../../models/account-action-command';
 
 export interface UnlockCustomerAccount$Params {
   accountId: number;
-  body: AccountActionCommand;
+      body: AccountActionCommand
 }
 
-export function unlockCustomerAccount(
-  http: HttpClient,
-  rootUrl: string,
-  params: UnlockCustomerAccount$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function unlockCustomerAccount(http: HttpClient, rootUrl: string, params: UnlockCustomerAccount$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, unlockCustomerAccount.PATH, 'post');
   if (params) {
     rb.path('accountId', params.accountId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

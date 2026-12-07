@@ -18,12 +18,7 @@ export interface SearchShifts$Params {
   PageSize?: number;
 }
 
-export function searchShifts(
-  http: HttpClient,
-  rootUrl: string,
-  params?: SearchShifts$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PagedResultOfShiftListItem>> {
+export function searchShifts(http: HttpClient, rootUrl: string, params?: SearchShifts$Params, context?: HttpContext): Observable<StrictHttpResponse<PagedResultOfShiftListItem>> {
   const rb = new RequestBuilder(rootUrl, searchShifts.PATH, 'get');
   if (params) {
     rb.query('FromDate', params.FromDate, {});
@@ -33,11 +28,13 @@ export function searchShifts(
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PagedResultOfShiftListItem>;
-    }),
+    })
   );
 }
 

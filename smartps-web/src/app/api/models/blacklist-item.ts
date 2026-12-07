@@ -4,9 +4,9 @@
 export interface BlacklistItem {
   blacklistId: number;
   createdAt: string;
-  customerName: string | null;
+  customerName: (string | null);
   isActive: boolean;
   licensePlate: string;
-  notes: string | null;
+  notes: (string | null);
   reason: string;
 }

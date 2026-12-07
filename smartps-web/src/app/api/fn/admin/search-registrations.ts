@@ -17,12 +17,7 @@ export interface SearchRegistrations$Params {
   PageSize?: number;
 }
 
-export function searchRegistrations(
-  http: HttpClient,
-  rootUrl: string,
-  params?: SearchRegistrations$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PagedResultOfAdminRegistrationItem>> {
+export function searchRegistrations(http: HttpClient, rootUrl: string, params?: SearchRegistrations$Params, context?: HttpContext): Observable<StrictHttpResponse<PagedResultOfAdminRegistrationItem>> {
   const rb = new RequestBuilder(rootUrl, searchRegistrations.PATH, 'get');
   if (params) {
     rb.query('Status', params.Status, {});
@@ -31,11 +26,13 @@ export function searchRegistrations(
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PagedResultOfAdminRegistrationItem>;
-    }),
+    })
   );
 }
 

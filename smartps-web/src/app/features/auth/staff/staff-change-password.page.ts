@@ -7,10 +7,17 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AppError, fieldErrorCode, toAppError } from '../../../core/http/app-error';
 import { ErrorText } from '../../../core/http/error-text';
 import { AuthCard } from '../../../core/layout/auth-card';
+import {
+  collapsePasswordSpaces,
+  normalizedPasswordMinLengthValidator,
+  normalizedRequiredValidator,
+  normalizePasswordInput,
+} from '../../../shared/credential-normalize';
+import { SpsPasswordToggle } from '../../../shared/ui/password-toggle';
 import { StaffAuthApi } from './staff-auth.api';
 
 /** Khớp PasswordPolicy.StaffMinLength của backend; backend vẫn là nơi kiểm tra cuối cùng. */
-const STAFF_MIN_PASSWORD_LENGTH = 12;
+const STAFF_MIN_PASSWORD_LENGTH = 6;
 
 /** Bước bắt buộc đổi mật khẩu ở lần đăng nhập web đầu tiên. */
 @Component({
@@ -23,21 +30,24 @@ const STAFF_MIN_PASSWORD_LENGTH = 12;
     MatInputModule,
     TranslocoDirective,
     AuthCard,
+    SpsPasswordToggle,
   ],
   template: `
     <ng-container *transloco="let t">
-      <sps-auth-card [heading]="t('auth.staff.changePassword.title')">
+      <sps-auth-card [heading]="t('auth.staff.changePassword.title')" context="staff">
         <p class="intro">{{ t('auth.staff.changePassword.intro') }}</p>
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <mat-form-field appearance="outline" class="field">
             <mat-label>{{ t('auth.staff.changePassword.current') }}</mat-label>
             <input
+              #curPwd
               matInput
               type="password"
               formControlName="currentPassword"
               autocomplete="current-password"
               required
             />
+            <sps-password-toggle matSuffix [target]="curPwd" />
             @if (currentError()) {
               <mat-hint class="error">{{ errorText.forCode(currentError()!) }}</mat-hint>
             }
@@ -46,6 +56,7 @@ const STAFF_MIN_PASSWORD_LENGTH = 12;
           <mat-form-field appearance="outline" class="field">
             <mat-label>{{ t('auth.staff.changePassword.new') }}</mat-label>
             <input
+              #nextPwd
               matInput
               type="password"
               formControlName="newPassword"
@@ -53,6 +64,7 @@ const STAFF_MIN_PASSWORD_LENGTH = 12;
               required
               maxlength="128"
             />
+            <sps-password-toggle matSuffix [target]="nextPwd" />
             <mat-hint>{{ t('auth.staff.changePassword.hint') }}</mat-hint>
             @if (form.controls.newPassword.hasError('minlength')) {
               <mat-error>{{ errorText.forCode('Password.TooShort') }}</mat-error>
@@ -81,12 +93,12 @@ export class StaffChangePasswordPage {
   readonly returnUrl = input<string>();
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    currentPassword: ['', [Validators.required]],
+    currentPassword: ['', [normalizedRequiredValidator(normalizePasswordInput)]],
     newPassword: [
       '',
       [
-        Validators.required,
-        Validators.minLength(STAFF_MIN_PASSWORD_LENGTH),
+        normalizedRequiredValidator(normalizePasswordInput),
+        normalizedPasswordMinLengthValidator(STAFF_MIN_PASSWORD_LENGTH),
         Validators.maxLength(128),
       ],
     ],
@@ -110,7 +122,11 @@ export class StaffChangePasswordPage {
     this.error.set(null);
     try {
       const { currentPassword, newPassword } = this.form.getRawValue();
-      await this.auth.changePassword(currentPassword, newPassword, this.returnUrl());
+      await this.auth.changePassword(
+        collapsePasswordSpaces(currentPassword),
+        normalizePasswordInput(newPassword),
+        this.returnUrl(),
+      );
     } catch (error) {
       this.error.set(toAppError(error));
     } finally {

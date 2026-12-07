@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { PricingConfiguration } from '../../models/pricing-configuration';
 
-export interface GetPricing$Params {}
+export interface GetPricing$Params {
+}
 
-export function getPricing(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetPricing$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PricingConfiguration>> {
+export function getPricing(http: HttpClient, rootUrl: string, params?: GetPricing$Params, context?: HttpContext): Observable<StrictHttpResponse<PricingConfiguration>> {
   const rb = new RequestBuilder(rootUrl, getPricing.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PricingConfiguration>;
-    }),
+    })
   );
 }
 

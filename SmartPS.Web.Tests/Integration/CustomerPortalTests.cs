@@ -32,6 +32,33 @@ public sealed class CustomerPortalTests(WebAppFactory factory) : IClassFixture<W
     }
 
     [Fact]
+    public async Task Remember_me_controls_whether_the_customer_cookie_persists()
+    {
+        var email = CustomerSession.UniqueEmail();
+        (await CustomerSession.RegisterAndSignInAsync(factory, email, CustomerSession.UniquePhone())).Dispose();
+
+        using var sessionOnly = factory.CreateSmartPsClient();
+        await sessionOnly.GetSessionAsync();
+        using var r1 = await sessionOnly.PostAsync("/api/v1/auth/customer/login", new
+        {
+            Email = email, Password = CustomerSession.Password, RememberMe = false,
+        });
+        r1.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        var c1 = r1.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("__Host-smartps.cust=", StringComparison.Ordinal));
+        c1.ShouldNotContain("expires=", Case.Insensitive);
+
+        using var remembered = factory.CreateSmartPsClient();
+        await remembered.GetSessionAsync();
+        using var r2 = await remembered.PostAsync("/api/v1/auth/customer/login", new
+        {
+            Email = email, Password = CustomerSession.Password, RememberMe = true,
+        });
+        r2.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        var c2 = r2.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("__Host-smartps.cust=", StringComparison.Ordinal));
+        c2.ShouldContain("expires=", Case.Insensitive);
+    }
+
+    [Fact]
     public async Task Registering_an_existing_email_answers_the_same_but_sends_no_code()
     {
         var email = CustomerSession.UniqueEmail();
@@ -101,6 +128,16 @@ public sealed class CustomerPortalTests(WebAppFactory factory) : IClassFixture<W
         using (var ok = await client.PostAsync("/api/v1/auth/customer/login", new { Email = email, CustomerSession.Password }))
         {
             ok.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        }
+
+        // Không phân biệt hoa/thường và loại bỏ khoảng trắng thừa cho email & mật khẩu
+        using (var normalized = await client.PostAsync("/api/v1/auth/customer/login", new
+        {
+            Email = $"  {email.ToUpperInvariant()}  ",
+            Password = $"  {CustomerSession.Password.ToLowerInvariant()}  ",
+        }))
+        {
+            normalized.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         }
 
         // Đang đăng nhập vẫn gửi được form ẩn danh: XSRF kiểm theo danh tính mà /auth/session cấp token
@@ -252,7 +289,14 @@ public sealed class CustomerPortalTests(WebAppFactory factory) : IClassFixture<W
         await client.GetSessionAsync();
 
         (await (await client.GetAsync("/api/v1/public/pricing")).JsonAsync()).GetArrayLength().ShouldBeGreaterThan(0);
-        (await (await client.GetAsync("/api/v1/public/availability")).JsonAsync()).GetArrayLength().ShouldBeGreaterThan(0);
+
+        using (var anonAvailability = await client.GetAsync("/api/v1/portal/availability"))
+        {
+            anonAvailability.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        }
+
+        using var customer = await CustomerSession.RegisterAndSignInAsync(factory, CustomerSession.UniqueEmail(), CustomerSession.UniquePhone());
+        (await (await customer.GetAsync("/api/v1/portal/availability")).JsonAsync()).GetArrayLength().ShouldBeGreaterThan(0);
 
         var last4 = new string(sample.Plate.Where(char.IsLetterOrDigit).ToArray())[^4..];
         await using (var db = factory.CreateDbContext())

@@ -13,22 +13,19 @@ export interface GetMyRegistrationAttachments$Params {
   requestCode: string;
 }
 
-export function getMyRegistrationAttachments(
-  http: HttpClient,
-  rootUrl: string,
-  params: GetMyRegistrationAttachments$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<Array<AttachmentItem>>> {
+export function getMyRegistrationAttachments(http: HttpClient, rootUrl: string, params: GetMyRegistrationAttachments$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<AttachmentItem>>> {
   const rb = new RequestBuilder(rootUrl, getMyRegistrationAttachments.PATH, 'get');
   if (params) {
     rb.path('requestCode', params.requestCode, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<Array<AttachmentItem>>;
-    }),
+    })
   );
 }
 

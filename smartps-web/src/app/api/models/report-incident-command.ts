@@ -4,6 +4,6 @@
 import { IncidentType } from '../models/incident-type';
 export interface ReportIncidentCommand {
   description: string;
-  licensePlate: string | null;
+  licensePlate: (string | null);
   type: IncidentType;
 }

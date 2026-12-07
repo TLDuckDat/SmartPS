@@ -11,25 +11,22 @@ import { ReportQuery } from '../../models/report-query';
 import { ReportResult } from '../../models/report-result';
 
 export interface RunReport$Params {
-  body: ReportQuery;
+      body: ReportQuery
 }
 
-export function runReport(
-  http: HttpClient,
-  rootUrl: string,
-  params: RunReport$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<ReportResult>> {
+export function runReport(http: HttpClient, rootUrl: string, params: RunReport$Params, context?: HttpContext): Observable<StrictHttpResponse<ReportResult>> {
   const rb = new RequestBuilder(rootUrl, runReport.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<ReportResult>;
-    }),
+    })
   );
 }
 

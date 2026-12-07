@@ -24,7 +24,7 @@ import { TOTP_CODE_PATTERN } from './staff-mfa-setup.page';
   ],
   template: `
     <ng-container *transloco="let t">
-      <sps-auth-card [heading]="t('auth.staff.mfaVerify.title')">
+      <sps-auth-card [heading]="t('auth.staff.mfaVerify.title')" context="staff">
         <p class="intro">{{ t('auth.staff.mfaVerify.intro') }}</p>
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           @if (useRecovery()) {
@@ -39,7 +39,7 @@ import { TOTP_CODE_PATTERN } from './staff-mfa-setup.page';
               />
             </mat-form-field>
           } @else {
-            <mat-form-field appearance="outline" class="field">
+            <mat-form-field appearance="outline" class="field sps-otp-field">
               <mat-label>{{ t('auth.staff.mfaVerify.code') }}</mat-label>
               <input
                 matInput
@@ -47,6 +47,8 @@ import { TOTP_CODE_PATTERN } from './staff-mfa-setup.page';
                 inputmode="numeric"
                 autocomplete="one-time-code"
                 maxlength="6"
+                placeholder="000000"
+                (input)="normalizeCode($event)"
                 required
               />
               @if (form.controls.code.hasError('pattern')) {
@@ -87,6 +89,15 @@ export class StaffMfaVerifyPage {
   protected readonly submitting = signal(false);
   protected readonly error = signal<AppError | null>(null);
 
+  protected normalizeCode(event: Event): void {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 6);
+    if (digits !== inputEl.value) {
+      inputEl.value = digits;
+      this.form.controls.code.setValue(digits);
+    }
+  }
+
   protected toggleMode(): void {
     const recovery = !this.useRecovery();
     this.useRecovery.set(recovery);
@@ -117,7 +128,9 @@ export class StaffMfaVerifyPage {
     } catch (error) {
       this.error.set(toAppError(error));
       this.form.controls.code.reset();
+      this.form.controls.code.markAsUntouched();
       this.form.controls.recoveryCode.reset();
+      this.form.controls.recoveryCode.markAsUntouched();
     } finally {
       this.submitting.set(false);
     }

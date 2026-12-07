@@ -13,22 +13,19 @@ export interface GetMyRegistration$Params {
   requestCode: string;
 }
 
-export function getMyRegistration(
-  http: HttpClient,
-  rootUrl: string,
-  params: GetMyRegistration$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<RegistrationDetail>> {
+export function getMyRegistration(http: HttpClient, rootUrl: string, params: GetMyRegistration$Params, context?: HttpContext): Observable<StrictHttpResponse<RegistrationDetail>> {
   const rb = new RequestBuilder(rootUrl, getMyRegistration.PATH, 'get');
   if (params) {
     rb.path('requestCode', params.requestCode, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<RegistrationDetail>;
-    }),
+    })
   );
 }
 

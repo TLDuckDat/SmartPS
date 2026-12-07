@@ -14,23 +14,20 @@ export interface GetMyNotifications$Params {
   PageSize?: number;
 }
 
-export function getMyNotifications(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetMyNotifications$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<NotificationPage>> {
+export function getMyNotifications(http: HttpClient, rootUrl: string, params?: GetMyNotifications$Params, context?: HttpContext): Observable<StrictHttpResponse<NotificationPage>> {
   const rb = new RequestBuilder(rootUrl, getMyNotifications.PATH, 'get');
   if (params) {
     rb.query('Page', params.Page, {});
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<NotificationPage>;
-    }),
+    })
   );
 }
 

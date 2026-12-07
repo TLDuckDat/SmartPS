@@ -3,6 +3,18 @@
     "name": "SmartPS",
     "tagline": "Smart parking"
   },
+  "catalog": {
+    "vehicleTypes": {
+      "motorbike": "Motorbike",
+      "car": "Car",
+      "bicycle": "Bicycle / E-bike"
+    },
+    "zones": {
+      "zoneA": "Zone A – Motorbikes (B1)",
+      "zoneB": "Zone B – Cars (B2)",
+      "zoneR": "Resident Zone (B2)"
+    }
+  },
   "common": {
     "signIn": "Sign in",
     "signOut": "Sign out",
@@ -35,7 +47,9 @@
     "amount": "Amount",
     "time": "Time",
     "user": "User",
-    "loadError": "Could not load the data."
+    "loadError": "Could not load the data.",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "nav": {
     "dashboard": "Overview",
@@ -59,13 +73,96 @@
   },
   "home": {
     "title": "SmartPS – Smart parking",
-    "subtitle": "See prices and live availability, look up a parking visit and keep track of your monthly passes.",
+    "subtitle": "Explore transparent pricing, apply for monthly passes online, look up a visit, and sign in to your Resident Dashboard.",
     "staffSignIn": "Staff sign-in",
     "register": "Create an account",
     "lookup": "Look up a visit",
+    "platformBadge": "CBC Smart Parking Platform",
+    "showcaseHeading": "A fully integrated, modular parking system",
+    "showcaseSubtitle": "From automated gate control to self-service resident passes and transparent VietQR payments.",
+    "showcaseCta": "Explore all services",
+    "showcaseItems": [
+      {
+        "id": "gate",
+        "tab": "ANPR Gate Control",
+        "icon": "car",
+        "title": "License Plate Recognition & Automated Entry",
+        "desc": "Automatically captures license plates at entry and exit, distinguishing residents, monthly passes, and casual visitors in real time.",
+        "points": [
+          "Fast recognition for motorbikes, cars, and e-bikes in low-light garages",
+          "Automatic monthly pass validation and instant blacklist alerts",
+          "Flexible 4-hour block, daily, and overnight tariff calculation"
+        ]
+      },
+      {
+        "id": "portal",
+        "tab": "Resident Portal & Passes",
+        "icon": "ticket",
+        "title": "Online monthly passes and live bay checks inside your Dashboard",
+        "desc": "Signed-in residents get a dedicated Dashboard to check live bay availability, manage passes, and review parking visits.",
+        "points": [
+          "Check real-time availability by zone (motorbikes, cars, resident zones) after sign-in",
+          "Apply for new passes, renew, or swap license plates completely online",
+          "Get automatic expiry alerts and access your full parking history anytime"
+        ]
+      },
+      {
+        "id": "vietqr",
+        "tab": "VietQR Payments",
+        "icon": "qr",
+        "title": "Instant cashless confirmation powered by PayOS",
+        "desc": "Generates dynamic VietQR codes for casual exits and online monthly applications with automatic webhook settlement.",
+        "points": [
+          "Works seamlessly with every Napas VietQR banking app in Vietnam",
+          "Automatically confirms monthly pass applications upon transfer completion",
+          "Transparent cash and bank transfer reconciliation per operator shift"
+        ]
+      },
+      {
+        "id": "ops",
+        "tab": "Operations & Audit",
+        "icon": "shield",
+        "title": "Centralized operations, granular permissions, and 2FA security",
+        "desc": "Property managers monitor live maps, review online applications, reconcile shifts, and audit every action.",
+        "points": [
+          "Mandatory two-factor authentication (MFA/TOTP) for all web staff accounts",
+          "Encrypted citizen ID storage and fine-grained role permissions",
+          "Export revenue and traffic reports to Excel/PDF with tamper-evident audit logs"
+        ]
+      }
+    ],
+    "bentoCap1Label": "Always-on operations",
+    "bentoCap1Value": "24/7",
+    "bentoCap2Label": "Free grace period",
+    "bentoCap2Value": "15m",
+    "bentoCap3Label": "Cashless checkout",
+    "bentoCap3Value": "VietQR",
+    "bentoCap4Label": "Admin protection",
+    "bentoCap4Value": "MFA",
+    "liveBadge": "Live real-time status",
+    "welcomeTab": "Welcome to CBC SmartPS",
+    "allZones": "All zones",
+    "bentoTitle": "Simple and effective solutions that deliver results.",
+    "bentoDesc": "Integrated gate control, real-time bay monitoring, online monthly passes, and transparent VietQR reconciliation.",
+    "bentoAvailable": "Available spaces",
+    "bentoTotal": "Total capacity",
+    "bentoOccupancy": "Occupancy rate",
+    "bentoZones": "Active zones",
+    "ctaTitle": "A smarter parking experience is only moments away.",
+    "ctaAction": "Get started today",
+    "heroMetricLabel": "Total available spaces",
+    "occupancyRate": "Occupancy rate",
+    "spacesAvailable": "{{count}} available",
     "availability": "Available spaces",
+    "availabilitySubtitle": "Check live capacity across zones before you arrive.",
     "allVehicles": "All vehicles",
+    "zoneStatus": {
+      "open": "Available",
+      "low": "Almost full",
+      "full": "Full"
+    },
     "pricing": "Prices",
+    "pricingSubtitle": "Transparent rates for both casual visits and monthly passes.",
     "price": {
       "block4h": "Per 4 hours",
       "daily": "Full day",
@@ -73,10 +170,43 @@
       "monthly1": "1-month pass",
       "monthly3": "3-month pass",
       "monthly6": "6-month pass",
-      "grace": "First {{minutes}} minutes free."
+      "grace": "First {{minutes}} minutes free.",
+      "groupHourly": "Casual parking",
+      "groupMonthly": "Monthly passes",
+      "freeTag": "Free",
+      "saveBadge": "Best value",
+      "currencyLabel": "Display currency",
+      "rateNote": "Converted prices are for reference only (1 USD ≈ 25,500 VND · 1 JPY ≈ 165 VND). Actual billing is settled in VND."
+    },
+    "stepsHeading": "How SmartPS works",
+    "stepsSubtitle": "Three simple steps from gate entry to payment.",
+    "steps": {
+      "step1Title": "Fast gate entry",
+      "step1Desc": "Automatic plate recognition for casual tickets and monthly passes in seconds.",
+      "step2Title": "Track & manage online",
+      "step2Desc": "Check live spaces, estimate parking fees, and manage monthly passes anytime.",
+      "step3Title": "Seamless VietQR payment",
+      "step3Desc": "Instant VietQR confirmation with transparent cashless reconciliation."
     }
   },
   "auth": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "panel": {
+      "customerBadge": "Customer Portal",
+      "customerHeadline": "Manage your monthly passes and parking visits effortlessly.",
+      "customerDesc": "Track pass validity, apply or renew online, and pay seamlessly via VietQR.",
+      "customerPoint1": "Apply & renew monthly passes online",
+      "customerPoint2": "View entry/exit history and live parked slot",
+      "customerPoint3": "Protected account with encrypted personal data",
+      "staffBadge": "Operations Console",
+      "staffHeadline": "Centralized, transparent, and secure parking operations.",
+      "staffDesc": "Monitor the parking map, review applications, reconcile shifts, and audit activity in real time.",
+      "staffPoint1": "Mandatory two-factor authentication (MFA)",
+      "staffPoint2": "Granular role-based access control",
+      "staffPoint3": "Tamper-evident audit logs for every action",
+      "backHome": "Back to home"
+    },
     "staff": {
       "title": "Admin sign-in",
       "username": "Username",
@@ -87,18 +217,23 @@
         "intro": "This is your first sign-in on the web. Choose a new password that only you know.",
         "current": "Current password",
         "new": "New password",
-        "hint": "At least 12 characters. A long passphrase works best.",
+        "hint": "At least 6 characters. A long passphrase works best.",
         "submit": "Change password"
       },
       "mfaSetup": {
         "title": "Turn on two-step verification",
         "intro": "Scan the QR code with Google Authenticator or Microsoft Authenticator, then enter the 6-digit code shown in the app.",
+        "step1Title": "Step 1: Scan the QR code",
+        "step2Title": "Step 2: Enter the 6-digit code",
         "qrAlt": "QR code to add SmartPS to your authenticator app",
         "secretLabel": "Cannot scan? Enter this key in the app:",
         "code": "6-digit code",
         "submit": "Confirm",
         "recoveryTitle": "Save your recovery codes",
         "recoveryIntro": "Each code works once if you lose your phone. Print or copy them somewhere safe – they will not be shown again.",
+        "copyRecovery": "Copy all codes",
+        "downloadRecovery": "Download .txt file",
+        "downloaded": "File downloaded",
         "recoveryDone": "I saved the codes, continue"
       },
       "mfaVerify": {
@@ -115,10 +250,12 @@
       "loginTitle": "Customer sign in",
       "resetDone": "Your password has been reset. Sign in with the new password.",
       "password": "Password",
+      "rememberMe": "Keep me signed in",
       "forgot": "Forgot password?",
       "noAccount": "No account yet?",
       "registerLink": "Register",
       "registerTitle": "Create an account",
+      "stepOtpTitle": "Verify your email",
       "codeSent": "If {{email}} can be used to register, we have sent a 6-digit code to it. The code is valid for 5 minutes.",
       "code": "Verification code",
       "verify": "Verify",
@@ -367,7 +504,7 @@
       "resetPassword": "Set temporary password",
       "resetPasswordTitle": "Set a temporary password for {{name}}",
       "tempPassword": "Temporary password",
-      "tempPasswordHint": "At least 12 characters; it must be changed at the next web sign-in.",
+      "tempPasswordHint": "At least 6 characters; it must be changed at the next web sign-in.",
       "resetMfa": "Reset MFA",
       "resetMfaTitle": "Reset two-factor authentication for {{name}}",
       "reauthIntro": "Confirm with your password and the 6-digit code from your authenticator app.",
@@ -668,10 +805,201 @@
     "nav": {
       "label": "Main navigation",
       "home": "Home",
+      "services": "Services",
       "lookup": "Look up",
+      "about": "About us",
+      "news": "News",
+      "careers": "Careers",
       "portal": "Customer portal",
       "privacy": "Privacy policy",
       "terms": "Terms of use"
+    },
+    "footer": {
+      "tagline": "Smart parking operations for residences and commercial buildings.",
+      "companyHeading": "Company",
+      "legalHeading": "Legal",
+      "accessHeading": "Access"
+    },
+    "services": {
+      "eyebrow": "Services & Solutions",
+      "title": "A complete smart parking management ecosystem",
+      "subtitle": "Seamlessly connecting on-site gate software, a resident self-service portal, and a centralized web operations console.",
+      "ctaPrimary": "Get started",
+      "ctaSecondary": "View prices",
+      "solutionsHeading": "Core modules",
+      "sectorsHeading": "Tailored for every parking environment",
+      "items": [
+        {
+          "icon": "car",
+          "tag": "Gate control",
+          "title": "Plate Recognition & Automated Ticketing",
+          "desc": "Real-time vehicle entry and exit control distinguishing residents, monthly passes, and casual visitors with instant blacklist alerts."
+        },
+        {
+          "icon": "ticket",
+          "tag": "Resident portal",
+          "title": "Online Monthly Passes & Households",
+          "desc": "Residents apply, renew, swap license plates, and review visit history online without queuing at the counter."
+        },
+        {
+          "icon": "qr",
+          "tag": "Cashless",
+          "title": "VietQR Payments & Instant Reconciliation",
+          "desc": "Dynamic VietQR codes for casual exits and monthly applications, confirmed automatically via webhooks and reconciled by shift."
+        },
+        {
+          "icon": "chart",
+          "tag": "Operations & Audit",
+          "title": "Revenue Analytics & Tamper-Evident Logs",
+          "desc": "Live parking maps, shift reconciliation, Excel/PDF exports, and cryptographic audit integrity for every action."
+        }
+      ],
+      "sectors": [
+        {
+          "code": "01",
+          "title": "Residences & Apartments",
+          "desc": "Household quotas, resident vehicle management, long-term passes, and renewal alerts."
+        },
+        {
+          "code": "02",
+          "title": "Office Towers",
+          "desc": "Smooth rush-hour entry, separated tenant and visitor lanes, and transparent reporting."
+        },
+        {
+          "code": "03",
+          "title": "Shopping Centers",
+          "desc": "Flexible multi-block tariffs, 15-minute grace periods, and fast cashless VietQR exits."
+        },
+        {
+          "code": "04",
+          "title": "Hospitals & Campuses",
+          "desc": "Dedicated zones for motorbikes, cars, and e-bikes built for 24/7 operational reliability."
+        }
+      ]
+    },
+    "about": {
+      "eyebrow": "About CBC SmartPS",
+      "title": "Building transparent, fast, and secure parking operations",
+      "subtitle": "CBC SmartPS is engineered to modernize end-to-end car park management across residences and commercial buildings in Vietnam.",
+      "metrics": [
+        { "label": "Operations ready", "value": "24/7" },
+        { "label": "Supported languages", "value": "3" },
+        { "label": "Admin security", "value": "MFA" },
+        { "label": "Digital payment", "value": "VietQR" }
+      ],
+      "valuesHeading": "Our core principles",
+      "values": [
+        {
+          "icon": "shield",
+          "title": "Security by design",
+          "desc": "Mandatory two-factor authentication (MFA), encrypted identity card storage, and tamper-evident audit logs across all operations."
+        },
+        {
+          "icon": "sparkles",
+          "title": "Effortless for drivers",
+          "desc": "Residents and visitors can look up visits, apply for monthly passes, and pay online in just a few clicks."
+        },
+        {
+          "icon": "dashboard",
+          "title": "Unified real-time data",
+          "desc": "Gate desktop stations and the web console share one real-time database with zero reconciliation gaps."
+        }
+      ],
+      "ctaTitle": "Ready to modernize your car park operations?",
+      "ctaAction": "Explore services"
+    },
+    "news": {
+      "eyebrow": "News & Updates",
+      "title": "Latest from CBC SmartPS",
+      "subtitle": "Product releases, cashless VietQR milestones, and insights on operating modern smart car parks.",
+      "allCategory": "All",
+      "readMore": "Read details",
+      "posts": [
+        {
+          "id": "vietqr-2026",
+          "category": "Product",
+          "date": "Dec 2, 2026",
+          "title": "Automated VietQR confirmation via PayOS for casual exits and monthly passes",
+          "summary": "Speed up exit lanes and settle online monthly pass applications automatically the moment a transfer completes."
+        },
+        {
+          "id": "resident-portal",
+          "category": "Customer Portal",
+          "date": "Nov 24, 2026",
+          "title": "Introducing the online Resident Portal for self-service passes and live bay status",
+          "summary": "Customers can manage vehicles, receive expiry reminders, and upload supporting documents straight from the browser."
+        },
+        {
+          "id": "mfa-security",
+          "category": "Security",
+          "date": "Nov 15, 2026",
+          "title": "Hardening the operations console with mandatory MFA and encrypted ID storage",
+          "summary": "Every web staff account uses TOTP Authenticator verification backed by granular role permissions."
+        },
+        {
+          "id": "smart-map",
+          "category": "Operations",
+          "date": "Nov 5, 2026",
+          "title": "Live bay availability synced across the public homepage and admin parking map",
+          "summary": "Drivers can check open spaces by zone before arriving while staff monitor occupancy in real time."
+        }
+      ]
+    },
+    "careers": {
+      "eyebrow": "Careers",
+      "title": "Build smart urban mobility infrastructure with CBC",
+      "subtitle": "We are looking for engineers and product builders who care deeply about real-world reliability, clean code, and great UX.",
+      "perksHeading": "Why work at CBC",
+      "perks": [
+        {
+          "icon": "dashboard",
+          "title": "Real-world impact",
+          "desc": "Ship .NET 10, Angular 21, ANPR computer vision, and payment integrations powering daily operations."
+        },
+        {
+          "icon": "users",
+          "title": "Lean, focused teams",
+          "desc": "Direct collaboration, low bureaucracy, and high ownership from architecture to production rollout."
+        },
+        {
+          "icon": "shield",
+          "title": "High engineering bar",
+          "desc": "Strong automated testing, security-first design, and clean performance budgets on every release."
+        }
+      ],
+      "openingsHeading": "Open positions",
+      "applyAction": "Apply now",
+      "applyHint": "Send your CV with the role title to careers@2dtech.id.vn or contact the CBC office directly.",
+      "jobs": [
+        {
+          "title": "Senior .NET Backend Engineer",
+          "dept": "Backend Engineering",
+          "location": "Hanoi / Hybrid",
+          "type": "Full-time",
+          "summary": "Build .NET 10 core services, ASP.NET Core Minimal APIs, EF Core data models, and security controls."
+        },
+        {
+          "title": "Angular Frontend Engineer",
+          "dept": "Frontend Engineering",
+          "location": "Hanoi / Hybrid",
+          "type": "Full-time",
+          "summary": "Craft Angular 21 + Material 3 interfaces, multilingual UX, accessibility compliance, and Playwright E2E suites."
+        },
+        {
+          "title": "Computer Vision / LPR Engineer",
+          "dept": "AI & Edge Systems",
+          "location": "Hanoi",
+          "type": "Full-time",
+          "summary": "Optimize license plate recognition (ANPR/OCR) models for low-light basement garages and gate cameras."
+        },
+        {
+          "title": "QA & Automation Engineer",
+          "dept": "Quality Engineering",
+          "location": "Hanoi / Remote",
+          "type": "Full-time",
+          "summary": "Design API integration tests, cross-device UI suites, and automated WCAG accessibility checks."
+        }
+      ]
     }
   },
   "lookup": {
@@ -710,6 +1038,10 @@
     },
     "dashboard": {
       "hello": "Hello, {{name}}",
+      "subtitle": "Check live bay availability, active monthly passes, and your parked vehicles.",
+      "refresh": "Refresh",
+      "quickApply": "Apply / Renew pass",
+      "totalAvailable": "Available spaces",
       "linkTitle": "Link to your parking profile",
       "linkIntro": "To see your monthly passes, vehicles and parking history, link this account to the profile staff created for you at the counter.",
       "linkAction": "Link now",

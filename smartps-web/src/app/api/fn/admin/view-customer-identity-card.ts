@@ -12,26 +12,23 @@ import { IdentityCardView } from '../../models/identity-card-view';
 
 export interface ViewCustomerIdentityCard$Params {
   customerId: number;
-  body: AccountActionCommand;
+      body: AccountActionCommand
 }
 
-export function viewCustomerIdentityCard(
-  http: HttpClient,
-  rootUrl: string,
-  params: ViewCustomerIdentityCard$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<IdentityCardView>> {
+export function viewCustomerIdentityCard(http: HttpClient, rootUrl: string, params: ViewCustomerIdentityCard$Params, context?: HttpContext): Observable<StrictHttpResponse<IdentityCardView>> {
   const rb = new RequestBuilder(rootUrl, viewCustomerIdentityCard.PATH, 'post');
   if (params) {
     rb.path('customerId', params.customerId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<IdentityCardView>;
-    }),
+    })
   );
 }
 

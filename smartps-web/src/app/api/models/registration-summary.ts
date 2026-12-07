@@ -5,7 +5,7 @@ import { RegistrationStatus } from '../models/registration-status';
 import { RegistrationType } from '../models/registration-type';
 export interface RegistrationSummary {
   durationMonths: number;
-  expiresAt: string | null;
+  expiresAt: (string | null);
   licensePlate: string;
   quotedAmount: number;
   requestCode: string;

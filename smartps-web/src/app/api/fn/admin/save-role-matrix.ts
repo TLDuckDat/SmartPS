@@ -10,25 +10,22 @@ import { RequestBuilder } from '../../request-builder';
 import { SaveRoleGrantsCommand } from '../../models/save-role-grants-command';
 
 export interface SaveRoleMatrix$Params {
-  body: SaveRoleGrantsCommand;
+      body: SaveRoleGrantsCommand
 }
 
-export function saveRoleMatrix(
-  http: HttpClient,
-  rootUrl: string,
-  params: SaveRoleMatrix$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function saveRoleMatrix(http: HttpClient, rootUrl: string, params: SaveRoleMatrix$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, saveRoleMatrix.PATH, 'put');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

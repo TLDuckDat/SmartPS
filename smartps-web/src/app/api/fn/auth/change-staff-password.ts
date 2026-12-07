@@ -11,25 +11,22 @@ import { ChangePasswordRequest } from '../../models/change-password-request';
 import { StageResponse } from '../../models/stage-response';
 
 export interface ChangeStaffPassword$Params {
-  body: ChangePasswordRequest;
+      body: ChangePasswordRequest
 }
 
-export function changeStaffPassword(
-  http: HttpClient,
-  rootUrl: string,
-  params: ChangeStaffPassword$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<StageResponse>> {
+export function changeStaffPassword(http: HttpClient, rootUrl: string, params: ChangeStaffPassword$Params, context?: HttpContext): Observable<StrictHttpResponse<StageResponse>> {
   const rb = new RequestBuilder(rootUrl, changeStaffPassword.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<StageResponse>;
-    }),
+    })
   );
 }
 

@@ -16,12 +16,7 @@ export interface GetMyParkingSessions$Params {
   PageSize?: number;
 }
 
-export function getMyParkingSessions(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetMyParkingSessions$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PagedResultOfSessionListItem>> {
+export function getMyParkingSessions(http: HttpClient, rootUrl: string, params?: GetMyParkingSessions$Params, context?: HttpContext): Observable<StrictHttpResponse<PagedResultOfSessionListItem>> {
   const rb = new RequestBuilder(rootUrl, getMyParkingSessions.PATH, 'get');
   if (params) {
     rb.query('FromDate', params.FromDate, {});
@@ -30,11 +25,13 @@ export function getMyParkingSessions(
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PagedResultOfSessionListItem>;
-    }),
+    })
   );
 }
 

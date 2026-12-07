@@ -63,7 +63,7 @@
             <mat-option [value]="null">{{ t('portal.registrations.newVehicle') }}</mat-option>
             @for (v of vehicles.value(); track v.vehicleId) {
               <mat-option [value]="v.vehicleId"
-                >{{ v.licensePlate }} · {{ v.vehicleTypeName }}</mat-option
+                >{{ v.licensePlate }} · {{ v.vehicleTypeName | catalogName }}</mat-option
               >
             }
           </mat-select>
@@ -84,7 +84,9 @@
           <mat-label>{{ t('common.vehicleType') }}</mat-label>
           <mat-select formControlName="vehicleTypeId" required>
             @for (p of pricing.value() ?? []; track p.vehicleTypeId) {
-              <mat-option [value]="p.vehicleTypeId">{{ p.vehicleTypeName }}</mat-option>
+              <mat-option [value]="p.vehicleTypeId">{{
+                p.vehicleTypeName | catalogName
+              }}</mat-option>
             }
           </mat-select>
         </mat-form-field>

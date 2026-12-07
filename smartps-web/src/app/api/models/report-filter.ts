@@ -8,11 +8,11 @@ import { ReportPeriodPreset } from '../models/report-period-preset';
 export interface ReportFilter {
   customerGroup?: ReportCustomerGroup;
   hasSessionFilter?: boolean;
-  paymentMethod?: null | PaymentMethod;
+  paymentMethod?: (null | PaymentMethod);
   preset?: ReportPeriodPreset;
   range: ReportDateRange;
-  shiftId?: number | null;
-  staffUserId?: number | null;
-  vehicleTypeId?: number | null;
-  zoneId?: number | null;
+  shiftId?: (number | null);
+  staffUserId?: (number | null);
+  vehicleTypeId?: (number | null);
+  zoneId?: (number | null);
 }

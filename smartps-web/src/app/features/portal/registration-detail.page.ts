@@ -14,6 +14,7 @@ import {
 import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
 import { FileDownload } from '../../shared/files/file-download';
+import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
 import { MoneyPipe, VnDateTimePipe } from '../../shared/format/format.pipes';
 import { ListStatus } from '../../shared/ui/list-status';
 import { statusTone } from '../../shared/ui/status-tone';
@@ -32,6 +33,7 @@ import { AttachmentList } from '../../shared/ui/attachment-list';
     MatInputModule,
     RouterLink,
     TranslocoDirective,
+    CatalogNamePipe,
     MoneyPipe,
     VnDateTimePipe,
     ListStatus,
@@ -65,7 +67,7 @@ import { AttachmentList } from '../../shared/ui/attachment-list';
             <dt>{{ t('admin.registrations.type') }}</dt>
             <dd>{{ t('enums.RegistrationType.' + r.type) }}</dd>
             <dt>{{ t('common.plate') }}</dt>
-            <dd>{{ r.licensePlate }} · {{ r.vehicleTypeName }}</dd>
+            <dd>{{ r.licensePlate }} · {{ r.vehicleTypeName | catalogName }}</dd>
             @if (r.existingTicketCode) {
               <dt>{{ t('admin.registrations.ticket') }}</dt>
               <dd class="sps-mono">{{ r.existingTicketCode }}</dd>

@@ -3,7 +3,7 @@
 
 export interface DailyReportRow {
   adjustmentTotal: number;
-  averageDurationMinutes: number | null;
+  averageDurationMinutes: (number | null);
   cardRevenue: number;
   cashRevenue: number;
   checkIns: number;

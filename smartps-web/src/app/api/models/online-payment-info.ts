@@ -9,10 +9,10 @@ import { RegistrationStatus } from '../models/registration-status';
  */
 export interface OnlinePaymentInfo {
   amount: number;
-  checkoutUrl: string | null;
-  expiresAt: string | null;
+  checkoutUrl: (string | null);
+  expiresAt: (string | null);
   orderCode: number;
-  qrImage: string | null;
+  qrImage: (string | null);
   requestStatus: RegistrationStatus;
   status: PaymentStatus;
 }

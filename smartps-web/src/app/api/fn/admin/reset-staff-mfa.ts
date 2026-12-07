@@ -11,26 +11,23 @@ import { ReauthenticateCommand } from '../../models/reauthenticate-command';
 
 export interface ResetStaffMfa$Params {
   userId: number;
-  body: ReauthenticateCommand;
+      body: ReauthenticateCommand
 }
 
-export function resetStaffMfa(
-  http: HttpClient,
-  rootUrl: string,
-  params: ResetStaffMfa$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function resetStaffMfa(http: HttpClient, rootUrl: string, params: ResetStaffMfa$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, resetStaffMfa.PATH, 'post');
   if (params) {
     rb.path('userId', params.userId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

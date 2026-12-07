@@ -6,8 +6,8 @@ import { SessionKind } from '../models/session-kind';
 import { StaffProfile } from '../models/staff-profile';
 import { StaffSignInStage } from '../models/staff-sign-in-stage';
 export interface SessionResponse {
-  customer?: null | PortalProfile;
+  customer?: (null | PortalProfile);
   kind: SessionKind;
-  staff: null | StaffProfile;
-  stage: null | StaffSignInStage;
+  staff: (null | StaffProfile);
+  stage: (null | StaffSignInStage);
 }

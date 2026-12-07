@@ -10,25 +10,22 @@ import { RequestBuilder } from '../../request-builder';
 import { IssueTicketCommand } from '../../models/issue-ticket-command';
 
 export interface IssueMonthlyTicket$Params {
-  body: IssueTicketCommand;
+      body: IssueTicketCommand
 }
 
-export function issueMonthlyTicket(
-  http: HttpClient,
-  rootUrl: string,
-  params: IssueMonthlyTicket$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function issueMonthlyTicket(http: HttpClient, rootUrl: string, params: IssueMonthlyTicket$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, issueMonthlyTicket.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

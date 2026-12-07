@@ -18,12 +18,7 @@ export interface SearchMonthlyTickets$Params {
   PageSize?: number;
 }
 
-export function searchMonthlyTickets(
-  http: HttpClient,
-  rootUrl: string,
-  params?: SearchMonthlyTickets$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PagedResultOfTicketListItem>> {
+export function searchMonthlyTickets(http: HttpClient, rootUrl: string, params?: SearchMonthlyTickets$Params, context?: HttpContext): Observable<StrictHttpResponse<PagedResultOfTicketListItem>> {
   const rb = new RequestBuilder(rootUrl, searchMonthlyTickets.PATH, 'get');
   if (params) {
     rb.query('Search', params.Search, {});
@@ -33,11 +28,13 @@ export function searchMonthlyTickets(
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PagedResultOfTicketListItem>;
-    }),
+    })
   );
 }
 

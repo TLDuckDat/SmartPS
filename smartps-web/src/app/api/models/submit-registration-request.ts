@@ -4,15 +4,15 @@
 import { PaymentPreference } from '../models/payment-preference';
 import { RegistrationType } from '../models/registration-type';
 export interface SubmitRegistrationRequest {
-  apartmentCode: string | null;
+  apartmentCode: (string | null);
   durationMonths: number;
-  fullName: string | null;
-  identityCard: string | null;
-  licensePlate: string | null;
-  note: string | null;
+  fullName: (string | null);
+  identityCard: (string | null);
+  licensePlate: (string | null);
+  note: (string | null);
   paymentPreference: PaymentPreference;
-  ticketCode: string | null;
+  ticketCode: (string | null);
   type: RegistrationType;
-  vehicleId: number | null;
-  vehicleTypeId: number | null;
+  vehicleId: (number | null);
+  vehicleTypeId: (number | null);
 }

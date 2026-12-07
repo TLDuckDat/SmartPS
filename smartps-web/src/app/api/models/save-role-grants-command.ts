@@ -3,6 +3,6 @@
 
 export interface SaveRoleGrantsCommand {
   grantsByRoleId: {
-    [key: string]: Array<string>;
-  };
+[key: string]: Array<string>;
+};
 }

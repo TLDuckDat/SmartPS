@@ -31,7 +31,7 @@ test.skip(
 async function signIn(page: Page): Promise<void> {
   await page.goto('/admin/login');
   await page.getByLabel('Tên đăng nhập').fill(user!);
-  await page.getByLabel('Mật khẩu').fill(password!);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password!);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
 
   await expect(page.getByRole('heading', { name: 'Xác thực hai lớp' })).toBeVisible();
@@ -60,17 +60,25 @@ test('nhân viên đăng nhập và xem được mọi khu quản trị', async 
     await page.screenshot({ path: testInfo.outputPath(`${area.path}.png`), fullPage: true });
   }
 
-  // Mở chi tiết một lượt gửi và một khách hàng
+  // Mở chi tiết một lượt gửi và một khách hàng (nếu DB dev đã có dữ liệu)
   await page.goto('/admin/sessions');
-  await page.locator('tr.sps-clickable').first().click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath('session-detail.png') });
-  await page.keyboard.press('Escape');
+  await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15_000 });
+  const firstSession = page.locator('tr.sps-clickable').first();
+  if ((await firstSession.count()) > 0) {
+    await firstSession.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('session-detail.png') });
+    await page.keyboard.press('Escape');
+  }
 
   await page.goto('/admin/customers');
-  await page.locator('tr.sps-clickable').first().click();
-  await expect(page).toHaveURL(/\/admin\/customers\/\d+/);
-  await page.screenshot({ path: testInfo.outputPath('customer-detail.png'), fullPage: true });
+  await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15_000 });
+  const firstCustomer = page.locator('tr.sps-clickable').first();
+  if ((await firstCustomer.count()) > 0) {
+    await firstCustomer.click();
+    await expect(page).toHaveURL(/\/admin\/customers\/\d+/);
+    await page.screenshot({ path: testInfo.outputPath('customer-detail.png'), fullPage: true });
+  }
 
   await page.getByRole('button', { name: 'Đăng xuất' }).click();
   await expect(page).toHaveURL(/\/admin\/login/);

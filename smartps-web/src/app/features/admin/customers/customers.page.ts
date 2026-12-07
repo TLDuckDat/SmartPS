@@ -7,9 +7,10 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { MatDialog } from '@angular/material/dialog';
 import { ErrorText } from '../../../core/http/error-text';
+import { localizeCatalogName } from '../../../shared/format/catalog-name.pipe';
 import { ActionRunner } from '../../../shared/ui/action-runner';
 import { openActionDialog } from '../../../shared/ui/action-dialog';
 import { Api } from '../../../api/api';
@@ -153,6 +154,7 @@ export class CustomersPage {
   private readonly dialog = inject(MatDialog);
   protected readonly errorText = inject(ErrorText);
   private readonly api = inject(Api);
+  private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
   protected readonly query = injectListQuery();
 
@@ -233,7 +235,10 @@ export class CustomersPage {
           key: 'type',
           labelKey: 'common.vehicleType',
           kind: 'select',
-          options: pricing.map((p) => ({ value: p.vehicleTypeId, label: p.vehicleTypeName })),
+          options: pricing.map((p) => ({
+            value: p.vehicleTypeId,
+            label: localizeCatalogName(p.vehicleTypeName, this.transloco),
+          })),
         },
       ],
     });

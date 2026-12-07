@@ -3,6 +3,6 @@
 
 export interface AddHouseholdCommand {
   apartmentCode: string;
-  maxVehicles: number | null;
-  notes: string | null;
+  maxVehicles: (number | null);
+  notes: (string | null);
 }

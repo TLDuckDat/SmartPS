@@ -1,5 +1,6 @@
 import {
   addDays,
+  defaultCurrencyForLang,
   formatDateTime,
   formatDuration,
   formatMoney,
@@ -22,6 +23,14 @@ describe('format', () => {
   it('định dạng tiền VND không có phần lẻ', () => {
     expect(formatMoney(1250000, 'vi').replace(/\s/g, ' ')).toMatch(/1\.250\.000/);
     expect(formatMoney(null)).toBe('—');
+  });
+
+  it('quy đổi tham khảo sang USD và JPY theo tỉ giá cấu hình', () => {
+    expect(defaultCurrencyForLang('vi')).toBe('VND');
+    expect(defaultCurrencyForLang('en')).toBe('USD');
+    expect(defaultCurrencyForLang('ja')).toBe('JPY');
+    expect(formatMoney(255000, 'en', 'USD')).toMatch(/10\.00/);
+    expect(formatMoney(165000, 'ja', 'JPY')).toMatch(/1,000/);
   });
 
   it('tính thời gian gửi', () => {

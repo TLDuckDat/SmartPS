@@ -7,25 +7,25 @@ export const STAFF_AUTH_ROUTES: Routes = [
     path: '',
     canActivate: [staffGuestGuard],
     loadComponent: () => import('./staff-login.page').then((m) => m.StaffLoginPage),
-    title: 'Đăng nhập – SmartPS',
+    title: 'auth.staff.title',
   },
   {
     path: 'password',
     canActivate: [staffStageGuard('ChangePassword')],
     loadComponent: () =>
       import('./staff-change-password.page').then((m) => m.StaffChangePasswordPage),
-    title: 'Đổi mật khẩu – SmartPS',
+    title: 'auth.staff.changePassword.title',
   },
   {
     path: 'mfa-setup',
     canActivate: [staffStageGuard('SetupMfa')],
     loadComponent: () => import('./staff-mfa-setup.page').then((m) => m.StaffMfaSetupPage),
-    title: 'Xác thực hai lớp – SmartPS',
+    title: 'auth.staff.mfaSetup.title',
   },
   {
     path: 'mfa',
     canActivate: [staffStageGuard('VerifyMfa')],
     loadComponent: () => import('./staff-mfa-verify.page').then((m) => m.StaffMfaVerifyPage),
-    title: 'Xác thực hai lớp – SmartPS',
+    title: 'auth.staff.mfaSetup.title',
   },
 ];

@@ -18,6 +18,11 @@ import { StaffUserItem } from '../../../api/models';
 import { PERMISSIONS } from '../../../core/auth/permissions';
 import { SessionStore } from '../../../core/auth/session.store';
 import { ErrorText } from '../../../core/http/error-text';
+import {
+  collapsePasswordSpaces,
+  normalizePasswordInput,
+  normalizeUsernameInput,
+} from '../../../shared/credential-normalize';
 import { VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { ActionField, openActionDialog } from '../../../shared/ui/action-dialog';
 import { ActionRunner } from '../../../shared/ui/action-runner';
@@ -214,10 +219,10 @@ export class UsersPage {
       await this.actions.run(() =>
         this.api.invoke(createStaff, {
           body: {
-            username: String(values['username']).trim(),
+            username: normalizeUsernameInput(String(values['username'])),
             fullName: String(values['name']).trim(),
             roleId: Number(values['role']),
-            password: String(values['password']),
+            password: normalizePasswordInput(String(values['password'])),
           },
         }),
       );
@@ -285,7 +290,7 @@ export class UsersPage {
       await this.actions.run(() =>
         this.api.invoke(resetStaffPassword, {
           userId: user.userId,
-          body: { newPassword: String(values['password']) },
+          body: { newPassword: normalizePasswordInput(String(values['password'])) },
         }),
       );
     }
@@ -323,7 +328,10 @@ export class UsersPage {
       await this.actions.run(() =>
         this.api.invoke(resetStaffMfa, {
           userId: user.userId,
-          body: { password: String(values['password']), code: String(values['code']).trim() },
+          body: {
+            password: collapsePasswordSpaces(String(values['password'])),
+            code: String(values['code']).trim(),
+          },
         }),
       );
     }

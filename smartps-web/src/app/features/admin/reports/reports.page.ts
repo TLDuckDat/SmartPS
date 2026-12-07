@@ -24,6 +24,7 @@ import { PERMISSIONS } from '../../../core/auth/permissions';
 import { SessionStore } from '../../../core/auth/session.store';
 import { AppError, toAppError } from '../../../core/http/app-error';
 import { ErrorText } from '../../../core/http/error-text';
+import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { MoneyPipe, VnDatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { ReportsApi } from './reports.api';
@@ -52,6 +53,7 @@ const GROUPS: readonly ReportCustomerGroup[] = ['All', 'Resident', 'MonthlyPass'
     MatSelectModule,
     MatTableModule,
     TranslocoDirective,
+    CatalogNamePipe,
     MoneyPipe,
     VnDatePipe,
     VnDateTimePipe,

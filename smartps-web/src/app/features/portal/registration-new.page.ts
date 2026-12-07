@@ -29,6 +29,7 @@ import { PublicConfigStore } from '../../core/public-config';
 import { SessionStore } from '../../core/auth/session.store';
 import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
+import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
 import { MoneyPipe } from '../../shared/format/format.pipes';
 
 const LINKED_TYPES: readonly RegistrationType[] = ['NewTicket', 'Renew', 'ChangePlate'];
@@ -49,6 +50,7 @@ const DURATIONS = [1, 3, 6] as const;
     MatInputModule,
     MatSelectModule,
     TranslocoDirective,
+    CatalogNamePipe,
     MoneyPipe,
   ],
   templateUrl: './registration-new.page.html',

@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { ReportFilterOptions } from '../../models/report-filter-options';
 
-export interface GetReportOptions$Params {}
+export interface GetReportOptions$Params {
+}
 
-export function getReportOptions(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetReportOptions$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<ReportFilterOptions>> {
+export function getReportOptions(http: HttpClient, rootUrl: string, params?: GetReportOptions$Params, context?: HttpContext): Observable<StrictHttpResponse<ReportFilterOptions>> {
   const rb = new RequestBuilder(rootUrl, getReportOptions.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<ReportFilterOptions>;
-    }),
+    })
   );
 }
 

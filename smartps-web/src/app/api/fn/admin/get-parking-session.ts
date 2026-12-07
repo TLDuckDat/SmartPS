@@ -13,22 +13,19 @@ export interface GetParkingSession$Params {
   sessionId: number;
 }
 
-export function getParkingSession(
-  http: HttpClient,
-  rootUrl: string,
-  params: GetParkingSession$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<SessionDetail>> {
+export function getParkingSession(http: HttpClient, rootUrl: string, params: GetParkingSession$Params, context?: HttpContext): Observable<StrictHttpResponse<SessionDetail>> {
   const rb = new RequestBuilder(rootUrl, getParkingSession.PATH, 'get');
   if (params) {
     rb.path('sessionId', params.sessionId, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<SessionDetail>;
-    }),
+    })
   );
 }
 

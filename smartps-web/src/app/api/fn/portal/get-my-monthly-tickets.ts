@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { TicketListItem } from '../../models/ticket-list-item';
 
-export interface GetMyMonthlyTickets$Params {}
+export interface GetMyMonthlyTickets$Params {
+}
 
-export function getMyMonthlyTickets(
-  http: HttpClient,
-  rootUrl: string,
-  params?: GetMyMonthlyTickets$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<Array<TicketListItem>>> {
+export function getMyMonthlyTickets(http: HttpClient, rootUrl: string, params?: GetMyMonthlyTickets$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<TicketListItem>>> {
   const rb = new RequestBuilder(rootUrl, getMyMonthlyTickets.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<Array<TicketListItem>>;
-    }),
+    })
   );
 }
 

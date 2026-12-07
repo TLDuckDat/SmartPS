@@ -16,12 +16,7 @@ export interface SearchBlacklist$Params {
   PageSize?: number;
 }
 
-export function searchBlacklist(
-  http: HttpClient,
-  rootUrl: string,
-  params?: SearchBlacklist$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<PagedResultOfBlacklistItem>> {
+export function searchBlacklist(http: HttpClient, rootUrl: string, params?: SearchBlacklist$Params, context?: HttpContext): Observable<StrictHttpResponse<PagedResultOfBlacklistItem>> {
   const rb = new RequestBuilder(rootUrl, searchBlacklist.PATH, 'get');
   if (params) {
     rb.query('Search', params.Search, {});
@@ -30,11 +25,13 @@ export function searchBlacklist(
     rb.query('PageSize', params.PageSize, {});
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<PagedResultOfBlacklistItem>;
-    }),
+    })
   );
 }
 

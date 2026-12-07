@@ -1,16 +1,17 @@
 using System.Text;
+using SmartPS.Services.Security;
 
 namespace SmartPS.Web.Application.Common.Security;
 
 /// <summary>
-/// Chính sách mật khẩu theo NIST SP 800-63B (SECURITY.md SEC-11): đủ dài, không ép ký tự đặc biệt,
+/// Chính sách mật khẩu dùng chung cho cổng web: tối thiểu 6 ký tự, không ép ký tự đặc biệt,
 /// không chứa tên đăng nhập, không vượt 72 byte (giới hạn của BCrypt – thừa sẽ bị cắt âm thầm).
 /// Kiểm tra mật khẩu đã lộ nằm ở <see cref="Abstractions.IPasswordBreachChecker"/>.
 /// </summary>
 public static class PasswordPolicy
 {
-    public const int StaffMinLength = 12;
-    public const int CustomerMinLength = 10;
+    public const int StaffMinLength = 6;
+    public const int CustomerMinLength = 6;
     public const int MaxLength = 128;
     public const int BcryptMaxBytes = 72;
     public const int BcryptWorkFactor = 12;
@@ -24,24 +25,26 @@ public static class PasswordPolicy
     public static string? Check(string password, int minLength, string? username)
     {
         ArgumentNullException.ThrowIfNull(password);
+        var normalized = CredentialNormalizer.NormalizePassword(password);
+        var normalizedUser = CredentialNormalizer.NormalizeUsername(username);
 
-        if (password.Length < minLength)
+        if (normalized.Length < minLength)
         {
             return TooShort;
         }
 
-        if (password.Length > MaxLength || Encoding.UTF8.GetByteCount(password) > BcryptMaxBytes)
+        if (normalized.Length > MaxLength || Encoding.UTF8.GetByteCount(normalized) > BcryptMaxBytes)
         {
             return TooLong;
         }
 
-        if (!string.IsNullOrWhiteSpace(username) && username.Trim().Length >= 3
-            && password.Contains(username.Trim(), StringComparison.OrdinalIgnoreCase))
+        if (normalizedUser.Length >= 3
+            && normalized.Contains(normalizedUser, StringComparison.OrdinalIgnoreCase))
         {
             return ContainsUsername;
         }
 
-        if (password.Distinct().Count() <= 2)
+        if (normalized.Distinct().Count() <= 2)
         {
             return RepeatedCharacter;
         }

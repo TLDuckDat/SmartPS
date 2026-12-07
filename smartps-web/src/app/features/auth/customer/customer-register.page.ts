@@ -10,6 +10,14 @@ import { AppError, toAppError } from '../../../core/http/app-error';
 import { ErrorText } from '../../../core/http/error-text';
 import { AuthCard } from '../../../core/layout/auth-card';
 import { Captcha } from '../../../shared/ui/captcha';
+import {
+  normalizedEmailValidator,
+  normalizedPasswordMinLengthValidator,
+  normalizedRequiredValidator,
+  normalizeEmailInput,
+  normalizePasswordInput,
+} from '../../../shared/credential-normalize';
+import { SpsPasswordToggle } from '../../../shared/ui/password-toggle';
 import { CustomerAuthApi } from './customer-auth.api';
 import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './customer-rules';
 
@@ -30,14 +38,17 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
     TranslocoDirective,
     AuthCard,
     Captcha,
+    SpsPasswordToggle,
   ],
   template: `
     <ng-container *transloco="let t">
-      <sps-auth-card [heading]="t('auth.customer.registerTitle')">
+      <sps-auth-card
+        [heading]="sentTo() ? t('auth.customer.stepOtpTitle') : t('auth.customer.registerTitle')"
+      >
         @if (sentTo(); as email) {
           <form [formGroup]="codeForm" (ngSubmit)="verify(email)" novalidate>
             <p class="intro" role="status">{{ t('auth.customer.codeSent', { email }) }}</p>
-            <mat-form-field appearance="outline" class="field">
+            <mat-form-field appearance="outline" class="field sps-otp-field">
               <mat-label>{{ t('auth.customer.code') }}</mat-label>
               <input
                 matInput
@@ -45,6 +56,8 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
                 inputmode="numeric"
                 autocomplete="one-time-code"
                 maxlength="6"
+                placeholder="000000"
+                (input)="normalizeCode($event)"
                 required
               />
               @if (codeForm.controls.code.invalid) {
@@ -81,6 +94,7 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
                 type="email"
                 formControlName="email"
                 autocomplete="email"
+                (blur)="normalizeEmail()"
                 required
                 maxlength="254"
               />
@@ -106,13 +120,16 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
             <mat-form-field appearance="outline" class="field">
               <mat-label>{{ t('auth.customer.password') }}</mat-label>
               <input
+                #regPwd
                 matInput
+                name="password"
                 type="password"
                 formControlName="password"
                 autocomplete="new-password"
                 required
                 maxlength="128"
               />
+              <sps-password-toggle matSuffix [target]="regPwd" />
               <mat-hint>{{ t('auth.customer.passwordHint', { min: passwordMin }) }}</mat-hint>
               @if (form.controls.password.invalid) {
                 <mat-error>{{ t('errors.Password.TooShort') }}</mat-error>
@@ -155,11 +172,22 @@ export class CustomerRegisterPage {
   protected readonly passwordMin = CUSTOMER_PASSWORD_MIN;
   protected readonly form = this.fb.group({
     displayName: ['', [Validators.required, Validators.maxLength(100)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+    email: [
+      '',
+      [
+        normalizedRequiredValidator(normalizeEmailInput),
+        normalizedEmailValidator,
+        Validators.maxLength(254),
+      ],
+    ],
     contactPhone: ['', [Validators.required, Validators.pattern(VN_MOBILE_PATTERN)]],
     password: [
       '',
-      [Validators.required, Validators.minLength(CUSTOMER_PASSWORD_MIN), Validators.maxLength(128)],
+      [
+        normalizedRequiredValidator(normalizePasswordInput),
+        normalizedPasswordMinLengthValidator(CUSTOMER_PASSWORD_MIN),
+        Validators.maxLength(128),
+      ],
     ],
     acceptPrivacyPolicy: [false, Validators.requiredTrue],
   });
@@ -171,7 +199,15 @@ export class CustomerRegisterPage {
   protected readonly submitting = signal(false);
   protected readonly error = signal<AppError | null>(null);
 
+  protected normalizeEmail(): void {
+    const normalized = normalizeEmailInput(this.form.controls.email.value);
+    if (normalized !== this.form.controls.email.value) {
+      this.form.controls.email.setValue(normalized);
+    }
+  }
+
   protected async submit(): Promise<void> {
+    this.normalizeEmail();
     if (this.form.invalid || this.submitting()) {
       this.form.markAllAsTouched();
       return;
@@ -181,10 +217,11 @@ export class CustomerRegisterPage {
     this.error.set(null);
     try {
       const value = this.form.getRawValue();
-      const email = value.email.trim();
+      const email = normalizeEmailInput(value.email);
       await this.auth.register({
         ...value,
         email,
+        password: normalizePasswordInput(value.password),
         displayName: value.displayName.trim(),
         contactPhone: value.contactPhone.trim(),
         captchaToken: this.captchaToken(),
@@ -197,6 +234,15 @@ export class CustomerRegisterPage {
       this.captcha()?.reset();
     } finally {
       this.submitting.set(false);
+    }
+  }
+
+  protected normalizeCode(event: Event): void {
+    const inputEl = event.target as HTMLInputElement;
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 6);
+    if (digits !== inputEl.value) {
+      inputEl.value = digits;
+      this.codeForm.controls.code.setValue(digits);
     }
   }
 
@@ -213,6 +259,7 @@ export class CustomerRegisterPage {
     } catch (error) {
       this.error.set(toAppError(error));
       this.codeForm.reset();
+      this.codeForm.markAsUntouched();
     } finally {
       this.submitting.set(false);
     }

@@ -6,10 +6,10 @@ export interface CustomerAccountItem {
   contactPhone: string;
   createdAt: string;
   customerAccountId: number;
-  customerId: number | null;
-  customerName: string | null;
+  customerId: (number | null);
+  customerName: (string | null);
   displayName: string;
   email: string;
-  lastLoginAt: string | null;
+  lastLoginAt: (string | null);
   status: CustomerAccountStatus;
 }

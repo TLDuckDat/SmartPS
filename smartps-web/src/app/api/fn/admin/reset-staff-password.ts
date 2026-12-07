@@ -11,26 +11,23 @@ import { ResetStaffPasswordCommand } from '../../models/reset-staff-password-com
 
 export interface ResetStaffPassword$Params {
   userId: number;
-  body: ResetStaffPasswordCommand;
+      body: ResetStaffPasswordCommand
 }
 
-export function resetStaffPassword(
-  http: HttpClient,
-  rootUrl: string,
-  params: ResetStaffPassword$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<void>> {
+export function resetStaffPassword(http: HttpClient, rootUrl: string, params: ResetStaffPassword$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, resetStaffPassword.PATH, 'post');
   if (params) {
     rb.path('userId', params.userId, {});
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(rb.build({ responseType: 'text', accept: '*/*', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'text', accept: '*/*', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    }),
+    })
   );
 }
 

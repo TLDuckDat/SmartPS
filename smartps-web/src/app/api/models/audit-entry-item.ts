@@ -6,8 +6,8 @@ export interface AuditEntryItem {
   action: string;
   auditLogId: number;
   details: string;
-  entityId: string | null;
-  entityType: string | null;
+  entityId: (string | null);
+  entityType: (string | null);
   machineName: string;
   occurredAtUtc: string;
   outcome: AuditOutcome;

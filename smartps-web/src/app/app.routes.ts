@@ -8,14 +8,14 @@ export const routes: Routes = [
     canActivate: [customerGuestGuard],
     loadComponent: () =>
       import('./features/auth/customer/customer-login.page').then((m) => m.CustomerLoginPage),
-    title: 'Đăng nhập – SmartPS',
+    title: 'auth.customer.loginTitle',
   },
   {
     path: 'register',
     canActivate: [customerGuestGuard],
     loadComponent: () =>
       import('./features/auth/customer/customer-register.page').then((m) => m.CustomerRegisterPage),
-    title: 'Đăng ký – SmartPS',
+    title: 'auth.customer.registerTitle',
   },
   {
     path: 'forgot-password',
@@ -24,7 +24,7 @@ export const routes: Routes = [
       import('./features/auth/customer/customer-forgot-password.page').then(
         (m) => m.CustomerForgotPasswordPage,
       ),
-    title: 'Quên mật khẩu – SmartPS',
+    title: 'auth.customer.forgotTitle',
   },
   {
     path: 'portal',
@@ -51,24 +51,44 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./features/public/home.page').then((m) => m.HomePage),
-        title: 'SmartPS – Bãi đỗ xe thông minh',
+        title: 'home.title',
+      },
+      {
+        path: 'services',
+        loadComponent: () => import('./features/public/services.page').then((m) => m.ServicesPage),
+        title: 'public.nav.services',
       },
       {
         path: 'lookup',
         loadComponent: () => import('./features/public/lookup.page').then((m) => m.LookupPage),
-        title: 'Tra cứu lượt gửi – SmartPS',
+        title: 'lookup.title',
+      },
+      {
+        path: 'about',
+        loadComponent: () => import('./features/public/about.page').then((m) => m.AboutPage),
+        title: 'public.nav.about',
+      },
+      {
+        path: 'news',
+        loadComponent: () => import('./features/public/news.page').then((m) => m.NewsPage),
+        title: 'public.nav.news',
+      },
+      {
+        path: 'careers',
+        loadComponent: () => import('./features/public/careers.page').then((m) => m.CareersPage),
+        title: 'public.nav.careers',
       },
       {
         path: 'privacy',
         loadComponent: () => import('./features/public/legal.page').then((m) => m.LegalPage),
         data: { document: 'privacy' },
-        title: 'Chính sách quyền riêng tư – SmartPS',
+        title: 'public.nav.privacy',
       },
       {
         path: 'terms',
         loadComponent: () => import('./features/public/legal.page').then((m) => m.LegalPage),
         data: { document: 'terms' },
-        title: 'Điều khoản sử dụng – SmartPS',
+        title: 'public.nav.terms',
       },
     ],
   },

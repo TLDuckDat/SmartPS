@@ -7,7 +7,7 @@ export interface SessionPayment {
   amount: number;
   createdAt: string;
   method: PaymentMethod;
-  paidAt: string | null;
+  paidAt: (string | null);
   paymentId: number;
   status: PaymentStatus;
 }

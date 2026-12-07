@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using OtpNet;
+using SmartPS.Services.Security;
 using SmartPS.Web.Application.Common.Security;
 using SmartPS.Web.Infrastructure.Security;
 using SmartPS.Web.Tests.Support;
@@ -9,11 +10,19 @@ namespace SmartPS.Web.Tests.Unit;
 public sealed class PasswordPolicyTests
 {
     [Theory]
-    [InlineData("Short-1", PasswordPolicy.TooShort)]
+    [InlineData("ab12!", PasswordPolicy.TooShort)]
+    [InlineData("   ab12!   ", PasswordPolicy.TooShort)]
     [InlineData("aaaaaaaaaaaaaaa", PasswordPolicy.RepeatedCharacter)]
     [InlineData("nguyenvana-2026-xyz", PasswordPolicy.ContainsUsername)]
     public void Rejects_weak_passwords(string password, string expected)
         => PasswordPolicy.Check(password, PasswordPolicy.StaffMinLength, "nguyenvana").ShouldBe(expected);
+
+    [Fact]
+    public void Accepts_a_six_character_password()
+    {
+        PasswordPolicy.Check("x9k#2p", PasswordPolicy.StaffMinLength, "admin").ShouldBeNull();
+        PasswordPolicy.Check("  X9K#2P  ", PasswordPolicy.CustomerMinLength, "khach").ShouldBeNull();
+    }
 
     [Fact]
     public void Rejects_passwords_longer_than_bcrypt_can_hash()
@@ -27,6 +36,35 @@ public sealed class PasswordPolicyTests
     [Fact]
     public void Accepts_a_long_passphrase_without_special_rules()
         => PasswordPolicy.Check("mua thu ha noi rat dep", PasswordPolicy.StaffMinLength, "admin").ShouldBeNull();
+}
+
+public sealed class CredentialNormalizerTests
+{
+    [Fact]
+    public void Normalizes_usernames_and_emails_to_lowercase_without_spaces()
+    {
+        CredentialNormalizer.NormalizeUsername("  Admin . Demo \t").ShouldBe("admin.demo");
+        CredentialNormalizer.NormalizeEmail("  CuDan.Demo @SmartPS.VN ").ShouldBe("cudan.demo@smartps.vn");
+    }
+
+    [Fact]
+    public void Normalizes_passwords_to_lowercase_and_collapses_extra_whitespace()
+    {
+        CredentialNormalizer.NormalizePassword("  Mat   Khau\t 123  ").ShouldBe("mat khau 123");
+        CredentialNormalizer.NormalizePassword("  SmartPs@2026  ").ShouldBe("smartps@2026");
+    }
+
+    [Fact]
+    public void Verifies_normalized_hash_and_falls_back_to_legacy_mixed_case_hash()
+    {
+        var normalizedHash = BCrypt.Net.BCrypt.HashPassword(CredentialNormalizer.NormalizePassword("Abc@987"), 4);
+        CredentialNormalizer.VerifyPassword("  ABC@987  ", normalizedHash, out var needsRehash1).ShouldBeTrue();
+        needsRehash1.ShouldBeFalse();
+
+        var legacyHash = BCrypt.Net.BCrypt.HashPassword("LegacyMix@99", 4);
+        CredentialNormalizer.VerifyPassword("  LegacyMix@99  ", legacyHash, out var needsRehash2).ShouldBeTrue();
+        needsRehash2.ShouldBeTrue();
+    }
 }
 
 public sealed class LockoutPolicyTests

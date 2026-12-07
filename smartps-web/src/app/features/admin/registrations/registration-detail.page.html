@@ -24,7 +24,7 @@
           <dt>{{ t('admin.registrations.type') }}</dt>
           <dd>{{ t('enums.RegistrationType.' + r.type) }}</dd>
           <dt>{{ t('common.plate') }}</dt>
-          <dd>{{ r.licensePlate }} · {{ r.vehicleTypeName }}</dd>
+          <dd>{{ r.licensePlate }} · {{ r.vehicleTypeName | catalogName }}</dd>
           @if (r.existingTicketCode) {
             <dt>{{ t('admin.registrations.ticket') }}</dt>
             <dd class="sps-mono">{{ r.existingTicketCode }}</dd>

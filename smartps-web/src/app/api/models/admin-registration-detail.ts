@@ -5,13 +5,13 @@ import { RegistrationCheck } from '../models/registration-check';
 import { RegistrationDetail } from '../models/registration-detail';
 export interface AdminRegistrationDetail {
   accountEmail: string;
-  apartmentCode: string | null;
+  apartmentCode: (string | null);
   applicantName: string;
   applicantPhone: string;
   checks: Array<RegistrationCheck>;
-  customerId: number | null;
-  customerName: string | null;
-  identityCardMasked: string | null;
+  customerId: (number | null);
+  customerName: (string | null);
+  identityCardMasked: (string | null);
   request: RegistrationDetail;
   rowVersion: string;
 }

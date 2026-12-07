@@ -70,7 +70,7 @@ internal sealed class CustomerSessionValidator(IDbContextFactory<SmartPsDbContex
 /// <summary>Cấp/huỷ cookie phiên khách; một trình duyệt không đồng thời là nhân viên và khách (SEC-06).</summary>
 internal sealed class CustomerSignInService(XsrfTokens xsrf, IMemoryCache cache)
 {
-    public async Task SignInAsync(HttpContext context, CustomerSignInTicket ticket)
+    public async Task SignInAsync(HttpContext context, CustomerSignInTicket ticket, bool isPersistent = true)
     {
         ArgumentNullException.ThrowIfNull(ticket);
         cache.Remove(CustomerSessionValidator.CacheKey(ticket.AccountId));
@@ -85,7 +85,7 @@ internal sealed class CustomerSignInService(XsrfTokens xsrf, IMemoryCache cache)
 
         await context.SignOutAsync(AuthSchemes.Staff);
         await context.SignOutAsync(AuthSchemes.StaffPending);
-        await context.SignInAsync(AuthSchemes.Customer, principal, new AuthenticationProperties { IsPersistent = true });
+        await context.SignInAsync(AuthSchemes.Customer, principal, new AuthenticationProperties { IsPersistent = isPersistent });
         context.User = principal;
         xsrf.Issue(context);
     }

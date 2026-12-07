@@ -5,15 +5,15 @@ import { PaymentMethod } from '../models/payment-method';
 import { TicketHistoryAction } from '../models/ticket-history-action';
 export interface TicketHistoryItem {
   action: TicketHistoryAction;
-  addedMonths: number | null;
+  addedMonths: (number | null);
   amount: number;
   createdAt: string;
   historyId: number;
-  newEndDate: string | null;
-  newLicensePlate: string | null;
-  oldEndDate: string | null;
-  oldLicensePlate: string | null;
-  paymentMethod: null | PaymentMethod;
-  performedBy: string | null;
-  reason: string | null;
+  newEndDate: (string | null);
+  newLicensePlate: (string | null);
+  oldEndDate: (string | null);
+  oldLicensePlate: (string | null);
+  paymentMethod: (null | PaymentMethod);
+  performedBy: (string | null);
+  reason: (string | null);
 }

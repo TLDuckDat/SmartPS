@@ -9,23 +9,21 @@ import { RequestBuilder } from '../../request-builder';
 
 import { StaffUserItem } from '../../models/staff-user-item';
 
-export interface ListStaff$Params {}
+export interface ListStaff$Params {
+}
 
-export function listStaff(
-  http: HttpClient,
-  rootUrl: string,
-  params?: ListStaff$Params,
-  context?: HttpContext,
-): Observable<StrictHttpResponse<Array<StaffUserItem>>> {
+export function listStaff(http: HttpClient, rootUrl: string, params?: ListStaff$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<StaffUserItem>>> {
   const rb = new RequestBuilder(rootUrl, listStaff.PATH, 'get');
   if (params) {
   }
 
-  return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
+  return http.request(
+    rb.build({ responseType: 'json', accept: 'application/json', context })
+  ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
       return r as StrictHttpResponse<Array<StaffUserItem>>;
-    }),
+    })
   );
 }
 
