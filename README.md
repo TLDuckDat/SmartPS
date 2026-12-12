@@ -6,12 +6,12 @@ SmartPS là hệ thống quản lý bãi đỗ xe thông minh gồm **ứng dụ
 
 | Nhóm | Mô tả |
 |---|---|
-| **Cổng vào/ra (Desktop)** | Soát vé xe vào, xe ra, tính cước, chặn xe trong danh sách đen, hiển thị nhãn cư dân, nhận diện biển số (OCR) |
+| **Cổng vào/ra (Desktop)** | Soát vé xe vào, xe ra, tính cước, chặn xe trong danh sách đen, hiển thị nhãn cư dân, nhận diện biển số (OCR) có ngưỡng tin cậy `< 80%` (chặn tự mở cổng & lưu mẫu sửa biển số cục bộ) |
 | **Bảng giá** | Tính cước theo chu kỳ 24h, ân hạn, phụ phí qua đêm, giá vượt định mức; lưu phiên bản bảng giá và bản chụp giá khi xe ra |
 | **Thanh toán** | Tiền mặt và VietQR qua PayOS (có chế độ Mock để chạy thử), webhook xác nhận thanh toán |
 | **Khách hàng & Vé tháng** | Hộ dân, khách hàng, phương tiện, vé tháng (cấp, gia hạn, đổi biển, khoá/huỷ), lịch sử vé, danh sách đen, import hộ dân và phương tiện |
 | **Cổng khách hàng (Web)** | Tra cứu lượt gửi & vé tháng công khai, đăng ký tài khoản email OTP, liên kết hồ sơ bằng CCCD/biển số, đăng ký/gia hạn/đổi biển vé tháng trực tuyến kèm ảnh giấy đăng ký xe, theo dõi lịch sử & thông báo |
-| **Khu quản trị (Web)** | Tổng quan bãi xe, sơ đồ bãi, duyệt đơn đăng ký vé tháng online, quản lý khách hàng/hộ dân/vé tháng/danh sách đen/ca trực/sự cố, báo cáo, nhật ký kiểm toán và phân quyền |
+| **Khu quản trị (Web)** | Tổng quan bãi xe (có cảnh báo vé sắp hết hạn, xe gửi quá 48h, ca trực cần kiểm tra), sơ đồ bãi, đồng bộ thời gian thực Desktop → Web qua SignalR, duyệt đơn đăng ký vé tháng online, quản lý khách hàng/hộ dân/vé tháng/danh sách đen/ca trực/sự cố, báo cáo, nhật ký kiểm toán và phân quyền |
 | **Ca trực & Giao dịch** | Mở/đóng ca, đối soát, điều chỉnh, duyệt ca; tra cứu giao dịch theo ngày, trạng thái, phương thức, ca |
 | **Báo cáo** | Biểu đồ, KPI, xem trước, in và xuất Excel/CSV/PDF |
 | **Bảo mật & Phân quyền** | Vai trò Admin, Manager, Operator, phân quyền chi tiết; nhật ký kiểm toán chống sửa/xoá có kiểm tra toàn vẹn; MFA (TOTP RFC 6238) bắt buộc cho quản trị web kèm tải file `.txt` mã khôi phục; mã hoá CCCD; mật khẩu tối thiểu 6 ký tự, chuẩn hoá chữ thường & loại bỏ khoảng trắng thừa đồng bộ Desktop và Web |
@@ -20,9 +20,8 @@ SmartPS là hệ thống quản lý bãi đỗ xe thông minh gồm **ứng dụ
 ## Công nghệ
 
 - **Desktop & Core:** .NET 10, WPF (MVVM), Entity Framework Core 10 + SQL Server (mặc định LocalDB), BCrypt.Net-Next, QRCoder, LiveCharts2
-- **Web Backend:** ASP.NET Core 10 Minimal APIs (`SmartPS.Web.Api`), Serilog, Scalar/OpenAPI, Otp.NET (TOTP), QuestPDF
-- **Web Frontend:** Angular 21 (`smartps-web`), Angular Material, `@ngrx/signals`, Transloco (i18n `vi` / `en` / `ja`), `ng-openapi-gen`
-- **Kiểm thử:** xUnit (`SmartPS.Tests`, `SmartPS.Web.Tests`), Vitest (`smartps-web`), Playwright & `@axe-core/playwright` (E2E & a11y)
+- **Web Backend:** ASP.NET Core 10 Minimal APIs (`SmartPS.Web.Api`), SignalR (`/hubs/operations`), Serilog, Scalar/OpenAPI, Otp.NET (TOTP), QuestPDF
+- **Web Frontend:** Angular 21 (`smartps-web`), Angular Material, `@ngrx/signals`, `@microsoft/signalr`, Transloco (i18n `vi` / `en` / `ja`), `ng-openapi-gen`
 
 ## Yêu cầu
 
@@ -100,24 +99,9 @@ Khi hai nhánh cùng thêm migration, sau khi merge hãy kiểm tra không còn 
 dotnet ef migrations has-pending-model-changes --project ../SmartPS.Core
 ```
 
-## Chạy test
-
-```bash
-dotnet test
-```
-
-Integration test dùng database `smartps_test` trên LocalDB. Để dùng máy chủ khác, đặt biến môi trường `SMARTPS_TEST_CONNECTION`:
-
-```powershell
-$env:SMARTPS_TEST_CONNECTION = "Server=.\SQLEXPRESS;Database=smartps_test;Trusted_Connection=True;TrustServerCertificate=True"
-dotnet test
-```
-
-Test hiệu năng (`ClassificationPerformanceTests`) có thể thỉnh thoảng fail khi máy đang tải nặng. Nếu gặp, hãy chạy lại riêng test đó.
-
 ## Cổng web (SmartPS.Web.Api + smartps-web)
 
-Cổng web chạy song song bản desktop và dùng chung cơ sở dữ liệu SQL Server (chi tiết tính năng & đường dẫn xem thêm tại [smartps-web/README.md](smartps-web/README.md)).
+Cổng web chạy song song bản desktop và dùng chung cơ sở dữ liệu SQL Server, hỗ trợ đồng bộ thời gian thực Desktop → Web Admin qua **SignalR** (chi tiết tính năng & đường dẫn xem thêm tại [smartps-web/README.md](smartps-web/README.md)).
 
 ### Chạy môi trường phát triển
 
@@ -131,11 +115,13 @@ dotnet run --project SmartPS.Web.Api -- --create-staff admin.web Admin
 # Khởi chạy Backend API (https://localhost:7180)
 dotnet run --project SmartPS.Web.Api --launch-profile https
 
-# Ở terminal khác: khởi chạy Frontend Angular (http://localhost:4200, proxy /api sang :7180)
+# Ở terminal khác: khởi chạy Frontend Angular (http://localhost:4200, proxy /api và /hubs sang :7180)
 cd smartps-web
 npm ci
 npm start
 ```
+
+> **Lưu ý về API client tự sinh (`smartps-web/src/app/api/`):** Thư mục này không được commit lên Git (đã đưa vào `.gitignore`) và sẽ được tự động sinh từ `smartps-web/openapi/smartps-api.json` khi bạn chạy `npm ci` / `npm install`, `npm start`, `npm run build` hoặc `npm run lint`. Nếu chỉ vừa `git pull` mà chưa chạy các lệnh trên, hãy chạy `npm run api:generate` trong thư mục `smartps-web`.
 
 > Để chạy thử tách biệt hoàn toàn với DB chính, có thể đặt biến môi trường `$env:ConnectionStrings__DefaultConnection = "Server=(localdb)\MSSQLLocalDB;Database=SmartPS_WebDev;Trusted_Connection=True;TrustServerCertificate=True"` trước khi chạy API.
 
@@ -171,20 +157,17 @@ SmartPS/
 │   ├── ViewModels/             # MVVM ViewModel
 │   ├── Views/                  # Giao diện XAML
 │   └── sample_data.sql         # Script nạp dữ liệu mẫu kiểm thử
-├── SmartPS.Web.Api/            # ASP.NET Core 10 Minimal APIs, bảo mật, middleware, CLI
+├── SmartPS.Web.Api/            # ASP.NET Core 10 Minimal APIs, SignalR Hub, bảo mật, middleware, CLI
 ├── SmartPS.Web.Application/    # Nghiệp vụ cổng web (Auth, Portal, Registrations, Admin)
 ├── SmartPS.Web.Infrastructure/ # Hạ tầng web (TOTP, QRCoder, HIBP, Email, PDF, Upload)
 ├── smartps-web/                # Frontend Angular 21 (xem smartps-web/README.md)
-├── SmartPS.Tests/              # Unit, Integration, Performance tests (Desktop & Core)
-├── SmartPS.UiTests/            # Kiểm thử giao diện WPF
-├── SmartPS.Web.Tests/          # Unit & Integration tests (Web API)
 ├── scripts/                    # Script kiểm tra (verify.ps1), sao lưu và triển khai
 └── SmartPS.slnx
 ```
 
 ## Quy ước làm việc với git
 
-- Nhánh chính: `main`. Làm tính năng trên nhánh riêng: `feature/...`, `feat/...`, `fix/...`.
-- Commit theo dạng Conventional Commits, ví dụ `feat(customers): ...`, `fix(pricing): ...`, `test: ...`.
-- Trước khi tạo pull request: `dotnet build` không lỗi và `dotnet test` pass.
+- Nhánh chính: `main` (chỉ chứa mã nguồn sản phẩm chính; bộ kiểm thử tự động được lưu trên nhánh `feature/web-portal`). Làm tính năng trên nhánh riêng: `feature/...`, `feat/...`, `fix/...`.
+- Commit theo dạng Conventional Commits, ví dụ `feat(customers): ...`, `fix(pricing): ...`.
+- Trước khi tạo pull request: `dotnet build SmartPS.slnx` không lỗi và `smartps-web` pass `npm run lint` + `npm run build`.
 - Không commit `appsettings.local.json`, khoá PayOS, chuỗi kết nối máy cá nhân, file tài liệu nội bộ (`.pdf`, `.doc*`, `.md` ngoài `README.md`), khoá mã hoá (`.keys`) hay file mã khôi phục MFA.

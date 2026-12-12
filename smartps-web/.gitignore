@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+# Auto-generated OpenAPI client (sinh tự động qua `npm run api:generate`)
+/src/app/api
+
 # Node
 /node_modules
 npm-debug.log

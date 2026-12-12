@@ -1,0 +1,5 @@
+# Đánh dấu các tệp tự sinh để GitHub tự thu gọn khi xem diff/PR và loại khỏi thống kê ngôn ngữ
+smartps-web/openapi/** linguist-generated=true
+smartps-web/package-lock.json linguist-generated=true
+**/Migrations/*.Designer.cs linguist-generated=true
+**/Migrations/*ModelSnapshot.cs linguist-generated=true

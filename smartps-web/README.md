@@ -13,8 +13,8 @@ Hệ thống web được tách thành 2 phần chính:
 - **Giao diện**: Angular Material, font `Be Vietnam Pro`
 - **Quản lý trạng thái**: `@ngrx/signals`
 - **Đa ngôn ngữ (i18n)**: Transloco — hỗ trợ **Tiếng Việt (`vi`)**, **English (`en`)** và **日本語 (`ja`)**
-- **API Client**: Tự động sinh từ OpenAPI (`ng-openapi-gen`)
-- **Kiểm thử**: Vitest (unit test), Playwright & `@axe-core/playwright` (E2E & kiểm tra khả năng truy cập)
+- **Thời gian thực (Realtime)**: `@microsoft/signalr` kết nối `/hubs/operations` để tự động cập nhật Dashboard, Sơ đồ bãi và Lượt gửi xe khi có xe vào/ra từ Desktop
+- **API Client**: Tự động sinh từ OpenAPI (`ng-openapi-gen` vào `src/app/api/`, được `.gitignore` và tự động tạo lại khi chạy `npm ci` / `npm start` / `npm run build`)
 
 ### Backend (`SmartPS.Web.*`)
 - **Framework**: ASP.NET Core (.NET 10) – Minimal APIs (`SmartPS.Web.Api`)
@@ -115,7 +115,7 @@ cd smartps-web
 npm ci
 npm start
 ```
-Frontend dev server tự động proxy các request `/api` sang `https://localhost:7180` theo cấu hình trong `proxy.conf.json`.
+Frontend dev server tự động proxy các request `/api` và WebSocket `/hubs` sang `https://localhost:7180` theo cấu hình trong `proxy.conf.json`. Thư mục `src/app/api/` được tự động sinh từ `openapi/smartps-api.json` qua hook `postinstall` / `prestart` / `prebuild` (có thể chạy thủ công bất cứ lúc nào bằng `npm run api:generate`).
 
 ### Tài khoản mặc định
 - **Quản trị (`/admin/login`)**: `admin` / `Admin@123` *(yêu cầu bật MFA ở lần đăng nhập đầu tiên)*
