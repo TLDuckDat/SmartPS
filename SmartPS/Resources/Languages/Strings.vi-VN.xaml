@@ -291,11 +291,11 @@
     <sys:String x:Key="Str_Shifts_Note">Ghi chú</sys:String>
     <sys:String x:Key="Str_Shifts_Open">Mở ca</sys:String>
     <sys:String x:Key="Str_Shifts_OpenedAtPrefix">Mở lúc</sys:String>
-    <sys:String x:Key="Str_Shifts_PaymentCard">Thẻ hoặc ví</sys:String>
+    <sys:String x:Key="Str_Shifts_PaymentCard">Thẻ</sys:String>
     <sys:String x:Key="Str_Shifts_PaymentCash">Tiền mặt</sys:String>
     <sys:String x:Key="Str_Shifts_PaymentFree">Miễn phí</sys:String>
     <sys:String x:Key="Str_Shifts_PaymentMethod">Phương thức thanh toán</sys:String>
-    <sys:String x:Key="Str_Shifts_PaymentVietQr">Chuyển khoản QR</sys:String>
+    <sys:String x:Key="Str_Shifts_PaymentVietQr">Chuyển khoản</sys:String>
     <sys:String x:Key="Str_Shifts_QrRevenue">Doanh thu chuyển khoản</sys:String>
     <sys:String x:Key="Str_Shifts_Record">Ghi nhận</sys:String>
     <sys:String x:Key="Str_Shifts_ReferenceCode">Mã tham chiếu</sys:String>

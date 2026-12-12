@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using SmartPS.Services.Preferences;
+using SmartPS.Services.Ui;
 using SmartPS.ViewModels.Dashboard;
 using SmartPS.Views.Auth;
 
@@ -31,6 +32,7 @@ public partial class DashboardView : Window
         _preferences = preferences;
 
         RestorePlacement();
+        ResponsiveLayoutManager.Attach(this);
         Closing += (_, _) => SavePlacement();
 
         ViewModel.LogoutRequested += OnLogoutRequested;
@@ -56,12 +58,15 @@ public partial class DashboardView : Window
         var bounds = new Rect(saved.Left, saved.Top, saved.Width, saved.Height);
         if (!screen.IntersectsWith(bounds)) return;
 
+        var workArea = SystemParameters.WorkArea;
+        var clamped = ResponsiveLayoutManager.ClampToWorkArea(bounds, workArea, MinWidth, MinHeight);
+
         WindowStartupLocation = WindowStartupLocation.Manual;
         WindowState = WindowState.Normal;
-        Left = saved.Left;
-        Top = saved.Top;
-        Width = saved.Width;
-        Height = saved.Height;
+        Left = clamped.Left;
+        Top = clamped.Top;
+        Width = clamped.Width;
+        Height = clamped.Height;
         if (saved.IsMaximized)
             WindowState = WindowState.Maximized;
     }

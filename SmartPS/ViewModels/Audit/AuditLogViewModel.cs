@@ -75,9 +75,12 @@ public class AuditLogViewModel : ViewModelBase
             if (SetProperty(ref _selectedEntry, value))
             {
                 OnPropertyChanged(nameof(SelectedDetailsText));
+                OnPropertyChanged(nameof(HasSelectedEntry));
             }
         }
     }
+
+    public bool HasSelectedEntry => SelectedEntry is not null;
 
     /// <summary>Pretty-printed Details JSON of the selected record.</summary>
     public string SelectedDetailsText => FormatDetails(SelectedEntry);

@@ -84,6 +84,7 @@ public class TicketsService : ITicketsService
         var query = db.MonthlyTickets
             .AsNoTracking()
             .Include(t => t.Customer)
+                .ThenInclude(c => c!.Household)
             .Include(t => t.Vehicle)
             .Include(t => t.VehicleType)
             .AsQueryable();

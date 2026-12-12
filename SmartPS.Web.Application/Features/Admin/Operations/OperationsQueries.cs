@@ -10,7 +10,22 @@ using SmartPS.Web.Application.Features.Admin.Sessions;
 
 namespace SmartPS.Web.Application.Features.Admin.Operations;
 
-public sealed record DashboardData(OverviewSnapshot Overview, IReadOnlyList<SessionListItem> RecentSessions);
+public sealed record ExpiringTicketSummary(
+    int TicketId,
+    string TicketCode,
+    string CustomerName,
+    string? ApartmentCode,
+    string? PhoneNumber,
+    string LicensePlate,
+    DateTime EndDate,
+    int DaysRemaining);
+
+public sealed record DashboardData(
+    OverviewSnapshot Overview,
+    IReadOnlyList<SessionListItem> RecentSessions,
+    IReadOnlyList<OverviewHourlyPoint> HourlyTrafficToday,
+    IReadOnlyList<OverviewDailyRevenuePoint> RevenueLast7Days,
+    IReadOnlyList<ExpiringTicketSummary> ExpiringTickets7Days);
 
 public sealed record MapSlot(int SlotId, string SlotCode, SlotStatus Status, string? CurrentLicensePlate);
 
@@ -33,20 +48,67 @@ public sealed class OperationsQueries(
     IIncidentService incidents)
 {
     private const int RecentSessionCount = 10;
+    private const int ExpiringTicketLimit = 10;
 
     public async Task<DashboardData> GetDashboardAsync(CancellationToken ct)
     {
         await guard.DemandAsync(Permissions.ParkingView, "Overview", null, ct);
-        var overview = await reports.GetOverviewSnapshotAsync(ct);
 
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var recent = await db.ParkingSessions.AsNoTracking()
-            .OrderByDescending(s => s.CheckOutTime ?? s.CheckInTime)
-            .Take(RecentSessionCount)
-            .Select(SessionQueries.ListItem)
-            .ToListAsync(ct);
+        var overviewTask = reports.GetOverviewSnapshotAsync(ct);
+        var trendsTask = reports.GetOverviewTrendsAsync(ct);
 
-        return new DashboardData(overview, recent);
+        var recentTask = Task.Run(async () =>
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            return await db.ParkingSessions.AsNoTracking()
+                .OrderByDescending(s => s.CheckOutTime ?? s.CheckInTime)
+                .Take(RecentSessionCount)
+                .Select(SessionQueries.ListItem)
+                .ToListAsync(ct);
+        }, ct);
+
+        var expiringTask = Task.Run(async () =>
+        {
+            var nowUtc = DateTime.UtcNow;
+            var cutoffUtc = nowUtc.AddDays(7);
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var raw = await db.MonthlyTickets.AsNoTracking()
+                .Where(t => t.Status == MonthlyTicketStatus.Active && t.EndDate > nowUtc && t.EndDate <= cutoffUtc)
+                .OrderBy(t => t.EndDate)
+                .Take(ExpiringTicketLimit)
+                .Select(t => new
+                {
+                    t.TicketId,
+                    t.TicketCode,
+                    CustomerName = t.Customer != null ? t.Customer.FullName : string.Empty,
+                    ApartmentCode = t.Customer != null && t.Customer.Household != null ? t.Customer.Household.ApartmentCode : null,
+                    PhoneNumber = t.Customer != null ? t.Customer.PhoneNumber : null,
+                    t.RegisteredLicensePlate,
+                    t.EndDate,
+                })
+                .ToListAsync(ct);
+
+            return raw.Select(t => new ExpiringTicketSummary(
+                    t.TicketId,
+                    t.TicketCode,
+                    t.CustomerName,
+                    t.ApartmentCode,
+                    t.PhoneNumber,
+                    t.RegisteredLicensePlate,
+                    t.EndDate,
+                    Math.Max(0, (int)Math.Ceiling((t.EndDate - nowUtc).TotalDays))))
+                .ToList();
+        }, ct);
+
+        await Task.WhenAll(overviewTask, trendsTask, recentTask, expiringTask);
+
+        var trends = trendsTask.Result;
+        return new DashboardData(
+            overviewTask.Result,
+            recentTask.Result,
+            trends.HourlyTrafficToday,
+            trends.RevenueLast7Days,
+            expiringTask.Result);
     }
 
     public async Task<IReadOnlyList<MapZone>> GetParkingMapAsync(CancellationToken ct)

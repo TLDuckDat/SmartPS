@@ -7,11 +7,15 @@ using System.Text;
 using System.Text.RegularExpressions;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
+using SmartPS.Constants;
 using SmartPS.Data;
 using SmartPS.DTOs.Customers;
 using SmartPS.Models.Parking;
+using SmartPS.Services.Audit;
+using SmartPS.Services.Authorization;
 using SmartPS.Services.Localization;
 using SmartPS.Services.Security;
+using SmartPS.Services.Validation;
 
 namespace SmartPS.Services.Customers;
 
@@ -29,7 +33,7 @@ public sealed class CustomerImportService : ICustomerImportService
             ["VehicleType"] = new[] { "vehicletype", "loaixe", "loaiphuongtien" },
             ["Color"] = new[] { "color", "mau", "mauxe" },
             ["Brand"] = new[] { "brand", "hangxe" },
-            ["MaxVehicles"] = new[] { "maxvehicles", "sotoxida", "gioihansoxe" },
+            ["MaxVehicles"] = new[] { "maxvehicles", "sotoida", "soxetoida", "gioihansoxe", "sotoxida" },
             ["Notes"] = new[] { "notes", "ghichu" }
         };
 
@@ -38,11 +42,19 @@ public sealed class CustomerImportService : ICustomerImportService
 
     private readonly IDbContextFactory<SmartPsDbContext> _dbFactory;
     private readonly IdentityCardProtector _identityCards;
+    private readonly IAuthorizationGuard? _guard;
+    private readonly IAuditService? _audit;
 
-    public CustomerImportService(IDbContextFactory<SmartPsDbContext> dbFactory, IdentityCardProtector identityCards)
+    public CustomerImportService(
+        IDbContextFactory<SmartPsDbContext> dbFactory,
+        IdentityCardProtector identityCards,
+        IAuthorizationGuard? guard = null,
+        IAuditService? audit = null)
     {
         _dbFactory = dbFactory ?? throw new ArgumentNullException(nameof(dbFactory));
         _identityCards = identityCards ?? throw new ArgumentNullException(nameof(identityCards));
+        _guard = guard;
+        _audit = audit;
     }
 
     public async Task<CustomerImportPreview> PreviewAsync(
@@ -50,9 +62,14 @@ public sealed class CustomerImportService : ICustomerImportService
         IProgress<CustomerImportProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
+        if (_guard is not null)
+        {
+            await _guard.DemandAsync(Permissions.ParkingConfigure, "CustomerImport", null, cancellationToken);
+        }
+
         EnsureSupportedFile(filePath);
 
-        var rawRows = await Task.Run(
+        var readResult = await Task.Run(
             () => ReadRows(filePath, progress, cancellationToken),
             cancellationToken);
 
@@ -61,14 +78,14 @@ public sealed class CustomerImportService : ICustomerImportService
         {
             Phase = AppText.Get("Str_Customers_ImportValidating"),
             ProcessedRows = 0,
-            TotalRows = rawRows.Count
+            TotalRows = readResult.Rows.Count
         });
 
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
         var lookup = await LoadLookupAsync(db, cancellationToken);
 
         return await Task.Run(
-            () => BuildPreview(rawRows, lookup, progress, cancellationToken),
+            () => BuildPreview(readResult.Rows, readResult.IgnoredColumns, lookup, progress, cancellationToken),
             cancellationToken);
     }
 
@@ -78,6 +95,10 @@ public sealed class CustomerImportService : ICustomerImportService
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(preview);
+        if (_guard is not null)
+        {
+            await _guard.DemandAsync(Permissions.ParkingConfigure, "CustomerImport", null, cancellationToken);
+        }
 
         if (!preview.CanSave)
         {
@@ -219,6 +240,17 @@ public sealed class CustomerImportService : ICustomerImportService
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
+        if (_audit is not null)
+        {
+            await _audit.LogAsync(new AuditEntry(
+                AuditActions.CustomerCreate,
+                SmartPS.Models.Audit.AuditOutcome.Success,
+                "CustomerImport",
+                null,
+                new { createdHouseholds, createdCustomers, createdVehicles, skippedVehicles }),
+                cancellationToken);
+        }
+
         progress?.Report(new CustomerImportProgress
         {
             Phase = AppText.Get("Str_Customers_ImportCompleted"),
@@ -253,6 +285,7 @@ public sealed class CustomerImportService : ICustomerImportService
 
     private CustomerImportPreview BuildPreview(
         IReadOnlyList<RawImportRow> rawRows,
+        IReadOnlyList<string> ignoredColumns,
         ImportLookup lookup,
         IProgress<CustomerImportProgress>? progress,
         CancellationToken cancellationToken)
@@ -271,7 +304,8 @@ public sealed class CustomerImportService : ICustomerImportService
             var phoneNumber = Clean(raw.Get("PhoneNumber"));
             var email = CleanOptional(raw.Get("Email"));
             var identityCard = CleanOptional(raw.Get("IdentityCard"));
-            var licensePlate = NormalizePlate(raw.Get("LicensePlate"));
+            var rawPlate = Clean(raw.Get("LicensePlate"));
+            var licensePlate = NormalizePlate(rawPlate);
             var vehicleTypeName = Clean(raw.Get("VehicleType"));
             var color = CleanOptional(raw.Get("Color"));
             var brand = CleanOptional(raw.Get("Brand"));
@@ -293,6 +327,21 @@ public sealed class CustomerImportService : ICustomerImportService
             AddLengthError(errors, color, 50, "Màu xe");
             AddLengthError(errors, brand, 50, "Hãng xe");
             AddLengthError(errors, notes, 500, "Ghi chú");
+
+            if (!string.IsNullOrWhiteSpace(phoneNumber) && InputValidationRules.ValidatePhoneNumber(phoneNumber, required: true) is { } phoneErr)
+            {
+                errors.Add(phoneErr);
+            }
+
+            if (!string.IsNullOrWhiteSpace(identityCard) && InputValidationRules.ValidateIdentityCard(identityCard, required: false) is { } cccdErr)
+            {
+                errors.Add(cccdErr);
+            }
+
+            if (!string.IsNullOrWhiteSpace(rawPlate) && InputValidationRules.ValidateLicensePlate(rawPlate, required: true) is { } plateErr)
+            {
+                errors.Add(plateErr);
+            }
 
             var vehicleTypeId = 0;
             if (!string.IsNullOrWhiteSpace(vehicleTypeName))
@@ -340,7 +389,8 @@ public sealed class CustomerImportService : ICustomerImportService
         return new CustomerImportPreview
         {
             Rows = rows,
-            Records = rows.Where(x => x.Record != null).Select(x => x.Record!).ToList()
+            Records = rows.Where(x => x.Record != null).Select(x => x.Record!).ToList(),
+            IgnoredColumns = ignoredColumns
         };
     }
 
@@ -537,7 +587,9 @@ public sealed class CustomerImportService : ICustomerImportService
         }
     }
 
-    private static List<RawImportRow> ReadRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
+    private sealed record ReadRowsResult(List<RawImportRow> Rows, IReadOnlyList<string> IgnoredColumns);
+
+    private static ReadRowsResult ReadRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
     {
         var extension = Path.GetExtension(filePath);
         return extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase)
@@ -545,7 +597,7 @@ public sealed class CustomerImportService : ICustomerImportService
             : ReadCsvRows(filePath, progress, cancellationToken);
     }
 
-    private static List<RawImportRow> ReadExcelRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
+    private static ReadRowsResult ReadExcelRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
     {
         using var workbook = new XLWorkbook(filePath);
         var worksheet = workbook.Worksheets.FirstOrDefault()
@@ -560,7 +612,7 @@ public sealed class CustomerImportService : ICustomerImportService
         var headers = Enumerable.Range(1, lastColumn)
             .Select(index => worksheet.Cell(usedRows[0].RowNumber(), index).GetString())
             .ToList();
-        var columns = MapHeaders(headers);
+        var (columns, ignoredColumns) = MapHeaders(headers);
         var rows = new List<RawImportRow>();
 
         for (var index = 1; index < usedRows.Count; index++)
@@ -589,10 +641,10 @@ public sealed class CustomerImportService : ICustomerImportService
             throw new FormatException(AppText.Get("Msg_Customers_ImportEmptyFile"));
         }
 
-        return rows;
+        return new ReadRowsResult(rows, ignoredColumns);
     }
 
-    private static List<RawImportRow> ReadCsvRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
+    private static ReadRowsResult ReadCsvRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
     {
         var text = File.ReadAllText(filePath, Encoding.UTF8);
         cancellationToken.ThrowIfCancellationRequested();
@@ -603,7 +655,7 @@ public sealed class CustomerImportService : ICustomerImportService
             throw new FormatException(AppText.Get("Msg_Customers_ImportEmptyFile"));
         }
 
-        var columns = MapHeaders(records[0]);
+        var (columns, ignoredColumns) = MapHeaders(records[0]);
         var rows = new List<RawImportRow>();
         for (var index = 1; index < records.Count; index++)
         {
@@ -628,7 +680,7 @@ public sealed class CustomerImportService : ICustomerImportService
             throw new FormatException(AppText.Get("Msg_Customers_ImportEmptyFile"));
         }
 
-        return rows;
+        return new ReadRowsResult(rows, ignoredColumns);
     }
 
     private static RawImportRow CreateRawRow(int rowNumber, IReadOnlyList<string> values, IReadOnlyDictionary<string, int> columns)
@@ -642,12 +694,13 @@ public sealed class CustomerImportService : ICustomerImportService
         return new RawImportRow(rowNumber, data);
     }
 
-    private static IReadOnlyDictionary<string, int> MapHeaders(IReadOnlyList<string> headers)
+    private static (IReadOnlyDictionary<string, int> Columns, IReadOnlyList<string> IgnoredColumns) MapHeaders(IReadOnlyList<string> headers)
     {
         var normalized = headers
             .Select(NormalizeHeader)
             .ToList();
         var columns = new Dictionary<string, int>(StringComparer.Ordinal);
+        var matchedIndices = new HashSet<int>();
 
         foreach (var pair in HeaderAliases)
         {
@@ -655,6 +708,17 @@ public sealed class CustomerImportService : ICustomerImportService
             if (index >= 0)
             {
                 columns[pair.Key] = index;
+                matchedIndices.Add(index);
+            }
+        }
+
+        var ignored = new List<string>();
+        for (var i = 0; i < headers.Count; i++)
+        {
+            var rawHeader = Clean(headers[i]).TrimStart('\uFEFF');
+            if (!string.IsNullOrWhiteSpace(rawHeader) && !matchedIndices.Contains(i))
+            {
+                ignored.Add(rawHeader);
             }
         }
 
@@ -664,7 +728,7 @@ public sealed class CustomerImportService : ICustomerImportService
             throw new FormatException(AppText.Get("Msg_Customers_ImportMissingHeaders", string.Join(", ", missing.Select(GetHeaderDisplayName))));
         }
 
-        return columns;
+        return (columns, ignored);
     }
 
     private static List<IReadOnlyList<string>> ParseCsvRecords(string text, char delimiter, CancellationToken cancellationToken)
@@ -745,7 +809,9 @@ public sealed class CustomerImportService : ICustomerImportService
 
     private static string RemoveDiacritics(string value)
     {
-        var normalized = value.Normalize(NormalizationForm.FormD);
+        // Chữ đ/Đ tiếng Việt không tự tách trong Unicode FormD nên phải quy đổi trước
+        var preNormalized = value.Replace('đ', 'd').Replace('Đ', 'D');
+        var normalized = preNormalized.Normalize(NormalizationForm.FormD);
         var builder = new StringBuilder(normalized.Length);
         foreach (var character in normalized)
         {

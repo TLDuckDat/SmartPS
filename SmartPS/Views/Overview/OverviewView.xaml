@@ -4,68 +4,53 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:common="clr-namespace:SmartPS.Views.Common"
              mc:Ignorable="d"
-             d:DesignHeight="850" d:DesignWidth="1100">
+             d:DesignHeight="900" d:DesignWidth="1200">
 
     <UserControl.Resources>
-        <!-- Khung thẻ phẳng: nền trắng, viền mảnh, bo góc 8 -->
         <Style x:Key="OvCardStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Padding" Value="{DynamicResource UiCardPadding}"/>
         </Style>
 
-        <!-- Tiêu đề thẻ KPI -->
         <Style x:Key="OvKpiTitleStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="{DynamicResource UiFontKpiLabel}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
-        <!-- Khung bo góc nền pastel chứa icon của thẻ KPI -->
         <Style x:Key="OvKpiIconBoxStyle" TargetType="Border">
-            <Setter Property="Width" Value="36"/>
-            <Setter Property="Height" Value="36"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
         </Style>
 
-        <Style x:Key="OvKpiIconStyle" TargetType="Path" BasedOn="{StaticResource CustomSvgIconStyle}">
-            <Setter Property="Width" Value="18"/>
-            <Setter Property="Height" Value="18"/>
-        </Style>
-
-        <!-- Số liệu lớn + đơn vị nhỏ trong cùng một TextBlock: các Run dùng chung đường chân chữ -->
         <Style x:Key="OvKpiValueStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontSize" Value="{DynamicResource UiFontKpiValue}"/>
             <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <Style x:Key="OvKpiSubStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="{DynamicResource UiFontKpiSub}"/>
             <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
             <Setter Property="Margin" Value="0,4,0,0"/>
-            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <Style x:Key="OvSectionTitleStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSubhead}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        </Style>
-
-        <!-- Trạng thái trống: icon mờ + thông báo thân thiện -->
-        <Style x:Key="OvEmptyIconStyle" TargetType="Path" BasedOn="{StaticResource CustomSvgIconStyle}">
-            <Setter Property="Width" Value="38"/>
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Stroke" Value="{StaticResource WindowBorderBrush}"/>
-            <Setter Property="StrokeThickness" Value="1.5"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
 
         <Style x:Key="OvEmptyTitleStyle" TargetType="TextBlock">
@@ -91,81 +76,105 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="{StaticResource AppBackgroundBrush}">
-        <StackPanel Margin="28,22,28,28">
+        <StackPanel Margin="{DynamicResource UiPageMargin}">
 
             <!-- 1. Tiêu đề màn hình & nút cập nhật số liệu -->
-            <Grid Margin="0,0,0,20">
+            <Grid Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="{StaticResource Illust_Overview}" Width="38" Height="38" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Image Source="{StaticResource Illust_Overview}" Width="36" Height="36" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{DynamicResource Str_Menu_Overview}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{DynamicResource Str_Menu_Overview}" FontSize="{DynamicResource UiFontTitle}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                         <TextBlock Text="{DynamicResource Str_Ov_Subtitle}"
-                                   FontSize="12.5" Foreground="{StaticResource TextDimBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                   FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </StackPanel>
 
-                <Button Grid.Column="1" Command="{Binding RefreshCommand}" Height="36" Padding="14,0" VerticalAlignment="Center"
-                        Background="{StaticResource PrimaryButtonBrush}" Cursor="Hand">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource CustomSvgIconStyle}" Width="14" Height="14" Stroke="White" Margin="0,0,7,0"
-                                          Data="{StaticResource Icon_Refresh}"/>
-                                    <TextBlock Text="{DynamicResource Str_Ov_Refresh}" FontSize="12.5" FontWeight="SemiBold" Foreground="White"/>
-                                </StackPanel>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryButtonHoverBrush}"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Đang tải..." FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center" Margin="0,0,10,0"
+                               Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}"/>
+                    <Button Command="{Binding RefreshCommand}" Height="34" Padding="14,0" VerticalAlignment="Center"
+                            Background="{StaticResource PrimaryButtonBrush}" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Path Style="{StaticResource CustomSvgIconStyle}" Width="14" Height="14" Stroke="White" Margin="0,0,7,0"
+                                              Data="{StaticResource Icon_Refresh}"/>
+                                        <TextBlock Text="{DynamicResource Str_Ov_Refresh}" FontSize="12.5" FontWeight="SemiBold" Foreground="White"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryButtonHoverBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
             </Grid>
 
-            <!-- Thông báo lỗi tải dữ liệu (địa phương hóa) -->
+            <!-- Banner lỗi nghiêm trọng (chưa có dữ liệu) -->
             <Border Background="{StaticResource ErrorBackgroundBrush}" BorderBrush="{StaticResource ErrorBorderBrush}" BorderThickness="1"
-                    CornerRadius="8" Padding="14,10" Margin="0,0,0,16"
+                    CornerRadius="8" Padding="14,10" Margin="0,0,0,14"
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
-                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" Foreground="{StaticResource ErrorTextBrush}" TextWrapping="Wrap"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding ErrorMessage}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource ErrorTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Thử lại" Height="28" Padding="10,0" Margin="0,0,6,0" Command="{Binding RefreshCommand}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="×" Height="28" Width="28" Padding="0" Command="{Binding DismissBannerCommand}"/>
+                    </StackPanel>
+                </Grid>
             </Border>
 
-            <!-- 2. Hàng 5 thẻ KPI -->
-            <Grid Margin="0,0,0,16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="1*"/>
-                </Grid.ColumnDefinitions>
+            <!-- Banner cảnh báo dữ liệu cũ (khi làm mới thất bại nhưng vẫn có dữ liệu trước đó) -->
+            <Border Background="#FFFBEB" BorderBrush="#F59E0B" BorderThickness="1"
+                    CornerRadius="8" Padding="14,10" Margin="0,0,0,14"
+                    Visibility="{Binding HasStaleWarning, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding StaleWarningMessage}" FontSize="{DynamicResource UiFontBody}" Foreground="#92400E" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Thử lại" Height="28" Padding="10,0" Margin="0,0,6,0" Command="{Binding RefreshCommand}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="×" Height="28" Width="28" Padding="0" Command="{Binding DismissBannerCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-                <!-- KPI 1: Xe đang trong bãi (cam san hô) -->
-                <Border Grid.Column="0" Style="{StaticResource OvCardStyle}">
+            <!-- 2. Lưới 5 thẻ KPI co giãn tự động (WrapPanelFill — không bao giờ cắt chữ ở 960x600) -->
+            <WrapPanel common:WrapPanelFill.MinItemWidth="195" common:WrapPanelFill.MaxColumns="5" Margin="-6,0,-6,10">
+                <!-- KPI 1: Xe đang trong bãi -->
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource Str_Ov_KpiParked}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,10"/>
-                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
-                                <TextBlock Style="{StaticResource OvKpiValueStyle}">
-                                    <Run Text="{Binding TotalParkedVehicles, Mode=OneWay}" Foreground="#E8735A"/>
-                                    <Run Text="{DynamicResource Str_Unit_Vehicle}" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
-                                </TextBlock>
-                            </Viewbox>
-                            <TextBlock Style="{StaticResource OvKpiSubStyle}"><Run Text="{DynamicResource Str_Ov_CapacityPrefix}"/><Run Text="{Binding TotalSlots, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_SlotsSuffix}"/></TextBlock>
+                            <TextBlock Text="{DynamicResource Str_Ov_KpiParked}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource OvKpiValueStyle}">
+                                <Run Text="{Binding TotalParkedVehicles, Mode=OneWay}" Foreground="#E8735A"/>
+                                <Run Text="{DynamicResource Str_Unit_Vehicle}" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource OvKpiSubStyle}">
+                                <Run Text="{DynamicResource Str_Ov_CapacityPrefix}"/><Run Text="{Binding TotalSlots, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_SlotsSuffix}"/>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource OvKpiSubStyle}" Margin="0,2,0,0" Foreground="#B45309"
+                                       Visibility="{Binding HasMaintenanceSlots, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
+                                <Run Text="("/><Run Text="{Binding MaintenanceSlots, Mode=OneWay}"/><Run Text=" ô đang bảo trì)"/>
+                            </TextBlock>
                         </StackPanel>
                         <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#FFF0E8" Padding="5">
                             <Image Source="{StaticResource Illust_Car}" Stretch="Uniform"/>
@@ -173,21 +182,19 @@
                     </Grid>
                 </Border>
 
-                <!-- KPI 2: Ô đỗ còn trống (xanh ngọc) -->
-                <Border Grid.Column="2" Style="{StaticResource OvCardStyle}">
+                <!-- KPI 2: Ô đỗ còn trống -->
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource Str_MapUi_KpiFreeSub}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,10"/>
-                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
-                                <TextBlock Style="{StaticResource OvKpiValueStyle}">
-                                    <Run Text="{Binding AvailableSlots, Mode=OneWay}" Foreground="#168A5B"/>
-                                    <Run Text="{DynamicResource Str_Unit_Slot}" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
-                                </TextBlock>
-                            </Viewbox>
+                            <TextBlock Text="{DynamicResource Str_MapUi_KpiFreeSub}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource OvKpiValueStyle}">
+                                <Run Text="{Binding AvailableSlots, Mode=OneWay}" Foreground="#168A5B"/>
+                                <Run Text="{DynamicResource Str_Unit_Slot}" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
+                            </TextBlock>
                             <TextBlock Text="{DynamicResource Str_Ov_KpiFreeSub}" Style="{StaticResource OvKpiSubStyle}"/>
                         </StackPanel>
                         <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#E6F9F0" Padding="5">
@@ -196,21 +203,19 @@
                     </Grid>
                 </Border>
 
-                <!-- KPI 3: Tỷ lệ lấp đầy (vàng mật ong) -->
-                <Border Grid.Column="4" Style="{StaticResource OvCardStyle}">
+                <!-- KPI 3: Tỷ lệ lấp đầy -->
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource Str_Ov_KpiRate}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,10"/>
-                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
-                                <TextBlock Style="{StaticResource OvKpiValueStyle}">
-                                    <Run Text="{Binding OccupancyRateValue, Mode=OneWay}" Foreground="#D9821E"/>
-                                    <Run Text="%" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
-                                </TextBlock>
-                            </Viewbox>
+                            <TextBlock Text="{DynamicResource Str_Ov_KpiRate}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource OvKpiValueStyle}">
+                                <Run Text="{Binding OccupancyRateValue, Mode=OneWay}" Foreground="#D9821E"/>
+                                <Run Text="%" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
+                            </TextBlock>
                             <ProgressBar Value="{Binding OccupancyRate, Mode=OneWay}" Maximum="100" Height="6" Margin="0,8,0,0"
                                          Background="#FFF3D6" Foreground="#D9821E" BorderThickness="0"/>
                         </StackPanel>
@@ -220,22 +225,22 @@
                     </Grid>
                 </Border>
 
-                <!-- KPI 4: Lượt vào hôm nay (hồng san hô) -->
-                <Border Grid.Column="6" Style="{StaticResource OvCardStyle}">
+                <!-- KPI 4: Lượt vào hôm nay -->
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource Str_Ov_KpiCheckIns}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,10"/>
-                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
-                                <TextBlock Style="{StaticResource OvKpiValueStyle}">
-                                    <Run Text="{Binding TodayCheckIns, Mode=OneWay}" Foreground="#C85A8A"/>
-                                    <Run Text="{DynamicResource Str_Unit_Visit}" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
-                                </TextBlock>
-                            </Viewbox>
-                            <TextBlock Style="{StaticResource OvKpiSubStyle}"><Run Text="{DynamicResource Str_Ov_CheckedOutPrefix}"/><Run Text="{Binding TodayCheckOuts, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/></TextBlock>
+                            <TextBlock Text="{DynamicResource Str_Ov_KpiCheckIns}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource OvKpiValueStyle}">
+                                <Run Text="{Binding TodayCheckIns, Mode=OneWay}" Foreground="#C85A8A"/>
+                                <Run Text="{DynamicResource Str_Unit_Visit}" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource OvKpiSubStyle}">
+                                <Run Text="{DynamicResource Str_Ov_CheckedOutPrefix}"/><Run Text="{Binding TodayCheckOuts, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/>
+                            </TextBlock>
                         </StackPanel>
                         <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#FCEEF4" Padding="5">
                             <Image Source="{StaticResource Illust_GateControl}" Stretch="Uniform"/>
@@ -243,21 +248,19 @@
                     </Grid>
                 </Border>
 
-                <!-- KPI 5: Doanh thu hôm nay (tím hoàng hôn) -->
-                <Border Grid.Column="8" Style="{StaticResource OvCardStyle}">
+                <!-- KPI 5: Doanh thu hôm nay -->
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource Str_Ov_KpiRevenue}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,10"/>
-                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
-                                <TextBlock Style="{StaticResource OvKpiValueStyle}">
-                                    <Run Text="{Binding TodayRevenueAmount, Mode=OneWay}" Foreground="#8E4479"/>
-                                    <Run Text="₫" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
-                                </TextBlock>
-                            </Viewbox>
+                            <TextBlock Text="{DynamicResource Str_Ov_KpiRevenue}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource OvKpiValueStyle}">
+                                <Run Text="{Binding TodayRevenueAmount, Mode=OneWay}" Foreground="#8E4479"/>
+                                <Run Text=" ₫" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
+                            </TextBlock>
                             <TextBlock Text="{DynamicResource Str_Ov_KpiRevenueSub}" Style="{StaticResource OvKpiSubStyle}"/>
                         </StackPanel>
                         <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#F6EBF3" Padding="5">
@@ -265,98 +268,151 @@
                         </Border>
                     </Grid>
                 </Border>
-            </Grid>
+            </WrapPanel>
 
-            <!-- 3. Phân bổ xe đang gửi theo loại xe & theo nhóm khách -->
-            <Grid Margin="0,0,0,16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="1*"/>
-                </Grid.ColumnDefinitions>
+            <!-- 3. Khối "Cần xử lý hôm nay" (gọn ngay trên biểu đồ & bảng lượt xe) -->
+            <Border Style="{StaticResource OvCardStyle}" Margin="0,0,0,14" Padding="14,10">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Cần xử lý hôm nay:" FontSize="{DynamicResource UiFontBody}" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,2,16,2"/>
+                    <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="14" Padding="10,4" Margin="0,2,10,2">
+                        <TextBlock FontSize="{DynamicResource UiFontSm}" Foreground="#92400E">
+                            <Run Text="Vé sắp hết hạn (15 ngày): "/>
+                            <Run Text="{Binding ExpiringTickets15Days, Mode=OneWay}" FontWeight="Bold"/>
+                        </TextBlock>
+                    </Border>
+                    <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="14" Padding="10,4" Margin="0,2,10,2">
+                        <TextBlock FontSize="{DynamicResource UiFontSm}" Foreground="#991B1B">
+                            <Run Text="Xe gửi quá hạn: "/>
+                            <Run Text="{Binding OverstayVehiclesCount, Mode=OneWay}" FontWeight="Bold"/>
+                        </TextBlock>
+                    </Border>
+                    <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="14" Padding="10,4" Margin="0,2,0,2">
+                        <TextBlock FontSize="{DynamicResource UiFontSm}" Foreground="#1E40AF">
+                            <Run Text="Sự cố đang xử lý: "/>
+                            <Run Text="{Binding ActiveIncidentsCount, Mode=OneWay}" FontWeight="Bold"/>
+                        </TextBlock>
+                    </Border>
+                </WrapPanel>
+            </Border>
 
-                <!-- Theo loại xe (bảng VehicleTypes) -->
-                <Border Grid.Column="0" Style="{StaticResource OvCardStyle}">
+            <!-- 4. Phân bổ xe đang gửi: Cột theo loại (đã bỏ danh sách lặp) + Donut theo nhóm khách -->
+            <WrapPanel common:WrapPanelFill.MinItemWidth="380" common:WrapPanelFill.MaxColumns="2" Margin="-6,0,-6,4">
+                <!-- Theo loại xe -->
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="170"/>
-                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Text="{DynamicResource Str_Ov_ParkedByVehicleType}" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{DynamicResource Str_Ov_ParkedByVehicleType}" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
 
-                        <!-- Biểu đồ cột từ CSDL (LiveCharts2) -->
-                        <!-- Luôn hiển thị (không ẩn/hiện) để LiveCharts vẽ lại đúng khi có dữ liệu; trạng thái trống phủ lên trên -->
                         <lvc:CartesianChart Grid.Row="1" Series="{Binding ParkedSeries}" XAxes="{Binding ParkedXAxes}" YAxes="{Binding ParkedYAxes}"
                                             LegendPosition="Hidden"/>
 
-                        <ItemsControl Grid.Row="2" ItemsSource="{Binding ParkedByVehicleType}"
-                                      Visibility="{Binding HasParkedByVehicleType, Converter={StaticResource BoolToVisConverter}}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,9">
-                                        <Grid>
-                                            <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                                            <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"><Run Text="{Binding Count, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/></TextBlock>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <!-- Trạng thái trống -->
-                        <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,14,0,10" Panel.ZIndex="1"
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center" Panel.ZIndex="1"
                                     Background="{StaticResource CardBackgroundBrush}"
                                     Visibility="{Binding HasParkedByVehicleType, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                            <Image Source="{StaticResource Illust_Car}" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,10" Opacity="0.75"/>
+                            <Image Source="{StaticResource Illust_Car}" Width="40" Height="40" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,8" Opacity="0.75"/>
                             <TextBlock Text="{DynamicResource Str_Ov_Empty_Parked_Title}" Style="{StaticResource OvEmptyTitleStyle}"/>
                             <TextBlock Text="{DynamicResource Str_Ov_Empty_Parked_Desc}" Style="{StaticResource OvEmptyDescStyle}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
 
-                <!-- Theo nhóm khách: Cư dân / Vé tháng / Vãng lai -->
-                <Border Grid.Column="2" Style="{StaticResource OvCardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource Str_Ov_ParkedByGroup}" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,10"/>
-                        <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,9">
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="8" Height="8" Fill="#8E4479" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource Str_Rpt_Group_Resident}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                </StackPanel>
-                                <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"><Run Text="{Binding ResidentParkedCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/></TextBlock>
-                            </Grid>
-                        </Border>
-                        <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,9">
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="8" Height="8" Fill="#168A5B" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource Str_Rpt_Group_MonthlyPass}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                </StackPanel>
-                                <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"><Run Text="{Binding MonthlyParkedCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/></TextBlock>
-                            </Grid>
-                        </Border>
-                        <Border Padding="0,9">
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="8" Height="8" Fill="#E8735A" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource Str_Rpt_Group_Visitor}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                </StackPanel>
-                                <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"><Run Text="{Binding VisitorParkedCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/></TextBlock>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
-                </Border>
-            </Grid>
+                <!-- Theo nhóm khách: Biểu đồ Donut + chú thích gọn -->
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{DynamicResource Str_Ov_ParkedByGroup}" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
 
-            <!-- 4. Bảng các lượt vào / ra mới nhất -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.15*"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <lvc:PieChart Grid.Column="0" Series="{Binding GroupPieSeries}" LegendPosition="Hidden"/>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="8" Height="8" Fill="#8E4479" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_Rpt_Group_Resident}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                        <TextBlock FontSize="{DynamicResource UiFontBody}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right">
+                                            <Run Text="{Binding ResidentParkedCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                                <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="8" Height="8" Fill="#168A5B" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_Rpt_Group_MonthlyPass}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                        <TextBlock FontSize="{DynamicResource UiFontBody}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right">
+                                            <Run Text="{Binding MonthlyParkedCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                                <Border Padding="0,7">
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="8" Height="8" Fill="#E8735A" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_Rpt_Group_Visitor}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                        <TextBlock FontSize="{DynamicResource UiFontBody}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right">
+                                            <Run Text="{Binding VisitorParkedCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </WrapPanel>
+
+            <!-- 5. Xu hướng: Lưu lượng vào/ra theo giờ hôm nay & Doanh thu 7 ngày -->
+            <WrapPanel common:WrapPanelFill.MinItemWidth="380" common:WrapPanelFill.MaxColumns="2" Margin="-6,0,-6,4">
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Lưu lượng xe vào / ra theo giờ hôm nay" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
+                        <lvc:CartesianChart Grid.Row="1" Series="{Binding HourlySeries}" XAxes="{Binding HourlyXAxes}" YAxes="{Binding HourlyYAxes}"
+                                            LegendPosition="Top"/>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource OvCardStyle}" Margin="6,0,6,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Doanh thu 7 ngày gần nhất" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
+                        <lvc:CartesianChart Grid.Row="1" Series="{Binding Revenue7DaysSeries}" XAxes="{Binding Revenue7DaysXAxes}" YAxes="{Binding Revenue7DaysYAxes}"
+                                            LegendPosition="Hidden"/>
+                    </Grid>
+                </Border>
+            </WrapPanel>
+
+            <!-- 6. Bảng các lượt vào / ra mới nhất (chiều rộng cột tỉ lệ * thích ứng màn hình) -->
             <Border Style="{StaticResource OvCardStyle}" Padding="0">
                 <StackPanel>
-                    <Grid Margin="18,14">
+                    <Grid Margin="16,12">
                         <TextBlock Text="{DynamicResource Str_Ov_RecentTitle}" Style="{StaticResource OvSectionTitleStyle}" VerticalAlignment="Center"/>
-                        <TextBlock FontSize="12" Foreground="{StaticResource TextDimBrush}"
-                                   HorizontalAlignment="Right" VerticalAlignment="Center"><Run Text="{DynamicResource Str_Ov_ShowingPrefix}"/><Run Text="{Binding RecentSessions.Count, Mode=OneWay}"/><Run Text="{DynamicResource Str_Ov_ShowingSuffix}"/></TextBlock>
+                        <TextBlock FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextDimBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Run Text="{DynamicResource Str_Ov_ShowingPrefix}"/><Run Text="{Binding RecentSessions.Count, Mode=OneWay}"/><Run Text="{DynamicResource Str_Ov_ShowingSuffix}"/>
+                        </TextBlock>
                     </Grid>
 
                     <Grid>
@@ -364,11 +420,13 @@
                                   Style="{StaticResource ModernDataGridStyle}"
                                   IsReadOnly="True"
                                   SelectionMode="Single"
-                                  MaxHeight="360"
+                                  common:ResponsiveSizing.ViewportHeightPercent="0.44"
+                                  common:ResponsiveSizing.MinResponsiveHeight="240"
+                                  common:ResponsiveSizing.MaxResponsiveHeight="480"
                                   BorderBrush="{StaticResource DividerBrush}"
                                   BorderThickness="0,1,0,0">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColTicket}" Binding="{Binding TicketCode}" Width="130">
+                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColTicket}" Binding="{Binding TicketCode}" Width="1.1*" MinWidth="105">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource OvCellTextStyle}">
                                             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -377,7 +435,7 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColPlate}" Binding="{Binding LicensePlate}" Width="120">
+                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColPlate}" Binding="{Binding LicensePlate}" Width="1.05*" MinWidth="98">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource OvCellTextStyle}">
                                             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -386,10 +444,10 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColVehicleType}" Binding="{Binding VehicleType.TypeName}" Width="120"
+                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColVehicleType}" Binding="{Binding VehicleType.TypeName}" Width="0.95*" MinWidth="85"
                                                     ElementStyle="{StaticResource OvCellTextStyle}"/>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColSlot}" Binding="{Binding Slot.SlotCode, FallbackValue='—'}" Width="80">
+                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColSlot}" Binding="{Binding Slot.SlotCode, FallbackValue='—'}" Width="0.6*" MinWidth="58">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource OvCellTextStyle}">
                                             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -398,14 +456,13 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColCheckIn}" Binding="{Binding CheckInTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="150"
+                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColCheckIn}" Binding="{Binding CheckInTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="1.25*" MinWidth="120"
                                                     ElementStyle="{StaticResource OvCellTextStyle}"/>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColCheckOut}" Binding="{Binding CheckOutTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}, TargetNullValue='--:--:--'}" Width="150"
+                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColCheckOut}" Binding="{Binding CheckOutTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm}, TargetNullValue='--:--'}" Width="1.25*" MinWidth="115"
                                                     ElementStyle="{StaticResource OvCellTextStyle}"/>
 
-                                <!-- Xe đã ra: phí đã thu. Xe đang trong bãi: phí tạm tính, cập nhật mỗi 30 giây -->
-                                <DataGridTemplateColumn Header="{DynamicResource Str_Ov_ColFee}" Width="150">
+                                <DataGridTemplateColumn Header="{DynamicResource Str_Ov_ColFee}" Width="1.15*" MinWidth="110">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -424,7 +481,7 @@
                                                     </TextBlock.Style>
                                                 </TextBlock>
                                                 <TextBlock Text="{DynamicResource Str_Ov_FeeEstimated}" FontSize="10.5" FontStyle="Italic"
-                                                           Foreground="#9A6B4F" Margin="5,0,0,0" VerticalAlignment="Center"
+                                                           Foreground="#9A6B4F" Margin="4,0,0,0" VerticalAlignment="Center"
                                                            ToolTip="{DynamicResource Str_Ov_FeeEstimatedTip}"
                                                            Visibility="{Binding IsEstimated, Converter={StaticResource BoolToVisConverter}}"/>
                                             </StackPanel>
@@ -432,8 +489,7 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <!-- Trạng thái: nhãn bo tròn có chấm màu -->
-                                <DataGridTemplateColumn Header="{DynamicResource Str_Ov_ColStatus}" Width="*" MinWidth="165">
+                                <DataGridTemplateColumn Header="{DynamicResource Str_Ov_ColStatus}" Width="1.2*" MinWidth="125">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -466,7 +522,7 @@
                                                             </Style>
                                                         </Ellipse.Style>
                                                     </Ellipse>
-                                                    <TextBlock FontSize="11.5" FontWeight="SemiBold">
+                                                    <TextBlock FontSize="11" FontWeight="SemiBold">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
                                                                 <Setter Property="Text" Value="{DynamicResource Str_Ov_StatusProcessing}"/>
@@ -492,10 +548,9 @@
                             </DataGrid.Columns>
                         </DataGrid>
 
-                        <!-- Trạng thái trống: nằm dưới hàng tiêu đề cột -->
-                        <StackPanel Margin="0,62,0,30" HorizontalAlignment="Center"
+                        <StackPanel Margin="0,56,0,26" HorizontalAlignment="Center"
                                     Visibility="{Binding HasRecentSessions, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                            <Image Source="{StaticResource Illust_Shifts}" Width="44" Height="44" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,10" Opacity="0.75"/>
+                            <Image Source="{StaticResource Illust_Shifts}" Width="40" Height="40" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,8" Opacity="0.75"/>
                             <TextBlock Text="{DynamicResource Str_Ov_Empty_Recent_Title}" Style="{StaticResource OvEmptyTitleStyle}"/>
                             <TextBlock Text="{DynamicResource Str_Ov_Empty_Recent_Desc}" Style="{StaticResource OvEmptyDescStyle}"/>
                         </StackPanel>

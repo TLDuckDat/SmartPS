@@ -141,6 +141,7 @@ public class GateControlViewModel : ViewModelBase
     }
 
     private string _inPlateText = string.Empty;
+    private CancellationTokenSource? _inPlateCts;
     public string InPlateText
     {
         get => _inPlateText;
@@ -148,8 +149,29 @@ public class GateControlViewModel : ViewModelBase
         {
             if (SetProperty(ref _inPlateText, value))
             {
-                _ = CheckMonthlyPassInAsync(value);
+                _ = DebounceCheckMonthlyPassInAsync(value);
             }
+        }
+    }
+
+    private async Task DebounceCheckMonthlyPassInAsync(string plate)
+    {
+        _inPlateCts?.Cancel();
+        _inPlateCts?.Dispose();
+        _inPlateCts = new CancellationTokenSource();
+        var ct = _inPlateCts.Token;
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(plate))
+            {
+                await Task.Delay(200, ct);
+            }
+            if (ct.IsCancellationRequested) return;
+            await CheckMonthlyPassInAsync(plate);
+        }
+        catch (OperationCanceledException)
+        {
         }
     }
 
@@ -276,15 +298,40 @@ public class GateControlViewModel : ViewModelBase
     }
 
     private string _outPlateText = string.Empty;
+    private CancellationTokenSource? _outLaneCts;
+    private long _outLaneVersion;
+    private bool _suppressOutLaneSync;
     public string OutPlateText
     {
         get => _outPlateText;
         set
         {
-            if (SetProperty(ref _outPlateText, value))
+            if (SetProperty(ref _outPlateText, value) && !_suppressOutLaneSync)
             {
-                _ = MatchSessionOutAsync(value);
+                _ = DebounceMatchSessionOutAsync(value);
             }
+        }
+    }
+
+    private async Task DebounceMatchSessionOutAsync(string plate)
+    {
+        _outLaneCts?.Cancel();
+        _outLaneCts?.Dispose();
+        _outLaneCts = new CancellationTokenSource();
+        var ct = _outLaneCts.Token;
+        var version = Interlocked.Increment(ref _outLaneVersion);
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(plate))
+            {
+                await Task.Delay(200, ct);
+            }
+            if (ct.IsCancellationRequested || version != Volatile.Read(ref _outLaneVersion)) return;
+            await MatchSessionOutAsync(plate, version);
+        }
+        catch (OperationCanceledException)
+        {
         }
     }
 
@@ -385,6 +432,8 @@ public class GateControlViewModel : ViewModelBase
         set => SetProperty(ref _isMonthlyTicketOut, value);
     }
 
+    public sealed record PaymentMethodOption(PaymentMethod Value, string DisplayName);
+
     private PaymentMethod _selectedPaymentMethod = PaymentMethod.VietQR;
     public PaymentMethod SelectedPaymentMethod
     {
@@ -392,12 +441,39 @@ public class GateControlViewModel : ViewModelBase
         set => SetProperty(ref _selectedPaymentMethod, value);
     }
 
-    public ObservableCollection<PaymentMethod> AvailablePaymentMethods { get; } = new()
+    public ObservableCollection<PaymentMethodOption> AvailablePaymentMethods { get; } = new();
+
+    private void RefreshPaymentMethodOptions()
     {
-        PaymentMethod.Cash,
-        PaymentMethod.VietQR,
-        PaymentMethod.Card
+        var current = SelectedPaymentMethod;
+        AvailablePaymentMethods.Clear();
+        AvailablePaymentMethods.Add(new PaymentMethodOption(PaymentMethod.Cash, GetPaymentMethodDisplayName(PaymentMethod.Cash)));
+        AvailablePaymentMethods.Add(new PaymentMethodOption(PaymentMethod.VietQR, GetPaymentMethodDisplayName(PaymentMethod.VietQR)));
+        AvailablePaymentMethods.Add(new PaymentMethodOption(PaymentMethod.Card, GetPaymentMethodDisplayName(PaymentMethod.Card)));
+        AvailablePaymentMethods.Add(new PaymentMethodOption(PaymentMethod.Free, GetPaymentMethodDisplayName(PaymentMethod.Free)));
+        SelectedPaymentMethod = current;
+    }
+
+    private string GetPaymentMethodDisplayName(PaymentMethod method) => method switch
+    {
+        PaymentMethod.Cash => _localizationService.GetString("Str_Shifts_PaymentCash") is { Length: > 0 } cash && cash != "Str_Shifts_PaymentCash" ? cash : "Tiền mặt",
+        PaymentMethod.VietQR => "VietQR",
+        PaymentMethod.Card => _localizationService.GetString("Str_Shifts_PaymentCard") is { Length: > 0 } card && card != "Str_Shifts_PaymentCard" ? card : "Thẻ",
+        PaymentMethod.Free => _localizationService.GetString("Str_Shifts_PaymentFree") is { Length: > 0 } free && free != "Str_Shifts_PaymentFree" ? free : "Miễn phí",
+        _ => method.ToString()
     };
+
+    private void SyncDefaultPaymentMethod(decimal fee, bool isMonthlyTicket)
+    {
+        if (fee <= 0 || isMonthlyTicket)
+        {
+            SelectedPaymentMethod = PaymentMethod.Free;
+        }
+        else if (SelectedPaymentMethod == PaymentMethod.Free)
+        {
+            SelectedPaymentMethod = PaymentMethod.VietQR;
+        }
+    }
 
     private bool _isBarrierOutOpen;
     public bool IsBarrierOutOpen
@@ -524,9 +600,9 @@ public class GateControlViewModel : ViewModelBase
         get => _selectedActiveSession;
         set
         {
-            if (SetProperty(ref _selectedActiveSession, value) && value != null)
+            if (SetProperty(ref _selectedActiveSession, value) && value != null && !_suppressOutLaneSync)
             {
-                LoadSessionToOutLane(value);
+                _ = LoadSessionToOutLaneAsync(value);
             }
         }
     }
@@ -588,6 +664,7 @@ public class GateControlViewModel : ViewModelBase
         _inStatusMessage = _inReadyDefault = _localizationService.GetString("Str_GateUi_InReady");
         _outStatusMessage = _outReadyDefault = _localizationService.GetString("Str_GateUi_OutReady");
         _vietQrStatusText = _localizationService.GetString("Str_GateUi_QrCreatingStatus");
+        RefreshPaymentMethodOptions();
         _localizationService.LanguageChanged += OnLanguageChanged;
 
         // Lắng nghe sự kiện kết thúc phiên gửi xe (qua Webhook hoặc thanh toán)
@@ -1153,8 +1230,10 @@ public class GateControlViewModel : ViewModelBase
         }
     }
 
-    private async Task MatchSessionOutAsync(string plate)
+    private async Task MatchSessionOutAsync(string plate, long? expectedVersion = null)
     {
+        var version = expectedVersion ?? Interlocked.Increment(ref _outLaneVersion);
+
         if (string.IsNullOrWhiteSpace(plate))
         {
             IsPlateMatched = MatchedSession == null ? null : false;
@@ -1180,6 +1259,11 @@ public class GateControlViewModel : ViewModelBase
 
         // Chưa chọn xe thủ công: dùng biển OCR để tìm phiên đang gửi.
         var calcResult = await _gateControlService.CalculateCheckOutAsync(plate);
+        if (version != Volatile.Read(ref _outLaneVersion) || _suppressOutLaneSync)
+        {
+            return;
+        }
+
         if (calcResult.Success && calcResult.ActiveSession != null)
         {
             MatchedSession = calcResult.ActiveSession;
@@ -1187,6 +1271,7 @@ public class GateControlViewModel : ViewModelBase
             CalculatedFee = calcResult.TotalFee;
             IsMonthlyTicketOut = calcResult.IsMonthlyTicket;
             FeeDetails = calcResult.FeeDetails;
+            SyncDefaultPaymentMethod(calcResult.TotalFee, calcResult.IsMonthlyTicket);
             EvaluatePlateMatch();
             OutStatusMessage = calcResult.Message;
         }
@@ -1221,13 +1306,21 @@ public class GateControlViewModel : ViewModelBase
         return System.Text.RegularExpressions.Regex.Replace(text, @"[^a-zA-Z0-9]", "").ToUpperInvariant();
     }
 
-    private async void LoadSessionToOutLane(ParkingSession session)
+    private async Task LoadSessionToOutLaneAsync(ParkingSession session)
     {
+        _outLaneCts?.Cancel();
+        var version = Interlocked.Increment(ref _outLaneVersion);
+
         // Chỉ nạp xe được chọn làm xe cần đối soát.
         // Không ghi đè OutPlateText vì đây phải là biển số thực tế nhận từ OCR làn ra.
         MatchedSession = session;
 
         var calcResult = await _gateControlService.CalculateCheckOutAsync(session.LicensePlate);
+        if (version != Volatile.Read(ref _outLaneVersion) || _suppressOutLaneSync)
+        {
+            return;
+        }
+
         if (calcResult.Success && calcResult.ActiveSession != null)
         {
             MatchedSession = calcResult.ActiveSession;
@@ -1235,6 +1328,7 @@ public class GateControlViewModel : ViewModelBase
             CalculatedFee = calcResult.TotalFee;
             IsMonthlyTicketOut = calcResult.IsMonthlyTicket;
             FeeDetails = calcResult.FeeDetails;
+            SyncDefaultPaymentMethod(calcResult.TotalFee, calcResult.IsMonthlyTicket);
         }
 
         EvaluatePlateMatch();
@@ -1260,7 +1354,8 @@ public class GateControlViewModel : ViewModelBase
 
     private async Task<bool> PerformCheckOutAsync(bool silent)
     {
-        if (MatchedSession == null)
+        var sessionSnapshot = MatchedSession;
+        if (sessionSnapshot == null)
         {
             if (!silent) _dialogService.ShowWarning(_localizationService.GetString("Msg_GateUi_NoSessionToCheckOut"));
             return false;
@@ -1269,18 +1364,14 @@ public class GateControlViewModel : ViewModelBase
         // Nếu đã có biển số OCR thì bắt buộc phải khớp với biển số lúc vào.
         if (!string.IsNullOrWhiteSpace(OutPlateText) && IsPlateMatched != true)
         {
-            var message = _localizationService.GetString("Msg_GateUi_PlateMismatchBlock", MatchedSession.LicensePlate, OutPlateText);
+            var message = _localizationService.GetString("Msg_GateUi_PlateMismatchBlock", sessionSnapshot.LicensePlate, OutPlateText);
             OutStatusMessage = $"🔴 [{_localizationService.GetString("Str_GateUi_TagOutDenied")}] {message}";
             if (!silent) _dialogService.ShowWarning(message);
             return false;
         }
 
-        var targetPlate = MatchedSession.LicensePlate;
-        var inTimeStr = MatchedSession.CheckInTimeLocal.ToString("dd/MM/yyyy HH:mm:ss");
-        var outTimeStr = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+        var inTimeStr = sessionSnapshot.CheckInTimeLocal.ToString("dd/MM/yyyy HH:mm:ss");
         var durationStr = DurationFormatted;
-        var feeStr = CalculatedFeeFormatted;
-        var paymentStr = SelectedPaymentMethod.ToString();
 
         if (SelectedPaymentMethod == PaymentMethod.VietQR && CalculatedFee > 0 && !IsMonthlyTicketOut)
         {
@@ -1289,7 +1380,7 @@ public class GateControlViewModel : ViewModelBase
 
         var request = new GateCheckOutRequest
         {
-            SessionId = MatchedSession.SessionId,
+            SessionId = sessionSnapshot.SessionId,
             ActorUserId = _authService.CurrentUser?.UserId ?? 0,
             CheckOutImagePath = OutAnnotatedImagePath ?? OutImagePath,
             PaymentMethod = SelectedPaymentMethod,
@@ -1299,7 +1390,16 @@ public class GateControlViewModel : ViewModelBase
         var result = await _gateControlService.CompleteCheckOutAsync(request);
         if (result.Success)
         {
-            OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutSuccess", targetPlate, inTimeStr, outTimeStr, durationStr, feeStr, paymentStr);
+            // Nguồn chân lý duy nhất: lấy biển số, tiền và phương thức từ phiên vừa hoàn tất trong DB
+            var completed = result.CompletedSession;
+            var completedPlate = completed?.LicensePlate ?? sessionSnapshot.LicensePlate;
+            var completedFee = completed?.TotalFee ?? request.TotalFee;
+            var completedFeeStr = $"{completedFee:N0} đ";
+            var completedMethod = completed?.PaymentMethod ?? (completedFee <= 0 ? PaymentMethod.Free : request.PaymentMethod);
+            var completedMethodStr = GetPaymentMethodDisplayName(completedMethod);
+            var outTimeStr = (completed?.CheckOutTimeLocal ?? DateTime.Now).ToString("dd/MM/yyyy HH:mm:ss");
+
+            OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutSuccess", completedPlate, inTimeStr, outTimeStr, durationStr, completedFeeStr, completedMethodStr);
 
             // Mở barrier làn ra 3 giây
             IsBarrierOutOpen = true;
@@ -1309,22 +1409,36 @@ public class GateControlViewModel : ViewModelBase
             // Âm báo xuất bãi
             PlayNotificationSound();
 
-            await LoadActiveSessionsAsync();
+            // Reset Làn Ra trước khi tải lại danh sách để không bị SelectionChanged ghi đè phiên khác
+            _suppressOutLaneSync = true;
+            try
+            {
+                _outLaneCts?.Cancel();
+                Interlocked.Increment(ref _outLaneVersion);
+
+                SelectedActiveSession = null;
+                MatchedSession = null;
+                OutPlateText = string.Empty;
+                OutImagePath = null;
+                OutAnnotatedImagePath = null;
+                OutCropImagePath = null;
+                IsPlateMatched = null;
+                IsMonthlyTicketOut = false;
+                CalculatedFee = 0;
+                DurationFormatted = "--:--";
+                FeeDetails = string.Empty;
+
+                await LoadActiveSessionsAsync();
+            }
+            finally
+            {
+                _suppressOutLaneSync = false;
+            }
 
             if (!silent)
             {
-                _dialogService.ShowSuccess(_localizationService.GetString("Msg_GateUi_OutSuccessDialog", targetPlate, CalculatedFeeFormatted));
+                _dialogService.ShowSuccess(_localizationService.GetString("Msg_GateUi_OutSuccessDialog", completedPlate, completedFeeStr));
             }
-
-            // Reset Làn Ra
-            MatchedSession = null;
-            OutPlateText = string.Empty;
-            OutImagePath = null;
-            OutAnnotatedImagePath = null;
-            OutCropImagePath = null;
-            IsPlateMatched = null;
-            CalculatedFee = 0;
-            DurationFormatted = "--:--";
 
             return true;
         }
@@ -1425,6 +1539,7 @@ public class GateControlViewModel : ViewModelBase
         OnPropertyChanged(nameof(CameraWatcherStatusText));
         OnPropertyChanged(nameof(OcrEngineStatusText));
         OnPropertyChanged(nameof(PlateMatchStatusText));
+        RefreshPaymentMethodOptions();
     }
 
     private string _inReadyDefault = string.Empty;

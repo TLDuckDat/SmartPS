@@ -262,7 +262,7 @@
       "changeEmail": "Dùng email khác",
       "displayName": "Họ và tên",
       "phoneHint": "Số di động Việt Nam, ví dụ 0912 345 678.",
-      "passwordHint": "Ít nhất {{min}} ký tự. Nên dùng một cụm từ dài dễ nhớ.",
+      "passwordHint": "Ít nhất {{min}} ký tự, không trùng tên email, không lặp ký tự đơn giản và không dùng mật khẩu phổ biến/bị lộ.",
       "consentBefore": "Tôi đã đọc và đồng ý với",
       "consentAnd": "và",
       "register": "Đăng ký",
@@ -290,7 +290,17 @@
       "monthlyPass": "Vé tháng",
       "visitors": "Khách vãng lai",
       "recent": "Lượt xe gần đây",
-      "byVehicleType": "Xe trong bãi theo loại"
+      "byVehicleType": "Xe trong bãi theo loại",
+      "maintenanceCount": "{{count}} ô bảo trì",
+      "usableCapacity": "Trên tổng {{total}} ô hoạt động",
+      "hourlyTraffic": "Lưu lượng vào / ra theo giờ hôm nay",
+      "checkInsShort": "Vào",
+      "checkOutsShort": "Ra",
+      "revenue7Days": "Doanh thu 7 ngày gần nhất",
+      "expiringTickets7Days": "Vé tháng sắp hết hạn (7 ngày)",
+      "manageTickets": "Quản lý vé tháng",
+      "daysLeft": "còn {{days}} ngày",
+      "noExpiringTickets": "Không có vé tháng nào sắp hết hạn trong 7 ngày tới."
     },
     "sessions": {
       "title": "Lượt gửi xe",

@@ -23,6 +23,22 @@ public class CustomersViewModel : ViewModelBase
     private readonly IDialogService _dialogService;
     private readonly IPermissionService _permissions;
     private readonly ICustomerImportService _customerImportService;
+    private readonly IExpiringTicketsExportService _expiringExportService;
+    private readonly IFileDialogService? _fileDialogService;
+    private bool _isLoading;
+
+    public bool IsLoading
+    {
+        get => _isLoading;
+        private set => SetProperty(ref _isLoading, value);
+    }
+
+    private int _selectedTabIndex;
+    public int SelectedTabIndex
+    {
+        get => _selectedTabIndex;
+        set => SetProperty(ref _selectedTabIndex, value);
+    }
 
     private readonly List<CustomerItemViewModel> _allCustomers = new();
     private readonly List<Household> _allHouseholds = new();
@@ -144,6 +160,9 @@ public class CustomersViewModel : ViewModelBase
     public AsyncRelayCommand DeleteRowVehicleCommand { get; }
     public AsyncRelayCommand ToggleBlacklistCommand { get; }
     public AsyncRelayCommand DeleteBlacklistCommand { get; }
+    public RelayCommand FocusExpiringTicketsCommand { get; }
+    public AsyncRelayCommand ExportExpiringExcelCommand { get; }
+    public AsyncRelayCommand ExportExpiringPdfCommand { get; }
 
     public CustomersViewModel(
         ICustomersService customersService,
@@ -151,7 +170,9 @@ public class CustomersViewModel : ViewModelBase
         IVehiclesService vehiclesService,
         IDialogService dialogService,
         IPermissionService permissions,
-        ICustomerImportService customerImportService)
+        ICustomerImportService customerImportService,
+        IExpiringTicketsExportService? expiringExportService = null,
+        IFileDialogService? fileDialogService = null)
     {
         _permissions = permissions ?? throw new ArgumentNullException(nameof(permissions));
         _customersService = customersService;
@@ -159,6 +180,8 @@ public class CustomersViewModel : ViewModelBase
         _vehiclesService = vehiclesService;
         _dialogService = dialogService;
         _customerImportService = customerImportService;
+        _expiringExportService = expiringExportService ?? new ExpiringTicketsExportService();
+        _fileDialogService = fileDialogService;
 
         AppText.Changed += OnLanguageChanged;
         RefreshCommand = new AsyncRelayCommand(LoadDataAsync, () => CanManage);
@@ -180,6 +203,13 @@ public class CustomersViewModel : ViewModelBase
         DeleteRowVehicleCommand = new AsyncRelayCommand(p => RunGuardedAsync(() => DeleteRowVehicleAsync(p)), _ => CanManage);
         ToggleBlacklistCommand = new AsyncRelayCommand(p => RunGuardedAsync(() => ToggleBlacklistAsync(p)), _ => CanManage);
         DeleteBlacklistCommand = new AsyncRelayCommand(p => RunGuardedAsync(() => DeleteBlacklistAsync(p)), _ => CanManage);
+        FocusExpiringTicketsCommand = new RelayCommand(() =>
+        {
+            SelectedTabIndex = 2; // Tab 3: Quản lý vé tháng
+            OnlyExpiringSoonTickets = true;
+        });
+        ExportExpiringExcelCommand = new AsyncRelayCommand(() => RunGuardedAsync(() => ExportExpiringTicketsAsync(isPdf: false)), () => CanManage);
+        ExportExpiringPdfCommand = new AsyncRelayCommand(() => RunGuardedAsync(() => ExportExpiringTicketsAsync(isPdf: true)), () => CanManage);
 
         if (CanManage)
         {
@@ -216,9 +246,10 @@ public class CustomersViewModel : ViewModelBase
 
     public async Task LoadDataAsync()
     {
-        // Thiếu quyền: không gọi service (mỗi lần gọi sẽ ghi 7 dòng ACCESS_DENIED). Dashboard gọi thẳng hàm này khi Làm mới.
-        if (!CanManage) return;
+        // Thiếu quyền hoặc đang nạp dở: bỏ qua để tránh chạy song song 2 lần (ctor + DashboardViewModel)
+        if (!CanManage || IsLoading) return;
 
+        IsLoading = true;
         try
         {
             var tHouseholds = _customersService.GetHouseholdsAsync();
@@ -342,6 +373,74 @@ public class CustomersViewModel : ViewModelBase
         catch (Exception ex)
         {
             _dialogService.ShowError(AppText.Get("Msg_Common_LoadError", ex.Message));
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task ExportExpiringTicketsAsync(bool isPdf)
+    {
+        var now = DateTime.UtcNow;
+        var expiring = _allTickets
+            .Where(t => t.Status == MonthlyTicketStatus.Active && t.EndDate > now && t.EndDate <= now.AddDays(15))
+            .OrderBy(t => t.EndDate)
+            .Select(t => new ExpiringTicketExportRow(
+                t.TicketCode,
+                t.Customer?.FullName ?? "—",
+                t.Customer?.Household?.ApartmentCode ?? "Khách ngoài",
+                t.Customer?.PhoneNumber ?? string.Empty,
+                t.RegisteredLicensePlate,
+                t.VehicleType?.TypeName ?? "—",
+                t.EndDate.ToLocalTime(),
+                Math.Max(0, (int)Math.Ceiling((t.EndDate - now).TotalDays))))
+            .ToList();
+
+        if (expiring.Count == 0)
+        {
+            _dialogService.ShowInfo("Hiện không có vé tháng nào sắp hết hạn trong 15 ngày tới.");
+            return;
+        }
+
+        var defaultName = $"VeThangSapHetHan_{DateTime.Now:yyyyMMdd_HHmm}.{(isPdf ? "pdf" : "xlsx")}";
+        var filter = isPdf ? "PDF (*.pdf)|*.pdf" : "Excel (*.xlsx)|*.xlsx";
+        var title = isPdf ? "Xuất danh sách vé sắp hết hạn (PDF / In)" : "Xuất danh sách vé sắp hết hạn (Excel)";
+
+        string? filePath = _fileDialogService?.ShowSaveFileDialog(filter, defaultName, title);
+        if (filePath is null && _fileDialogService is null)
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = defaultName,
+                Filter = filter,
+                Title = title
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                filePath = dlg.FileName;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(filePath)) return;
+
+        if (isPdf)
+        {
+            await _expiringExportService.ExportPdfAsync(expiring, filePath);
+        }
+        else
+        {
+            await _expiringExportService.ExportExcelAsync(expiring, filePath);
+        }
+
+        _dialogService.ShowSuccess($"Đã xuất danh sách {expiring.Count} vé sắp hết hạn tới:\n{filePath}");
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(filePath) { UseShellExecute = true });
+        }
+        catch
+        {
+            // Bỏ qua nếu máy chưa gắn ứng dụng mở tệp mặc định
         }
     }
 
@@ -496,7 +595,7 @@ public class CustomersViewModel : ViewModelBase
             var hhs = await _customersService.GetHouseholdsAsync();
             var vehicleTypes = await _vehiclesService.GetVehicleTypesAsync();
 
-            var vm = new CustomerDialogViewModel(hhs, vehicleTypes);
+            var vm = new CustomerDialogViewModel(hhs, vehicleTypes, vehiclesService: _vehiclesService);
             var dlg = new CustomerDialog(vm);
             if (dlg.ShowDialog() == true)
             {
@@ -527,7 +626,7 @@ public class CustomersViewModel : ViewModelBase
             var vehicleTypes = await _vehiclesService.GetVehicleTypesAsync();
             int? preselectedId = SelectedCustomer?.CustomerId;
 
-            var vm = new VehicleDialogViewModel(customers, vehicleTypes, preselectedId);
+            var vm = new VehicleDialogViewModel(customers, vehicleTypes, preselectedId, _vehiclesService);
             var dlg = new VehicleDialog(vm);
             if (dlg.ShowDialog() == true)
             {

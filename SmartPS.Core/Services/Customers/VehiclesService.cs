@@ -13,6 +13,7 @@ using SmartPS.Services.Audit;
 using SmartPS.Services.Authorization;
 using SmartPS.Services.Common;
 using SmartPS.Services.Localization;
+using SmartPS.Services.Validation;
 
 namespace SmartPS.Services.Customers;
 
@@ -42,22 +43,39 @@ public class VehiclesService : IVehiclesService
     public async Task<bool> CheckVehicleLimitAsync(int householdId, int? excludeVehicleId = null, CancellationToken ct = default)
     {
         await DemandAsync(ct);
-        return await CheckVehicleLimitCoreAsync(householdId, excludeVehicleId, ct);
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        return await CheckVehicleLimitCoreAsync(db, householdId, excludeVehicleId, ct);
     }
 
-    private async Task<bool> CheckVehicleLimitCoreAsync(int householdId, int? excludeVehicleId, CancellationToken ct)
+    public async Task<HouseholdVehicleQuotaStatus?> GetHouseholdQuotaStatusAsync(int householdId, CancellationToken ct = default)
     {
+        await DemandAsync(ct);
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var household = await db.Households.AsNoTracking().FirstOrDefaultAsync(h => h.HouseholdId == householdId, ct);
+        if (household == null) return null;
+
+        var settings = await db.ParkingSettings.AsNoTracking().FirstOrDefaultAsync(ct);
+        var max = household.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
+        var current = await db.Vehicles.AsNoTracking().CountAsync(v =>
+            v.OwnerCustomer != null &&
+            v.OwnerCustomer.HouseholdId == householdId &&
+            v.IsActive, ct);
+
+        return new HouseholdVehicleQuotaStatus(household.HouseholdId, household.ApartmentCode, current, max);
+    }
+
+    private static async Task<bool> CheckVehicleLimitCoreAsync(SmartPsDbContext db, int householdId, int? excludeVehicleId, CancellationToken ct)
+    {
         var household = await db.Households.FirstOrDefaultAsync(h => h.HouseholdId == householdId, ct);
         if (household == null) return false;
 
         var settings = await db.ParkingSettings.FirstOrDefaultAsync(ct);
         int max = household.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
 
-        int current = await db.Vehicles.CountAsync(v => 
-            v.OwnerCustomer != null && 
-            v.OwnerCustomer.HouseholdId == householdId && 
-            v.IsActive && 
+        int current = await db.Vehicles.CountAsync(v =>
+            v.OwnerCustomer != null &&
+            v.OwnerCustomer.HouseholdId == householdId &&
+            v.IsActive &&
             (excludeVehicleId == null || v.VehicleId != excludeVehicleId), ct);
 
         return current < max;
@@ -101,56 +119,54 @@ public class VehiclesService : IVehiclesService
     public async Task<OperationResult> AddVehicleAsync(CreateVehicleRequest request, CancellationToken ct = default)
     {
         await DemandAsync(ct);
+        var plateError = InputValidationRules.ValidateLicensePlate(request.LicensePlate, required: true);
+        if (plateError != null)
+        {
+            return OperationResult.Fail(OperationError.Validation, plateError);
+        }
+
         var normPlate = NormalizePlate(request.LicensePlate);
-        if (string.IsNullOrEmpty(normPlate))
-        {
-            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Common_InvalidPlate"));
-        }
-        if (normPlate.Length > 20)
-        {
-            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Common_PlateTooLong"));
-        }
 
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        
-        // Kiểm tra khách hàng tồn tại
-        var customer = await db.Customers.FirstOrDefaultAsync(c => c.CustomerId == request.CustomerId, ct);
-        if (customer == null)
-        {
-            return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Customers_DlgChooseOwner"));
-        }
-
-        // Kiểm tra trùng biển số đang active
-        var plateExists = await db.Vehicles.AnyAsync(v => v.LicensePlate == normPlate && v.IsActive, ct);
-        if (plateExists)
-        {
-            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_VehicleExists", normPlate));
-        }
-
-        // Kiểm tra quota hộ gia đình nếu là cư dân
-        if (customer.HouseholdId.HasValue)
-        {
-            var canAdd = await CheckVehicleLimitCoreAsync(customer.HouseholdId.Value, null, ct);
-            if (!canAdd)
-            {
-                var h = await db.Households.FirstOrDefaultAsync(x => x.HouseholdId == customer.HouseholdId.Value, ct);
-                var settings = await db.ParkingSettings.FirstOrDefaultAsync(ct);
-                int max = h?.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
-                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_HouseholdLimit", max));
-            }
-        }
-
-        var vehicle = new Vehicle
-        {
-            LicensePlate = normPlate,
-            VehicleTypeId = request.VehicleTypeId,
-            OwnerCustomerId = request.CustomerId,
-            CreatedAt = DateTime.UtcNow,
-            IsActive = true
-        };
 
         await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
         {
+            // Kiểm tra khách hàng tồn tại
+            var customer = await db.Customers.FirstOrDefaultAsync(c => c.CustomerId == request.CustomerId, ct);
+            if (customer == null)
+            {
+                return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Customers_DlgChooseOwner"));
+            }
+
+            // Kiểm tra trùng biển số đang active
+            var plateExists = await db.Vehicles.AnyAsync(v => v.LicensePlate == normPlate && v.IsActive, ct);
+            if (plateExists)
+            {
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_VehicleExists", normPlate));
+            }
+
+            // Kiểm tra quota hộ gia đình bên trong transaction để tránh race condition
+            if (customer.HouseholdId.HasValue)
+            {
+                var canAdd = await CheckVehicleLimitCoreAsync(db, customer.HouseholdId.Value, null, ct);
+                if (!canAdd)
+                {
+                    var h = await db.Households.FirstOrDefaultAsync(x => x.HouseholdId == customer.HouseholdId.Value, ct);
+                    var settings = await db.ParkingSettings.FirstOrDefaultAsync(ct);
+                    int max = h?.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
+                    return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_HouseholdLimit", max));
+                }
+            }
+
+            var vehicle = new Vehicle
+            {
+                LicensePlate = normPlate,
+                VehicleTypeId = request.VehicleTypeId,
+                OwnerCustomerId = request.CustomerId,
+                CreatedAt = DateTime.UtcNow,
+                IsActive = true
+            };
+
             db.Vehicles.Add(vehicle);
             await db.SaveChangesAsync(ct);
             await _audit.AppendChangeAsync(db, AuditActions.VehicleCreate, "Vehicle", vehicle.VehicleId, null, new

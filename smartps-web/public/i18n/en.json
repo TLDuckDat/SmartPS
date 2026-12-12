@@ -262,7 +262,7 @@
       "changeEmail": "Use another email",
       "displayName": "Full name",
       "phoneHint": "Vietnamese mobile number, e.g. 0912 345 678.",
-      "passwordHint": "At least {{min}} characters. A long, memorable phrase works best.",
+      "passwordHint": "At least {{min}} characters; must not contain your email name, simple repeated characters, or leaked/common passwords.",
       "consentBefore": "I have read and agree to the",
       "consentAnd": "and the",
       "register": "Register",
@@ -290,7 +290,17 @@
       "monthlyPass": "Monthly pass",
       "visitors": "Visitors",
       "recent": "Recent sessions",
-      "byVehicleType": "Parked by vehicle type"
+      "byVehicleType": "Parked by vehicle type",
+      "maintenanceCount": "{{count}} in maintenance",
+      "usableCapacity": "Out of {{total}} active spaces",
+      "hourlyTraffic": "Today's hourly check-ins / check-outs",
+      "checkInsShort": "In",
+      "checkOutsShort": "Out",
+      "revenue7Days": "Last 7 days net revenue",
+      "expiringTickets7Days": "Monthly passes expiring in 7 days",
+      "manageTickets": "Manage passes",
+      "daysLeft": "{{days}}d left",
+      "noExpiringTickets": "No monthly passes are expiring in the next 7 days."
     },
     "sessions": {
       "title": "Parking sessions",

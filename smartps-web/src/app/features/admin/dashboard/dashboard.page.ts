@@ -1,25 +1,29 @@
 import { ChangeDetectionStrategy, Component, inject, resource } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { getDashboard } from '../../../api/functions';
+import { OverviewDailyRevenuePoint, OverviewHourlyPoint } from '../../../api/models/dashboard-data';
 import { SessionStore } from '../../../core/auth/session.store';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
-import { DurationPipe, MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import { DurationPipe, MoneyPipe, VnDatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { SpsIcon } from '../../../shared/ui/icon';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { statusTone } from '../../../shared/ui/status-tone';
 
-/** Tổng quan vận hành trong ngày (giờ Việt Nam) – cùng số liệu với màn Tổng quan của desktop. */
+/** Tổng quan vận hành trong ngày (giờ Việt Nam) – đồng bộ sức chứa khả dụng và biểu đồ xu hướng với Desktop. */
 @Component({
   selector: 'sps-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTableModule,
+    RouterLink,
     TranslocoDirective,
     CatalogNamePipe,
     DurationPipe,
     MoneyPipe,
+    VnDatePipe,
     VnDateTimePipe,
     ListStatus,
     SpsIcon,
@@ -36,14 +40,20 @@ import { statusTone } from '../../../shared/ui/status-tone';
       <sps-list-status [loading]="data.isLoading()" [error]="data.error()" />
 
       @if (data.value(); as d) {
-        <section class="sps-tiles" aria-label="KPI">
+        <!-- Lưới 6 thẻ KPI cân đối: 3 cột × 2 hàng trên desktop, 2 cột tablet, 1 cột mobile -->
+        <section class="kpi-grid" aria-label="KPI">
           <div class="sps-tile">
             <div class="tile-top">
               <div class="label">{{ t('admin.dashboard.occupancy') }}</div>
               <span class="tile-icon"><sps-icon name="chart" [size]="18" /></span>
             </div>
             <div class="value">{{ d.overview.occupancyPercent }}%</div>
-            <div class="sub">{{ d.overview.occupiedNow }} / {{ d.overview.totalSlots }}</div>
+            <div class="sub">
+              {{ d.overview.occupiedNow }} / {{ d.overview.totalSlots }}
+              @if (d.overview.maintenanceSlots > 0) {
+                · {{ t('admin.dashboard.maintenanceCount', { count: d.overview.maintenanceSlots }) }}
+              }
+            </div>
           </div>
           <div class="sps-tile">
             <div class="tile-top">
@@ -51,6 +61,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
               <span class="tile-icon ok"><sps-icon name="parking" [size]="18" /></span>
             </div>
             <div class="value">{{ d.overview.availableSlots }}</div>
+            <div class="sub">{{ t('admin.dashboard.usableCapacity', { total: d.overview.totalSlots }) }}</div>
           </div>
           <div class="sps-tile">
             <div class="tile-top">
@@ -87,17 +98,123 @@ import { statusTone } from '../../../shared/ui/status-tone';
           </div>
         </section>
 
-        @if (d.overview.parkedByVehicleType.length) {
-          <h2 class="sps-section">{{ t('admin.dashboard.byVehicleType') }}</h2>
-          <section class="sps-tiles">
-            @for (row of d.overview.parkedByVehicleType; track row.vehicleTypeId) {
-              <div class="sps-tile">
-                <div class="label">{{ row.name | catalogName }}</div>
-                <div class="value">{{ row.count }}</div>
+        <!-- Biểu đồ xu hướng: Lưu lượng vào/ra theo giờ hôm nay & Doanh thu 7 ngày gần nhất -->
+        <section class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-head">
+              <h2>{{ t('admin.dashboard.hourlyTraffic') }}</h2>
+              <div class="legend">
+                <span><i class="dot in"></i>{{ t('admin.dashboard.checkInsShort') }}</span>
+                <span><i class="dot out"></i>{{ t('admin.dashboard.checkOutsShort') }}</span>
               </div>
+            </div>
+            @if (d.hourlyTrafficToday?.length) {
+              <div class="hourly-bars" role="img" [attr.aria-label]="t('admin.dashboard.hourlyTraffic')">
+                @for (p of d.hourlyTrafficToday; track p.hour) {
+                  <div
+                    class="h-col"
+                    [title]="p.hour + 'h: ' + p.checkIns + ' / ' + p.checkOuts"
+                  >
+                    <div class="h-pair">
+                      <span
+                        class="bar in"
+                        [style.height.%]="barPct(p.checkIns, maxHourly(d.hourlyTrafficToday!))"
+                      ></span>
+                      <span
+                        class="bar out"
+                        [style.height.%]="barPct(p.checkOuts, maxHourly(d.hourlyTrafficToday!))"
+                      ></span>
+                    </div>
+                    <span class="h-lbl">{{ p.hour % 3 === 0 ? p.hour + 'h' : '' }}</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="sps-muted">{{ t('common.noData') }}</p>
             }
-          </section>
-        }
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <h2>{{ t('admin.dashboard.revenue7Days') }}</h2>
+            </div>
+            @if (d.revenueLast7Days?.length) {
+              <div class="rev-bars" role="img" [attr.aria-label]="t('admin.dashboard.revenue7Days')">
+                @for (r of d.revenueLast7Days; track r.dateVn) {
+                  <div class="r-col" [title]="(r.dateVn | vnDate) + ': ' + (r.netRevenue | money)">
+                    <span class="r-val">{{ shortMoney(r.netRevenue) }}</span>
+                    <div class="r-track">
+                      <span
+                        class="bar rev"
+                        [style.height.%]="barPct(r.netRevenue, maxRevenue(d.revenueLast7Days!))"
+                      ></span>
+                    </div>
+                    <span class="r-lbl">{{ shortDate(r.dateVn) }}</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="sps-muted">{{ t('common.noData') }}</p>
+            }
+          </div>
+        </section>
+
+        <!-- Vé tháng sắp hết hạn trong 7 ngày & Xe theo loại -->
+        <section class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-head">
+              <h2>
+                {{ t('admin.dashboard.expiringTickets7Days') }}
+                <span class="badge">{{ d.expiringTickets7Days?.length ?? 0 }}</span>
+              </h2>
+              <a routerLink="/admin/tickets" class="view-all">{{ t('admin.dashboard.manageTickets') }}</a>
+            </div>
+            @if (d.expiringTickets7Days?.length) {
+              <ul class="expiring-list">
+                @for (tk of d.expiringTickets7Days; track tk.ticketId) {
+                  <li>
+                    <div class="exp-main">
+                      <strong>{{ tk.customerName }}</strong>
+                      <span class="sps-mono">{{ tk.licensePlate }}</span>
+                      @if (tk.apartmentCode) {
+                        <span class="sps-muted">· {{ tk.apartmentCode }}</span>
+                      }
+                    </div>
+                    <div class="exp-meta">
+                      <span class="sps-chip" [class]="tk.daysRemaining <= 3 ? 'danger' : 'warn'">
+                        {{ tk.endDate | vnDate }} ({{ t('admin.dashboard.daysLeft', { days: tk.daysRemaining }) }})
+                      </span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="sps-muted">{{ t('admin.dashboard.noExpiringTickets') }}</p>
+            }
+          </div>
+
+          @if (d.overview.parkedByVehicleType.length) {
+            <div class="chart-card">
+              <div class="chart-head">
+                <h2>{{ t('admin.dashboard.byVehicleType') }}</h2>
+              </div>
+              <div class="type-list">
+                @for (row of d.overview.parkedByVehicleType; track row.vehicleTypeId) {
+                  <div class="type-row">
+                    <span>{{ row.name | catalogName }}</span>
+                    <div class="type-bar-wrap">
+                      <span
+                        class="type-bar"
+                        [style.width.%]="barPct(row.count, d.overview.occupiedNow || 1)"
+                      ></span>
+                    </div>
+                    <strong>{{ row.count }}</strong>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </section>
 
         <h2 class="sps-section">{{ t('admin.dashboard.recent') }}</h2>
         <div class="sps-table-wrap">
@@ -143,6 +260,191 @@ import { statusTone } from '../../../shared/ui/status-tone';
       }
     </ng-container>
   `,
+  styles: `
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .chart-card {
+      background: var(--sps-surface-elevated);
+      border: 1px solid var(--sps-border);
+      border-radius: var(--sps-radius);
+      padding: 18px 20px;
+    }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      h2 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--sps-ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+    .badge {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .view-all {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--sps-brand);
+      text-decoration: none;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .legend {
+      display: inline-flex;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--sps-text-secondary);
+      span { display: inline-flex; align-items: center; gap: 5px; }
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      &.in { background: #e8735a; }
+      &.out { background: #8e4479; }
+    }
+    .hourly-bars {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: 3px;
+      height: 150px;
+      align-items: end;
+    }
+    .h-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+    }
+    .h-pair {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1px;
+    }
+    .bar {
+      width: 45%;
+      min-height: 2px;
+      border-radius: 2px 2px 0 0;
+      &.in { background: #e8735a; }
+      &.out { background: #8e4479; }
+      &.rev { width: 100%; max-width: 32px; background: linear-gradient(180deg, #e8735a, #f0a63a); border-radius: 6px 6px 0 0; }
+    }
+    .h-lbl, .r-lbl {
+      font-size: 0.7rem;
+      color: var(--sps-text-secondary);
+      margin-top: 6px;
+      height: 14px;
+    }
+    .rev-bars {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      height: 150px;
+      align-items: end;
+    }
+    .r-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+    }
+    .r-val {
+      font-size: 0.7rem;
+      color: var(--sps-text-secondary);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .r-track {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .expiring-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--sps-border);
+        &:last-child { border-bottom: 0; padding-bottom: 0; }
+      }
+    }
+    .exp-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+    }
+    .type-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .type-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 40px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      strong { text-align: right; }
+    }
+    .type-bar-wrap {
+      height: 10px;
+      background: var(--sps-surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .type-bar {
+      display: block;
+      height: 100%;
+      background: #e8735a;
+      border-radius: 999px;
+    }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  `,
 })
 export class DashboardPage {
   private readonly api = inject(Api);
@@ -151,4 +453,28 @@ export class DashboardPage {
   protected readonly columns = ['plate', 'type', 'checkIn', 'duration', 'fee', 'status'];
   protected readonly tone = statusTone;
   protected readonly data = resource({ loader: () => this.api.invoke(getDashboard) });
+
+  protected maxHourly(points: readonly OverviewHourlyPoint[]): number {
+    return Math.max(1, ...points.map((p) => Math.max(p.checkIns, p.checkOuts)));
+  }
+
+  protected maxRevenue(points: readonly OverviewDailyRevenuePoint[]): number {
+    return Math.max(1, ...points.map((p) => p.netRevenue));
+  }
+
+  protected barPct(value: number, max: number): number {
+    if (value <= 0 || max <= 0) return 0;
+    return Math.max(4, Math.round((value / max) * 100));
+  }
+
+  protected shortDate(isoDate: string): string {
+    const parts = isoDate.split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : isoDate;
+  }
+
+  protected shortMoney(value: number): string {
+    if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}tr`;
+    if (value >= 1_000) return `${Math.round(value / 1_000)}k`;
+    return `${value}`;
+  }
 }

@@ -16,9 +16,20 @@ public static class WrapPanelFill
             typeof(WrapPanelFill),
             new PropertyMetadata(0d, OnMinItemWidthChanged));
 
+    public static readonly DependencyProperty MaxColumnsProperty =
+        DependencyProperty.RegisterAttached(
+            "MaxColumns",
+            typeof(int),
+            typeof(WrapPanelFill),
+            new PropertyMetadata(0, OnMinItemWidthChanged));
+
     public static double GetMinItemWidth(DependencyObject element) => (double)element.GetValue(MinItemWidthProperty);
 
     public static void SetMinItemWidth(DependencyObject element, double value) => element.SetValue(MinItemWidthProperty, value);
+
+    public static int GetMaxColumns(DependencyObject element) => (int)element.GetValue(MaxColumnsProperty);
+
+    public static void SetMaxColumns(DependencyObject element, int value) => element.SetValue(MaxColumnsProperty, value);
 
     private static void OnMinItemWidthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -40,8 +51,15 @@ public static class WrapPanelFill
         if (minWidth <= 0 || panel.ActualWidth <= 0) return;
 
         var columns = Math.Max(1, (int)Math.Floor(panel.ActualWidth / minWidth));
-        var itemWidth = Math.Floor(panel.ActualWidth / columns);
-        if (Math.Abs(panel.ItemWidth - itemWidth) > 0.5)
+        var maxCols = GetMaxColumns(panel);
+        if (maxCols > 0)
+        {
+            columns = Math.Min(columns, maxCols);
+        }
+
+        // Tránh tràn 1px do làm tròn DPI
+        var itemWidth = Math.Floor((panel.ActualWidth - 0.5) / columns);
+        if (itemWidth > 0 && Math.Abs(panel.ItemWidth - itemWidth) > 0.5)
         {
             panel.ItemWidth = itemWidth;
         }

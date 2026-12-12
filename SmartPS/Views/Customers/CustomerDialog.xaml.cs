@@ -40,12 +40,9 @@ public partial class CustomerDialog : Window
 
     private void BtnSave_Click(object sender, RoutedEventArgs e)
     {
+        // Báo lỗi trực tiếp ngay dưới từng ô nhập thông qua INotifyDataErrorInfo
         if (!ViewModel.Validate())
         {
-            if (!string.IsNullOrEmpty(ViewModel.ErrorMessage))
-            {
-                MessageBox.Show(ViewModel.ErrorMessage, "SmartPS", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
             return;
         }
         DialogResult = true;

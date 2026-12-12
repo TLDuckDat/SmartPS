@@ -6,19 +6,26 @@ using System.Windows.Input;
 using SmartPS.Models.Parking;
 using SmartPS.Services.Customers;
 using SmartPS.Services.Localization;
+using SmartPS.Services.Validation;
 
 namespace SmartPS.ViewModels.Customers;
 
-public class CustomerDialogViewModel : ViewModelBase
+public class CustomerDialogViewModel : ValidatableViewModelBase
 {
+    private readonly IVehiclesService? _vehiclesService;
+    private CancellationTokenSource? _quotaCts;
+
     private string _fullName = string.Empty;
     private string _phoneNumber = string.Empty;
     private string? _identityCard;
+    private bool _isResident;
     private Household? _selectedHousehold;
     private string? _initialPlate;
     private VehicleType? _selectedVehicleType;
     private bool _isEditing;
     private string? _errorMessage;
+    private string? _quotaStatusText;
+    private bool _isOverQuotaWarning;
 
     public event Action<bool>? RequestClose;
 
@@ -31,20 +38,81 @@ public class CustomerDialogViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _fullName, value))
+            {
+                ValidateFullName();
                 ErrorMessage = null;
+            }
         }
     }
 
     public string PhoneNumber
     {
         get => _phoneNumber;
-        set => SetProperty(ref _phoneNumber, value);
+        set
+        {
+            if (SetProperty(ref _phoneNumber, value))
+            {
+                ValidatePhoneNumber();
+                ErrorMessage = null;
+            }
+        }
     }
 
     public string? IdentityCard
     {
         get => _identityCard;
-        set => SetProperty(ref _identityCard, value);
+        set
+        {
+            if (SetProperty(ref _identityCard, value))
+            {
+                ValidateIdentityCard();
+                ErrorMessage = null;
+            }
+        }
+    }
+
+    public bool IsResident
+    {
+        get => _isResident;
+        set
+        {
+            if (SetProperty(ref _isResident, value))
+            {
+                OnPropertyChanged(nameof(IsExternal));
+                if (!value)
+                {
+                    var external = Households.FirstOrDefault(h => h.HouseholdId == -1);
+                    if (external != null && _selectedHousehold?.HouseholdId != -1)
+                    {
+                        _selectedHousehold = external;
+                        OnPropertyChanged(nameof(SelectedHousehold));
+                    }
+                    ClearQuotaStatus();
+                }
+                else if (_selectedHousehold == null || _selectedHousehold.HouseholdId == -1)
+                {
+                    // Khi chuyển sang Cư dân, tự bỏ tùy chọn Khách ngoài để buộc chọn hộ hợp lệ
+                    _selectedHousehold = null;
+                    OnPropertyChanged(nameof(SelectedHousehold));
+                }
+
+                ValidateHousehold();
+                ErrorMessage = null;
+                _ = RefreshHouseholdQuotaAsync();
+            }
+        }
+    }
+
+    public bool IsExternal
+    {
+        get => !IsResident;
+        set
+        {
+            if (value == IsResident)
+            {
+                IsResident = !value;
+            }
+        }
     }
 
     public Household? SelectedHousehold
@@ -53,11 +121,31 @@ public class CustomerDialogViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _selectedHousehold, value))
+            {
+                if (value is { HouseholdId: > 0 } && !_isResident)
+                {
+                    _isResident = true;
+                    OnPropertyChanged(nameof(IsResident));
+                    OnPropertyChanged(nameof(IsExternal));
+                }
+                else if (value is { HouseholdId: -1 } && _isResident)
+                {
+                    _isResident = false;
+                    OnPropertyChanged(nameof(IsResident));
+                    OnPropertyChanged(nameof(IsExternal));
+                }
+
+                ValidateHousehold();
                 ErrorMessage = null;
+                _ = RefreshHouseholdQuotaAsync();
+            }
         }
     }
 
-    public int? SelectedHouseholdId => (_selectedHousehold == null || _selectedHousehold.HouseholdId == -1) ? null : _selectedHousehold.HouseholdId;
+    public int? SelectedHouseholdId =>
+        (!IsResident || _selectedHousehold == null || _selectedHousehold.HouseholdId <= 0)
+            ? null
+            : _selectedHousehold.HouseholdId;
 
     public string? InitialPlate
     {
@@ -65,7 +153,10 @@ public class CustomerDialogViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _initialPlate, value))
+            {
+                ValidateInitialPlate();
                 ErrorMessage = null;
+            }
         }
     }
 
@@ -87,18 +178,39 @@ public class CustomerDialogViewModel : ViewModelBase
         set => SetProperty(ref _errorMessage, value);
     }
 
+    public string? QuotaStatusText
+    {
+        get => _quotaStatusText;
+        private set
+        {
+            if (SetProperty(ref _quotaStatusText, value))
+            {
+                OnPropertyChanged(nameof(HasQuotaStatus));
+            }
+        }
+    }
+
+    public bool HasQuotaStatus => !string.IsNullOrWhiteSpace(QuotaStatusText);
+
+    public bool IsOverQuotaWarning
+    {
+        get => _isOverQuotaWarning;
+        private set => SetProperty(ref _isOverQuotaWarning, value);
+    }
+
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
 
     public CustomerDialogViewModel(
         IEnumerable<Household>? households = null,
         IEnumerable<VehicleType>? vehicleTypes = null,
-        Customer? existing = null)
+        Customer? existing = null,
+        IVehiclesService? vehiclesService = null)
     {
+        _vehiclesService = vehiclesService;
         SaveCommand = new RelayCommand(OnSave);
         CancelCommand = new RelayCommand(() => RequestClose?.Invoke(false));
 
-        // Tùy chọn khách bên ngoài (HouseholdId = -1)
         var externalHousehold = new Household
         {
             HouseholdId = -1,
@@ -128,40 +240,123 @@ public class CustomerDialogViewModel : ViewModelBase
             VehicleTypes.Add(new VehicleType { VehicleTypeId = 3, TypeName = "Xe đạp / Xe điện" });
         }
 
-        SelectedHousehold = externalHousehold;
+        _isResident = false;
+        _selectedHousehold = externalHousehold;
         SelectedVehicleType = VehicleTypes.FirstOrDefault();
 
         if (existing != null)
         {
             IsEditing = true;
-            FullName = existing.FullName;
-            PhoneNumber = existing.PhoneNumber;
-            // CCCD lưu mã hoá: desktop chỉ hiển thị dạng che, không giải mã được (ADR-017)
-            IdentityCard = existing.HasIdentityCard ? SmartPS.Services.Security.IdentityCardProtector.Mask(existing.IdentityCardLast4) : null;
+            _fullName = existing.FullName;
+            _phoneNumber = existing.PhoneNumber;
+            _identityCard = existing.HasIdentityCard
+                ? SmartPS.Services.Security.IdentityCardProtector.Mask(existing.IdentityCardLast4)
+                : null;
 
             if (existing.HouseholdId.HasValue)
             {
-                SelectedHousehold = Households.FirstOrDefault(h => h.HouseholdId == existing.HouseholdId.Value) ?? externalHousehold;
+                _isResident = true;
+                _selectedHousehold = Households.FirstOrDefault(h => h.HouseholdId == existing.HouseholdId.Value);
             }
         }
     }
 
+    private string? ValidateFullName()
+    {
+        var err = string.IsNullOrWhiteSpace(FullName) ? AppText.Get("Msg_Customers_DlgNameRequired") : null;
+        ValidateProperty(nameof(FullName), err);
+        return err;
+    }
+
+    private string? ValidatePhoneNumber()
+    {
+        var err = InputValidationRules.ValidatePhoneNumber(PhoneNumber, required: true);
+        ValidateProperty(nameof(PhoneNumber), err);
+        return err;
+    }
+
+    private string? ValidateIdentityCard()
+    {
+        var err = InputValidationRules.ValidateIdentityCard(IdentityCard, required: false, allowMasked: IsEditing);
+        ValidateProperty(nameof(IdentityCard), err);
+        return err;
+    }
+
+    private string? ValidateHousehold()
+    {
+        var err = InputValidationRules.ValidateResidentHousehold(IsResident, SelectedHouseholdId);
+        ValidateProperty(nameof(SelectedHousehold), err);
+        return err;
+    }
+
+    private string? ValidateInitialPlate()
+    {
+        var err = string.IsNullOrWhiteSpace(InitialPlate)
+            ? null
+            : InputValidationRules.ValidateLicensePlate(InitialPlate, required: false);
+        ValidateProperty(nameof(InitialPlate), err);
+        return err;
+    }
+
     public bool Validate()
     {
-        if (string.IsNullOrWhiteSpace(FullName))
+        var errors = new[]
         {
-            ErrorMessage = AppText.Get("Msg_Customers_DlgNameRequired");
-            return false;
+            ValidateFullName(),
+            ValidatePhoneNumber(),
+            ValidateIdentityCard(),
+            ValidateHousehold(),
+            ValidateInitialPlate()
+        };
+
+        var firstError = errors.FirstOrDefault(e => !string.IsNullOrWhiteSpace(e));
+        ErrorMessage = firstError;
+        return firstError is null;
+    }
+
+    private void ClearQuotaStatus()
+    {
+        QuotaStatusText = null;
+        IsOverQuotaWarning = false;
+    }
+
+    private async Task RefreshHouseholdQuotaAsync()
+    {
+        _quotaCts?.Cancel();
+        _quotaCts?.Dispose();
+
+        if (_vehiclesService is null || SelectedHouseholdId is not { } householdId)
+        {
+            ClearQuotaStatus();
+            return;
         }
 
-        if (!string.IsNullOrWhiteSpace(InitialPlate) && InitialPlate.Trim().Length > 20)
-        {
-            ErrorMessage = AppText.Get("Msg_Common_PlateTooLong");
-            return false;
-        }
+        _quotaCts = new CancellationTokenSource();
+        var ct = _quotaCts.Token;
 
-        ErrorMessage = null;
-        return true;
+        try
+        {
+            var status = await _vehiclesService.GetHouseholdQuotaStatusAsync(householdId, ct);
+            if (ct.IsCancellationRequested || status is null) return;
+
+            if (status.IsAtOrOverLimit)
+            {
+                IsOverQuotaWarning = true;
+                QuotaStatusText = $"Hộ {status.ApartmentCode} đã đăng ký {status.CurrentActiveVehicles}/{status.MaxVehicles} xe (đạt hạn mức). Xe thêm mới sẽ bị chặn hoặc tính giá vượt định mức.";
+            }
+            else
+            {
+                IsOverQuotaWarning = false;
+                QuotaStatusText = $"Hộ {status.ApartmentCode}: đang đăng ký {status.CurrentActiveVehicles}/{status.MaxVehicles} xe.";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch
+        {
+            ClearQuotaStatus();
+        }
     }
 
     private void OnSave()
@@ -174,7 +369,7 @@ public class CustomerDialogViewModel : ViewModelBase
     {
         return new CreateCustomerRequest(
             FullName.Trim(),
-            PhoneNumber?.Trim() ?? string.Empty,
+            InputValidationRules.NormalizePhone(PhoneNumber),
             string.IsNullOrWhiteSpace(IdentityCard) ? null : IdentityCard.Trim(),
             SelectedHouseholdId,
             string.IsNullOrWhiteSpace(InitialPlate) ? null : InitialPlate.Trim(),

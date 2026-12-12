@@ -25,34 +25,39 @@ public class DialogService : IDialogService
 
     private static Window? GetActiveWindow()
     {
-        return Application.Current.Dispatcher.Invoke(() =>
+        var app = Application.Current;
+        if (app?.Dispatcher is null) return null;
+
+        return app.Dispatcher.Invoke(() =>
         {
-            return Application.Current.Windows
+            return app.Windows
                 .OfType<Window>()
                 .FirstOrDefault(w => w.IsActive && w.IsVisible)
-                ?? Application.Current.MainWindow;
+                ?? app.MainWindow;
         });
     }
 
     private void InvokeOnUIThread(Action action)
     {
-        if (Application.Current.Dispatcher.CheckAccess())
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess())
         {
             action();
         }
         else
         {
-            Application.Current.Dispatcher.Invoke(action);
+            dispatcher.Invoke(action);
         }
     }
 
     private T InvokeOnUIThread<T>(Func<T> func)
     {
-        if (Application.Current.Dispatcher.CheckAccess())
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess())
         {
             return func();
         }
-        return Application.Current.Dispatcher.Invoke(func);
+        return dispatcher.Invoke(func);
     }
 
     public void ShowSuccess(string message, string? title = null)

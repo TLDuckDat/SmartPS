@@ -262,7 +262,7 @@
       "changeEmail": "別のメールを使う",
       "displayName": "氏名",
       "phoneHint": "ベトナムの携帯番号（例: 0912 345 678）。",
-      "passwordHint": "{{min}}文字以上。覚えやすい長いフレーズがおすすめです。",
+      "passwordHint": "{{min}}文字以上。メール名・単純な繰り返し文字・漏洩済みの一般的なパスワードは使用できません。",
       "consentBefore": "以下を読み、同意します：",
       "consentAnd": "および",
       "register": "登録",
@@ -290,7 +290,17 @@
       "monthlyPass": "月極",
       "visitors": "一般",
       "recent": "最近の入出庫",
-      "byVehicleType": "車種別の駐車台数"
+      "byVehicleType": "車種別の駐車台数",
+      "maintenanceCount": "整備中 {{count}} 区画",
+      "usableCapacity": "稼働中 {{total}} 区画あたり",
+      "hourlyTraffic": "本日の時間帯別入出庫",
+      "checkInsShort": "入庫",
+      "checkOutsShort": "出庫",
+      "revenue7Days": "直近7日間の純売上",
+      "expiringTickets7Days": "7日以内に期限切れの月極券",
+      "manageTickets": "月極券を管理",
+      "daysLeft": "残り {{days}} 日",
+      "noExpiringTickets": "今後7日以内に期限切れとなる月極券はありません。"
     },
     "sessions": {
       "title": "入出庫履歴",

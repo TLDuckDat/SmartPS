@@ -104,6 +104,17 @@ const DARK_HERO_PATHS = new Set(['/', '/services', '/lookup', '/about', '/news',
               <a routerLink="/careers" routerLinkActive="active" (click)="menuOpen.set(false)">
                 {{ t('public.nav.careers') }}
               </a>
+              <div class="mobile-cta-wrap">
+                @if (session.isCustomer()) {
+                  <a mat-flat-button routerLink="/portal" class="mobile-cta" (click)="menuOpen.set(false)">
+                    {{ t('public.nav.portal') }}
+                  </a>
+                } @else {
+                  <a mat-flat-button routerLink="/login" class="mobile-cta" (click)="menuOpen.set(false)">
+                    {{ t('common.signIn') }}
+                  </a>
+                }
+              </div>
             </div>
           </nav>
         }
@@ -189,6 +200,8 @@ const DARK_HERO_PATHS = new Set(['/', '/services', '/lookup', '/about', '/news',
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
+      max-width: 100%;
+      overflow-x: clip;
     }
     .header {
       position: sticky;
@@ -351,20 +364,51 @@ const DARK_HERO_PATHS = new Set(['/', '/services', '/lookup', '/about', '/news',
         }
       }
     }
+    .mobile-cta-wrap {
+      display: none;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px solid var(--sps-border);
+    }
+    .mobile-cta {
+      width: 100%;
+      min-height: 44px;
+    }
     .main-slot {
       flex: 1;
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
     @media (max-width: 1080px) {
       .header-inner {
         grid-template-columns: auto 1fr;
+        max-width: 100%;
       }
       .nav-desktop {
         display: none;
       }
       .mobile-toggle {
         display: inline-flex;
+      }
+    }
+    @media (max-width: 480px) {
+      .header-inner {
+        height: 64px;
+        gap: 8px;
+      }
+      .logo-img {
+        height: 28px;
+      }
+      .header-actions {
+        gap: 6px;
+        min-width: 0;
+      }
+      .header-actions .cta {
+        display: none;
+      }
+      .mobile-cta-wrap {
+        display: block;
       }
     }
   `,

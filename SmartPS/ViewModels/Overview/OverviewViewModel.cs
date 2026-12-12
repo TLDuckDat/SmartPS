@@ -5,6 +5,7 @@ using SmartPS.Models.Parking;
 using SmartPS.Models.Reports;
 using System.Windows.Threading;
 using SmartPS.Services.Localization;
+using SmartPS.Services.Logging;
 using SmartPS.Services.Pricing;
 using SmartPS.Services.Reports;
 using SmartPS.ViewModels.Reports;
@@ -17,6 +18,8 @@ public class OverviewViewModel : ViewModelBase
 
     private readonly IReportService _reportService;
     private readonly ILocalizationService _localization;
+    private CancellationTokenSource? _loadCts;
+    private bool _hasLoadedOnce;
 
     private int _totalParkedVehicles;
     public int TotalParkedVehicles
@@ -39,6 +42,21 @@ public class OverviewViewModel : ViewModelBase
         set => SetProperty(ref _availableSlots, value);
     }
 
+    private int _maintenanceSlots;
+    public int MaintenanceSlots
+    {
+        get => _maintenanceSlots;
+        set
+        {
+            if (SetProperty(ref _maintenanceSlots, value))
+            {
+                OnPropertyChanged(nameof(HasMaintenanceSlots));
+            }
+        }
+    }
+
+    public bool HasMaintenanceSlots => MaintenanceSlots > 0;
+
     private double _occupancyRate;
     public double OccupancyRate
     {
@@ -53,8 +71,6 @@ public class OverviewViewModel : ViewModelBase
         }
     }
     public string OccupancyRateFormatted => ReportFormat.Percent(OccupancyRate);
-
-    // Phần số tách khỏi đơn vị "%" để thẻ KPI đặt số lớn và đơn vị nhỏ trên cùng một đường chân chữ
     public string OccupancyRateValue => OccupancyRate.ToString("0.#", ReportFormat.VietnameseNumbers);
 
     private int _todayCheckIns;
@@ -85,8 +101,6 @@ public class OverviewViewModel : ViewModelBase
         }
     }
     public string TodayRevenueFormatted => ReportFormat.Currency(TodayRevenue);
-
-    // Phần số của doanh thu, đơn vị "₫" hiển thị riêng
     public string TodayRevenueAmount => TodayRevenue.ToString("#,##0", ReportFormat.VietnameseNumbers);
 
     private int _residentParkedCount;
@@ -103,12 +117,33 @@ public class OverviewViewModel : ViewModelBase
         set => SetProperty(ref _monthlyParkedCount, value);
     }
 
-    // Visitors: neither residents nor monthly-pass holders.
     private int _visitorParkedCount;
     public int VisitorParkedCount
     {
         get => _visitorParkedCount;
         set => SetProperty(ref _visitorParkedCount, value);
+    }
+
+    // Khối "Cần xử lý hôm nay"
+    private int _expiringTickets15Days;
+    public int ExpiringTickets15Days
+    {
+        get => _expiringTickets15Days;
+        private set => SetProperty(ref _expiringTickets15Days, value);
+    }
+
+    private int _overstayVehiclesCount;
+    public int OverstayVehiclesCount
+    {
+        get => _overstayVehiclesCount;
+        private set => SetProperty(ref _overstayVehiclesCount, value);
+    }
+
+    private int _activeIncidentsCount;
+    public int ActiveIncidentsCount
+    {
+        get => _activeIncidentsCount;
+        private set => SetProperty(ref _activeIncidentsCount, value);
     }
 
     private bool _isLoading;
@@ -133,9 +168,28 @@ public class OverviewViewModel : ViewModelBase
 
     public bool HasError => !string.IsNullOrEmpty(_errorMessage);
 
+    private string? _staleWarningMessage;
+    public string? StaleWarningMessage
+    {
+        get => _staleWarningMessage;
+        private set
+        {
+            if (SetProperty(ref _staleWarningMessage, value))
+            {
+                OnPropertyChanged(nameof(HasStaleWarning));
+            }
+        }
+    }
+
+    public bool HasStaleWarning => !string.IsNullOrEmpty(_staleWarningMessage);
+
+    private DateTime? _lastUpdatedLocal;
+    public string LastUpdatedText => _lastUpdatedLocal is null
+        ? string.Empty
+        : _lastUpdatedLocal.Value.ToString("HH:mm");
+
     public ObservableCollection<VehicleTypeCount> ParkedByVehicleType { get; } = new();
 
-    // Biểu đồ cột "xe đang gửi theo loại" (LiveCharts2), cập nhật mỗi lần nạp dữ liệu
     private ISeries[] _parkedSeries = Array.Empty<ISeries>();
     public ISeries[] ParkedSeries { get => _parkedSeries; private set => SetProperty(ref _parkedSeries, value); }
 
@@ -145,13 +199,38 @@ public class OverviewViewModel : ViewModelBase
     private Axis[] _parkedYAxes = Array.Empty<Axis>();
     public Axis[] ParkedYAxes { get => _parkedYAxes; private set => SetProperty(ref _parkedYAxes, value); }
 
+    // Biểu đồ Donut nhóm khách
+    private ISeries[] _groupPieSeries = Array.Empty<ISeries>();
+    public ISeries[] GroupPieSeries { get => _groupPieSeries; private set => SetProperty(ref _groupPieSeries, value); }
+
+    public bool HasParkedGroups => ResidentParkedCount + MonthlyParkedCount + VisitorParkedCount > 0;
+
+    // Biểu đồ lưu lượng theo giờ hôm nay & doanh thu 7 ngày
+    private ISeries[] _hourlySeries = Array.Empty<ISeries>();
+    public ISeries[] HourlySeries { get => _hourlySeries; private set => SetProperty(ref _hourlySeries, value); }
+
+    private Axis[] _hourlyXAxes = Array.Empty<Axis>();
+    public Axis[] HourlyXAxes { get => _hourlyXAxes; private set => SetProperty(ref _hourlyXAxes, value); }
+
+    private Axis[] _hourlyYAxes = Array.Empty<Axis>();
+    public Axis[] HourlyYAxes { get => _hourlyYAxes; private set => SetProperty(ref _hourlyYAxes, value); }
+
+    private ISeries[] _revenue7DaysSeries = Array.Empty<ISeries>();
+    public ISeries[] Revenue7DaysSeries { get => _revenue7DaysSeries; private set => SetProperty(ref _revenue7DaysSeries, value); }
+
+    private Axis[] _revenue7DaysXAxes = Array.Empty<Axis>();
+    public Axis[] Revenue7DaysXAxes { get => _revenue7DaysXAxes; private set => SetProperty(ref _revenue7DaysXAxes, value); }
+
+    private Axis[] _revenue7DaysYAxes = Array.Empty<Axis>();
+    public Axis[] Revenue7DaysYAxes { get => _revenue7DaysYAxes; private set => SetProperty(ref _revenue7DaysYAxes, value); }
+
     public ObservableCollection<RecentSessionItem> RecentSessions { get; } = new();
 
-    // Hiện trạng thái trống thay cho khung/bảng rỗng
-    public bool HasParkedByVehicleType => ParkedByVehicleType.Count > 0;
+    public bool HasParkedByVehicleType => ParkedByVehicleType.Any(x => x.Count > 0);
     public bool HasRecentSessions => RecentSessions.Count > 0;
 
     public AsyncRelayCommand RefreshCommand { get; }
+    public RelayCommand DismissBannerCommand { get; }
 
     public OverviewViewModel(IReportService reportService, ILocalizationService localization, IParkingFeeEstimator? feeEstimator = null)
     {
@@ -159,6 +238,11 @@ public class OverviewViewModel : ViewModelBase
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
         _feeEstimator = feeEstimator;
         RefreshCommand = new AsyncRelayCommand(LoadDataAsync);
+        DismissBannerCommand = new RelayCommand(_ =>
+        {
+            ErrorMessage = null;
+            StaleWarningMessage = null;
+        });
 
         ParkedByVehicleType.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasParkedByVehicleType));
         RecentSessions.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasRecentSessions));
@@ -170,7 +254,6 @@ public class OverviewViewModel : ViewModelBase
     private IReadOnlyDictionary<int, PricingContext> _pricingContexts = new Dictionary<int, PricingContext>();
     private DispatcherTimer? _liveFeeTimer;
 
-    /// <summary>Gọi khi màn hình hiển thị: bắt đầu cập nhật phí tạm tính định kỳ (không truy cập CSDL).</summary>
     public void StartLiveFees()
     {
         if (_feeEstimator is null || _liveFeeTimer is not null) return;
@@ -180,14 +263,12 @@ public class OverviewViewModel : ViewModelBase
         RefreshEstimatedFees();
     }
 
-    /// <summary>Gọi khi màn hình bị ẩn/đóng để dừng bộ đếm.</summary>
     public void StopLiveFees()
     {
         _liveFeeTimer?.Stop();
         _liveFeeTimer = null;
     }
 
-    /// <summary>Tính lại phí tạm tính tại thời điểm hiện tại từ ngữ cảnh giá đã nạp.</summary>
     public void RefreshEstimatedFees()
     {
         if (_feeEstimator is null) return;
@@ -221,7 +302,6 @@ public class OverviewViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            // Không có phí tạm tính thì cột tiền hiển thị như cũ; không làm hỏng màn Tổng quan
             System.Diagnostics.Debug.WriteLine($"[OverviewViewModel PricingContexts]: {ex.Message}");
             _pricingContexts = new Dictionary<int, PricingContext>();
         }
@@ -229,16 +309,32 @@ public class OverviewViewModel : ViewModelBase
 
     public async Task LoadDataAsync()
     {
-        if (IsLoading) return;
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = new CancellationTokenSource();
+        var ct = _loadCts.Token;
+
         try
         {
             IsLoading = true;
-            var snapshot = await _reportService.GetOverviewSnapshotAsync();
-            var recent = await _reportService.GetRecentSessionsAsync(RecentSessionCount);
+            ErrorMessage = null;
+            StaleWarningMessage = null;
+
+            var snapshotTask = _reportService.GetOverviewSnapshotAsync(ct);
+            var recentTask = _reportService.GetRecentSessionsAsync(RecentSessionCount, ct);
+            var trendsTask = LoadTrendsSafeAsync(ct);
+
+            await Task.WhenAll(snapshotTask, recentTask, trendsTask);
+            ct.ThrowIfCancellationRequested();
+
+            var snapshot = snapshotTask.Result;
+            var recent = recentTask.Result;
+            var trends = trendsTask.Result;
 
             TotalParkedVehicles = snapshot.OccupiedNow;
             TotalSlots = snapshot.TotalSlots;
             AvailableSlots = snapshot.AvailableSlots;
+            MaintenanceSlots = snapshot.MaintenanceSlots;
             OccupancyRate = snapshot.OccupancyPercent;
             TodayCheckIns = snapshot.TodayCheckIns;
             TodayCheckOuts = snapshot.TodayCheckOuts;
@@ -246,21 +342,31 @@ public class OverviewViewModel : ViewModelBase
             ResidentParkedCount = snapshot.ParkedResidents;
             MonthlyParkedCount = snapshot.ParkedMonthlyPass;
             VisitorParkedCount = snapshot.ParkedVisitors;
+            OnPropertyChanged(nameof(HasParkedGroups));
 
             ParkedByVehicleType.Clear();
             foreach (var item in snapshot.ParkedByVehicleType)
             {
                 ParkedByVehicleType.Add(item);
             }
+            OnPropertyChanged(nameof(HasParkedByVehicleType));
 
-            // Biểu đồ cột dựng từ đúng số liệu vừa nạp từ CSDL
             var parkedItems = ParkedByVehicleType.ToList();
+            var maxCount = parkedItems.Count > 0 ? parkedItems.Max(x => x.Count) : 0;
             ParkedSeries = LiveChartsSeriesFactory.CreateParkedByVehicleType(
                 parkedItems, _localization.GetString("Str_Ov_ParkedByVehicleType"));
             ParkedXAxes = parkedItems.Count == 0 ? Array.Empty<Axis>() : LiveChartsSeriesFactory.CreateParkedCategoryAxes(parkedItems);
-            ParkedYAxes = parkedItems.Count == 0 ? Array.Empty<Axis>() : LiveChartsSeriesFactory.CreateParkedValueAxes();
+            ParkedYAxes = parkedItems.Count == 0 ? Array.Empty<Axis>() : LiveChartsSeriesFactory.CreateParkedValueAxes(maxCount);
+
+            GroupPieSeries = LiveChartsSeriesFactory.CreateOverviewGroupDonut(
+                snapshot.ParkedResidents, _localization.GetString("Str_Rpt_Group_Resident"),
+                snapshot.ParkedMonthlyPass, _localization.GetString("Str_Rpt_Group_MonthlyPass"),
+                snapshot.ParkedVisitors, _localization.GetString("Str_Rpt_Group_Visitor"));
+
+            ApplyTrends(trends);
 
             await LoadPricingContextsAsync(recent);
+            ct.ThrowIfCancellationRequested();
 
             RecentSessions.Clear();
             foreach (var session in recent)
@@ -269,16 +375,88 @@ public class OverviewViewModel : ViewModelBase
             }
             RefreshEstimatedFees();
 
+            _hasLoadedOnce = true;
+            _lastUpdatedLocal = DateTime.Now;
+            OnPropertyChanged(nameof(LastUpdatedText));
             ErrorMessage = null;
+            StaleWarningMessage = null;
+        }
+        catch (OperationCanceledException)
+        {
+            // Bỏ qua khi người dùng bấm làm mới liên tiếp hoặc rời màn hình
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[OverviewViewModel Error]: {ex.Message}");
-            ErrorMessage = _localization.GetString(ReportTextKeys.MsgOvLoadError);
+            ErrorLog.Error("OverviewViewModel.LoadDataAsync", ex);
+            if (_hasLoadedOnce && _lastUpdatedLocal is not null)
+            {
+                ErrorMessage = null;
+                StaleWarningMessage = $"Không thể cập nhật số liệu mới. Đang hiển thị dữ liệu lúc {_lastUpdatedLocal.Value:HH:mm}.";
+            }
+            else
+            {
+                ErrorMessage = _localization.GetString(ReportTextKeys.MsgOvLoadError);
+            }
         }
         finally
         {
             IsLoading = false;
+        }
+    }
+
+    private async Task<OverviewTrends> LoadTrendsSafeAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await _reportService.GetOverviewTrendsAsync(ct);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Error("OverviewViewModel.LoadTrendsSafeAsync", ex);
+            return OverviewTrends.Empty;
+        }
+    }
+
+    private void ApplyTrends(OverviewTrends trends)
+    {
+        ExpiringTickets15Days = trends.ExpiringTickets15Days;
+        OverstayVehiclesCount = trends.OverstayVehiclesCount;
+        ActiveIncidentsCount = trends.ActiveIncidentsCount;
+
+        if (trends.HourlyTrafficToday.Count > 0)
+        {
+            var maxHourly = trends.HourlyTrafficToday.Max(p => Math.Max(p.CheckIns, p.CheckOuts));
+            HourlySeries = LiveChartsSeriesFactory.CreateOverviewHourlyTraffic(
+                trends.HourlyTrafficToday,
+                _localization.GetString("Str_Rpt_Series_CheckIns"),
+                _localization.GetString("Str_Rpt_Series_CheckOuts"));
+            HourlyXAxes = LiveChartsSeriesFactory.CreateOverviewHourlyXAxes(trends.HourlyTrafficToday);
+            HourlyYAxes = LiveChartsSeriesFactory.CreateParkedValueAxes(maxHourly);
+        }
+        else
+        {
+            HourlySeries = Array.Empty<ISeries>();
+            HourlyXAxes = Array.Empty<Axis>();
+            HourlyYAxes = Array.Empty<Axis>();
+        }
+
+        if (trends.RevenueLast7Days.Count > 0)
+        {
+            Revenue7DaysSeries = LiveChartsSeriesFactory.CreateOverviewRevenue7Days(
+                trends.RevenueLast7Days,
+                _localization.GetString("Str_Rpt_Series_NetRevenue"));
+            Revenue7DaysXAxes = LiveChartsSeriesFactory.CreateOverviewRevenue7DaysXAxes(trends.RevenueLast7Days);
+            Revenue7DaysYAxes = LiveChartsSeriesFactory.CreateValueAxes(currency: true);
+        }
+        else
+        {
+            Revenue7DaysSeries = Array.Empty<ISeries>();
+            Revenue7DaysXAxes = Array.Empty<Axis>();
+            Revenue7DaysYAxes = Array.Empty<Axis>();
         }
     }
 }

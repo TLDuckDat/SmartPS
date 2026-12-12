@@ -44,8 +44,14 @@ public static class CredentialNormalizer
     /// <summary>
     /// Kiểm tra mật khẩu theo dạng đã chuẩn hoá trước; nếu là hash cũ còn phân biệt hoa/thường
     /// thì kiểm tra dự phòng bản gốc và trả <paramref name="needsRehash"/> = true để tự nâng cấp hash.
+    /// Khi <paramref name="allowLegacyFallback"/> = false (hash đã chuẩn hoá), chỉ chạy đúng 1 lần BCrypt.Verify
+    /// để tránh chậm gấp 2–3 lần khi người dùng nhập sai mật khẩu.
     /// </summary>
-    public static bool VerifyPassword(string? password, string passwordHash, out bool needsRehash)
+    public static bool VerifyPassword(
+        string? password,
+        string passwordHash,
+        out bool needsRehash,
+        bool allowLegacyFallback = true)
     {
         needsRehash = false;
         if (string.IsNullOrEmpty(password) || string.IsNullOrEmpty(passwordHash))
@@ -57,6 +63,11 @@ public static class CredentialNormalizer
         if (normalized.Length > 0 && BCrypt.Net.BCrypt.Verify(normalized, passwordHash))
         {
             return true;
+        }
+
+        if (!allowLegacyFallback)
+        {
+            return false;
         }
 
         var trimmed = password.Trim();

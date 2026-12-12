@@ -69,7 +69,7 @@ public static class SmartPsCoreServiceCollectionExtensions
         services.AddSingleton<IParkingFeeCalculator, StandardParkingFeeCalculator>();
         services.AddSingleton<IParkingFeeEstimator, ParkingFeeEstimator>();
         services.AddSingleton<IPlateOwnershipReader, PlateOwnershipReader>();
-        services.AddSingleton<ICustomerImportService, CustomerImportService>();
+        services.AddSingleton<IExpiringTicketsExportService, ExpiringTicketsExportService>();
         // Đọc cấu hình host truyền vào AddSmartPsCore – không bắt container phải có IConfiguration
         services.AddSingleton<IIdentityCardKeyStore>(_ => new FileIdentityCardKeyStore(configuration));
         services.AddSingleton<IdentityCardProtector>();
@@ -103,8 +103,10 @@ public static class SmartPsCoreServiceCollectionExtensions
         Add<IVehiclesService, VehiclesService>();
         Add<ITicketsService, TicketsService>();
         Add<ICustomersService, CustomersService>();
+        Add<ICustomerImportService, CustomerImportService>();
         Add<IIncidentService, IncidentService>();
         Add<ISystemSettingsService, SystemSettingsService>();
+        Add<IDatabaseBackupService, DatabaseBackupService>();
     }
 
     /// <summary>

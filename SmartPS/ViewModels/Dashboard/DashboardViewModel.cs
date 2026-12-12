@@ -378,16 +378,20 @@ public class DashboardViewModel : ViewModelBase
             return;
         }
 
-        // Phân hệ đã mở thì chuyển sang thẻ đó, chưa mở thì thêm thẻ mới
+        // Phân hệ đã mở thì chuyển sang thẻ đó (không nạp đè lại làm mất biểu đồ); chỉ nạp lần đầu khi mở thẻ mới
         var tab = OpenTabs.FirstOrDefault(t => t.Item == item);
-        if (tab == null)
+        var isNewTab = tab == null;
+        if (isNewTab)
         {
             tab = new TabItemViewModel(item, ResolveViewModel(item.Id));
             OpenTabs.Add(tab);
         }
 
         SelectedTab = tab;
-        _ = LoadContentAsync(tab.Content, isRefresh: false);
+        if (isNewTab)
+        {
+            _ = LoadContentAsync(tab!.Content, isRefresh: false);
+        }
     }
 
     /// <summary>Mở tệp PDF hướng dẫn sử dụng bằng trình xem PDF mặc định của máy.</summary>

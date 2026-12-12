@@ -13,6 +13,7 @@ using SmartPS.Services.Authorization;
 using SmartPS.Services.Common;
 using SmartPS.Services.Localization;
 using SmartPS.Services.Security;
+using SmartPS.Services.Validation;
 
 namespace SmartPS.Services.Customers;
 
@@ -203,33 +204,35 @@ public class CustomersService : ICustomersService
             return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_DlgNameRequired"));
         }
 
+        var phoneError = InputValidationRules.ValidatePhoneNumber(request.PhoneNumber, required: true);
+        if (phoneError != null)
+        {
+            return OperationResult.Fail(OperationError.Validation, phoneError);
+        }
+
+        var cccdError = InputValidationRules.ValidateIdentityCard(request.IdentityCard, required: false);
+        if (cccdError != null)
+        {
+            return OperationResult.Fail(OperationError.Validation, cccdError);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.InitialPlate))
+        {
+            var plateError = InputValidationRules.ValidateLicensePlate(request.InitialPlate, required: false);
+            if (plateError != null)
+            {
+                return OperationResult.Fail(OperationError.Validation, plateError);
+            }
+        }
+
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
-        // Nếu có đăng ký xe ban đầu
-        var normPlate = _vehiclesService.NormalizePlate(request.InitialPlate ?? string.Empty);
-        if (!string.IsNullOrEmpty(normPlate))
+        if (request.HouseholdId.HasValue)
         {
-            if (normPlate.Length > 20)
+            var householdExists = await db.Households.AnyAsync(h => h.HouseholdId == request.HouseholdId.Value, ct);
+            if (!householdExists)
             {
-                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Common_PlateTooLong"));
-            }
-
-            var plateExists = await db.Vehicles.AnyAsync(v => v.LicensePlate == normPlate && v.IsActive, ct);
-            if (plateExists)
-            {
-                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_VehicleExists", normPlate));
-            }
-
-            if (request.HouseholdId.HasValue)
-            {
-                var canAdd = await _vehiclesService.CheckVehicleLimitAsync(request.HouseholdId.Value, null, ct);
-                if (!canAdd)
-                {
-                    var h = await db.Households.FirstOrDefaultAsync(x => x.HouseholdId == request.HouseholdId.Value, ct);
-                    var settings = await db.ParkingSettings.FirstOrDefaultAsync(ct);
-                    int max = h?.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
-                    return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_HouseholdLimitAdd", max));
-                }
+                return OperationResult.Fail(OperationError.Validation, "Hộ gia đình đã chọn không tồn tại trong hệ thống.");
             }
         }
 
@@ -244,18 +247,44 @@ public class CustomersService : ICustomersService
             identityCard = _identityCards.Protect(request.IdentityCard);
         }
 
-        var customer = new Customer
-        {
-            FullName = name,
-            PhoneNumber = request.PhoneNumber?.Trim() ?? string.Empty,
-            HouseholdId = request.HouseholdId,
-            Type = request.HouseholdId.HasValue ? CustomerType.Resident : CustomerType.External,
-            CreatedAt = DateTime.UtcNow
-        };
-        customer.SetIdentityCard(identityCard);
+        var normPlate = _vehiclesService.NormalizePlate(request.InitialPlate ?? string.Empty);
 
         await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
         {
+            if (!string.IsNullOrEmpty(normPlate))
+            {
+                var plateExists = await db.Vehicles.AnyAsync(v => v.LicensePlate == normPlate && v.IsActive, ct);
+                if (plateExists)
+                {
+                    return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_VehicleExists", normPlate));
+                }
+
+                if (request.HouseholdId.HasValue)
+                {
+                    var h = await db.Households.FirstOrDefaultAsync(x => x.HouseholdId == request.HouseholdId.Value, ct);
+                    var settings = await db.ParkingSettings.FirstOrDefaultAsync(ct);
+                    int max = h?.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
+                    int current = await db.Vehicles.CountAsync(v =>
+                        v.OwnerCustomer != null &&
+                        v.OwnerCustomer.HouseholdId == request.HouseholdId.Value &&
+                        v.IsActive, ct);
+                    if (current >= max)
+                    {
+                        return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_HouseholdLimitAdd", max));
+                    }
+                }
+            }
+
+            var customer = new Customer
+            {
+                FullName = name,
+                PhoneNumber = InputValidationRules.NormalizePhone(request.PhoneNumber),
+                HouseholdId = request.HouseholdId,
+                Type = request.HouseholdId.HasValue ? CustomerType.Resident : CustomerType.External,
+                CreatedAt = DateTime.UtcNow
+            };
+            customer.SetIdentityCard(identityCard);
+
             db.Customers.Add(customer);
             await db.SaveChangesAsync(ct);
 

@@ -118,6 +118,7 @@ public class CustomersAuthzAuditTests : IClassFixture<SqlServerDatabaseFixture>
         ["Tickets.ToggleLockTicket"] = sp => sp.GetRequiredService<ITicketsService>().ToggleLockTicketAsync(1, "x"),
         ["Tickets.CancelTicket"] = sp => sp.GetRequiredService<ITicketsService>().CancelTicketAsync(1, "x"),
         ["Vehicles.CheckVehicleLimit"] = sp => sp.GetRequiredService<IVehiclesService>().CheckVehicleLimitAsync(1),
+        ["Vehicles.GetHouseholdQuotaStatus"] = sp => sp.GetRequiredService<IVehiclesService>().GetHouseholdQuotaStatusAsync(1),
         ["Vehicles.GetVehicles"] = sp => sp.GetRequiredService<IVehiclesService>().GetVehiclesAsync(),
         ["Vehicles.GetVehiclesByCustomer"] = sp => sp.GetRequiredService<IVehiclesService>().GetVehiclesByCustomerAsync(1),
         ["Vehicles.GetVehicleTypes"] = sp => sp.GetRequiredService<IVehiclesService>().GetVehicleTypesAsync(),
@@ -308,7 +309,7 @@ public class CustomersAuthzAuditTests : IClassFixture<SqlServerDatabaseFixture>
         var plate = UniquePlate();
         var idBefore = await AuditDb.MaxIdAsync(_db.Factory);
 
-        var result = await sp.GetRequiredService<ICustomersService>().AddCustomerAsync(new CreateCustomerRequest("Audit Customer", "0911", null, null, plate, 1));
+        var result = await sp.GetRequiredService<ICustomersService>().AddCustomerAsync(new CreateCustomerRequest("Audit Customer", "0911000001", null, null, plate, 1));
 
         Assert.True(result.Success, result.Message);
         var (_, d) = await SingleRowAsync(idBefore, AuditActions.CustomerCreate, "Customer");

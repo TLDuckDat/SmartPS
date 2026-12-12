@@ -3,195 +3,198 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:common="clr-namespace:SmartPS.Views.Common"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1100">
 
-    <Grid Background="{StaticResource AppBackgroundBrush}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                  Background="{StaticResource AppBackgroundBrush}">
+        <Grid Margin="{DynamicResource UiPageMargin}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <!-- ============================================== -->
-        <!-- ROW 0: BỘ LỌC NHẬT KÝ                           -->
-        <!-- ============================================== -->
-        <Border Grid.Row="0" Margin="16,14,16,12" Padding="16"
-                Background="{StaticResource CardBackgroundBrush}"
-                BorderBrush="{StaticResource AppBorderBrush}"
-                BorderThickness="1" CornerRadius="4">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row="0" Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Image Source="{StaticResource Illust_AuditLog}" Width="32" Height="32" Stretch="Uniform" Margin="0,0,10,0"/>
-                            <TextBlock Text="{DynamicResource Str_Audit_Title}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <TextBlock Text="{DynamicResource Str_Audit_Subtitle}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}"
-                            Content="{DynamicResource Str_Audit_Verify}"
-                            Height="32" Padding="14,0" FontSize="11.5"
-                            Command="{Binding VerifyCommand}"/>
-                </Grid>
-
-                <WrapPanel Grid.Row="1" Orientation="Horizontal">
-                    <StackPanel Margin="0,0,12,8">
-                        <TextBlock Text="{DynamicResource Str_Audit_FromDate}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
-                        <DatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" Width="130" Height="30"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,0,12,8">
-                        <TextBlock Text="{DynamicResource Str_Audit_ToDate}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
-                        <DatePicker SelectedDate="{Binding ToDate, Mode=TwoWay}" Width="130" Height="30"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,0,12,8">
-                        <TextBlock Text="{DynamicResource Str_Audit_User}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
-                        <TextBox Text="{Binding UsernameFilter, UpdateSourceTrigger=PropertyChanged}" Width="140" Height="30" VerticalContentAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,0,12,8">
-                        <TextBlock Text="{DynamicResource Str_Audit_Action}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
-                        <ComboBox ItemsSource="{Binding ActionOptions}" SelectedItem="{Binding SelectedAction}"
-                                  DisplayMemberPath="Label" Width="190" Height="30"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,0,12,8">
-                        <TextBlock Text="{DynamicResource Str_Audit_Outcome}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
-                        <ComboBox ItemsSource="{Binding OutcomeOptions}" SelectedItem="{Binding SelectedOutcome}"
-                                  DisplayMemberPath="Label" Width="120" Height="30"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,0,12,8">
-                        <TextBlock Text="{DynamicResource Str_Audit_Search}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
-                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="200" Height="30"
-                                 VerticalContentAlignment="Center" ToolTip="{DynamicResource Str_Audit_SearchHint}"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,8">
-                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Audit_Apply}"
-                                Height="30" Padding="14,0" Margin="0,0,8,0" FontSize="11.5" Command="{Binding ApplyFilterCommand}"/>
-                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Audit_Clear}"
-                                Height="30" Padding="14,0" FontSize="11.5" Command="{Binding ClearFilterCommand}"/>
-                    </StackPanel>
-                </WrapPanel>
-            </Grid>
-        </Border>
-
-        <!-- ============================================== -->
-        <!-- ROW 1: BẢNG NHẬT KÝ (CHỈ ĐỌC), CHI TIẾT, PHÂN TRANG -->
-        <!-- ============================================== -->
-        <Border Grid.Row="1" Margin="16,0,16,16" Padding="16"
-                Background="{StaticResource CardBackgroundBrush}"
-                BorderBrush="{StaticResource AppBorderBrush}"
-                BorderThickness="1" CornerRadius="4">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="3*"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*" MinHeight="90"/>
-                </Grid.RowDefinitions>
-
-                <DataGrid Grid.Row="0"
-                          ItemsSource="{Binding Items}"
-                          SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          CanUserAddRows="False"
-                          CanUserDeleteRows="False"
-                          RowHeight="32"
-                          GridLinesVisibility="All"
-                          HorizontalGridLinesBrush="{StaticResource DividerBrush}"
-                          Background="Transparent"
-                          BorderThickness="1"
-                          BorderBrush="{StaticResource DividerBrush}"
-                          RowHeaderWidth="0"
-                          HeadersVisibility="Column"
-                          SelectionMode="Single">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding AuditLogId}" Width="70">
-                            <DataGridTextColumn.HeaderTemplate>
-                                <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Id}"/></DataTemplate>
-                            </DataGridTextColumn.HeaderTemplate>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding OccurredAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="150">
-                            <DataGridTextColumn.HeaderTemplate>
-                                <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Time}"/></DataTemplate>
-                            </DataGridTextColumn.HeaderTemplate>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Username}" Width="120">
-                            <DataGridTextColumn.HeaderTemplate>
-                                <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_User}"/></DataTemplate>
-                            </DataGridTextColumn.HeaderTemplate>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding RoleName, Converter={StaticResource RoleLocalizedConverter}}" Width="110">
-                            <DataGridTextColumn.HeaderTemplate>
-                                <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Role}"/></DataTemplate>
-                            </DataGridTextColumn.HeaderTemplate>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Action, Converter={StaticResource AuditActionConverter}}" Width="220">
-                            <DataGridTextColumn.HeaderTemplate>
-                                <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Action}"/></DataTemplate>
-                            </DataGridTextColumn.HeaderTemplate>
-                        </DataGridTextColumn>
-                        <DataGridTemplateColumn Width="220">
-                            <DataGridTemplateColumn.HeaderTemplate>
-                                <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Entity}"/></DataTemplate>
-                            </DataGridTemplateColumn.HeaderTemplate>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                                        <TextBlock.Text>
-                                            <MultiBinding Converter="{StaticResource AuditEntityConverter}">
-                                                <Binding Path="EntityType"/>
-                                                <Binding Path="EntityId"/>
-                                            </MultiBinding>
-                                        </TextBlock.Text>
-                                    </TextBlock>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn Binding="{Binding Outcome, Converter={StaticResource AuditOutcomeConverter}}" Width="100">
-                            <DataGridTextColumn.HeaderTemplate>
-                                <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Outcome}"/></DataTemplate>
-                            </DataGridTextColumn.HeaderTemplate>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding MachineName}" Width="*">
-                            <DataGridTextColumn.HeaderTemplate>
-                                <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Machine}"/></DataTemplate>
-                            </DataGridTextColumn.HeaderTemplate>
-                        </DataGridTextColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-
-                <!-- Phân trang -->
-                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,10">
-                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Audit_PrevPage}"
-                            Height="28" Padding="12,0" FontSize="11.5" Command="{Binding PrevPageCommand}"/>
-                    <TextBlock Text="{Binding PageInfoText}" VerticalAlignment="Center" Margin="12,0"
-                               FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
-                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Audit_NextPage}"
-                            Height="28" Padding="12,0" FontSize="11.5" Command="{Binding NextPageCommand}"/>
-                </StackPanel>
-
-                <!-- Chi tiết JSON của bản ghi đang chọn -->
-                <Grid Grid.Row="2">
+            <!-- ============================================== -->
+            <!-- ROW 0: BỘ LỌC NHẬT KÝ                           -->
+            <!-- ============================================== -->
+            <Border Grid.Row="0" Margin="0,0,0,12" Padding="{DynamicResource UiCardPadding}"
+                    Background="{StaticResource CardBackgroundBrush}"
+                    BorderBrush="{StaticResource AppBorderBrush}"
+                    BorderThickness="1" CornerRadius="6">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="{DynamicResource Str_Audit_Details}" FontSize="11.5" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
-                    <TextBox Grid.Row="1" Text="{Binding SelectedDetailsText, Mode=OneWay}" IsReadOnly="True"
-                             FontSize="12.5" TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                             Background="{StaticResource AppBackgroundBrush}"
-                             BorderBrush="{StaticResource DividerBrush}"/>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Image Source="{StaticResource Illust_AuditLog}" Width="30" Height="30" Stretch="Uniform" Margin="0,0,10,0"/>
+                                <TextBlock Text="{DynamicResource Str_Audit_Title}" FontSize="{DynamicResource UiFontSubhead}" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Str_Audit_Subtitle}" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}"
+                                Content="{DynamicResource Str_Audit_Verify}"
+                                Height="32" Padding="14,0" FontSize="{DynamicResource UiFontSm}"
+                                Command="{Binding VerifyCommand}"/>
+                    </Grid>
+
+                    <WrapPanel Grid.Row="1" Orientation="Horizontal">
+                        <StackPanel Margin="0,0,10,6">
+                            <TextBlock Text="{DynamicResource Str_Audit_FromDate}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                            <DatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" Width="122" Height="28"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,6">
+                            <TextBlock Text="{DynamicResource Str_Audit_ToDate}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                            <DatePicker SelectedDate="{Binding ToDate, Mode=TwoWay}" Width="122" Height="28"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,6">
+                            <TextBlock Text="{DynamicResource Str_Audit_User}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                            <TextBox Text="{Binding UsernameFilter, UpdateSourceTrigger=PropertyChanged}" Width="125" Height="28" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,6">
+                            <TextBlock Text="{DynamicResource Str_Audit_Action}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                            <ComboBox ItemsSource="{Binding ActionOptions}" SelectedItem="{Binding SelectedAction}"
+                                      DisplayMemberPath="Label" Width="165" Height="28"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,6">
+                            <TextBlock Text="{DynamicResource Str_Audit_Outcome}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                            <ComboBox ItemsSource="{Binding OutcomeOptions}" SelectedItem="{Binding SelectedOutcome}"
+                                      DisplayMemberPath="Label" Width="105" Height="28"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,6">
+                            <TextBlock Text="{DynamicResource Str_Audit_Search}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="165" Height="28"
+                                     VerticalContentAlignment="Center" ToolTip="{DynamicResource Str_Audit_SearchHint}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Audit_Apply}"
+                                    Height="28" Padding="12,0" Margin="0,0,6,0" FontSize="11.5" Command="{Binding ApplyFilterCommand}"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Audit_Clear}"
+                                    Height="28" Padding="12,0" FontSize="11.5" Command="{Binding ClearFilterCommand}"/>
+                        </StackPanel>
+                    </WrapPanel>
                 </Grid>
-            </Grid>
-        </Border>
-    </Grid>
+            </Border>
+
+            <!-- ============================================== -->
+            <!-- ROW 1: BẢNG NHẬT KÝ (CO GIÃN THEO % MÀN HÌNH)  -->
+            <!-- ============================================== -->
+            <Border Grid.Row="1" Padding="{DynamicResource UiCardPadding}"
+                    Background="{StaticResource CardBackgroundBrush}"
+                    BorderBrush="{StaticResource AppBorderBrush}"
+                    BorderThickness="1" CornerRadius="6">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DataGrid Grid.Row="0"
+                              ItemsSource="{Binding Items}"
+                              SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              common:ResponsiveSizing.ViewportHeightPercent="0.46"
+                              common:ResponsiveSizing.MinResponsiveHeight="230"
+                              common:ResponsiveSizing.MaxResponsiveHeight="540"
+                              GridLinesVisibility="All"
+                              HorizontalGridLinesBrush="{StaticResource DividerBrush}"
+                              Background="Transparent"
+                              BorderThickness="1"
+                              BorderBrush="{StaticResource DividerBrush}"
+                              RowHeaderWidth="0"
+                              HeadersVisibility="Column"
+                              SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Binding="{Binding AuditLogId}" Width="0.55*" MinWidth="56">
+                                <DataGridTextColumn.HeaderTemplate>
+                                    <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Id}"/></DataTemplate>
+                                </DataGridTextColumn.HeaderTemplate>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding OccurredAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="1.25*" MinWidth="128">
+                                <DataGridTextColumn.HeaderTemplate>
+                                    <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Time}"/></DataTemplate>
+                                </DataGridTextColumn.HeaderTemplate>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding Username}" Width="0.95*" MinWidth="92">
+                                <DataGridTextColumn.HeaderTemplate>
+                                    <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_User}"/></DataTemplate>
+                                </DataGridTextColumn.HeaderTemplate>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding RoleName, Converter={StaticResource RoleLocalizedConverter}}" Width="0.85*" MinWidth="85">
+                                <DataGridTextColumn.HeaderTemplate>
+                                    <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Role}"/></DataTemplate>
+                                </DataGridTextColumn.HeaderTemplate>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding Action, Converter={StaticResource AuditActionConverter}}" Width="1.5*" MinWidth="145">
+                                <DataGridTextColumn.HeaderTemplate>
+                                    <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Action}"/></DataTemplate>
+                                </DataGridTextColumn.HeaderTemplate>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Width="1.45*" MinWidth="140">
+                                <DataGridTemplateColumn.HeaderTemplate>
+                                    <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Entity}"/></DataTemplate>
+                                </DataGridTemplateColumn.HeaderTemplate>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Text>
+                                                <MultiBinding Converter="{StaticResource AuditEntityConverter}">
+                                                    <Binding Path="EntityType"/>
+                                                    <Binding Path="EntityId"/>
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Binding="{Binding Outcome, Converter={StaticResource AuditOutcomeConverter}}" Width="0.8*" MinWidth="82">
+                                <DataGridTextColumn.HeaderTemplate>
+                                    <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Outcome}"/></DataTemplate>
+                                </DataGridTextColumn.HeaderTemplate>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Binding="{Binding MachineName}" Width="0.9*" MinWidth="90">
+                                <DataGridTextColumn.HeaderTemplate>
+                                    <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Machine}"/></DataTemplate>
+                                </DataGridTextColumn.HeaderTemplate>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Phân trang -->
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,6">
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Audit_PrevPage}"
+                                Height="28" Padding="12,0" FontSize="11.5" Command="{Binding PrevPageCommand}"/>
+                        <TextBlock Text="{Binding PageInfoText}" VerticalAlignment="Center" Margin="12,0"
+                                   FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Audit_NextPage}"
+                                Height="28" Padding="12,0" FontSize="11.5" Command="{Binding NextPageCommand}"/>
+                    </StackPanel>
+
+                    <!-- Chi tiết JSON: chỉ mở rộng khi có bản ghi được chọn để nhường chỗ cho bảng dữ liệu -->
+                    <Expander Grid.Row="2" IsExpanded="{Binding HasSelectedEntry, Mode=OneWay}" Margin="0,4,0,0"
+                              Header="{DynamicResource Str_Audit_Details}" FontSize="11.5" FontWeight="SemiBold"
+                              Foreground="{StaticResource TextMutedBrush}">
+                        <TextBox Text="{Binding SelectedDetailsText, Mode=OneWay}" IsReadOnly="True"
+                                 MinHeight="90" MaxHeight="180" Margin="0,6,0,0"
+                                 FontSize="{DynamicResource UiFontBody}" FontWeight="Normal" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                 Background="{StaticResource AppBackgroundBrush}"
+                                 BorderBrush="{StaticResource DividerBrush}"/>
+                    </Expander>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
 </UserControl>

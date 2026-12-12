@@ -51,6 +51,7 @@ public sealed class CustomerImportPreview
 {
     public IReadOnlyList<CustomerImportRowResult> Rows { get; init; } = Array.Empty<CustomerImportRowResult>();
     public IReadOnlyList<CustomerImportRecord> Records { get; init; } = Array.Empty<CustomerImportRecord>();
+    public IReadOnlyList<string> IgnoredColumns { get; init; } = Array.Empty<string>();
 
     public int TotalRows => Rows.Count;
     public int ValidRows => Rows.Count(x => !x.IsError);

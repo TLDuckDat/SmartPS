@@ -103,6 +103,10 @@ public sealed class CustomerImportViewModel : ViewModelBase, IDisposable
     public int ErrorRows => _preview?.ErrorRows ?? 0;
     public bool HasPreview => _preview != null;
     public bool CanSave => _preview?.CanSave == true && !IsBusy;
+    public bool HasIgnoredColumns => _preview?.IgnoredColumns.Count > 0;
+    public string IgnoredColumnsWarning => HasIgnoredColumns
+        ? $"Bỏ qua các cột không nhận ra trong tệp: {string.Join(", ", _preview!.IgnoredColumns)}"
+        : string.Empty;
 
     private void ChooseFile()
     {
@@ -133,6 +137,8 @@ public sealed class CustomerImportViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(ErrorRows));
             OnPropertyChanged(nameof(HasPreview));
             OnPropertyChanged(nameof(CanSave));
+            OnPropertyChanged(nameof(HasIgnoredColumns));
+            OnPropertyChanged(nameof(IgnoredColumnsWarning));
             SaveCommand.RaiseCanExecuteChanged();
         });
     }
@@ -218,6 +224,8 @@ public sealed class CustomerImportViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(ErrorRows));
         OnPropertyChanged(nameof(HasPreview));
         OnPropertyChanged(nameof(CanSave));
+        OnPropertyChanged(nameof(HasIgnoredColumns));
+        OnPropertyChanged(nameof(IgnoredColumnsWarning));
         SaveCommand.RaiseCanExecuteChanged();
     }
 

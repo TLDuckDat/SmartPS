@@ -717,8 +717,6 @@ namespace SmartPS.Migrations
 
                     b.HasIndex("CheckOutTime");
 
-                    b.HasIndex("CreatedByUserId");
-
                     b.HasIndex("LicensePlate");
 
                     b.HasIndex("PricingPolicyVersionId");
@@ -729,7 +727,16 @@ namespace SmartPS.Migrations
 
                     b.HasIndex("VehicleTypeId");
 
+                    b.HasIndex("CreatedByUserId", "CheckInTime")
+                        .HasDatabaseName("IX_ParkingSessions_CreatedByUserId_CheckInTime");
+
                     b.HasIndex("CustomerId", "CheckInTime");
+
+                    b.HasIndex("Status", "CheckInTime")
+                        .HasDatabaseName("IX_ParkingSessions_Status_CheckInTime");
+
+                    b.HasIndex("Status", "CheckOutTime")
+                        .HasDatabaseName("IX_ParkingSessions_Status_CheckOutTime");
 
                     b.HasIndex(new[] { "SlotId" }, "IX_ParkingSessions_SlotId");
 
@@ -1886,10 +1893,16 @@ namespace SmartPS.Migrations
 
                     b.HasIndex("Type");
 
+                    b.HasIndex("CreatedByUserId", "CreatedAt")
+                        .HasDatabaseName("IX_FinancialTransactions_CreatedByUserId_CreatedAt");
+
                     b.HasIndex("ParkingSessionId", "Type")
                         .IsUnique()
                         .HasDatabaseName("IX_FinancialTransactions_OneParkingFeePerSession")
                         .HasFilter("[ParkingSessionId] IS NOT NULL AND [Type] = 0");
+
+                    b.HasIndex("CreatedAt", "Type", "PaymentMethod")
+                        .HasDatabaseName("IX_FinancialTransactions_CreatedAt_Type_PaymentMethod");
 
                     b.ToTable("FinancialTransactions", (string)null);
                 });

@@ -129,13 +129,19 @@ internal static class ReportSql
         "WHERE s.\"Status\" = @active AND sl.\"ZoneId\" IS NOT NULL AND " + SessionFilter + " " +
         "GROUP BY sl.\"ZoneId\"";
 
-    /// <summary>Q11: most frequent plates (normalized like the gate's LicensePlateNormalizer by dbo.fn_NormalizePlate).</summary>
+    /// <summary>
+    /// Q11: most frequent plates. Dùng biểu thức inline (UPPER + REPLACE) thay vì scalar UDF dbo.fn_NormalizePlate
+    /// để SQL Server cho phép chạy parallel plan, không bị quét tuần tự từng dòng trên dữ liệu 60 ngày.
+    /// </summary>
+    private const string InlineNormalizedPlate =
+        "UPPER(REPLACE(REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(ISNULL(s.\"LicensePlate\", N''))), N' ', N''), N'-', N''), N'.', N''), N'_', N''))";
+
     public static readonly string TopPlates =
         "SELECT TOP (" + ReportLimits.TopPlateCount.ToString(System.Globalization.CultureInfo.InvariantCulture) + ") " +
-        "dbo.fn_NormalizePlate(s.\"LicensePlate\") AS \"PlateKey\", " +
+        InlineNormalizedPlate + " AS \"PlateKey\", " +
         "MIN(s.\"LicensePlate\") AS \"LicensePlate\", COUNT(*) AS \"Visits\", MAX(s.\"CheckInTime\") AS \"LastCheckIn\" " +
         SessionFrom +
         "WHERE s.\"CheckInTime\" >= @from AND s.\"CheckInTime\" < @to AND " + SessionFilter + " " +
-        "GROUP BY dbo.fn_NormalizePlate(s.\"LicensePlate\") " +
-        "ORDER BY COUNT(*) DESC, dbo.fn_NormalizePlate(s.\"LicensePlate\") COLLATE Latin1_General_BIN2 ASC";
+        "GROUP BY " + InlineNormalizedPlate + " " +
+        "ORDER BY COUNT(*) DESC, " + InlineNormalizedPlate + " COLLATE Latin1_General_BIN2 ASC";
 }

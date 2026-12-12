@@ -16,10 +16,15 @@ namespace SmartPS.Services.Auth
 {
     public class AuthService : IAuthService
     {
+        public const int DefaultMaxFailedAttempts = 5;
+        private static readonly int[] DefaultLockoutMinutesByLevel = { 5, 15, 30 };
+
         private readonly IDbContextFactory<SmartPsDbContext> _contextFactory;
         private readonly ICurrentUserContext _currentUser;
         private readonly IAuthorizationGuard _guard;
         private readonly IAuditService _audit;
+        private readonly int _maxFailedAttempts;
+        private readonly int[] _lockoutMinutesByLevel;
 
         public User? CurrentUser => _currentUser.User;
         public bool IsLoggedIn => CurrentUser is not null;
@@ -28,12 +33,18 @@ namespace SmartPS.Services.Auth
             IDbContextFactory<SmartPsDbContext> contextFactory,
             ICurrentUserContext currentUser,
             IAuthorizationGuard guard,
-            IAuditService audit)
+            IAuditService audit,
+            int maxFailedAttempts = DefaultMaxFailedAttempts,
+            int[]? lockoutMinutesByLevel = null)
         {
             _contextFactory = contextFactory;
             _currentUser = currentUser;
             _guard = guard;
             _audit = audit;
+            _maxFailedAttempts = Math.Max(1, maxFailedAttempts);
+            _lockoutMinutesByLevel = lockoutMinutesByLevel is { Length: > 0 }
+                ? lockoutMinutesByLevel
+                : DefaultLockoutMinutesByLevel;
         }
 
         public async Task<User?> LoginAsync(LoginRequest request)
@@ -49,46 +60,106 @@ namespace SmartPS.Services.Auth
             }
 
             var userName = CredentialNormalizer.NormalizeUsername(request.Username);
+            var nowUtc = DateTime.UtcNow;
 
-            await using var db = await _contextFactory.CreateDbContextAsync();
+            await using var db = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
 
-            var user = await db.Users
-                             .AsNoTracking()
-                             .Include(x => x.Role)
-                                .ThenInclude(x => x.RolePermissions)
-                                    .ThenInclude(x => x.Permission)
-                             .FirstOrDefaultAsync(x => x.Username.ToLower() == userName);
+            // Truy vấn nhẹ trước (chưa nạp RolePermissions) để phản hồi nhanh nếu tài khoản sai/bị khoá
+            var authRow = await db.Users
+                .Include(x => x.Role)
+                .FirstOrDefaultAsync(x => x.Username == userName || x.Username.ToLower() == userName)
+                .ConfigureAwait(false);
 
-            if (user is null)
+            if (authRow is null)
             {
-                await LogLoginFailedAsync(null, userName, "UnknownUser");
+                await LogLoginFailedAsync(null, userName, "UnknownUser").ConfigureAwait(false);
                 throw new UnauthorizedAccessException(AppText.Get("Msg_Auth_InvalidCredentials"));
             }
 
-            if (!user.IsActive)
+            if (!authRow.IsActive)
             {
-                await LogLoginFailedAsync(user, userName, "Inactive");
+                await LogLoginFailedAsync(authRow, userName, "Inactive").ConfigureAwait(false);
                 throw new InvalidOperationException(AppText.Get("Msg_Auth_AccountLocked"));
             }
 
-            var passwordValid = CredentialNormalizer.VerifyPassword(request.Password, user.PasswordHash, out var needsRehash);
+            if (authRow.LockoutEndUtc.HasValue && authRow.LockoutEndUtc.Value > nowUtc)
+            {
+                var remainingMinutes = Math.Max(1, (int)Math.Ceiling((authRow.LockoutEndUtc.Value - nowUtc).TotalMinutes));
+                await LogLoginFailedAsync(authRow, userName, "TemporarilyLocked").ConfigureAwait(false);
+                throw new InvalidOperationException(
+                    $"Tài khoản đang bị tạm khoá do nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau khoảng {remainingMinutes} phút.");
+            }
+
+            // Đẩy BCrypt sang thread nền để không chặn UI; chỉ fallback legacy khi hash chưa từng nâng cấp
+            var allowLegacyFallback = authRow.PasswordChangedAt is null;
+            var (passwordValid, needsRehash) = await Task.Run(() =>
+            {
+                var valid = CredentialNormalizer.VerifyPassword(
+                    request.Password,
+                    authRow.PasswordHash,
+                    out var rehash,
+                    allowLegacyFallback);
+                return (valid, rehash);
+            }).ConfigureAwait(false);
 
             if (!passwordValid)
             {
-                await LogLoginFailedAsync(user, userName, "InvalidPassword");
-                throw new UnauthorizedAccessException(AppText.Get("Msg_Auth_InvalidCredentials"));
+                authRow.FailedLoginCount++;
+                if (authRow.FailedLoginCount >= _maxFailedAttempts)
+                {
+                    var levelIndex = Math.Min(authRow.LockoutLevel, _lockoutMinutesByLevel.Length - 1);
+                    var lockMinutes = _lockoutMinutesByLevel[levelIndex];
+                    authRow.LockoutLevel = (byte)Math.Min(authRow.LockoutLevel + 1, _lockoutMinutesByLevel.Length - 1);
+                    authRow.LockoutEndUtc = nowUtc.AddMinutes(lockMinutes);
+                    authRow.FailedLoginCount = 0;
+                    await db.SaveChangesAsync().ConfigureAwait(false);
+
+                    await _audit.LogAsync(new AuditEntry(
+                        AuditActions.AuthLockedOut,
+                        AuditOutcome.Failed,
+                        "User",
+                        authRow.UserId.ToString(),
+                        new { Username = userName, LockoutMinutes = lockMinutes, LockoutEndUtc = authRow.LockoutEndUtc },
+                        AuditActor.FromUser(authRow))).ConfigureAwait(false);
+
+                    throw new InvalidOperationException(
+                        $"Bạn đã nhập sai mật khẩu {_maxFailedAttempts} lần liên tiếp. Tài khoản bị tạm khoá trong {lockMinutes} phút.");
+                }
+
+                await db.SaveChangesAsync().ConfigureAwait(false);
+                await LogLoginFailedAsync(authRow, userName, "InvalidPassword").ConfigureAwait(false);
+                var remainingAttempts = _maxFailedAttempts - authRow.FailedLoginCount;
+                throw new UnauthorizedAccessException(
+                    $"{AppText.Get("Msg_Auth_InvalidCredentials")} (Còn {remainingAttempts} lần thử trước khi tài khoản bị tạm khoá).");
             }
+
+            // Đăng nhập đúng: xoá bộ đếm sai, nâng cấp hash nếu cần
+            var needsSave = authRow.FailedLoginCount != 0 || authRow.LockoutEndUtc != null || authRow.LockoutLevel != 0;
+            authRow.FailedLoginCount = 0;
+            authRow.LockoutEndUtc = null;
+            authRow.LockoutLevel = 0;
 
             if (needsRehash)
             {
-                var tracked = await db.Users.FirstOrDefaultAsync(x => x.UserId == user.UserId);
-                if (tracked is not null)
-                {
-                    tracked.PasswordHash = BCrypt.Net.BCrypt.HashPassword(CredentialNormalizer.NormalizePassword(request.Password));
-                    await db.SaveChangesAsync();
-                    user.PasswordHash = tracked.PasswordHash;
-                }
+                authRow.PasswordHash = await Task.Run(() =>
+                    BCrypt.Net.BCrypt.HashPassword(CredentialNormalizer.NormalizePassword(request.Password)))
+                    .ConfigureAwait(false);
+                needsSave = true;
             }
+
+            if (needsSave)
+            {
+                await db.SaveChangesAsync().ConfigureAwait(false);
+            }
+
+            // Chỉ nạp đầy đủ quyền sau khi xác thực thành công
+            var user = await db.Users
+                .AsNoTracking()
+                .Include(x => x.Role)
+                    .ThenInclude(x => x.RolePermissions)
+                        .ThenInclude(x => x.Permission)
+                .FirstAsync(x => x.UserId == authRow.UserId)
+                .ConfigureAwait(false);
 
             _currentUser.SetUser(user);
             await _audit.LogAsync(new AuditEntry(
@@ -97,7 +168,7 @@ namespace SmartPS.Services.Auth
                 "User",
                 user.UserId.ToString(),
                 null,
-                AuditActor.FromUser(user)));
+                AuditActor.FromUser(user))).ConfigureAwait(false);
 
             return user;
         }
@@ -465,6 +536,8 @@ namespace SmartPS.Services.Auth
                 if (newPasswordHash is not null)
                 {
                     user.PasswordHash = newPasswordHash;
+                    user.PasswordChangedAt = DateTime.UtcNow;
+                    user.SecurityStamp = Guid.NewGuid().ToString("N");
                 }
 
                 await db.SaveChangesAsync(cancellationToken);

@@ -22,7 +22,9 @@ New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
 $file = Join-Path $BackupDir ("{0}-{1}.bak" -f $Database, (Get-Date -Format 'yyyyMMdd-HHmmss'))
 
 Write-Host "Backing up $Database to $file"
-sqlcmd -S $SqlInstance -E -b -Q "BACKUP DATABASE [$Database] TO DISK = N'$file' WITH COMPRESSION, CHECKSUM, INIT"
+$edition = (sqlcmd -S $SqlInstance -E -h -1 -W -Q "SET NOCOUNT ON; SELECT CONVERT(nvarchar(128), SERVERPROPERTY('Edition'))" | Out-String).Trim()
+$backupOpts = if ($edition -match 'Express') { "CHECKSUM, INIT" } else { "COMPRESSION, CHECKSUM, INIT" }
+sqlcmd -S $SqlInstance -E -b -Q "BACKUP DATABASE [$Database] TO DISK = N'$file' WITH $backupOpts"
 if ($LASTEXITCODE -ne 0) { throw "Backup failed (exit $LASTEXITCODE)." }
 
 sqlcmd -S $SqlInstance -E -b -Q "RESTORE VERIFYONLY FROM DISK = N'$file' WITH CHECKSUM"

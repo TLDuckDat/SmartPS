@@ -276,7 +276,32 @@ a {
 
   mat-form-field {
     min-width: 165px;
-    margin-bottom: -1.25em;
+    flex: 0 1 auto;
+  }
+
+  button {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sps-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px;
+
+    mat-form-field,
+    .search {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    > button,
+    > a {
+      width: 100%;
+      min-height: 44px;
+    }
   }
 }
 
@@ -889,6 +914,8 @@ a.sps-pill-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-height: 40px;
+    padding-block: 6px;
     color: var(--sps-ink);
     text-decoration: none;
     font-size: 0.9rem;
@@ -926,6 +953,10 @@ a.sps-pill-link {
     gap: 10px;
 
     a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding-block: 6px;
       color: var(--sps-text-secondary);
       text-decoration: none;
 
@@ -986,7 +1017,8 @@ a.sps-pill-link {
   border: 0;
   background: transparent;
   color: var(--sps-text-secondary);
-  padding: 6px 14px;
+  min-height: 40px;
+  padding: 8px 16px;
   border-radius: 9999px;
   font-size: 0.82rem;
   font-weight: 700;
@@ -994,6 +1026,22 @@ a.sps-pill-link {
   &.active {
     background: var(--sps-ink);
     color: #ffffff;
+  }
+}
+
+// Đảm bảo vùng chạm tối thiểu 40px cho nút, liên kết và công tắc trên thiết bị di động (#19)
+@media (max-width: 768px) {
+  .sps-table-wrap button,
+  .sps-table-wrap a,
+  .mat-mdc-paginator button,
+  .mat-mdc-slide-toggle,
+  .forgot-link,
+  .switch a,
+  .consent a {
+    min-height: 40px;
+    min-width: 40px;
+    display: inline-flex;
+    align-items: center;
   }
 }
 

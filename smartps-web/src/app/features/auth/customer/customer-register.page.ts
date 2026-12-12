@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { AppError, toAppError } from '../../../core/http/app-error';
+import { AppError, errorKey, fieldErrorCode, toAppError } from '../../../core/http/app-error';
 import { ErrorText } from '../../../core/http/error-text';
 import { AuthCard } from '../../../core/layout/auth-card';
 import { Captcha } from '../../../shared/ui/captcha';
@@ -126,13 +126,14 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
                 type="password"
                 formControlName="password"
                 autocomplete="new-password"
+                (input)="clearServerPasswordError()"
                 required
                 maxlength="128"
               />
               <sps-password-toggle matSuffix [target]="regPwd" />
               <mat-hint>{{ t('auth.customer.passwordHint', { min: passwordMin }) }}</mat-hint>
-              @if (form.controls.password.invalid) {
-                <mat-error>{{ t('errors.Password.TooShort') }}</mat-error>
+              @if (passwordErrorKey(); as errKey) {
+                <mat-error>{{ t(errKey) }}</mat-error>
               }
             </mat-form-field>
             <mat-checkbox formControlName="acceptPrivacyPolicy" class="consent">
@@ -199,6 +200,25 @@ export class CustomerRegisterPage {
   protected readonly submitting = signal(false);
   protected readonly error = signal<AppError | null>(null);
 
+  protected passwordErrorKey(): string | null {
+    const serverCode = this.form.controls.password.getError('server') as string | undefined;
+    if (serverCode) {
+      return errorKey(serverCode);
+    }
+    if (this.form.controls.password.invalid) {
+      return 'errors.Password.TooShort';
+    }
+    return null;
+  }
+
+  protected clearServerPasswordError(): void {
+    if (this.form.controls.password.hasError('server')) {
+      const next = { ...(this.form.controls.password.errors ?? {}) };
+      delete next['server'];
+      this.form.controls.password.setErrors(Object.keys(next).length ? next : null);
+    }
+  }
+
   protected normalizeEmail(): void {
     const normalized = normalizeEmailInput(this.form.controls.email.value);
     if (normalized !== this.form.controls.email.value) {
@@ -230,7 +250,18 @@ export class CustomerRegisterPage {
       });
       this.sentTo.set(email);
     } catch (error) {
-      this.error.set(toAppError(error));
+      const appErr = toAppError(error);
+      this.error.set(appErr);
+      const pwdCode =
+        fieldErrorCode(appErr, 'password') ??
+        (appErr.code.startsWith('Password.') ? appErr.code : null);
+      if (pwdCode) {
+        this.form.controls.password.setErrors({
+          ...(this.form.controls.password.errors ?? {}),
+          server: pwdCode,
+        });
+        this.form.controls.password.markAsTouched();
+      }
       this.captcha()?.reset();
     } finally {
       this.submitting.set(false);

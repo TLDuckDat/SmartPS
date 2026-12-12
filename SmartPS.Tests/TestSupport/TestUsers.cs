@@ -87,6 +87,7 @@ public static class TestUsers
             Username = $"{roleName.ToLowerInvariant()}_{userId}",
             FullName = $"Test {roleName} {userId}",
             IsActive = true,
+            PasswordChangedAt = DateTime.UtcNow,
             RoleId = role.RoleId,
             Role = role
         };

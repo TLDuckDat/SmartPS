@@ -167,7 +167,7 @@
                                               BorderThickness="0" Background="White" RowBackground="White" AlternatingRowBackground="#F8FAFC"
                                               ColumnHeaderStyle="{StaticResource ShiftGridHeaderStyle}" CellStyle="{StaticResource ShiftGridCellStyle}">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_TransactionCode}" Binding="{Binding TransactionCode}" Width="170">
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_TransactionCode}" Binding="{Binding TransactionCode}" Width="1.45*" MinWidth="135">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -175,12 +175,12 @@
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Time}" Binding="{Binding CreatedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="145"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_LicensePlate}" Binding="{Binding LicensePlate}" Width="100"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Type}" Binding="{Binding LocalizedTypeText}" Width="120"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Payment}" Binding="{Binding LocalizedPaymentMethodText}" Width="100"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Amount}" Binding="{Binding LocalizedAmountFormatted}" Width="110"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Employee}" Binding="{Binding CreatedBy}" Width="*"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Time}" Binding="{Binding CreatedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="1.25*" MinWidth="130"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_LicensePlate}" Binding="{Binding LicensePlate}" Width="0.95*" MinWidth="92"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Type}" Binding="{Binding LocalizedTypeText}" Width="1.05*" MinWidth="105"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Payment}" Binding="{Binding LocalizedPaymentMethodText}" Width="1.15*" MinWidth="122"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Amount}" Binding="{Binding LocalizedAmountFormatted}" Width="1*" MinWidth="98"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Employee}" Binding="{Binding CreatedBy}" Width="1.15*" MinWidth="110"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>
@@ -214,45 +214,29 @@
             <TabItem Header="{DynamicResource Str_Shifts_HistoryTab}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,16,0,0">
-                        <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="220"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="160"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="160"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="170"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
+                        <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,16">
+                            <WrapPanel Orientation="Horizontal">
+                                <StackPanel Width="200" Margin="0,0,12,8">
                                     <TextBlock Text="{DynamicResource Str_Shifts_Column_Employee}" Style="{StaticResource ShiftFormLabelStyle}"/>
-                                    <ComboBox ItemsSource="{Binding UserFilterOptions}" SelectedItem="{Binding SelectedUserFilter}" DisplayMemberPath="DisplayName" Height="36" VerticalContentAlignment="Center"/>
+                                    <ComboBox ItemsSource="{Binding UserFilterOptions}" SelectedItem="{Binding SelectedUserFilter}" DisplayMemberPath="DisplayName" Height="34" VerticalContentAlignment="Center"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="2">
+                                <StackPanel Width="148" Margin="0,0,12,8">
                                     <TextBlock Text="{DynamicResource Str_Shifts_FromDate}" Style="{StaticResource ShiftFormLabelStyle}"/>
-                                    <DatePicker SelectedDate="{Binding FilterFromDate}" Height="36" VerticalContentAlignment="Center"/>
+                                    <DatePicker SelectedDate="{Binding FilterFromDate}" Height="34" VerticalContentAlignment="Center"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="4">
+                                <StackPanel Width="148" Margin="0,0,12,8">
                                     <TextBlock Text="{DynamicResource Str_Shifts_ToDate}" Style="{StaticResource ShiftFormLabelStyle}"/>
-                                    <DatePicker SelectedDate="{Binding FilterToDate}" Height="36" VerticalContentAlignment="Center"/>
+                                    <DatePicker SelectedDate="{Binding FilterToDate}" Height="34" VerticalContentAlignment="Center"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="6">
+                                <StackPanel Width="160" Margin="0,0,12,8">
                                     <TextBlock Text="{DynamicResource Str_Shifts_Column_Status}" Style="{StaticResource ShiftFormLabelStyle}"/>
-                                    <ComboBox ItemsSource="{Binding StatusFilterOptions}" SelectedItem="{Binding SelectedStatusFilter}" DisplayMemberPath="DisplayName" Height="36" VerticalContentAlignment="Center"/>
+                                    <ComboBox ItemsSource="{Binding StatusFilterOptions}" SelectedItem="{Binding SelectedStatusFilter}" DisplayMemberPath="DisplayName" Height="34" VerticalContentAlignment="Center"/>
                                 </StackPanel>
-                                <StackPanel Grid.Row="1" Grid.Column="8" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,12,0,0">
-                                    <Button Command="{Binding ApplyHistoryFilterCommand}" Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Shifts_Filter}"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,8">
+                                    <Button Command="{Binding ApplyHistoryFilterCommand}" Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Shifts_Filter}" Margin="0,0,8,0"/>
                                     <Button Command="{Binding ClearHistoryFilterCommand}" Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Shifts_ClearFilter}"/>
                                 </StackPanel>
-                            </Grid>
+                            </WrapPanel>
                         </Border>
 
                         <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,16">
@@ -312,7 +296,7 @@
                                               GridLinesVisibility="All" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" Background="White" RowBackground="White" AlternatingRowBackground="#F8FAFC"
                                               ColumnHeaderStyle="{StaticResource ShiftGridHeaderStyle}" CellStyle="{StaticResource ShiftGridCellStyle}">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_TransactionCode}" Binding="{Binding TransactionCode}" Width="165">
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_TransactionCode}" Binding="{Binding TransactionCode}" Width="1.35*" MinWidth="135">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -320,13 +304,13 @@
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Time}" Binding="{Binding CreatedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="145"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_LicensePlate}" Binding="{Binding LicensePlate}" Width="95"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Type}" Binding="{Binding LocalizedTypeText}" Width="120"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_PaymentMethod}" Binding="{Binding LocalizedPaymentMethodText}" Width="100"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Amount}" Binding="{Binding LocalizedAmountFormatted}" Width="100"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Reference}" Binding="{Binding ReferenceCode}" Width="120"/>
-                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Note}" Binding="{Binding Note}" Width="*"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Time}" Binding="{Binding CreatedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="1.2*" MinWidth="130"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_LicensePlate}" Binding="{Binding LicensePlate}" Width="0.9*" MinWidth="90"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Type}" Binding="{Binding LocalizedTypeText}" Width="1*" MinWidth="105"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_PaymentMethod}" Binding="{Binding LocalizedPaymentMethodText}" Width="1.15*" MinWidth="122"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Amount}" Binding="{Binding LocalizedAmountFormatted}" Width="0.95*" MinWidth="95"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Reference}" Binding="{Binding ReferenceCode}" Width="1*" MinWidth="100"/>
+                                            <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Note}" Binding="{Binding Note}" Width="1.2*" MinWidth="100"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>

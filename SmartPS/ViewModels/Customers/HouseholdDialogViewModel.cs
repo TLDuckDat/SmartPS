@@ -1,14 +1,16 @@
 using System;
+using System.Globalization;
 using System.Windows.Input;
 using SmartPS.Services.Customers;
 using SmartPS.Services.Localization;
 
 namespace SmartPS.ViewModels.Customers;
 
-public class HouseholdDialogViewModel : ViewModelBase
+public class HouseholdDialogViewModel : ValidatableViewModelBase
 {
     private string _apartmentCode = string.Empty;
-    private int? _maxVehicles = null;
+    private int? _maxVehicles;
+    private string _maxVehiclesText = string.Empty;
     private string? _notes;
     private string? _errorMessage;
 
@@ -21,6 +23,7 @@ public class HouseholdDialogViewModel : ViewModelBase
         {
             if (SetProperty(ref _apartmentCode, value))
             {
+                ValidateApartmentCode();
                 ErrorMessage = null;
             }
         }
@@ -33,6 +36,32 @@ public class HouseholdDialogViewModel : ViewModelBase
         {
             if (SetProperty(ref _maxVehicles, value))
             {
+                _maxVehiclesText = value?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+                OnPropertyChanged(nameof(MaxVehiclesText));
+                ValidateMaxVehicles();
+                ErrorMessage = null;
+            }
+        }
+    }
+
+    public string MaxVehiclesText
+    {
+        get => _maxVehiclesText;
+        set
+        {
+            if (SetProperty(ref _maxVehiclesText, value))
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    _maxVehicles = null;
+                    OnPropertyChanged(nameof(MaxVehicles));
+                }
+                else if (int.TryParse(value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed))
+                {
+                    _maxVehicles = parsed;
+                    OnPropertyChanged(nameof(MaxVehicles));
+                }
+                ValidateMaxVehicles();
                 ErrorMessage = null;
             }
         }
@@ -59,22 +88,40 @@ public class HouseholdDialogViewModel : ViewModelBase
         CancelCommand = new RelayCommand(() => RequestClose?.Invoke(false));
     }
 
+    private string? ValidateApartmentCode()
+    {
+        var err = string.IsNullOrWhiteSpace(ApartmentCode)
+            ? AppText.Get("Msg_Customers_DlgAptRequired")
+            : null;
+        ValidateProperty(nameof(ApartmentCode), err);
+        return err;
+    }
+
+    private string? ValidateMaxVehicles()
+    {
+        string? err = null;
+        if (!string.IsNullOrWhiteSpace(MaxVehiclesText))
+        {
+            if (!int.TryParse(MaxVehiclesText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) || parsed < 1 || parsed > 50)
+            {
+                err = AppText.Get("Msg_Customers_DlgAptMaxVehicles");
+            }
+        }
+        else if (MaxVehicles.HasValue && (MaxVehicles.Value < 1 || MaxVehicles.Value > 50))
+        {
+            err = AppText.Get("Msg_Customers_DlgAptMaxVehicles");
+        }
+
+        ValidateProperty(nameof(MaxVehiclesText), err);
+        return err;
+    }
+
     public bool Validate()
     {
-        if (string.IsNullOrWhiteSpace(ApartmentCode))
-        {
-            ErrorMessage = AppText.Get("Msg_Customers_DlgAptRequired");
-            return false;
-        }
-
-        if (MaxVehicles.HasValue && MaxVehicles.Value < 1)
-        {
-            ErrorMessage = AppText.Get("Msg_Customers_DlgAptMaxVehicles");
-            return false;
-        }
-
-        ErrorMessage = null;
-        return true;
+        var err1 = ValidateApartmentCode();
+        var err2 = ValidateMaxVehicles();
+        ErrorMessage = err1 ?? err2;
+        return ErrorMessage is null;
     }
 
     private void OnSave()

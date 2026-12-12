@@ -37,6 +37,10 @@ public class FinancialTransactionConfiguration : IEntityTypeConfiguration<Financ
         builder.HasIndex(x => x.CreatedAt);
         builder.HasIndex(x => x.Type);
         builder.HasIndex(x => x.PaymentMethod);
+        builder.HasIndex(x => new { x.CreatedAt, x.Type, x.PaymentMethod })
+               .HasDatabaseName("IX_FinancialTransactions_CreatedAt_Type_PaymentMethod");
+        builder.HasIndex(x => new { x.CreatedByUserId, x.CreatedAt })
+               .HasDatabaseName("IX_FinancialTransactions_CreatedByUserId_CreatedAt");
 
         builder.HasOne(x => x.Shift)
                .WithMany(x => x.Transactions)

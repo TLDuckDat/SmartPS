@@ -28,10 +28,6 @@ public partial class HouseholdDialog : Window
     {
         if (!ViewModel.Validate())
         {
-            if (!string.IsNullOrEmpty(ViewModel.ErrorMessage))
-            {
-                MessageBox.Show(ViewModel.ErrorMessage, "SmartPS", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
             return;
         }
         DialogResult = true;

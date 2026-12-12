@@ -1,44 +1,107 @@
 <Window x:Class="SmartPS.Views.Customers.CustomerDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="{DynamicResource Str_Customers_AddCustomer}" Height="400" Width="450" WindowStartupLocation="CenterScreen" Background="{StaticResource CardBackgroundBrush}">
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-        
-        <TextBlock Text="{DynamicResource Str_Customers_DlgFullName}" Grid.Row="0" Margin="0,5,0,0"/>
-        <TextBox x:Name="txtFullName" Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" Grid.Row="0" Margin="100,0,0,10" Height="25"/>
-        
-        <TextBlock Text="{DynamicResource Str_Customers_DlgPhone}" Grid.Row="1" Margin="0,5,0,0"/>
-        <TextBox x:Name="txtPhoneNumber" Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Grid.Row="1" Margin="100,0,0,10" Height="25"/>
-        
-        <TextBlock Text="{DynamicResource Str_Customers_DlgHousehold}" Grid.Row="2" Margin="0,5,0,0"/>
-        <ComboBox x:Name="cboHousehold" ItemsSource="{Binding Households}" SelectedItem="{Binding SelectedHousehold, Mode=TwoWay}" DisplayMemberPath="ApartmentCode" Grid.Row="2" Margin="100,0,0,10" Height="25" IsEditable="True" IsTextSearchEnabled="True"/>
-        
-        <StackPanel x:Name="panelVehicle" Grid.Row="3" Margin="0,10,0,0">
-            <TextBlock Text="{DynamicResource Str_Customers_DlgVehicleSection}" FontWeight="Bold" Margin="0,0,0,10"/>
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <TextBlock Text="{DynamicResource Str_Customers_DlgPlate}" Grid.Row="0" Margin="0,5,0,0"/>
-                <TextBox x:Name="txtPlate" Text="{Binding InitialPlate, UpdateSourceTrigger=PropertyChanged}" Grid.Row="0" Margin="100,0,0,10" Height="25"/>
-                
-                <TextBlock Text="{DynamicResource Str_Customers_DlgVehicleType}" Grid.Row="1" Margin="0,5,0,0"/>
-                <ComboBox x:Name="cboType" ItemsSource="{Binding VehicleTypes}" SelectedItem="{Binding SelectedVehicleType, Mode=TwoWay}" DisplayMemberPath="TypeName" Grid.Row="1" Margin="100,0,0,10" Height="25"/>
-            </Grid>
+        Title="{DynamicResource Str_Customers_AddCustomer}"
+        SizeToContent="Height"
+        MinHeight="460"
+        Width="490"
+        MinWidth="440"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource CardBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="22,20">
+            <!-- Họ tên -->
+            <TextBlock Text="{DynamicResource Str_Customers_DlgFullName}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <TextBox x:Name="txtFullName"
+                     Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                     Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
+                     Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,16"/>
+
+            <!-- Số điện thoại -->
+            <TextBlock Text="{DynamicResource Str_Customers_DlgPhone}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <TextBox x:Name="txtPhoneNumber"
+                     Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                     Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
+                     Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,16"/>
+
+            <!-- CCCD / CMND -->
+            <TextBlock Text="CCCD / CMND (9 hoặc 12 số, không bắt buộc):" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <TextBox x:Name="txtIdentityCard"
+                     Text="{Binding IdentityCard, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                     Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
+                     Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,16"/>
+
+            <!-- Loại khách hàng -->
+            <TextBlock Text="Loại khách hàng:" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <RadioButton Content="Khách ngoài" GroupName="CustomerKind" IsChecked="{Binding IsExternal, Mode=TwoWay}" Margin="0,0,20,0" VerticalContentAlignment="Center"/>
+                <RadioButton Content="Cư dân (thuộc hộ gia đình)" GroupName="CustomerKind" IsChecked="{Binding IsResident, Mode=TwoWay}" VerticalContentAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Hộ gia đình -->
+            <TextBlock Text="{DynamicResource Str_Customers_DlgHousehold}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <ComboBox x:Name="cboHousehold"
+                      ItemsSource="{Binding Households}"
+                      SelectedItem="{Binding SelectedHousehold, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
+                      Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
+                      DisplayMemberPath="ApartmentCode"
+                      IsEnabled="{Binding IsResident}"
+                      Height="32" VerticalContentAlignment="Center" Margin="0,0,0,16"
+                      IsTextSearchEnabled="True"/>
+
+            <!-- Trạng thái hạn mức xe của hộ gia đình -->
+            <Border Margin="0,0,0,14" Padding="10,8" CornerRadius="6" BorderThickness="1"
+                    Visibility="{Binding HasQuotaStatus, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#EFF6FF"/>
+                        <Setter Property="BorderBrush" Value="#BFDBFE"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsOverQuotaWarning}" Value="True">
+                                <Setter Property="Background" Value="#FFFBEB"/>
+                                <Setter Property="BorderBrush" Value="#F59E0B"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding QuotaStatusText}" FontSize="12" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#1E40AF"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOverQuotaWarning}" Value="True">
+                                    <Setter Property="Foreground" Value="#92400E"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Border>
+
+            <!-- Thông tin xe ban đầu -->
+            <StackPanel x:Name="panelVehicle" Margin="0,4,0,0">
+                <TextBlock Text="{DynamicResource Str_Customers_DlgVehicleSection}" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+
+                <TextBlock Text="{DynamicResource Str_Customers_DlgPlate}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <TextBox x:Name="txtPlate"
+                         Text="{Binding InitialPlate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                         Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
+                         Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,16"/>
+
+                <TextBlock Text="{DynamicResource Str_Customers_DlgVehicleType}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <ComboBox x:Name="cboType"
+                          ItemsSource="{Binding VehicleTypes}"
+                          SelectedItem="{Binding SelectedVehicleType, Mode=TwoWay}"
+                          DisplayMemberPath="TypeName"
+                          Height="32" VerticalContentAlignment="Center" Margin="0,0,0,10"/>
+            </StackPanel>
+
+            <!-- Nút hành động -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Common_Cancel}" MinWidth="90" Height="34" Margin="0,0,8,0" Click="BtnCancel_Click"/>
+                <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Common_Save}" MinWidth="90" Height="34" Margin="0" Click="BtnSave_Click"/>
+            </StackPanel>
         </StackPanel>
-        
-        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
-            <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Common_Cancel}" MinWidth="85" Height="32" Margin="0,0,8,0" Click="BtnCancel_Click"/>
-            <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Common_Save}" MinWidth="85" Height="32" Margin="0" Click="BtnSave_Click"/>
-        </StackPanel>
-    </Grid>
+    </ScrollViewer>
 </Window>

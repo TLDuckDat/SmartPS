@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using LiveChartsCore.SkiaSharpView;
 using System.Windows;
 using System.Windows.Media;
@@ -14,12 +15,14 @@ using SmartPS.Services.Authorization;
 using SmartPS.Services.Customers;
 using SmartPS.Services.Dialog;
 using SmartPS.Services.Localization;
+using SmartPS.Services.Logging;
 using SmartPS.Services.ParkingZones;
 using SmartPS.Services.Payment;
 using SmartPS.Services.Payment.Mock;
 using SmartPS.Services.Payment.PayOS;
 using SmartPS.Services.Payment.Webhook;
 using SmartPS.Services.Shifts;
+using SmartPS.ViewModels;
 using SmartPS.ViewModels.Auth;
 using SmartPS.ViewModels.Dashboard;
 using SmartPS.Views.Auth;
@@ -171,13 +174,31 @@ public partial class App : Application
                 DefaultTypeface = SkiaSharp.SKTypeface.FromFamilyName("Segoe UI")
             }));
 
-        // 1. Khởi tạo cấu hình ứng dụng từ appsettings.json
-        var configuration = new ConfigurationBuilder()
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-            .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true)
-            .AddEnvironmentVariables("SMARTPS_")
-            .Build();
+        // 1. Khởi tạo cấu hình ứng dụng từ appsettings.json & appsettings.local.json (bắt lỗi cú pháp JSON rõ tệp & dòng)
+        IConfiguration configuration;
+        try
+        {
+            ValidateJsonConfigFile(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
+            ValidateJsonConfigFile(Path.Combine(AppContext.BaseDirectory, "appsettings.local.json"));
+
+            configuration = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true)
+                .AddEnvironmentVariables("SMARTPS_")
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Error("Startup.Config", ex);
+            MessageBox.Show(
+                $"Không thể đọc tệp cấu hình ứng dụng.\n\n{ex.Message}\n\nVui lòng kiểm tra lại cú pháp JSON và khởi động lại SmartPS.",
+                "SmartPS - Lỗi cấu hình",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
 
         SmartPS.Services.Common.AppMode.Load(configuration);
         ApplyGlobalFont();
@@ -225,35 +246,42 @@ public partial class App : Application
 
         ServiceProvider = services.BuildServiceProvider();
 
-        // 3. Tự động kiểm tra, tạo Database SQL Server (Code First) và nạp dữ liệu mặc định (Seed Data)
-        var dbConnected = false;
-        try
+        // Gắn bộ định tuyến lỗi toàn cục cho AsyncRelayCommand: lỗi nghiệp vụ hiện đúng thông điệp, lỗi bất ngờ ghi log & báo thân thiện
+        AsyncRelayCommand.GlobalExceptionHandler = ex =>
         {
-            var dbContextFactory = ServiceProvider.GetRequiredService<IDbContextFactory<SmartPsDbContext>>();
-            // LocalDB khởi động instance ở lần kết nối đầu tiên nên cần chờ lâu hơn máy chủ thường trực
-            using var connectCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            await using var dbContext = await dbContextFactory.CreateDbContextAsync(connectCts.Token);
-
-            // ExistsAsync ném lỗi khi không kết nối được máy chủ, trả false khi máy chủ chạy nhưng chưa có database;
-            // khi đó MigrateAsync trong DbInitializer sẽ tự tạo database
-            var databaseCreator = dbContext.GetService<IRelationalDatabaseCreator>();
-            if (!await databaseCreator.ExistsAsync(connectCts.Token))
+            try
             {
-                System.Diagnostics.Debug.WriteLine("[SmartPS SQL Server Auto-DB]: Chưa có database, sẽ tạo mới khi áp dụng migration.");
-            }
+                var dialog = ServiceProvider?.GetService<IDialogService>();
+                if (ex is UnauthorizedAccessException or InvalidOperationException or ArgumentException or KeyNotFoundException)
+                {
+                    if (dialog is not null)
+                        dialog.ShowWarning(ex.Message);
+                    else
+                        MessageBox.Show(ex.Message, "SmartPS", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
 
-            using var initializeCts = new CancellationTokenSource(TimeSpan.FromSeconds(120));
-            await DbInitializer.InitializeAsync(dbContext, initializeCts.Token);
-            await SmartPS.Services.Security.IdentityCardMigration.EncryptLegacyAsync(
-                dbContext,
-                ServiceProvider.GetRequiredService<SmartPS.Services.Security.IdentityCardProtector>(),
-                initializeCts.Token);
-            dbConnected = true;
-        }
-        catch (Exception ex)
+                var msg = DbConnectionHelper.IsConnectionException(ex)
+                    ? "Không thể kết nối tới cơ sở dữ liệu. Vui lòng kiểm tra SQL Server rồi thử lại."
+                    : $"Đã xảy ra lỗi không mong muốn: {ex.Message}";
+
+                if (dialog is not null)
+                    dialog.ShowError(msg);
+                else
+                    MessageBox.Show(msg, "SmartPS", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch
+            {
+                // Bỏ qua nếu không thể hiển thị hộp thoại khi ứng dụng đang đóng
+            }
+        };
+
+        // 3. Tự động kiểm tra, tạo Database SQL Server (Code First) và nạp dữ liệu mặc định (có hộp thoại Thử lại rõ ràng khi lỗi)
+        var (dbConnected, shouldExit) = await InitializeDatabaseWithRetryAsync();
+        if (shouldExit)
         {
-            // Bắt lỗi kết nối nếu máy chủ SQL Server chưa cài hoặc chưa bật
-            System.Diagnostics.Debug.WriteLine($"[SmartPS SQL Server Auto-DB Warning]: {ex.Message}");
+            Shutdown(1);
+            return;
         }
 
         // 4. Khởi động Webhook HTTP Server nền cho cổng thanh toán
@@ -271,6 +299,73 @@ public partial class App : Application
         var loginView = ServiceProvider.GetRequiredService<LoginView>();
         loginView.ViewModel.SetInitialDbStatus(dbConnected);
         loginView.Show();
+    }
+
+    private static void ValidateJsonConfigFile(string filePath)
+    {
+        if (!File.Exists(filePath)) return;
+
+        var content = File.ReadAllText(filePath);
+        try
+        {
+            using var _ = JsonDocument.Parse(content, new JsonDocumentOptions
+            {
+                CommentHandling = JsonCommentHandling.Skip,
+                AllowTrailingCommas = true
+            });
+        }
+        catch (JsonException ex)
+        {
+            var fileName = Path.GetFileName(filePath);
+            var line = ex.LineNumber.HasValue ? ex.LineNumber.Value + 1 : 0;
+            var pos = ex.BytePositionInLine.HasValue ? ex.BytePositionInLine.Value + 1 : 0;
+            var location = line > 0 ? $"dòng {line}, vị trí {pos}" : "không xác định vị trí";
+            throw new FormatException($"Tệp \"{fileName}\" sai cú pháp JSON tại {location}.\nChi tiết: {ex.Message}", ex);
+        }
+    }
+
+    private static async Task<(bool Connected, bool ShouldExit)> InitializeDatabaseWithRetryAsync()
+    {
+        while (true)
+        {
+            try
+            {
+                var dbContextFactory = ServiceProvider.GetRequiredService<IDbContextFactory<SmartPsDbContext>>();
+                using var connectCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                await using var dbContext = await dbContextFactory.CreateDbContextAsync(connectCts.Token);
+
+                var databaseCreator = dbContext.GetService<IRelationalDatabaseCreator>();
+                if (!await databaseCreator.ExistsAsync(connectCts.Token))
+                {
+                    System.Diagnostics.Debug.WriteLine("[SmartPS SQL Server Auto-DB]: Chưa có database, sẽ tạo mới khi áp dụng migration.");
+                }
+
+                using var initializeCts = new CancellationTokenSource(TimeSpan.FromSeconds(120));
+                await DbInitializer.InitializeAsync(dbContext, initializeCts.Token);
+                await SmartPS.Services.Security.IdentityCardMigration.EncryptLegacyAsync(
+                    dbContext,
+                    ServiceProvider.GetRequiredService<SmartPS.Services.Security.IdentityCardProtector>(),
+                    initializeCts.Token);
+                return (true, false);
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Error("Startup.Database", ex);
+                var choice = MessageBox.Show(
+                    $"Không thể kết nối hoặc khởi tạo cơ sở dữ liệu SQL Server.\n\nChi tiết: {ex.Message}\n\n" +
+                    "• Chọn [Yes / Có] để thử kết nối lại.\n" +
+                    "• Chọn [No / Không] để vẫn mở màn hình đăng nhập.\n" +
+                    "• Chọn [Cancel / Hủy] để thoát ứng dụng.\n\n" +
+                    $"(Chi tiết đã được ghi vào {ErrorLog.LogDirectory})",
+                    "SmartPS - Lỗi kết nối cơ sở dữ liệu",
+                    MessageBoxButton.YesNoCancel,
+                    MessageBoxImage.Warning);
+
+                if (choice == MessageBoxResult.Yes) continue;
+                if (choice == MessageBoxResult.Cancel) return (false, true);
+                return (false, false);
+            }
+        }
     }
 
     protected override async void OnExit(ExitEventArgs e)

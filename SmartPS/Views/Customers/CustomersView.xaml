@@ -1,13 +1,14 @@
-﻿<UserControl x:Class="SmartPS.Views.Customers.CustomersView"
+<UserControl x:Class="SmartPS.Views.Customers.CustomersView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:common="clr-namespace:SmartPS.Views.Common"
              mc:Ignorable="d"
              d:DesignHeight="850" d:DesignWidth="1100">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="{StaticResource AppBackgroundBrush}">
-        <StackPanel Margin="28,24">
+        <StackPanel Margin="{DynamicResource UiPageMargin}">
 
             <!-- 1. Header Phân Hệ -->
             <Border Background="{StaticResource CardBackgroundBrush}"
@@ -58,68 +59,87 @@
                 </Grid>
             </Border>
 
-            <!-- 2. Hàng Thẻ KPI Khách Hàng (4 Cột) -->
-            <Grid Margin="0,0,0,20">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="1*"/>
-                </Grid.ColumnDefinitions>
-
+            <!-- 2. Hàng Thẻ KPI Khách Hàng (WrapPanelFill — tự xuống dòng khi hẹp, không đè chữ/icon) -->
+            <WrapPanel common:WrapPanelFill.MinItemWidth="215" common:WrapPanelFill.MaxColumns="4" Margin="-6,0,-6,12">
                 <!-- KPI 1: Tổng khách hàng -->
-                <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{DynamicResource UiCardPadding}" Margin="6,0,6,12">
                     <StackPanel>
                         <Grid>
-                            <TextBlock Text="{DynamicResource Str_Customers_KpiTotal}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
-                            <Image Source="{StaticResource Illust_Customers}" Width="24" Height="24" Stretch="Uniform" HorizontalAlignment="Right"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Customers_KpiTotal}" FontSize="{DynamicResource UiFontXs}" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                            <Image Grid.Column="1" Source="{StaticResource Illust_Customers}" Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Top"/>
                         </Grid>
-                        <TextBlock FontSize="24" FontWeight="Bold" Foreground="{StaticResource PrimaryButtonBrush}" Margin="0,8,0,2"><Run Text="{Binding TotalCustomers, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_ProfilesSuffix}"/></TextBlock>
-                        <TextBlock Text="{DynamicResource Str_Customers_KpiTotalSub}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock FontSize="{DynamicResource UiFontKpiValue}" FontWeight="Bold" Foreground="{StaticResource PrimaryButtonBrush}" Margin="0,8,0,2" TextWrapping="Wrap"><Run Text="{Binding TotalCustomers, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_ProfilesSuffix}" FontSize="{DynamicResource UiFontSm}" FontWeight="SemiBold"/></TextBlock>
+                        <TextBlock Text="{DynamicResource Str_Customers_KpiTotalSub}" FontSize="{DynamicResource UiFontKpiSub}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
                 <!-- KPI 2: Vé tháng đang hoạt động -->
-                <Border Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{DynamicResource UiCardPadding}" Margin="6,0,6,12">
                     <StackPanel>
                         <Grid>
-                            <TextBlock Text="{DynamicResource Str_Customers_KpiActivePasses}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
-                            <Image Source="{StaticResource Illust_Pricing}" Width="24" Height="24" Stretch="Uniform" HorizontalAlignment="Right"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Customers_KpiActivePasses}" FontSize="{DynamicResource UiFontXs}" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                            <Image Grid.Column="1" Source="{StaticResource Illust_Pricing}" Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Top"/>
                         </Grid>
-                        <TextBlock FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,8,0,2"><Run Text="{Binding ActiveTicketsCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_PassesSuffix}"/></TextBlock>
-                        <TextBlock Text="{DynamicResource Str_Customers_KpiActivePassesSub}" FontSize="11.5" Foreground="#168A5B"/>
+                        <TextBlock FontSize="{DynamicResource UiFontKpiValue}" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,8,0,2" TextWrapping="Wrap"><Run Text="{Binding ActiveTicketsCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_PassesSuffix}" FontSize="{DynamicResource UiFontSm}" FontWeight="SemiBold"/></TextBlock>
+                        <TextBlock Text="{DynamicResource Str_Customers_KpiActivePassesSub}" FontSize="{DynamicResource UiFontKpiSub}" Foreground="#168A5B" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
-                <!-- KPI 3: Sắp hết hạn (dưới 15 ngày) -->
-                <Border Grid.Column="4" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                <!-- KPI 3: Sắp hết hạn (dưới 15 ngày — bấm để mở thẳng danh sách cần nhắc gia hạn) -->
+                <Button Command="{Binding FocusExpiringTicketsCommand}" Cursor="Hand" Margin="6,0,6,12" Padding="0" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="CardBorder" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{DynamicResource UiCardPadding}">
+                                <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="#D97706"/>
+                                    <Setter TargetName="CardBorder" Property="Background" Value="#FFFBEB"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
                     <StackPanel>
                         <Grid>
-                            <TextBlock Text="{DynamicResource Str_Customers_KpiExpiring}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
-                            <Image Source="{StaticResource Illust_Shifts}" Width="24" Height="24" Stretch="Uniform" HorizontalAlignment="Right"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Customers_KpiExpiring}" FontSize="{DynamicResource UiFontXs}" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                            <Image Grid.Column="1" Source="{StaticResource Illust_Shifts}" Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Top"/>
                         </Grid>
-                        <TextBlock FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,8,0,2"><Run Text="{Binding ExpiringSoonCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_PassesSuffix}"/></TextBlock>
-                        <TextBlock Text="{DynamicResource Str_Customers_KpiExpiringSub}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock FontSize="{DynamicResource UiFontKpiValue}" FontWeight="Bold" Foreground="#C2410C" Margin="0,8,0,2" TextWrapping="Wrap"><Run Text="{Binding ExpiringSoonCount, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_PassesSuffix}" FontSize="{DynamicResource UiFontSm}" FontWeight="SemiBold"/></TextBlock>
+                        <TextBlock Text="Bấm để xem &amp; xuất danh sách nhắc gia hạn →" FontSize="{DynamicResource UiFontKpiSub}" Foreground="#B45309" TextWrapping="Wrap"/>
                     </StackPanel>
-                </Border>
+                </Button>
 
                 <!-- KPI 4: Doanh thu vé tháng -->
-                <Border Grid.Column="6" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{DynamicResource UiCardPadding}" Margin="6,0,6,12">
                     <StackPanel>
                         <Grid>
-                            <TextBlock Text="{DynamicResource Str_Customers_KpiRevenue}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
-                            <Image Source="{StaticResource Illust_Transactions}" Width="24" Height="24" Stretch="Uniform" HorizontalAlignment="Right"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Customers_KpiRevenue}" FontSize="{DynamicResource UiFontXs}" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                            <Image Grid.Column="1" Source="{StaticResource Illust_Transactions}" Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Top"/>
                         </Grid>
-                        <TextBlock Text="{Binding MonthlyRevenueTotalFormatted}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,8,0,2"/>
-                        <TextBlock Text="{DynamicResource Str_Customers_KpiRevenueSub}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding MonthlyRevenueTotalFormatted}" FontSize="{DynamicResource UiFontKpiValue}" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,8,0,2" TextWrapping="Wrap"/>
+                        <TextBlock Text="{DynamicResource Str_Customers_KpiRevenueSub}" FontSize="{DynamicResource UiFontKpiSub}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
-            </Grid>
+            </WrapPanel>
 
-            <TabControl Background="Transparent" BorderThickness="0" Margin="0,0,0,20">
+            <TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" Background="Transparent" BorderThickness="0" Margin="0,0,0,20">
                 <!-- TAB 1: KHÁCH HÀNG & PHƯƠNG TIỆN -->
                 <TabItem Header="{DynamicResource Str_Customers_Title}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
                     <StackPanel Margin="0,16,0,0">
@@ -399,31 +419,23 @@
                 <TabItem Header="{DynamicResource Str_Customers_TabPasses}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
                     <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,16,0,0">
                         <StackPanel>
-                            <Grid Margin="0,0,0,14">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{DynamicResource Str_Customers_PassesTitle}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <Button Content="{DynamicResource Str_Customers_IssuePass}" Command="{Binding AddTicketCommand}" Style="{StaticResource PrimaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0"/>
-                                    <Button Content="Đổi Biển Số" Command="{Binding ChangePlateCommand}" CommandParameter="{Binding SelectedTicket}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0" ToolTip="Đổi phương tiện / biển số cho vé tháng đang chọn"/>
-                                    <Button Content="{DynamicResource Str_Customers_LockToggle}" Command="{Binding ToggleTicketCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0" ToolTip="{DynamicResource Str_Customers_LockToggleTip}"/>
-                                    <Button Content="{DynamicResource Str_Customers_Renew}" Command="{Binding RenewTicketCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,8,0" ToolTip="{DynamicResource Str_Customers_RenewTip}"/>
-                                    <Button Content="{DynamicResource Str_Customers_DeletePass}" Command="{Binding DeleteTicketCommand}" Style="{StaticResource DangerButtonStyle}" Height="32" Padding="12,0" FontSize="12" ToolTip="{DynamicResource Str_Customers_DeletePassTip}"/>
-                                </StackPanel>
-                            </Grid>
+                            <DockPanel Margin="0,0,0,12" LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" Text="{DynamicResource Str_Customers_PassesTitle}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,12,6"/>
+                                <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="{DynamicResource Str_Customers_IssuePass}" Command="{Binding AddTicketCommand}" Style="{StaticResource PrimaryButtonStyle}" Height="32" Padding="12,0" FontSize="12" Margin="0,0,6,6"/>
+                                    <Button Content="Xuất Excel sắp hết hạn" Command="{Binding ExportExpiringExcelCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="10,0" FontSize="12" Margin="0,0,6,6" ToolTip="Xuất danh sách vé sắp hết hạn (họ tên, căn hộ, SĐT, ngày hết hạn) ra Excel"/>
+                                    <Button Content="In / PDF nhắc gia hạn" Command="{Binding ExportExpiringPdfCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="10,0" FontSize="12" Margin="0,0,6,6" ToolTip="Xuất PDF in danh sách vé sắp hết hạn để gọi nhắc"/>
+                                    <Button Content="Đổi Biển Số" Command="{Binding ChangePlateCommand}" CommandParameter="{Binding SelectedTicket}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="10,0" FontSize="12" Margin="0,0,6,6" ToolTip="Đổi phương tiện / biển số cho vé tháng đang chọn"/>
+                                    <Button Content="{DynamicResource Str_Customers_LockToggle}" Command="{Binding ToggleTicketCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="10,0" FontSize="12" Margin="0,0,6,6" ToolTip="{DynamicResource Str_Customers_LockToggleTip}"/>
+                                    <Button Content="{DynamicResource Str_Customers_Renew}" Command="{Binding RenewTicketCommand}" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="10,0" FontSize="12" Margin="0,0,6,6" ToolTip="{DynamicResource Str_Customers_RenewTip}"/>
+                                    <Button Content="{DynamicResource Str_Customers_DeletePass}" Command="{Binding DeleteTicketCommand}" Style="{StaticResource DangerButtonStyle}" Height="32" Padding="10,0" FontSize="12" Margin="0,0,0,6" ToolTip="{DynamicResource Str_Customers_DeletePassTip}"/>
+                                </WrapPanel>
+                            </DockPanel>
 
-                            <!-- Thanh Tìm Kiếm & Sắp Xếp Vé Tháng -->
-                            <Border Background="{StaticResource SurfaceMutedBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,14">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="320"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Height="34">
+                            <!-- Thanh Tìm Kiếm & Sắp Xếp Vé Tháng (WrapPanel tự xuống dòng khi cửa sổ hẹp) -->
+                            <Border Background="{StaticResource SurfaceMutedBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,14">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Background="White" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Height="32" Width="260" Margin="0,2,12,2">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="30"/>
@@ -433,27 +445,31 @@
                                             <TextBox Grid.Column="1" Text="{Binding TicketSearchKeyword, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" Padding="0,0,6,0"/>
                                         </Grid>
                                     </Border>
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox Content="Chỉ xem vé sắp hết hạn trong 15 ngày" IsChecked="{Binding OnlyExpiringSoonTickets, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,2,16,2" FontWeight="SemiBold" Foreground="#D97706"/>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
                                         <TextBlock Text="{DynamicResource Str_Customers_SortBy}" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" Margin="0,0,8,0"/>
-                                        <ComboBox ItemsSource="{Binding TicketSortOptions}" SelectedIndex="{Binding SelectedTicketSortIndex}" Width="220" Height="34" VerticalContentAlignment="Center"/>
+                                        <ComboBox ItemsSource="{Binding TicketSortOptions}" SelectedIndex="{Binding SelectedTicketSortIndex}" Width="200" Height="32" VerticalContentAlignment="Center"/>
                                     </StackPanel>
-                                    <CheckBox Grid.Column="1" Content="Chỉ xem vé sắp hết hạn trong 15 ngày" IsChecked="{Binding OnlyExpiringSoonTickets, Mode=TwoWay}" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold" Foreground="#D97706"/>
-                                </Grid>
+                                </WrapPanel>
                             </Border>
 
-                            <DataGrid ItemsSource="{Binding Tickets}" SelectedItem="{Binding SelectedTicket}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="38" MaxHeight="550" GridLinesVisibility="All" HorizontalGridLinesBrush="{StaticResource DividerBrush}" Background="Transparent" BorderThickness="1" BorderBrush="{StaticResource DividerBrush}" RowHeaderWidth="0" HeadersVisibility="Column">
+                            <DataGrid ItemsSource="{Binding Tickets}" SelectedItem="{Binding SelectedTicket}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      common:ResponsiveSizing.ViewportHeightPercent="0.46" common:ResponsiveSizing.MinResponsiveHeight="240" common:ResponsiveSizing.MaxResponsiveHeight="550"
+                                      GridLinesVisibility="All" HorizontalGridLinesBrush="{StaticResource DividerBrush}" Background="Transparent" BorderThickness="1" BorderBrush="{StaticResource DividerBrush}" RowHeaderWidth="0" HeadersVisibility="Column">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColTicket}" Binding="{Binding TicketCode}" Width="150">
+                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColTicket}" Binding="{Binding TicketCode}" Width="1.2*" MinWidth="120">
                                         <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="10,0"/><Setter Property="Foreground" Value="{StaticResource PrimaryButtonBrush}"/></Style>
+                                            <Style TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="6,0"/><Setter Property="Foreground" Value="{StaticResource PrimaryButtonBrush}"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Common_Customer}" Binding="{Binding Customer.FullName}" Width="160"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Common_PlateShort}" Binding="{Binding RegisteredLicensePlate}" Width="120"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColMonths}" Binding="{Binding DurationMonths}" Width="80"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColFee}" Binding="{Binding MonthlyPrice, StringFormat={}{0:N0} đ}" Width="110"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColExpiry}" Binding="{Binding EndDate, StringFormat={}{0:dd/MM/yyyy}}" Width="110"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColRegisteredAt}" Binding="{Binding CreatedAt, StringFormat={}{0:dd/MM/yyyy}}" Width="110"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Common_Customer}" Binding="{Binding Customer.FullName}" Width="1.35*" MinWidth="125"/>
+                                    <DataGridTextColumn Header="Căn hộ" Binding="{Binding Customer.Household.ApartmentCode, FallbackValue='Khách ngoài', TargetNullValue='Khách ngoài'}" Width="0.8*" MinWidth="78"/>
+                                    <DataGridTextColumn Header="Số điện thoại" Binding="{Binding Customer.PhoneNumber}" Width="1*" MinWidth="100"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Common_PlateShort}" Binding="{Binding RegisteredLicensePlate}" Width="1*" MinWidth="95"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColMonths}" Binding="{Binding DurationMonths}" Width="0.55*" MinWidth="56"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColFee}" Binding="{Binding MonthlyPrice, StringFormat={}{0:N0} đ}" Width="0.95*" MinWidth="95"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColExpiry}" Binding="{Binding EndDate, StringFormat={}{0:dd/MM/yyyy}}" Width="0.9*" MinWidth="90"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Customers_ColRegisteredAt}" Binding="{Binding CreatedAt, StringFormat={}{0:dd/MM/yyyy}}" Width="0.9*" MinWidth="90"/>
 
                                     <!-- Trạng thái thẻ -->
                                     <DataGridTemplateColumn Header="{DynamicResource Str_Customers_ColCardStatus}" Width="135">

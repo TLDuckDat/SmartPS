@@ -22,7 +22,7 @@ export function toAppError(error: unknown): AppError {
     return { status: 0, code: 'network', fields: {} };
   }
 
-  const body: unknown = error.error;
+  const body = parseErrorBody(error.error);
   const problem =
     typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
   const code = typeof problem['code'] === 'string' ? problem['code'] : statusCode(error.status);
@@ -30,6 +30,26 @@ export function toAppError(error: unknown): AppError {
 
   const detail = typeof problem['detail'] === 'string' ? problem['detail'] : undefined;
   return { status: error.status, code, fields, detail };
+}
+
+/**
+ * Các endpoint trả về 200/202/204 không có thân được ng-openapi-gen sinh với responseType: 'text'.
+ * Khi backend trả ProblemDetails JSON (400/409/...), Angular giữ error.error dưới dạng chuỗi JSON thô;
+ * cần JSON.parse an toàn để đọc đúng mã lỗi (vd Password.Breached) và lỗi theo trường.
+ */
+function parseErrorBody(raw: unknown): unknown {
+  if (typeof raw !== 'string') {
+    return raw;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) {
+    return raw;
+  }
+  try {
+    return JSON.parse(trimmed) as unknown;
+  } catch {
+    return raw;
+  }
 }
 
 /** Khoá i18n của mã lỗi, vd "errors.Auth.InvalidCredentials". */

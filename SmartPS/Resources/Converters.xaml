@@ -20,4 +20,5 @@
     <conv:AuditActionConverter x:Key="AuditActionConverter"/>
     <conv:AuditOutcomeConverter x:Key="AuditOutcomeConverter"/>
     <conv:AuditEntityConverter x:Key="AuditEntityConverter"/>
+    <conv:PaymentMethodLocalizedConverter x:Key="PaymentMethodLocalizedConverter"/>
 </ResourceDictionary>

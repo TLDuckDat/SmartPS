@@ -3,11 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:common="clr-namespace:SmartPS.Views.Common"
              mc:Ignorable="d"
              d:DesignHeight="850" d:DesignWidth="1100">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="{StaticResource AppBackgroundBrush}">
-        <StackPanel Margin="28,24">
+        <StackPanel Margin="{DynamicResource UiPageMargin}">
 
             <!-- 1. Header Phân Hệ -->
             <Border Background="{StaticResource CardBackgroundBrush}"
@@ -32,11 +33,11 @@
                 </Grid>
             </Border>
 
-            <!-- 2. Danh Sách Thẻ Biểu Phí Cho Từng Phương Tiện -->
-            <ItemsControl ItemsSource="{Binding PricingRules}" Margin="0,0,0,20">
+            <!-- 2. Danh Sách Thẻ Biểu Phí Cho Từng Phương Tiện (tự xuống 2 hoặc 1 cột khi hẹp) -->
+            <ItemsControl ItemsSource="{Binding PricingRules}" Margin="-7,0,-7,16">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Columns="3"/>
+                        <WrapPanel common:WrapPanelFill.MinItemWidth="320" common:WrapPanelFill.MaxColumns="3"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -45,87 +46,87 @@
                                 BorderBrush="{StaticResource AppBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="6"
-                                Padding="20"
-                                Margin="0,0,14,0">
+                                Padding="{DynamicResource UiCardPadding}"
+                                Margin="7,0,7,14">
                             <StackPanel>
-                                <Grid Margin="0,0,0,12">
+                                <Grid Margin="0,0,0,10">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Background="{StaticResource IceBadgeBackgroundBrush}" BorderBrush="{StaticResource IceBadgeBorderBrush}" BorderThickness="1" CornerRadius="10" Width="44" Height="44" Padding="4" Margin="0,0,12,0">
+                                        <Border Background="{StaticResource IceBadgeBackgroundBrush}" BorderBrush="{StaticResource IceBadgeBorderBrush}" BorderThickness="1" CornerRadius="10" Width="42" Height="42" Padding="4" Margin="0,0,10,0">
                                             <Image Stretch="Uniform"
                                                    Source="{Binding VehicleIcon, Converter={StaticResource VehicleIllustrationConverter}, ConverterParameter=Illust_Truck}"/>
                                         </Border>
-                                        <TextBlock Text="{Binding VehicleTypeName}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding VehicleTypeName}" FontSize="{DynamicResource UiFontSubhead}" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,0,0,16" Height="36"/>
+                                <TextBlock Text="{Binding Description}" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,0,0,14" MinHeight="32"/>
 
-                                <Border Background="#F8FAFC" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="4" Padding="14" Margin="0,0,0,12">
+                                <Border Background="#F8FAFC" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="{DynamicResource Str_PriceUi_PerVisit}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{DynamicResource Str_PriceUi_PerVisit}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8" TextWrapping="Wrap"/>
                                         
                                         <Grid Margin="0,4">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="96" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{DynamicResource Str_PriceUi_Block4h}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_PriceUi_Block4h}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
                                             <TextBox Grid.Column="1" Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}" Text="{Binding Block4hPriceText, UpdateSourceTrigger=PropertyChanged}" Padding="4" HorizontalContentAlignment="Right" />
-                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                                         </Grid>
 
                                         <Grid Margin="0,4">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="96" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{DynamicResource Str_PriceUi_Daily}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_PriceUi_Daily}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
                                             <TextBox Grid.Column="1" Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}" Text="{Binding DailyPriceText, UpdateSourceTrigger=PropertyChanged}" Padding="4" HorizontalContentAlignment="Right" />
-                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                                         </Grid>
                                     </StackPanel>
                                 </Border>
 
-                                <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="4" Padding="14">
+                                <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="4" Padding="12">
                                     <StackPanel>
-                                        <TextBlock Text="{DynamicResource Str_PriceUi_Monthly}" FontSize="11" FontWeight="Bold" Foreground="#15803D" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{DynamicResource Str_PriceUi_Monthly}" FontSize="11" FontWeight="Bold" Foreground="#15803D" Margin="0,0,0,8" TextWrapping="Wrap"/>
                                         
                                         <Grid Margin="0,4">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="96" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{DynamicResource Str_PriceUi_Monthly1}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_PriceUi_Monthly1}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
                                             <TextBox Grid.Column="1" Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}" Text="{Binding Monthly1PriceText, UpdateSourceTrigger=PropertyChanged}" Padding="4" HorizontalContentAlignment="Right" />
-                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                                         </Grid>
 
                                         <Grid Margin="0,4">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="96" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{DynamicResource Str_PriceUi_Monthly3}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_PriceUi_Monthly3}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
                                             <TextBox Grid.Column="1" Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}" Text="{Binding Monthly3PriceText, UpdateSourceTrigger=PropertyChanged}" Padding="4" HorizontalContentAlignment="Right" />
-                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                                         </Grid>
 
                                         <Grid Margin="0,4">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="96" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{DynamicResource Str_PriceUi_Monthly6}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource Str_PriceUi_Monthly6}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
                                             <TextBox Grid.Column="1" Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}" Text="{Binding Monthly6PriceText, UpdateSourceTrigger=PropertyChanged}" Padding="4" HorizontalContentAlignment="Right" />
-                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                            <TextBlock Grid.Column="2" Text="VNĐ" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                                         </Grid>
 
-                                        <TextBlock Text="{DynamicResource Str_PriceUi_MonthlyHint}" FontSize="11" Foreground="#16A34A" Margin="0,4,0,0"/>
+                                        <TextBlock Text="{DynamicResource Str_PriceUi_MonthlyHint}" FontSize="11" Foreground="#16A34A" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Border>
 

@@ -115,7 +115,32 @@
                 </StackPanel>
             </Border>
 
-            <!-- 2. Tình trạng hệ thống -->
+            <!-- 2. Sao lưu & Khôi phục cơ sở dữ liệu -->
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Sao lưu &amp; Khôi phục cơ sở dữ liệu" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Tạo bản sao lưu định kỳ (.bak) có kiểm tra toàn vẹn (RESTORE VERIFYONLY) hoặc khôi phục lại dữ liệu khi xảy ra sự cố. Chỉ quản trị viên có quyền Cài đặt mới được thao tác."
+                               FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,4,0,14" TextWrapping="Wrap"/>
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="Sao lưu cơ sở dữ liệu (.bak)"
+                                Height="34" Padding="16,0" Margin="0,0,10,8"
+                                Command="{Binding BackupDatabaseCommand}"/>
+                        <Button Style="{StaticResource DangerButtonStyle}" Content="Khôi phục từ tệp sao lưu..."
+                                Height="34" Padding="16,0" Margin="0,0,0,8"
+                                Command="{Binding RestoreDatabaseCommand}"/>
+                    </WrapPanel>
+
+                    <ProgressBar IsIndeterminate="True" Height="5" Margin="0,6,0,6"
+                                 Foreground="{StaticResource PrimaryButtonBrush}" Background="#F3E7DD" BorderThickness="0"
+                                 Visibility="{Binding IsBackupBusy, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}"/>
+
+                    <TextBlock Text="{Binding BackupStatusMessage}" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Tình trạng hệ thống -->
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Str_SetUi_StatusTitle}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"/>

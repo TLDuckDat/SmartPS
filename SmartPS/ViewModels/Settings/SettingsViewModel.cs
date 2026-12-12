@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Reflection;
 using SmartPS.Constants;
 using SmartPS.Services.Authorization;
@@ -21,6 +21,31 @@ public class SettingsViewModel : ViewModelBase
     private readonly PaymentWebhookServer _webhookServer;
     private readonly IDialogService _dialogService;
     private readonly IPermissionService _permissionService;
+    private readonly IDatabaseBackupService? _backupService;
+    private readonly IFileDialogService? _fileDialogService;
+
+    private bool _isBackupBusy;
+    public bool IsBackupBusy
+    {
+        get => _isBackupBusy;
+        private set
+        {
+            if (SetProperty(ref _isBackupBusy, value))
+            {
+                BackupDatabaseCommand?.RaiseCanExecuteChanged();
+                RestoreDatabaseCommand?.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    private string _backupStatusMessage = string.Empty;
+    public string BackupStatusMessage
+    {
+        get => _backupStatusMessage;
+        private set => SetProperty(ref _backupStatusMessage, value);
+    }
+
+    public bool CanManageBackup => CanManage && _backupService is not null && !IsBackupBusy;
 
     #region Tham số vận hành
 
@@ -136,6 +161,8 @@ public class SettingsViewModel : ViewModelBase
     public AsyncRelayCommand RefreshCommand { get; }
     public AsyncRelayCommand SaveCommand { get; }
     public AsyncRelayCommand TestOcrCommand { get; }
+    public AsyncRelayCommand BackupDatabaseCommand { get; }
+    public AsyncRelayCommand RestoreDatabaseCommand { get; }
 
     public SettingsViewModel(
         ISystemSettingsService settingsService,
@@ -143,7 +170,9 @@ public class SettingsViewModel : ViewModelBase
         IPaymentGateway paymentGateway,
         PaymentWebhookServer webhookServer,
         IDialogService dialogService,
-        IPermissionService permissionService)
+        IPermissionService permissionService,
+        IDatabaseBackupService? backupService = null,
+        IFileDialogService? fileDialogService = null)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _ocrService = ocrService ?? throw new ArgumentNullException(nameof(ocrService));
@@ -151,10 +180,14 @@ public class SettingsViewModel : ViewModelBase
         _webhookServer = webhookServer ?? throw new ArgumentNullException(nameof(webhookServer));
         _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
         _permissionService = permissionService ?? throw new ArgumentNullException(nameof(permissionService));
+        _backupService = backupService;
+        _fileDialogService = fileDialogService;
 
         RefreshCommand = new AsyncRelayCommand(LoadDataAsync);
         SaveCommand = new AsyncRelayCommand(SaveAsync, () => CanManage);
         TestOcrCommand = new AsyncRelayCommand(TestOcrAsync, () => IsOcrAvailable && !IsOcrTesting);
+        BackupDatabaseCommand = new AsyncRelayCommand(BackupDatabaseAsync, () => CanManageBackup);
+        RestoreDatabaseCommand = new AsyncRelayCommand(RestoreDatabaseAsync, () => CanManageBackup);
 
         AppText.Changed += OnLanguageChanged;
 
@@ -267,6 +300,88 @@ public class SettingsViewModel : ViewModelBase
         finally
         {
             IsOcrTesting = false;
+        }
+    }
+
+    private async Task BackupDatabaseAsync()
+    {
+        if (_backupService is null || !CanManage) return;
+
+        var defaultName = $"SmartPS_Backup_{DateTime.Now:yyyyMMdd_HHmmss}.bak";
+        string? targetPath = _fileDialogService?.ShowSaveFileDialog("SQL Server Backup (*.bak)|*.bak", defaultName, "Chọn nơi lưu tệp sao lưu cơ sở dữ liệu");
+        if (targetPath is null && _fileDialogService is null)
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = defaultName,
+                Filter = "SQL Server Backup (*.bak)|*.bak",
+                Title = "Chọn nơi lưu tệp sao lưu cơ sở dữ liệu"
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                targetPath = dlg.FileName;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(targetPath)) return;
+
+        IsBackupBusy = true;
+        BackupStatusMessage = "Đang sao lưu và kiểm tra toàn vẹn cơ sở dữ liệu...";
+        try
+        {
+            var result = await _backupService.BackupAsync(targetPath);
+            BackupStatusMessage = result.Message;
+            if (result.Success)
+            {
+                _dialogService.ShowSuccess(result.Message, "Sao lưu cơ sở dữ liệu");
+            }
+            else
+            {
+                _dialogService.ShowError(result.Message, "Sao lưu thất bại");
+            }
+        }
+        finally
+        {
+            IsBackupBusy = false;
+        }
+    }
+
+    private async Task RestoreDatabaseAsync()
+    {
+        if (_backupService is null || !CanManage) return;
+
+        var sourcePath = _dialogService.ShowOpenFileDialog(
+            "SQL Server Backup (*.bak)|*.bak|All Files (*.*)|*.*",
+            "Chọn tệp sao lưu cơ sở dữ liệu để khôi phục");
+        if (string.IsNullOrWhiteSpace(sourcePath)) return;
+
+        var confirmed = _dialogService.ShowConfirm(
+            $"Bạn có chắc chắn muốn KHÔI PHỤC toàn bộ cơ sở dữ liệu từ tệp:\n{sourcePath}\n\n" +
+            "CẢNH BÁO: Mọi dữ liệu phát sinh sau thời điểm tạo bản sao lưu này sẽ bị ghi đè. Hãy chắc chắn bạn đã sao lưu bản hiện tại trước khi tiếp tục.",
+            "Xác nhận khôi phục cơ sở dữ liệu",
+            "Khôi phục ngay",
+            "Hủy bỏ");
+        if (!confirmed) return;
+
+        IsBackupBusy = true;
+        BackupStatusMessage = "Đang kiểm tra tệp sao lưu và tiến hành khôi phục cơ sở dữ liệu...";
+        try
+        {
+            var result = await _backupService.RestoreAsync(sourcePath);
+            BackupStatusMessage = result.Message;
+            if (result.Success)
+            {
+                _dialogService.ShowSuccess(result.Message, "Khôi phục cơ sở dữ liệu");
+                await LoadDataAsync();
+            }
+            else
+            {
+                _dialogService.ShowError(result.Message, "Khôi phục thất bại");
+            }
+        }
+        finally
+        {
+            IsBackupBusy = false;
         }
     }
 }

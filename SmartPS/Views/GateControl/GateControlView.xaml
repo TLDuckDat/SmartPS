@@ -648,8 +648,10 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{DynamicResource Str_GateUi_Payment}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                         <ComboBox ItemsSource="{Binding AvailablePaymentMethods}"
-                                                  SelectedItem="{Binding SelectedPaymentMethod}"
-                                                  Height="28" Width="100" FontSize="11.5"/>
+                                                  SelectedValue="{Binding SelectedPaymentMethod}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="DisplayName"
+                                                  Height="28" Width="125" FontSize="11.5"/>
                                     </StackPanel>
                                 </StackPanel>
 

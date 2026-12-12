@@ -113,6 +113,7 @@ public class ReportsViewModel : ViewModelBase
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
         ExportCommand = new AsyncRelayCommand(ExportAsync, () => CanExport);
         CancelExportCommand = new RelayCommand(() => _exportCts?.Cancel(), () => IsExporting);
+        CancelLoadingCommand = new RelayCommand(CancelLoading, () => IsLoading);
         PreviewCommand = ExportCommand;
 
         _localization.LanguageChanged += OnLanguageChanged;
@@ -373,6 +374,7 @@ public class ReportsViewModel : ViewModelBase
     public AsyncRelayCommand RefreshCommand { get; }
     public AsyncRelayCommand ExportCommand { get; }
     public RelayCommand CancelExportCommand { get; }
+    public RelayCommand CancelLoadingCommand { get; }
     public AsyncRelayCommand PreviewCommand { get; }
 
     // ---- loading ---------------------------------------------------------------------------------------------------
@@ -427,7 +429,7 @@ public class ReportsViewModel : ViewModelBase
     public async Task LoadDataAsync()
     {
         CancelPendingReload();
-        var cts = new CancellationTokenSource();
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         _reloadCts = cts;
         await LoadAsync(cts.Token, loadOptions: true);
     }
@@ -439,9 +441,14 @@ public class ReportsViewModel : ViewModelBase
         }
         CancelPendingReload();
         SetExportGate(pending: true);
-        var cts = new CancellationTokenSource();
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         _reloadCts = cts;
         _ = ReloadAfterDelayAsync(cts.Token);
+    }
+    public void CancelLoading()
+    {
+        CancelPendingReload();
+        IsLoading = false;
     }
     private void CancelPendingReload()
     {
@@ -454,6 +461,7 @@ public class ReportsViewModel : ViewModelBase
         try
         {
             previous.Cancel();
+            previous.Dispose();
         }
         catch (ObjectDisposedException)
         {
@@ -504,7 +512,10 @@ public class ReportsViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
-            // superseded
+            if (version == _loadVersion && _reloadCts is { IsCancellationRequested: true })
+            {
+                // Có thể hết thời gian chờ 30s hoặc người dùng bấm Hủy
+            }
         }
         catch (PermissionDeniedException)
         {

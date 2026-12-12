@@ -4151,7 +4151,10 @@
       "DashboardData": {
         "required": [
           "overview",
-          "recentSessions"
+          "recentSessions",
+          "hourlyTrafficToday",
+          "revenueLast7Days",
+          "expiringTickets7Days"
         ],
         "type": "object",
         "properties": {
@@ -4163,6 +4166,72 @@
             "items": {
               "$ref": "#/components/schemas/SessionListItem"
             }
+          },
+          "hourlyTrafficToday": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverviewHourlyPoint"
+            }
+          },
+          "revenueLast7Days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverviewDailyRevenuePoint"
+            }
+          },
+          "expiringTickets7Days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpiringTicketSummary"
+            }
+          }
+        }
+      },
+      "ExpiringTicketSummary": {
+        "required": [
+          "ticketId",
+          "ticketCode",
+          "customerName",
+          "apartmentCode",
+          "phoneNumber",
+          "licensePlate",
+          "endDate",
+          "daysRemaining"
+        ],
+        "type": "object",
+        "properties": {
+          "ticketId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ticketCode": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "apartmentCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phoneNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "daysRemaining": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4883,6 +4952,45 @@
           }
         }
       },
+      "OverviewDailyRevenuePoint": {
+        "required": [
+          "dateVn",
+          "netRevenue"
+        ],
+        "type": "object",
+        "properties": {
+          "dateVn": {
+            "type": "string",
+            "format": "date"
+          },
+          "netRevenue": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "OverviewHourlyPoint": {
+        "required": [
+          "hour",
+          "checkIns",
+          "checkOuts"
+        ],
+        "type": "object",
+        "properties": {
+          "hour": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkIns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkOuts": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "OverviewSnapshot": {
         "required": [
           "todayVn",
@@ -4952,6 +5060,10 @@
             "format": "int32"
           },
           "parkedVisitors": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "physicalTotalSlots": {
             "type": "integer",
             "format": "int32"
           }

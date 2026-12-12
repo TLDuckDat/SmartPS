@@ -34,6 +34,19 @@ describe('toAppError', () => {
     expect(error.fields).toEqual({});
   });
 
+  it('đọc mã lỗi Password.Breached khi endpoint dùng responseType text trả về chuỗi JSON thô', () => {
+    const rawJson = JSON.stringify({
+      title: 'The password does not meet the password policy.',
+      status: 400,
+      code: 'Password.Breached',
+      errors: { password: ['Password.Breached'] },
+    });
+    const error = toAppError(new HttpErrorResponse({ status: 400, error: rawJson }));
+
+    expect(error.code).toBe('Password.Breached');
+    expect(fieldErrorCode(error, 'password')).toBe('Password.Breached');
+  });
+
   it('khoá i18n theo mã lỗi', () => {
     expect(errorKey('Auth.InvalidCredentials')).toBe('errors.Auth.InvalidCredentials');
   });

@@ -3,7 +3,33 @@
 
 import { OverviewSnapshot } from '../models/overview-snapshot';
 import { SessionListItem } from '../models/session-list-item';
+
+export interface OverviewHourlyPoint {
+  hour: number;
+  checkIns: number;
+  checkOuts: number;
+}
+
+export interface OverviewDailyRevenuePoint {
+  dateVn: string;
+  netRevenue: number;
+}
+
+export interface ExpiringTicketSummary {
+  ticketId: number;
+  ticketCode: string;
+  customerName: string;
+  apartmentCode?: string | null;
+  phoneNumber?: string | null;
+  licensePlate: string;
+  endDate: string;
+  daysRemaining: number;
+}
+
 export interface DashboardData {
   overview: OverviewSnapshot;
   recentSessions: Array<SessionListItem>;
+  hourlyTrafficToday?: Array<OverviewHourlyPoint>;
+  revenueLast7Days?: Array<OverviewDailyRevenuePoint>;
+  expiringTickets7Days?: Array<ExpiringTicketSummary>;
 }

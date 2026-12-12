@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:common="clr-namespace:SmartPS.Views.Common"
              mc:Ignorable="d"
              d:DesignHeight="850" d:DesignWidth="1100">
     <UserControl.Resources>
@@ -180,11 +181,11 @@
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
                     <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" Foreground="{StaticResource ErrorTextBrush}" TextWrapping="Wrap"/>
                 </Border>
-                <!-- 4. Thẻ KPI (14 thẻ, so sánh kỳ trước) -->
+                <!-- 4. Thẻ KPI (co giãn tự động theo kích thước cửa sổ) -->
                 <ItemsControl ItemsSource="{Binding KpiTiles}" ItemTemplate="{StaticResource KpiTileTemplate}" Margin="0,0,-10,4">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="4"/>
+                            <WrapPanel common:WrapPanelFill.MinItemWidth="210" common:WrapPanelFill.MaxColumns="4"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
@@ -433,10 +434,19 @@
                 </Border>
             </StackPanel>
         </ScrollViewer>
-        <!-- 7. Lớp phủ đang tải -->
+        <!-- 7. Thanh tiến trình & vòng chờ rõ ràng kèm nút Hủy (không khóa cứng vô thời hạn) -->
         <Border Background="#CCFFFDF9" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
-            <TextBlock Text="{DynamicResource Str_Rpt_Loading}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrandBrush}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="24,18" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="280">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="{DynamicResource Str_Rpt_Loading}" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrandBrush}"
+                               HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                    <ProgressBar IsIndeterminate="True" Height="6" Width="220" Foreground="{StaticResource PrimaryButtonBrush}"
+                                 Background="#F3E7DD" BorderThickness="0" Margin="0,0,0,12"/>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Common_Cancel}"
+                            Height="30" Padding="14,0" HorizontalAlignment="Center" Command="{Binding CancelLoadingCommand}"/>
+                </StackPanel>
+            </Border>
         </Border>
     </Grid>
 </UserControl>

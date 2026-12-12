@@ -206,7 +206,32 @@ public class LoginViewModel : ViewModelBase
             if (user is not null)
             {
                 IsDatabaseConnected = true;
-                RememberOrForget(password);
+
+                // Bắt buộc đổi mật khẩu ở lần đăng nhập đầu tiên hoặc sau khi quản trị viên đặt lại mật khẩu
+                if (user.PasswordChangedAt is null)
+                {
+                    _dialogService.ShowInfo(
+                        "Đây là lần đăng nhập đầu tiên (hoặc mật khẩu vừa được đặt lại). Vui lòng đổi sang mật khẩu mới để tiếp tục sử dụng hệ thống.",
+                        "Yêu cầu đổi mật khẩu");
+
+                    var changed = await _dialogService.ShowUserProfileDialogAsync();
+                    var refreshed = _authService.CurrentUser;
+                    if (!changed || refreshed?.PasswordChangedAt is null)
+                    {
+                        await _authService.LogoutAsync();
+                        SetError("Bạn bắt buộc phải đổi mật khẩu lần đầu trước khi vào hệ thống.");
+                        return;
+                    }
+
+                    user = refreshed;
+                    // Không lưu mật khẩu cũ nếu người dùng vừa đổi mật khẩu mới
+                    RememberOrForget(string.Empty);
+                }
+                else
+                {
+                    RememberOrForget(password);
+                }
+
                 _dialogService.ShowSuccess(
                     _localizationService.GetString("Msg_Login_Success", user.FullName),
                     _localizationService.GetString("Str_Dialog_Title_Success"));

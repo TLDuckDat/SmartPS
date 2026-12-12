@@ -565,10 +565,10 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Phương thức thanh toán -->
-                                        <DataGridTemplateColumn Header="{DynamicResource Str_Tx_ColMethod}" Width="95">
+                                        <DataGridTemplateColumn Header="{DynamicResource Str_Tx_ColMethod}" Width="1.1*" MinWidth="118">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding PaymentMethod}" FontSize="12" VerticalAlignment="Center" Margin="8,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                    <TextBlock Text="{Binding PaymentMethod, Converter={StaticResource PaymentMethodLocalizedConverter}}" FontSize="{DynamicResource UiFontBody}" VerticalAlignment="Center" Margin="4,0" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
@@ -625,13 +625,13 @@
                                       IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column"
                                       GridLinesVisibility="All" BorderThickness="0">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_TransactionCode}" Binding="{Binding TransactionCode}" Width="175"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Time}" Binding="{Binding CreatedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="160"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Type}" Binding="{Binding LocalizedTypeText}" Width="120"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Payment}" Binding="{Binding LocalizedPaymentMethodText}" Width="110"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_LicensePlate}" Binding="{Binding LicensePlate}" Width="120"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Amount}" Binding="{Binding AmountFormatted}" Width="120"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Reference}" Binding="{Binding ReferenceCode}" Width="*"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_TransactionCode}" Binding="{Binding TransactionCode}" Width="1.45*" MinWidth="145"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Time}" Binding="{Binding CreatedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="1.3*" MinWidth="135"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Type}" Binding="{Binding LocalizedTypeText}" Width="1.05*" MinWidth="105"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Payment}" Binding="{Binding LocalizedPaymentMethodText}" Width="1.2*" MinWidth="128"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_LicensePlate}" Binding="{Binding LicensePlate}" Width="1*" MinWidth="100"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Amount}" Binding="{Binding AmountFormatted}" Width="1.05*" MinWidth="105"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Reference}" Binding="{Binding ReferenceCode}" Width="1.1*" MinWidth="105"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </TabItem>

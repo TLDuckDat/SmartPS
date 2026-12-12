@@ -80,15 +80,20 @@ public class OverviewSnapshotTests : IClassFixture<SqlServerDatabaseFixture>
         using var spScope = sp;
 
         var before = await service.GetOverviewSnapshotAsync();
-        Assert.Equal(await _db.ScalarAsync<long>("SELECT count(*) FROM \"ParkingSlots\""), before.TotalSlots);
+        var physicalBefore = await _db.ScalarAsync<long>("SELECT count(*) FROM \"ParkingSlots\"");
+        var maintBefore = await _db.ScalarAsync<long>("SELECT count(*) FROM \"ParkingSlots\" WHERE \"Status\" = 2");
+        Assert.Equal(physicalBefore - maintBefore, before.TotalSlots);
+        Assert.Equal(physicalBefore, before.PhysicalTotalSlots);
         Assert.Equal(await _db.ScalarAsync<long>("SELECT count(*) FROM \"ParkingSlots\" WHERE \"Status\" = 0"), before.AvailableSlots);
-        Assert.Equal(await _db.ScalarAsync<long>("SELECT count(*) FROM \"ParkingSlots\" WHERE \"Status\" = 2"), before.MaintenanceSlots);
+        Assert.Equal(maintBefore, before.MaintenanceSlots);
         Assert.NotEqual(20, before.TotalSlots);
 
         await _data.CreateZoneAsync(ZoneAudience.Mixed, await _seed.MotorbikeTypeIdAsync(), 1, SlotStatus.Maintenance);
         var after = await service.GetOverviewSnapshotAsync();
 
-        Assert.Equal(before.TotalSlots + 1, after.TotalSlots);
+        // Ô bảo trì tăng 1 -> PhysicalTotalSlots tăng 1, nhưng TotalSlots (ô hoạt động khả dụng) giữ nguyên để khớp Cổng khách
+        Assert.Equal(before.TotalSlots, after.TotalSlots);
+        Assert.Equal(before.PhysicalTotalSlots + 1, after.PhysicalTotalSlots);
         Assert.Equal(before.MaintenanceSlots + 1, after.MaintenanceSlots);
         Assert.Equal(before.AvailableSlots, after.AvailableSlots);
     }

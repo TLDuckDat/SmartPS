@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using SmartPS.Constants;
 using SmartPS.Data;
+using SmartPS.Models.Incidents;
 using SmartPS.Models.Parking;
 using SmartPS.Models.Reports;
 using SmartPS.Models.Shifts;
 using SmartPS.Services.Authorization;
+using SmartPS.Services.Parking;
 
 namespace SmartPS.Services.Reports;
 
@@ -29,51 +31,102 @@ public sealed class ReportService : IReportService
 
     public async Task<ReportFilterOptions> GetFilterOptionsAsync(CancellationToken cancellationToken = default)
     {
-        await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
-        var types = await LoadVehicleTypesAsync(db, cancellationToken);
-        var zones = await db.ParkingZones.AsNoTracking()
-            .OrderBy(z => z.ZoneCode).ThenBy(z => z.ZoneId)
-            .Select(z => new LookupItem(z.ZoneId, z.ZoneName))
-            .ToListAsync(cancellationToken);
-        var staff = await db.Users.AsNoTracking()
-            .Where(u => u.IsActive)
-            .OrderBy(u => u.FullName)
-            .Select(u => new LookupItem(u.UserId, u.FullName))
-            .ToListAsync(cancellationToken);
-        var shifts = await db.Shifts.AsNoTracking()
-            .OrderByDescending(s => s.ShiftId)
-            .Take(50)
-            .Select(s => new { s.ShiftId, s.ShiftCode, Name = s.OpenedByUser != null ? s.OpenedByUser.FullName : "N/A" })
-            .ToListAsync(cancellationToken);
-        var shiftItems = shifts
-            .Select(s => new LookupItem(s.ShiftId, $"{(string.IsNullOrWhiteSpace(s.ShiftCode) ? $"CA-#{s.ShiftId}" : s.ShiftCode)} - {s.Name}"))
-            .ToList();
-        return new ReportFilterOptions(types, zones, staff, shiftItems);
+        var typesTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await LoadVehicleTypesAsync(db, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+
+        var zonesTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await db.ParkingZones.AsNoTracking()
+                .OrderBy(z => z.ZoneCode).ThenBy(z => z.ZoneId)
+                .Select(z => new LookupItem(z.ZoneId, z.ZoneName))
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+
+        var staffTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await db.Users.AsNoTracking()
+                .Where(u => u.IsActive)
+                .OrderBy(u => u.FullName)
+                .Select(u => new LookupItem(u.UserId, u.FullName))
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+
+        var shiftsTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            var shifts = await db.Shifts.AsNoTracking()
+                .OrderByDescending(s => s.ShiftId)
+                .Take(50)
+                .Select(s => new { s.ShiftId, s.ShiftCode, Name = s.OpenedByUser != null ? s.OpenedByUser.FullName : "N/A" })
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+            return shifts
+                .Select(s => new LookupItem(s.ShiftId, $"{(string.IsNullOrWhiteSpace(s.ShiftCode) ? $"CA-#{s.ShiftId}" : s.ShiftCode)} - {s.Name}"))
+                .ToList();
+        }, cancellationToken);
+
+        await Task.WhenAll(typesTask, zonesTask, staffTask, shiftsTask).ConfigureAwait(false);
+        return new ReportFilterOptions(typesTask.Result, zonesTask.Result, staffTask.Result, shiftsTask.Result);
     }
 
     public async Task<ReportResult> GetReportAsync(ReportFilter filter, CancellationToken cancellationToken = default)
     {
         ValidateRange(filter);
-        await _guard.DemandAsync(Permissions.ReportView, EntityType, filter.Range.Key, cancellationToken);
+        await _guard.DemandAsync(Permissions.ReportView, EntityType, filter.Range.Key, cancellationToken).ConfigureAwait(false);
 
         var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
         var previousRange = ReportPeriodCalculator.PreviousOf(filter.Range);
         var (fromUtc, toUtc) = ReportPeriodCalculator.ToUtcRange(filter.Range);
 
-        await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
+        // Bước 1: lấy capacity nhanh rồi chạy song song các nhóm truy vấn trên nhiều DbContext riêng biệt
+        int capacity;
+        await using (var capDb = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false))
+        {
+            capacity = await ScalarAsync(capDb, ReportSql.Capacity, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
+        }
 
-        var capacity = await ScalarAsync(db, ReportSql.Capacity, fromUtc, toUtc, filter, cancellationToken);
-        var current = await LoadPeriodAsync(db, filter, filter.Range, capacity, cancellationToken);
-        var previous = await LoadPeriodAsync(db, filter, previousRange, capacity, cancellationToken);
+        var currentTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await LoadPeriodAsync(db, filter, filter.Range, capacity, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
 
-        var activeNow = await ScalarAsync(db, ReportSql.ActiveNow, fromUtc, toUtc, filter, cancellationToken);
-        var vehicleTypes = await LoadVehicleTypesAsync(db, cancellationToken);
-        var checkOutsByType = await QueryAsync<TypeCheckOutRow>(db, ReportSql.CheckOutsByType, fromUtc, toUtc, filter, cancellationToken);
-        var revenueByType = await QueryAsync<TypeAmountRow>(db, ReportSql.FinancialsByType, fromUtc, toUtc, filter, cancellationToken);
-        var zoneSlots = await QueryAsync<ZoneSlotsRow>(db, ReportSql.SlotsPerZone, fromUtc, toUtc, filter, cancellationToken);
-        var zoneActive = await QueryAsync<ZoneCountRow>(db, ReportSql.ActivePerZone, fromUtc, toUtc, filter, cancellationToken);
-        var plates = await QueryAsync<TopPlateSqlRow>(db, ReportSql.TopPlates, fromUtc, toUtc, filter, cancellationToken);
-        var shifts = await LoadShiftsAsync(db, fromUtc, toUtc, filter.ShiftId, cancellationToken);
+        var previousTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await LoadPeriodAsync(db, filter, previousRange, capacity, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+
+        var breakdownTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            var activeNow = await ScalarAsync(db, ReportSql.ActiveNow, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
+            var vehicleTypes = await LoadVehicleTypesAsync(db, cancellationToken).ConfigureAwait(false);
+            var checkOutsByType = await QueryAsync<TypeCheckOutRow>(db, ReportSql.CheckOutsByType, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
+            var revenueByType = await QueryAsync<TypeAmountRow>(db, ReportSql.FinancialsByType, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
+            return (activeNow, vehicleTypes, checkOutsByType, revenueByType);
+        }, cancellationToken);
+
+        var zonesAndPlatesTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            var zoneSlots = await QueryAsync<ZoneSlotsRow>(db, ReportSql.SlotsPerZone, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
+            var zoneActive = await QueryAsync<ZoneCountRow>(db, ReportSql.ActivePerZone, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
+            var plates = await QueryAsync<TopPlateSqlRow>(db, ReportSql.TopPlates, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
+            var shifts = await LoadShiftsAsync(db, fromUtc, toUtc, filter.ShiftId, cancellationToken).ConfigureAwait(false);
+            return (zoneSlots, zoneActive, plates, shifts);
+        }, cancellationToken);
+
+        await Task.WhenAll(currentTask, previousTask, breakdownTask, zonesAndPlatesTask).ConfigureAwait(false);
+
+        var current = currentTask.Result;
+        var previous = previousTask.Result;
+        var (activeNow, vehicleTypes, checkOutsByType, revenueByType) = breakdownTask.Result;
+        var (zoneSlots, zoneActive, plates, shifts) = zonesAndPlatesTask.Result;
 
         var currentSummary = ReportAggregator.Summarize(current, nowUtc);
         var previousSummary = ReportAggregator.Summarize(previous, nowUtc);
@@ -189,33 +242,66 @@ public sealed class ReportService : IReportService
         var todayVn = ReportPeriodCalculator.TodayVn(_timeProvider.GetUtcNow().UtcDateTime);
         var (fromUtc, toUtc) = ReportPeriodCalculator.ToUtcRange(new ReportDateRange(todayVn, todayVn));
 
-        await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
+        // Chạy song song các truy vấn độc lập trên từng DbContext riêng để giảm độ trễ mở Tổng quan
+        var activeTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await db.ParkingSessions.AsNoTracking()
+                .Where(s => s.Status == SessionStatus.Active)
+                .Select(s => new { s.VehicleTypeId, s.CustomerType, s.IsMonthlyPass })
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
 
-        var slotsByStatus = await db.ParkingSlots.AsNoTracking()
-            .GroupBy(s => s.Status)
-            .Select(g => new { Status = g.Key, Count = g.Count() })
-            .ToListAsync(cancellationToken);
-        var totalSlots = slotsByStatus.Sum(s => s.Count);
+        var slotsTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await db.ParkingSlots.AsNoTracking()
+                .GroupBy(s => s.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() })
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+
+        var todayCountsTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            var checkIns = await db.ParkingSessions.AsNoTracking()
+                .CountAsync(s => s.Status != SessionStatus.Cancelled && s.CheckInTime >= fromUtc && s.CheckInTime < toUtc, cancellationToken).ConfigureAwait(false);
+            var checkOuts = await db.ParkingSessions.AsNoTracking()
+                .CountAsync(s => s.Status == SessionStatus.Completed && s.CheckOutTime >= fromUtc && s.CheckOutTime < toUtc, cancellationToken).ConfigureAwait(false);
+            return (checkIns, checkOuts);
+        }, cancellationToken);
+
+        var revenueTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await db.FinancialTransactions.AsNoTracking()
+                .Where(f => f.CreatedAt >= fromUtc && f.CreatedAt < toUtc
+                            && (f.Type == FinancialTransactionType.ParkingFee
+                                || f.Type == FinancialTransactionType.Refund
+                                || f.Type == FinancialTransactionType.Adjustment))
+                .SumAsync(f => (decimal?)f.Amount, cancellationToken).ConfigureAwait(false) ?? 0m;
+        }, cancellationToken);
+
+        var typesTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            return await LoadVehicleTypesAsync(db, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+
+        await Task.WhenAll(activeTask, slotsTask, todayCountsTask, revenueTask, typesTask).ConfigureAwait(false);
+
+        var active = activeTask.Result;
+        var slotsByStatus = slotsTask.Result;
+        var (checkIns, checkOuts) = todayCountsTask.Result;
+        var revenue = revenueTask.Result;
+        var types = typesTask.Result;
+
+        var physicalTotal = slotsByStatus.Sum(s => s.Count);
         var availableSlots = slotsByStatus.Where(s => s.Status == SlotStatus.Available).Sum(s => s.Count);
         var maintenanceSlots = slotsByStatus.Where(s => s.Status == SlotStatus.Maintenance).Sum(s => s.Count);
 
-        var active = await db.ParkingSessions.AsNoTracking()
-            .Where(s => s.Status == SessionStatus.Active)
-            .Select(s => new { s.VehicleTypeId, s.CustomerType, s.IsMonthlyPass })
-            .ToListAsync(cancellationToken);
+        var capacity = ParkingCapacityCalculator.Compute(physicalTotal, availableSlots, maintenanceSlots, active.Count);
 
-        var checkIns = await db.ParkingSessions.AsNoTracking()
-            .CountAsync(s => s.Status != SessionStatus.Cancelled && s.CheckInTime >= fromUtc && s.CheckInTime < toUtc, cancellationToken);
-        var checkOuts = await db.ParkingSessions.AsNoTracking()
-            .CountAsync(s => s.Status == SessionStatus.Completed && s.CheckOutTime >= fromUtc && s.CheckOutTime < toUtc, cancellationToken);
-        var revenue = await db.FinancialTransactions.AsNoTracking()
-            .Where(f => f.CreatedAt >= fromUtc && f.CreatedAt < toUtc
-                        && (f.Type == FinancialTransactionType.ParkingFee
-                            || f.Type == FinancialTransactionType.Refund
-                            || f.Type == FinancialTransactionType.Adjustment))
-            .SumAsync(f => (decimal?)f.Amount, cancellationToken) ?? 0m;
-
-        var types = await LoadVehicleTypesAsync(db, cancellationToken);
         var parkedByType = types
             .Select(t => new VehicleTypeCount(t.Id, t.Name, active.Count(a => a.VehicleTypeId == t.Id)))
             .ToList();
@@ -226,11 +312,11 @@ public sealed class ReportService : IReportService
 
         return new OverviewSnapshot(
             todayVn,
-            totalSlots,
-            availableSlots,
-            maintenanceSlots,
-            active.Count,
-            totalSlots == 0 ? 0 : Math.Round(active.Count * 100.0 / totalSlots, 1),
+            capacity.UsableSlots,
+            capacity.AvailableSlots,
+            capacity.MaintenanceSlots,
+            capacity.OccupiedNow,
+            capacity.OccupancyPercent,
             checkIns,
             checkOuts,
             revenue,
@@ -238,6 +324,93 @@ public sealed class ReportService : IReportService
             residents,
             monthly,
             visitors);
+    }
+
+    public async Task<OverviewTrends> GetOverviewTrendsAsync(CancellationToken cancellationToken = default)
+    {
+        var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
+        var todayVn = ReportPeriodCalculator.TodayVn(nowUtc);
+        var (todayFromUtc, todayToUtc) = ReportPeriodCalculator.ToUtcRange(new ReportDateRange(todayVn, todayVn));
+        var start7DaysVn = todayVn.AddDays(-6);
+        var (revFromUtc, revToUtc) = ReportPeriodCalculator.ToUtcRange(new ReportDateRange(start7DaysVn, todayVn));
+
+        var hourlyTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            var checkInTimes = await db.ParkingSessions.AsNoTracking()
+                .Where(s => s.Status != SessionStatus.Cancelled && s.CheckInTime >= todayFromUtc && s.CheckInTime < todayToUtc)
+                .Select(s => s.CheckInTime)
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+            var checkOutTimes = await db.ParkingSessions.AsNoTracking()
+                .Where(s => s.Status == SessionStatus.Completed && s.CheckOutTime >= todayFromUtc && s.CheckOutTime < todayToUtc)
+                .Select(s => s.CheckOutTime!.Value)
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+            var inByHour = new int[24];
+            var outByHour = new int[24];
+            foreach (var t in checkInTimes) inByHour[t.AddHours(7).Hour]++;
+            foreach (var t in checkOutTimes) outByHour[t.AddHours(7).Hour]++;
+
+            var list = new List<OverviewHourlyPoint>(24);
+            for (var h = 0; h < 24; h++)
+                list.Add(new OverviewHourlyPoint(h, inByHour[h], outByHour[h]));
+            return (IReadOnlyList<OverviewHourlyPoint>)list;
+        }, cancellationToken);
+
+        var rev7Task = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            var rows = await db.FinancialTransactions.AsNoTracking()
+                .Where(f => f.CreatedAt >= revFromUtc && f.CreatedAt < revToUtc
+                            && (f.Type == FinancialTransactionType.ParkingFee
+                                || f.Type == FinancialTransactionType.Refund
+                                || f.Type == FinancialTransactionType.Adjustment))
+                .Select(f => new { f.CreatedAt, f.Amount })
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+            var totals = new Dictionary<DateOnly, decimal>();
+            foreach (var r in rows)
+            {
+                var d = DateOnly.FromDateTime(r.CreatedAt.AddHours(7));
+                totals[d] = totals.GetValueOrDefault(d) + r.Amount;
+            }
+
+            var list = new List<OverviewDailyRevenuePoint>(7);
+            for (var i = 0; i < 7; i++)
+            {
+                var d = start7DaysVn.AddDays(i);
+                list.Add(new OverviewDailyRevenuePoint(d, totals.GetValueOrDefault(d)));
+            }
+            return (IReadOnlyList<OverviewDailyRevenuePoint>)list;
+        }, cancellationToken);
+
+        var alertsTask = Task.Run(async () =>
+        {
+            await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            var thresholdHours = await db.ParkingSettings.AsNoTracking()
+                .Select(s => (int?)s.OverstayThresholdHours)
+                .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false) ?? 48;
+            var overstayCutoff = nowUtc.AddHours(-Math.Max(1, thresholdHours));
+            var expireCutoff = nowUtc.AddDays(15);
+
+            var expiring = await db.MonthlyTickets.AsNoTracking()
+                .CountAsync(t => t.Status == MonthlyTicketStatus.Active && t.EndDate > nowUtc && t.EndDate <= expireCutoff, cancellationToken).ConfigureAwait(false);
+            var overstay = await db.ParkingSessions.AsNoTracking()
+                .CountAsync(s => s.Status == SessionStatus.Active && s.CheckInTime <= overstayCutoff, cancellationToken).ConfigureAwait(false);
+            var incidents = await db.Incidents.AsNoTracking()
+                .CountAsync(i => i.Status == IncidentStatus.Open, cancellationToken).ConfigureAwait(false);
+            return (expiring, overstay, incidents);
+        }, cancellationToken);
+
+        await Task.WhenAll(hourlyTask, rev7Task, alertsTask).ConfigureAwait(false);
+        var (expiringCount, overstayCount, incidentsCount) = alertsTask.Result;
+
+        return new OverviewTrends(
+            hourlyTask.Result,
+            rev7Task.Result,
+            expiringCount,
+            overstayCount,
+            incidentsCount);
     }
 
     public async Task<IReadOnlyList<ParkingSession>> GetRecentSessionsAsync(int count = 15, CancellationToken cancellationToken = default)

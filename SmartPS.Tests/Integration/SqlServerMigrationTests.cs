@@ -59,7 +59,7 @@ public class SqlServerMigrationTests : IClassFixture<SqlServerDatabaseFixture>
         using var ctx = SqlServerDatabaseFixture.CreateContext(SqlServerDatabaseFixture.DefaultConnectionString);
         var migrations = ctx.Database.GetMigrations().ToList();
 
-        Assert.Equal(12, migrations.Count);
+        Assert.Equal(13, migrations.Count);
         Assert.EndsWith("_ConfigureSqlServerDatabase", migrations[0], StringComparison.Ordinal);
         Assert.EndsWith("_InitialSqlServer", migrations[1], StringComparison.Ordinal);
         Assert.EndsWith("_AddMonthlyTicketHistory", migrations[2], StringComparison.Ordinal);
@@ -72,6 +72,7 @@ public class SqlServerMigrationTests : IClassFixture<SqlServerDatabaseFixture>
         Assert.EndsWith("_AddCustomerNotifications", migrations[9], StringComparison.Ordinal);
         Assert.EndsWith("_AddOnlineRegistration", migrations[10], StringComparison.Ordinal);
         Assert.EndsWith("_AddRegistrationAttachments", migrations[11], StringComparison.Ordinal);
+        Assert.EndsWith("_AddReportingPerformanceIndexes", migrations[12], StringComparison.Ordinal);
         Assert.False(ctx.Database.HasPendingModelChanges(), "dotnet ef migrations has-pending-model-changes must report none");
     }
 
@@ -277,6 +278,7 @@ public class SqlServerMigrationTests : IClassFixture<SqlServerDatabaseFixture>
         Assert.Equal(SmartPsDbContext.DatabaseCollation,
             await SqlServerDatabaseFixture.ScalarAsync<string>(cs, "SELECT CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation'))"));
         Assert.True(await SqlServerDatabaseFixture.ScalarAsync<bool>(cs, "SELECT is_read_committed_snapshot_on FROM sys.databases WHERE name = DB_NAME()"));
+        SqlConnection.ClearAllPools();
         await using (var ctx = SqlServerDatabaseFixture.CreateContext(cs))
         {
             Assert.Empty(await ctx.Database.GetPendingMigrationsAsync());
@@ -333,10 +335,12 @@ public class SqlServerMigrationTests : IClassFixture<SqlServerDatabaseFixture>
         }
 
         await MigrateToAsync(cs, Migration.InitialDatabase);
+        SqlConnection.ClearAllPools();
         Assert.Equal(0, await CountAsync(cs, "SELECT COUNT(*) FROM sys.tables WHERE name <> '__EFMigrationsHistory'"));
         Assert.Equal(0, await CountAsync(cs, "SELECT COUNT(*) FROM sys.objects WHERE name IN ('fn_NormalizePlate', 'AuditLogsTruncateGuard')"));
 
         await MigrateToAsync(cs, null);
+        SqlConnection.ClearAllPools();
         await using (var ctx = SqlServerDatabaseFixture.CreateContext(cs))
         {
             Assert.Empty(await ctx.Database.GetPendingMigrationsAsync());

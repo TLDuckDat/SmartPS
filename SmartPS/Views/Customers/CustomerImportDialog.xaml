@@ -65,6 +65,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <ProgressBar Grid.Row="0"
                              Value="{Binding ProgressPercent, Mode=OneWay}"
@@ -91,6 +92,19 @@
                         <TextBlock Text="{Binding ErrorRows}" Margin="4,0,0,0" FontWeight="Bold" Foreground="#C93B4B"/>
                     </StackPanel>
                 </Grid>
+                <Border Grid.Row="2"
+                        Margin="0,8,0,0"
+                        Padding="10,6"
+                        CornerRadius="4"
+                        Background="#FFFBEB"
+                        BorderBrush="#F59E0B"
+                        BorderThickness="1"
+                        Visibility="{Binding HasIgnoredColumns, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
+                    <TextBlock Text="{Binding IgnoredColumnsWarning}"
+                               Foreground="#92400E"
+                               FontSize="12"
+                               TextWrapping="Wrap"/>
+                </Border>
             </Grid>
         </Border>
 

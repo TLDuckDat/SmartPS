@@ -16,5 +16,8 @@ public interface IReportService
 
     Task<OverviewSnapshot> GetOverviewSnapshotAsync(CancellationToken cancellationToken = default);
 
+    Task<OverviewTrends> GetOverviewTrendsAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(OverviewTrends.Empty);
+
     Task<IReadOnlyList<ParkingSession>> GetRecentSessionsAsync(int count = 15, CancellationToken cancellationToken = default);
 }
