@@ -78,6 +78,8 @@
 
 .main-col {
   background: var(--sps-surface);
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .toolbar {
@@ -121,8 +123,16 @@
 }
 
 .content {
-  padding: clamp(16px, 2.5vw, 28px);
+  width: 100%;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
   max-width: 1320px;
+}
+
+@media (min-width: 960px) and (max-width: 1380px) {
+  .nav {
+    width: 232px;
+  }
 }
 
 @media (max-width: 600px) {

@@ -8,6 +8,7 @@ using Serilog;
 using SmartPS.Services.Authorization;
 using SmartPS.Web.Api.Endpoints;
 using SmartPS.Web.Api.Http;
+using SmartPS.Web.Api.Realtime;
 using SmartPS.Web.Api.Security;
 using SmartPS.Web.Application;
 using SmartPS.Web.Application.Features.Auth.Staff;
@@ -92,6 +93,10 @@ internal static partial class WebApiHosting
         services.AddOutputCache();
         services.AddOptions<Jobs.JobOptions>().Bind(builder.Configuration.GetSection(Jobs.JobOptions.SectionName));
         services.AddHostedService<Jobs.PortalJobs>();
+        services.AddSignalR();
+        services.AddSingleton<OperationsHubTracker>();
+        services.AddOptions<RealtimeOptions>().Bind(builder.Configuration.GetSection(RealtimeOptions.SectionName));
+        services.AddHostedService<OperationsChangeMonitor>();
 
         services.AddScoped<RequestValidator>();
         services.AddScoped<XsrfTokens>();
@@ -159,6 +164,9 @@ internal static partial class WebApiHosting
 
         app.MapHealthEndpoints();
         app.MapPaymentWebhook();
+        app.MapHub<OperationsHub>("/hubs/operations")
+            .RequireAuthorization(Policies.AdminPortal)
+            .DisableRequestTimeout();
 
         // Đường dẫn /api không tồn tại trả 404 JSON; mọi đường dẫn còn lại là route của Angular
         app.MapFallback("/api/{**rest}", () => TypedResults.NotFound()).AllowAnonymous();

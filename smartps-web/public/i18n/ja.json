@@ -300,7 +300,17 @@
       "expiringTickets7Days": "7日以内に期限切れの月極券",
       "manageTickets": "月極券を管理",
       "daysLeft": "残り {{days}} 日",
-      "noExpiringTickets": "今後7日以内に期限切れとなる月極券はありません。"
+      "noExpiringTickets": "今後7日以内に期限切れとなる月極券はありません。",
+      "realtimeLive": "ライブ接続中",
+      "refresh": "更新",
+      "overdueSessions48h": "48時間以上の長時間駐車",
+      "manageSessions": "入出庫履歴を見る",
+      "hoursParked": "{{hours}}時間",
+      "noOverdueSessions": "48時間以上駐車中の車両はありません。",
+      "shiftAlerts": "確認が必要なシフト",
+      "manageShifts": "シフトを見る",
+      "shiftOpenLong": "{{hours}}時間継続中",
+      "noShiftAlerts": "差額や長時間未終了のシフトはありません。"
     },
     "sessions": {
       "title": "入出庫履歴",

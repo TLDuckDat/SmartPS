@@ -114,19 +114,33 @@ const COLUMNS: readonly PriceKey[] = [
   `,
   styles: `
     .grid {
+      width: 100%;
       border-collapse: collapse;
       th,
       td {
-        padding: 6px 8px;
+        padding: 8px 6px;
         border-bottom: 1px solid var(--sps-border);
         text-align: left;
       }
+      th {
+        white-space: normal;
+        line-height: 1.3;
+        font-size: 0.74rem;
+        color: var(--sps-text-secondary);
+        vertical-align: bottom;
+      }
+      th:first-child,
+      td:first-child {
+        min-width: 100px;
+        font-weight: 600;
+      }
       input {
-        width: 110px;
+        width: clamp(78px, 6.2vw, 104px);
         padding: 6px;
         border: 1px solid var(--sps-border);
         border-radius: 6px;
         font: inherit;
+        font-size: 0.88rem;
         text-align: right;
       }
     }

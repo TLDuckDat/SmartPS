@@ -68,11 +68,13 @@ public class WebAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("WebSecurity:OtpPermitPerHour", "10000");
         // Test gọi job trực tiếp (RegistrationMaintenance) để kiểm soát thời điểm
         builder.UseSetting("Jobs:Enabled", "false");
+        builder.UseSetting("Realtime:Enabled", "false");
         builder.UseSetting("Security:MalwareScanner", "None");
         builder.UseSetting("Storage:AttachmentsPath", Path.Combine(Path.GetTempPath(), "smartps-test-attachments"));
         builder.UseSetting("WebSecurity:PublicLookupPermitPerMinute", "10000");
         builder.UseSetting("WebSecurity:PublicReadPermitPerMinute", "10000");
         builder.UseSetting("WebSecurity:PortalWritePermitPerMinute", "10000");
+        builder.UseSetting("WebSecurity:SessionActionPermitPerMinute", "10000");
         foreach (var (key, value) in ExtraSettings)
         {
             builder.UseSetting(key, value);

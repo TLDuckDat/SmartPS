@@ -89,6 +89,15 @@ public sealed class SecurityBaselineTests(WebAppFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task SignalR_operations_hub_requires_staff_authentication()
+    {
+        using var anonymous = factory.CreateSmartPsClient();
+        using var response = await anonymous.PostAsync("/hubs/operations/negotiate?negotiateVersion=1");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task T_SEC_13_validation_errors_do_not_leak_internals()
     {
         using var client = factory.CreateSmartPsClient();
@@ -108,7 +117,11 @@ public sealed class SecurityBaselineTests(WebAppFactory factory) : IClassFixture
 public sealed class LowRateLimitWebAppFactory : WebAppFactory
 {
     protected override IReadOnlyDictionary<string, string?> ExtraSettings { get; } =
-        new Dictionary<string, string?> { ["WebSecurity:LoginPermitPerMinute"] = "2" };
+        new Dictionary<string, string?>
+        {
+            ["WebSecurity:LoginPermitPerMinute"] = "2",
+            ["WebSecurity:SessionActionPermitPerMinute"] = "2",
+        };
 }
 
 [Trait("Category", "Integration")]
@@ -130,6 +143,38 @@ public sealed class RateLimitTests(LowRateLimitWebAppFactory factory) : IClassFi
 
         limited.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
         limited.Headers.RetryAfter.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Logout_all_uses_dedicated_session_action_rate_limit_not_shared_with_auth()
+    {
+        // Tạo host riêng có giới hạn Auth thấp (LoginPermitPerMinute = 2) để kiểm chứng logout-all dùng bucket tài khoản riêng.
+        await using var customerFactory = new LowRateLimitWebAppFactory();
+        await customerFactory.InitializeAsync();
+        using var client = await CustomerSession.RegisterAndSignInAsync(
+            customerFactory, CustomerSession.UniqueEmail(), CustomerSession.UniquePhone());
+
+        // Đốt hết hạn mức Auth (LoginPermitPerMinute = 2; bước verify khi đăng ký đã dùng 1 lượt)
+        using (var probe = customerFactory.CreateSmartPsClient())
+        {
+            await probe.GetSessionAsync();
+            HttpStatusCode lastStatus = HttpStatusCode.OK;
+            for (var i = 0; i < 3; i++)
+            {
+                using var attempt = await probe.PostAsync("/api/v1/auth/staff/login", new { Username = "probe", Password = "Wrong-Password-1" });
+                lastStatus = attempt.StatusCode;
+                if (lastStatus == HttpStatusCode.TooManyRequests)
+                {
+                    break;
+                }
+            }
+
+            lastStatus.ShouldBe(HttpStatusCode.TooManyRequests);
+        }
+
+        // Dù bucket Auth theo IP đã cạn, khách đã đăng nhập vẫn gọi được logout-all (không bị 429 oan)
+        using var revoke = await client.PostAsync("/api/v1/auth/customer/logout-all");
+        revoke.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 }
 

@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, resource } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, resource } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { getDashboard } from '../../../api/functions';
-import { OverviewDailyRevenuePoint, OverviewHourlyPoint } from '../../../api/models/dashboard-data';
+import { OverviewDailyRevenuePoint, OverviewHourlyPoint } from '../../../api/models';
 import { SessionStore } from '../../../core/auth/session.store';
+import { RealtimeService } from '../../../core/realtime/realtime.service';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { DurationPipe, MoneyPipe, VnDatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { SpsIcon } from '../../../shared/ui/icon';
@@ -17,6 +19,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
   selector: 'sps-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatButtonModule,
     MatTableModule,
     RouterLink,
     TranslocoDirective,
@@ -31,10 +34,29 @@ import { statusTone } from '../../../shared/ui/status-tone';
   template: `
     <ng-container *transloco="let t">
       <header class="sps-page-header">
-        <h1>{{ t('admin.dashboard.title') }}</h1>
-        <span class="sps-muted">{{
-          t('admin.dashboard.welcome', { name: staff()?.fullName })
-        }}</span>
+        <div>
+          <h1>{{ t('admin.dashboard.title') }}</h1>
+          <span class="sps-muted">{{
+            t('admin.dashboard.welcome', { name: staff()?.fullName })
+          }}</span>
+        </div>
+        <div class="head-actions">
+          @if (realtime.connected()) {
+            <span class="live-pill">
+              <i class="live-dot" aria-hidden="true"></i>
+              {{ t('admin.dashboard.realtimeLive') }}
+            </span>
+          }
+          <button
+            mat-stroked-button
+            type="button"
+            class="refresh-btn"
+            (click)="data.reload()"
+            [attr.aria-label]="t('admin.dashboard.refresh')"
+          >
+            <sps-icon name="refresh" [size]="16" />
+          </button>
+        </div>
       </header>
 
       <sps-list-status [loading]="data.isLoading()" [error]="data.error()" />
@@ -214,6 +236,80 @@ import { statusTone } from '../../../shared/ui/status-tone';
               </div>
             </div>
           }
+        </section>
+
+        <!-- Cảnh báo vận hành: Xe gửi quá 48 giờ & Ca trực cần kiểm tra -->
+        <section class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-head">
+              <h2>
+                {{ t('admin.dashboard.overdueSessions48h') }}
+                <span class="badge" [class.alert]="d.overdueSessions48h.length > 0">{{
+                  d.overdueSessions48h.length
+                }}</span>
+              </h2>
+              <a routerLink="/admin/sessions" class="view-all">{{ t('admin.dashboard.manageSessions') }}</a>
+            </div>
+            @if (d.overdueSessions48h.length) {
+              <ul class="expiring-list">
+                @for (ov of d.overdueSessions48h; track ov.sessionId) {
+                  <li>
+                    <div class="exp-main">
+                      <strong class="sps-mono">{{ ov.licensePlate }}</strong>
+                      <span>{{ ov.vehicleTypeName | catalogName }}</span>
+                      @if (ov.slotCode) {
+                        <span class="sps-muted">· {{ ov.slotCode }}</span>
+                      }
+                    </div>
+                    <div class="exp-meta">
+                      <span class="sps-chip bad">
+                        {{ t('admin.dashboard.hoursParked', { hours: ov.hoursParked }) }}
+                      </span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="sps-muted">{{ t('admin.dashboard.noOverdueSessions') }}</p>
+            }
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <h2>
+                {{ t('admin.dashboard.shiftAlerts') }}
+                <span class="badge" [class.alert]="d.shiftDiscrepancies.length > 0">{{
+                  d.shiftDiscrepancies.length
+                }}</span>
+              </h2>
+              <a routerLink="/admin/shifts" class="view-all">{{ t('admin.dashboard.manageShifts') }}</a>
+            </div>
+            @if (d.shiftDiscrepancies.length) {
+              <ul class="expiring-list">
+                @for (sh of d.shiftDiscrepancies; track sh.shiftId) {
+                  <li>
+                    <div class="exp-main">
+                      <strong class="sps-mono">{{ sh.shiftCode }}</strong>
+                      <span>{{ sh.openedBy }}</span>
+                    </div>
+                    <div class="exp-meta">
+                      @if (sh.hoursOpen !== null && sh.hoursOpen !== undefined) {
+                        <span class="sps-chip warn">
+                          {{ t('admin.dashboard.shiftOpenLong', { hours: sh.hoursOpen }) }}
+                        </span>
+                      } @else if (sh.difference !== null && sh.difference !== undefined) {
+                        <span class="sps-chip bad sps-tabular">
+                          {{ sh.difference | money }}
+                        </span>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="sps-muted">{{ t('admin.dashboard.noShiftAlerts') }}</p>
+            }
+          </div>
         </section>
 
         <h2 class="sps-section">{{ t('admin.dashboard.recent') }}</h2>
@@ -437,6 +533,38 @@ import { statusTone } from '../../../shared/ui/status-tone';
       background: #e8735a;
       border-radius: 999px;
     }
+    .head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: var(--sps-success-bg);
+      border: 1px solid var(--sps-success-border);
+      color: var(--sps-success-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sps-success);
+    }
+    .refresh-btn {
+      min-width: 40px;
+      height: 38px;
+      padding: 0 10px;
+    }
+    .badge.alert {
+      background: var(--sps-danger-bg);
+      color: var(--sps-danger-text);
+    }
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .charts-grid { grid-template-columns: 1fr; }
@@ -448,11 +576,20 @@ import { statusTone } from '../../../shared/ui/status-tone';
 })
 export class DashboardPage {
   private readonly api = inject(Api);
+  protected readonly realtime = inject(RealtimeService);
 
   protected readonly staff = inject(SessionStore).staff;
   protected readonly columns = ['plate', 'type', 'checkIn', 'duration', 'fee', 'status'];
   protected readonly tone = statusTone;
   protected readonly data = resource({ loader: () => this.api.invoke(getDashboard) });
+
+  constructor() {
+    effect(() => {
+      if (this.realtime.parkingVersion() > 0) {
+        this.data.reload();
+      }
+    });
+  }
 
   protected maxHourly(points: readonly OverviewHourlyPoint[]): number {
     return Math.max(1, ...points.map((p) => Math.max(p.checkIns, p.checkOuts)));

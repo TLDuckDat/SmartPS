@@ -1281,6 +1281,9 @@
     <sys:String x:Key="Msg_GateUi_PickInImageFirst">OCR の前に入場車両の画像を選択してください。</sys:String>
     <sys:String x:Key="Msg_GateUi_InOcrRunning">入場車両のナンバーを AI OCR で認識中...</sys:String>
     <sys:String x:Key="Msg_GateUi_InRecognized">認識しました: {0}（{1} - {2:0.0}ms）</sys:String>
+    <sys:String x:Key="Msg_GateUi_InLowConfidence">⚠ OCR信頼度が低いです（{1}）: {0} ― ゲートを開く前にナンバーを確認・修正してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutLowConfidence">⚠ OCR信頼度が低いです（{1}）: {0} ― 出場ゲートを開く前にナンバーを確認してください。</sys:String>
+    <sys:String x:Key="Str_GateUi_LowConfTag">⚠ 要確認</sys:String>
     <sys:String x:Key="Msg_GateUi_InAutoSaving">[自動] ナンバー: {0} -&gt; セッションを保存しゲートを開いています...</sys:String>
     <sys:String x:Key="Msg_GateUi_InNotRecognized">ナンバーを認識できませんでした: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_InOcrError">入場レーン OCR エラー: {0}</sys:String>

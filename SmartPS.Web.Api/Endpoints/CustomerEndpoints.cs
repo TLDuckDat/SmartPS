@@ -193,7 +193,7 @@ internal static class CustomerEndpoints
                 await signIn.SignOutAsync(context, accountId);
                 return result.IsSuccess ? TypedResults.NoContent() : result.Error.ToProblem();
             })
-            .WithName("CustomerLogoutAll").RequireAuthorization(Policies.Customer).RequireRateLimiting(RateLimitPolicies.Auth)
+            .WithName("CustomerLogoutAll").RequireAuthorization(Policies.Customer).RequireRateLimiting(RateLimitPolicies.SessionAction)
             .WithSummary("Sign out of every device, including this one.");
     }
 

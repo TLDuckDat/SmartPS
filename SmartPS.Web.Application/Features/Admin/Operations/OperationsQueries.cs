@@ -3,6 +3,7 @@ using SmartPS.Constants;
 using SmartPS.Data;
 using SmartPS.Models.Parking;
 using SmartPS.Models.Reports;
+using SmartPS.Models.Shifts;
 using SmartPS.Services.Authorization;
 using SmartPS.Services.Incidents;
 using SmartPS.Services.Reports;
@@ -20,12 +21,33 @@ public sealed record ExpiringTicketSummary(
     DateTime EndDate,
     int DaysRemaining);
 
+public sealed record OverdueSessionAlert(
+    int SessionId,
+    string TicketCode,
+    string LicensePlate,
+    string VehicleTypeName,
+    string? SlotCode,
+    DateTime CheckInTime,
+    int HoursParked);
+
+public sealed record ShiftDiscrepancyAlert(
+    int ShiftId,
+    string ShiftCode,
+    string OpenedBy,
+    DateTime OpenedAt,
+    DateTime? ClosedAt,
+    ShiftStatus Status,
+    decimal? Difference,
+    int? HoursOpen);
+
 public sealed record DashboardData(
     OverviewSnapshot Overview,
     IReadOnlyList<SessionListItem> RecentSessions,
     IReadOnlyList<OverviewHourlyPoint> HourlyTrafficToday,
     IReadOnlyList<OverviewDailyRevenuePoint> RevenueLast7Days,
-    IReadOnlyList<ExpiringTicketSummary> ExpiringTickets7Days);
+    IReadOnlyList<ExpiringTicketSummary> ExpiringTickets7Days,
+    IReadOnlyList<OverdueSessionAlert> OverdueSessions48h,
+    IReadOnlyList<ShiftDiscrepancyAlert> ShiftDiscrepancies);
 
 public sealed record MapSlot(int SlotId, string SlotCode, SlotStatus Status, string? CurrentLicensePlate);
 
@@ -49,6 +71,9 @@ public sealed class OperationsQueries(
 {
     private const int RecentSessionCount = 10;
     private const int ExpiringTicketLimit = 10;
+    private const int AlertItemLimit = 10;
+    private const int OverdueSessionHours = 48;
+    private const int LongOpenShiftHours = 16;
 
     public async Task<DashboardData> GetDashboardAsync(CancellationToken ct)
     {
@@ -100,7 +125,78 @@ public sealed class OperationsQueries(
                 .ToList();
         }, ct);
 
-        await Task.WhenAll(overviewTask, trendsTask, recentTask, expiringTask);
+        var overdueTask = Task.Run(async () =>
+        {
+            var nowUtc = DateTime.UtcNow;
+            var cutoffUtc = nowUtc.AddHours(-OverdueSessionHours);
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var raw = await db.ParkingSessions.AsNoTracking()
+                .Where(s => s.Status == SessionStatus.Active && s.CheckInTime <= cutoffUtc)
+                .OrderBy(s => s.CheckInTime)
+                .Take(AlertItemLimit)
+                .Select(s => new
+                {
+                    s.SessionId,
+                    s.TicketCode,
+                    s.LicensePlate,
+                    VehicleTypeName = s.VehicleType != null ? s.VehicleType.TypeName : string.Empty,
+                    SlotCode = s.Slot != null ? s.Slot.SlotCode : null,
+                    s.CheckInTime,
+                })
+                .ToListAsync(ct);
+
+            return raw.Select(s => new OverdueSessionAlert(
+                    s.SessionId,
+                    s.TicketCode,
+                    s.LicensePlate,
+                    s.VehicleTypeName,
+                    s.SlotCode,
+                    s.CheckInTime,
+                    Math.Max(OverdueSessionHours, (int)Math.Floor((nowUtc - s.CheckInTime).TotalHours))))
+                .ToList();
+        }, ct);
+
+        var shiftAlertTask = Task.Run(async () =>
+        {
+            var nowUtc = DateTime.UtcNow;
+            var openCutoffUtc = nowUtc.AddHours(-LongOpenShiftHours);
+            var recentWindowUtc = nowUtc.AddDays(-14);
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var raw = await db.Shifts.AsNoTracking()
+                .Where(s =>
+                    (s.Status == ShiftStatus.Active && s.OpenedAt <= openCutoffUtc)
+                    || (s.Status != ShiftStatus.Active
+                        && s.Status != ShiftStatus.Reviewed
+                        && s.Difference != null
+                        && s.Difference != 0m
+                        && s.OpenedAt >= recentWindowUtc))
+                .OrderByDescending(s => s.OpenedAt)
+                .Take(AlertItemLimit)
+                .Select(s => new
+                {
+                    s.ShiftId,
+                    s.ShiftCode,
+                    OpenedBy = s.OpenedByUser != null ? s.OpenedByUser.FullName : string.Empty,
+                    s.OpenedAt,
+                    s.ClosedAt,
+                    s.Status,
+                    s.Difference,
+                })
+                .ToListAsync(ct);
+
+            return raw.Select(s => new ShiftDiscrepancyAlert(
+                    s.ShiftId,
+                    string.IsNullOrWhiteSpace(s.ShiftCode) ? $"CA-#{s.ShiftId}" : s.ShiftCode,
+                    s.OpenedBy,
+                    s.OpenedAt,
+                    s.ClosedAt,
+                    s.Status,
+                    s.Difference,
+                    s.Status == ShiftStatus.Active ? Math.Max(1, (int)Math.Floor((nowUtc - s.OpenedAt).TotalHours)) : null))
+                .ToList();
+        }, ct);
+
+        await Task.WhenAll(overviewTask, trendsTask, recentTask, expiringTask, overdueTask, shiftAlertTask);
 
         var trends = trendsTask.Result;
         return new DashboardData(
@@ -108,7 +204,9 @@ public sealed class OperationsQueries(
             recentTask.Result,
             trends.HourlyTrafficToday,
             trends.RevenueLast7Days,
-            expiringTask.Result);
+            expiringTask.Result,
+            overdueTask.Result,
+            shiftAlertTask.Result);
     }
 
     public async Task<IReadOnlyList<MapZone>> GetParkingMapAsync(CancellationToken ct)

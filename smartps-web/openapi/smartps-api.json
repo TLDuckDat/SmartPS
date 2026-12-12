@@ -4154,7 +4154,9 @@
           "recentSessions",
           "hourlyTrafficToday",
           "revenueLast7Days",
-          "expiringTickets7Days"
+          "expiringTickets7Days",
+          "overdueSessions48h",
+          "shiftDiscrepancies"
         ],
         "type": "object",
         "properties": {
@@ -4183,6 +4185,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExpiringTicketSummary"
+            }
+          },
+          "overdueSessions48h": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverdueSessionAlert"
+            }
+          },
+          "shiftDiscrepancies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftDiscrepancyAlert"
             }
           }
         }
@@ -4947,6 +4961,47 @@
             "format": "int32"
           },
           "maxVehiclesPerHousehold": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "OverdueSessionAlert": {
+        "required": [
+          "sessionId",
+          "ticketCode",
+          "licensePlate",
+          "vehicleTypeName",
+          "slotCode",
+          "checkInTime",
+          "hoursParked"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ticketCode": {
+            "type": "string"
+          },
+          "licensePlate": {
+            "type": "string"
+          },
+          "vehicleTypeName": {
+            "type": "string"
+          },
+          "slotCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkInTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hoursParked": {
             "type": "integer",
             "format": "int32"
           }
@@ -6864,6 +6919,59 @@
           "Completed",
           "Cancelled"
         ]
+      },
+      "ShiftDiscrepancyAlert": {
+        "required": [
+          "shiftId",
+          "shiftCode",
+          "openedBy",
+          "openedAt",
+          "closedAt",
+          "status",
+          "difference",
+          "hoursOpen"
+        ],
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shiftCode": {
+            "type": "string"
+          },
+          "openedBy": {
+            "type": "string"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ShiftStatus"
+          },
+          "difference": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "hoursOpen": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
       },
       "ShiftListItem": {
         "required": [

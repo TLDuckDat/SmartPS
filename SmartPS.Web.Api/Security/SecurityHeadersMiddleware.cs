@@ -12,7 +12,7 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnvir
         "style-src 'self' 'unsafe-inline'; " +
         "img-src 'self' data: blob:; " +
         "font-src 'self'; " +
-        "connect-src 'self'; " +
+        "connect-src 'self' ws: wss:; " +
         "frame-src https://challenges.cloudflare.com; " +
         "frame-ancestors 'none'; " +
         "form-action 'self'; " +
@@ -43,7 +43,8 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnvir
                 headers.StrictTransportSecurity = "max-age=31536000; includeSubDomains";
             }
 
-            if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+            if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+                || context.Request.Path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase))
             {
                 // Dữ liệu cá nhân/nghiệp vụ không được lưu cache ở trình duyệt hay proxy
                 headers.CacheControl = "no-store";

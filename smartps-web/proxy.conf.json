@@ -4,6 +4,12 @@
     "secure": false,
     "changeOrigin": false
   },
+  "/hubs": {
+    "target": "https://localhost:7180",
+    "secure": false,
+    "changeOrigin": false,
+    "ws": true
+  },
   "/health": {
     "target": "https://localhost:7180",
     "secure": false

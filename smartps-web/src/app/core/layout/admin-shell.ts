@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
@@ -13,6 +13,7 @@ import { countPendingRegistrations } from '../../api/functions';
 import { SpsIcon, SpsIconName } from '../../shared/ui/icon';
 import { ADMIN_AREAS, PERMISSIONS } from '../auth/permissions';
 import { SessionStore } from '../auth/session.store';
+import { RealtimeService } from '../realtime/realtime.service';
 import { LanguageSwitcher } from './language-switcher';
 
 const NAV_ICONS: Readonly<Record<string, SpsIconName>> = {
@@ -58,6 +59,15 @@ const NAV_ICONS: Readonly<Record<string, SpsIconName>> = {
 export class AdminShell {
   private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
+  private readonly realtime = inject(RealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    void this.realtime.connect();
+    this.destroyRef.onDestroy(() => {
+      void this.realtime.disconnect();
+    });
+  }
 
   protected readonly staff = this.session.staff;
   protected readonly isWide = toSignal(
@@ -83,7 +93,7 @@ export class AdminShell {
   protected readonly pendingRegistrations = resource({
     params: () =>
       this.session.hasPermission(PERMISSIONS.registrationView)
-        ? { tick: this.navigated() }
+        ? { tick: this.navigated(), rt: this.realtime.registrationVersion() }
         : undefined,
     loader: () => this.api.invoke(countPendingRegistrations),
   });
@@ -93,6 +103,7 @@ export class AdminShell {
   }
 
   protected async signOut(): Promise<void> {
+    await this.realtime.disconnect();
     await this.session.logout();
     await this.router.navigateByUrl('/admin/login');
   }

@@ -175,6 +175,8 @@ html {
 html,
 body {
   height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -267,7 +269,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px 12px;
   margin-bottom: 14px;
   padding: 14px 16px;
   background: var(--sps-surface-elevated);
@@ -275,8 +277,15 @@ a {
   border-radius: var(--sps-radius);
 
   mat-form-field {
-    min-width: 165px;
-    flex: 0 1 auto;
+    min-width: 150px;
+    max-width: 230px;
+    flex: 1 1 160px;
+  }
+
+  .search {
+    min-width: 200px;
+    max-width: 320px;
+    flex: 1.5 1 220px;
   }
 
   button {
@@ -306,6 +315,7 @@ a {
 }
 
 .sps-table-wrap {
+  max-width: 100%;
   overflow-x: auto;
   background: var(--sps-surface-elevated);
   border: 1px solid var(--sps-border);

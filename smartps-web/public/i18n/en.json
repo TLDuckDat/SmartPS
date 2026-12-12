@@ -300,7 +300,17 @@
       "expiringTickets7Days": "Monthly passes expiring in 7 days",
       "manageTickets": "Manage passes",
       "daysLeft": "{{days}}d left",
-      "noExpiringTickets": "No monthly passes are expiring in the next 7 days."
+      "noExpiringTickets": "No monthly passes are expiring in the next 7 days.",
+      "realtimeLive": "Live",
+      "refresh": "Refresh",
+      "overdueSessions48h": "Vehicles parked over 48 hours",
+      "manageSessions": "View sessions",
+      "hoursParked": "{{hours}}h",
+      "noOverdueSessions": "No vehicles have been parked for over 48 hours.",
+      "shiftAlerts": "Shifts needing attention",
+      "manageShifts": "View shifts",
+      "shiftOpenLong": "Open {{hours}}h",
+      "noShiftAlerts": "No shifts have discrepancies or long open durations."
     },
     "sessions": {
       "title": "Parking sessions",

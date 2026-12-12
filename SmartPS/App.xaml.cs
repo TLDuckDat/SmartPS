@@ -220,6 +220,7 @@ public partial class App : Application
         services.AddSingleton<ILocalizationService, LocalizationService>();
         services.AddSingleton<SmartPS.Services.Audio.IAudioAlertService, SmartPS.Services.Audio.SystemAudioAlertService>();
         services.AddSingleton<SmartPS.Services.OcrLisencePlate.IOcrLicensePlateService, SmartPS.Services.OcrLisencePlate.LicensePlateOcrService>();
+        services.AddSingleton<SmartPS.Services.OcrLisencePlate.IOcrFeedbackService, SmartPS.Services.OcrLisencePlate.OcrFeedbackService>();
         services.AddSingleton<SmartPS.Services.GateControl.ICameraWatcherService, SmartPS.Services.GateControl.CameraWatcherService>();
         services.AddSingleton<PaymentWebhookServer>();
 

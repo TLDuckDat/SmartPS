@@ -33,6 +33,18 @@ public class GateControlViewModel : ViewModelBase
     private readonly IAudioAlertService _audioAlertService;
     private readonly IPaymentService? _paymentService;
     private readonly IUserPreferencesStore? _preferences;
+    private readonly IOcrFeedbackService? _ocrFeedbackService;
+
+    /// <summary>Ngưỡng độ tin cậy OCR tối thiểu để cho phép tự động xác nhận/mở cổng (80%).</summary>
+    public const double LowConfidenceThreshold = 0.80;
+
+    private string? _lastInOcrPlate;
+    private double _lastInOcrConfidence;
+    private string? _lastInOcrImagePath;
+
+    private string? _lastOutOcrPlate;
+    private double _lastOutOcrConfidence;
+    private string? _lastOutOcrImagePath;
 
     private readonly DispatcherTimer _barrierInTimer;
     private readonly DispatcherTimer _barrierOutTimer;
@@ -184,10 +196,14 @@ public class GateControlViewModel : ViewModelBase
             if (SetProperty(ref _inConfidence, value))
             {
                 OnPropertyChanged(nameof(InConfidenceFormatted));
+                OnPropertyChanged(nameof(IsInLowConfidence));
+                OnPropertyChanged(nameof(InConfidenceBrush));
             }
         }
     }
     public string InConfidenceFormatted => _inConfidence > 0 ? $"{_inConfidence * 100:0.0}%" : "0%";
+    public bool IsInLowConfidence => _inConfidence > 0 && _inConfidence < LowConfidenceThreshold;
+    public string InConfidenceBrush => IsInLowConfidence ? "#FF6B6B" : "#FFC46A";
 
     private double _inProcessingTimeMs;
     public double InProcessingTimeMs
@@ -344,10 +360,14 @@ public class GateControlViewModel : ViewModelBase
             if (SetProperty(ref _outConfidence, value))
             {
                 OnPropertyChanged(nameof(OutConfidenceFormatted));
+                OnPropertyChanged(nameof(IsOutLowConfidence));
+                OnPropertyChanged(nameof(OutConfidenceBrush));
             }
         }
     }
     public string OutConfidenceFormatted => _outConfidence > 0 ? $"{_outConfidence * 100:0.0}%" : "0%";
+    public bool IsOutLowConfidence => _outConfidence > 0 && _outConfidence < LowConfidenceThreshold;
+    public string OutConfidenceBrush => IsOutLowConfidence ? "#FF6B6B" : "#FFC46A";
 
     private double _outProcessingTimeMs;
     public double OutProcessingTimeMs
@@ -646,9 +666,11 @@ public class GateControlViewModel : ViewModelBase
         IPermissionService permissionService,
         IAudioAlertService? audioAlertService = null,
         IPaymentService? paymentService = null,
-        IUserPreferencesStore? preferences = null)
+        IUserPreferencesStore? preferences = null,
+        IOcrFeedbackService? ocrFeedbackService = null)
     {
         _preferences = preferences;
+        _ocrFeedbackService = ocrFeedbackService;
         _ocrService = ocrService ?? throw new ArgumentNullException(nameof(ocrService));
         _gateControlService = gateControlService ?? throw new ArgumentNullException(nameof(gateControlService));
         _cameraWatcherService = cameraWatcherService ?? throw new ArgumentNullException(nameof(cameraWatcherService));
@@ -884,6 +906,10 @@ public class GateControlViewModel : ViewModelBase
                 InConfidence = plate.OcrConfidence > 0 ? plate.OcrConfidence : plate.DetectionConfidence;
                 InProcessingTimeMs = response.TotalMilliseconds;
 
+                _lastInOcrPlate = plate.PlateText;
+                _lastInOcrConfidence = InConfidence;
+                _lastInOcrImagePath = InImagePath;
+
                 InAnnotatedImagePath = !string.IsNullOrEmpty(response.OutputImage) && File.Exists(response.OutputImage)
                     ? response.OutputImage
                     : InImagePath;
@@ -891,6 +917,13 @@ public class GateControlViewModel : ViewModelBase
                 InCropImagePath = !string.IsNullOrEmpty(plate.CropPath) && File.Exists(plate.CropPath)
                     ? plate.CropPath
                     : null;
+
+                if (IsInLowConfidence)
+                {
+                    InStatusMessage = _localizationService.GetString("Msg_GateUi_InLowConfidence", InPlateText, InConfidenceFormatted);
+                    _audioAlertService.PlayWarningAlert();
+                    return true;
+                }
 
                 InStatusMessage = _localizationService.GetString("Msg_GateUi_InRecognized", InPlateText, InConfidenceFormatted, InProcessingTimeMs);
 
@@ -1084,6 +1117,15 @@ public class GateControlViewModel : ViewModelBase
             _barrierInTimer.Stop();
             _barrierInTimer.Start();
 
+            // Lưu mẫu ảnh & biển số nếu nhân viên sửa lại hoặc độ tin cậy OCR thấp (< 80%)
+            if (_ocrFeedbackService != null && !string.IsNullOrWhiteSpace(_lastInOcrPlate))
+            {
+                await _ocrFeedbackService.RecordCorrectionAsync("IN", _lastInOcrImagePath, _lastInOcrPlate, _lastInOcrConfidence, request.LicensePlate);
+                _lastInOcrPlate = null;
+                _lastInOcrImagePath = null;
+                _lastInOcrConfidence = 0;
+            }
+
             // Phát âm thanh báo hiệu xe vào
             PlayNotificationSound();
 
@@ -1174,6 +1216,10 @@ public class GateControlViewModel : ViewModelBase
                 OutConfidence = plate.OcrConfidence > 0 ? plate.OcrConfidence : plate.DetectionConfidence;
                 OutProcessingTimeMs = response.TotalMilliseconds;
 
+                _lastOutOcrPlate = plate.PlateText;
+                _lastOutOcrConfidence = OutConfidence;
+                _lastOutOcrImagePath = OutImagePath;
+
                 OutAnnotatedImagePath = !string.IsNullOrEmpty(response.OutputImage) && File.Exists(response.OutputImage)
                     ? response.OutputImage
                     : OutImagePath;
@@ -1182,10 +1228,17 @@ public class GateControlViewModel : ViewModelBase
                     ? plate.CropPath
                     : null;
 
-                OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutRecognized", OutPlateText, OutConfidenceFormatted, OutProcessingTimeMs);
-
                 // Đối soát phiên gửi
                 await MatchSessionOutAsync(OutPlateText);
+
+                if (IsOutLowConfidence)
+                {
+                    OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutLowConfidence", OutPlateText, OutConfidenceFormatted);
+                    _audioAlertService.PlayWarningAlert();
+                    return true;
+                }
+
+                OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutRecognized", OutPlateText, OutConfidenceFormatted, OutProcessingTimeMs);
 
                 // NẾU BẬT CHẾ ĐỘ TỰ ĐỘNG:
                 // 1. Nếu là Vé Tháng (Cước = 0đ): TỰ ĐỘNG CHO RA KHÔNG DỪNG!
@@ -1405,6 +1458,15 @@ public class GateControlViewModel : ViewModelBase
             IsBarrierOutOpen = true;
             _barrierOutTimer.Stop();
             _barrierOutTimer.Start();
+
+            // Lưu mẫu ảnh & biển số nếu nhân viên sửa lại hoặc độ tin cậy OCR thấp (< 80%)
+            if (_ocrFeedbackService != null && !string.IsNullOrWhiteSpace(_lastOutOcrPlate))
+            {
+                await _ocrFeedbackService.RecordCorrectionAsync("OUT", _lastOutOcrImagePath, _lastOutOcrPlate, _lastOutOcrConfidence, completedPlate);
+                _lastOutOcrPlate = null;
+                _lastOutOcrImagePath = null;
+                _lastOutOcrConfidence = 0;
+            }
 
             // Âm báo xuất bãi
             PlayNotificationSound();

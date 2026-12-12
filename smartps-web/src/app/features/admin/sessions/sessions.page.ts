@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   resource,
@@ -17,6 +18,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { searchParkingSessions } from '../../../api/functions';
 import { CustomerType, SessionListItem, SessionStatus } from '../../../api/models';
+import { RealtimeService } from '../../../core/realtime/realtime.service';
 import { addDays, todayInVietnam } from '../../../shared/format/format';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { DurationPipe, MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
@@ -175,7 +177,16 @@ const CUSTOMER_TYPES: readonly CustomerType[] = ['Resident', 'External'];
 export class SessionsPage {
   private readonly api = inject(Api);
   private readonly dialog = inject(MatDialog);
+  private readonly realtime = inject(RealtimeService);
   protected readonly query = injectListQuery();
+
+  constructor() {
+    effect(() => {
+      if (this.realtime.parkingVersion() > 0) {
+        this.data.reload();
+      }
+    });
+  }
 
   readonly fromDate = input<string>();
   readonly toDate = input<string>();

@@ -27,6 +27,9 @@ internal static class RateLimitPolicies
     /// <summary>Gửi đơn, tải ảnh giấy tờ, tạo thanh toán ở cổng khách: theo tài khoản mỗi phút.</summary>
     public const string PortalWrite = "portal-write";
 
+    /// <summary>Thao tác quản lý phiên đã đăng nhập (đăng xuất mọi thiết bị): theo tài khoản mỗi phút, tách khỏi bucket Auth theo IP.</summary>
+    public const string SessionAction = "session-action";
+
     public static IServiceCollection AddSmartPsRateLimiting(this IServiceCollection services, WebSecurityOptions options)
     {
         services.AddRateLimiter(limiter =>
@@ -53,6 +56,9 @@ internal static class RateLimitPolicies
 
             limiter.AddPolicy(PortalWrite, context =>
                 RateLimitPartition.GetFixedWindowLimiter(UserKey(context), _ => PerMinute(options.PortalWritePermitPerMinute)));
+
+            limiter.AddPolicy(SessionAction, context =>
+                RateLimitPartition.GetFixedWindowLimiter(UserKey(context), _ => PerMinute(options.SessionActionPermitPerMinute)));
 
             limiter.OnRejected = async (context, ct) =>
             {

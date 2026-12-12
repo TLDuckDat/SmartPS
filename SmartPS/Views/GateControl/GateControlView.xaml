@@ -306,7 +306,9 @@
                                 <Border Background="#CC1D1840" CornerRadius="6" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{DynamicResource Str_GateUi_Ocr}" FontSize="10.5" Foreground="#C8B6CC"/>
-                                        <TextBlock Text="{Binding InConfidenceFormatted}" FontSize="10.5" FontWeight="Bold" Foreground="#FFC46A" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding InConfidenceFormatted}" FontSize="10.5" FontWeight="Bold" Foreground="{Binding InConfidenceBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{DynamicResource Str_GateUi_LowConfTag}" FontSize="10.5" FontWeight="Bold" Foreground="#FF6B6B" Margin="0,0,8,0"
+                                                   Visibility="{Binding IsInLowConfidence, Converter={StaticResource BoolToVisConverter}}"/>
                                         <TextBlock Text="{DynamicResource Str_GateUi_Time}" FontSize="10.5" Foreground="#C8B6CC"/>
                                         <TextBlock Text="{Binding InProcessingTimeMs, StringFormat={}{0:0.0}ms}" FontSize="10.5" FontWeight="Bold" Foreground="#3DDC84"/>
                                     </StackPanel>
@@ -553,7 +555,9 @@
                                 <Border Background="#CC1D1840" CornerRadius="6" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{DynamicResource Str_GateUi_Ocr}" FontSize="10.5" Foreground="#C8B6CC"/>
-                                        <TextBlock Text="{Binding OutConfidenceFormatted}" FontSize="10.5" FontWeight="Bold" Foreground="#FFC46A" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding OutConfidenceFormatted}" FontSize="10.5" FontWeight="Bold" Foreground="{Binding OutConfidenceBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{DynamicResource Str_GateUi_LowConfTag}" FontSize="10.5" FontWeight="Bold" Foreground="#FF6B6B" Margin="0,0,8,0"
+                                                   Visibility="{Binding IsOutLowConfidence, Converter={StaticResource BoolToVisConverter}}"/>
                                         <TextBlock Text="{DynamicResource Str_GateUi_Time}" FontSize="10.5" Foreground="#C8B6CC"/>
                                         <TextBlock Text="{Binding OutProcessingTimeMs, StringFormat={}{0:0.0}ms}" FontSize="10.5" FontWeight="Bold" Foreground="#3DDC84"/>
                                     </StackPanel>

@@ -35,4 +35,8 @@ public sealed class WebSecurityOptions
     /// <summary>Thao tác ghi trên cổng khách (gửi đơn, tải giấy tờ, khởi tạo thanh toán): mỗi phút theo tài khoản.</summary>
     [Range(1, 10_000)]
     public int PortalWritePermitPerMinute { get; set; } = 20;
+
+    /// <summary>Thao tác quản lý phiên đã đăng nhập (đăng xuất khỏi mọi thiết bị...): mỗi phút theo tài khoản.</summary>
+    [Range(1, 10_000)]
+    public int SessionActionPermitPerMinute { get; set; } = 15;
 }

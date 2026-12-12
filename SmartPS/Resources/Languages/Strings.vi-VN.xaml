@@ -1281,6 +1281,9 @@
     <sys:String x:Key="Msg_GateUi_PickInImageFirst">Vui lòng chọn ảnh xe vào trước khi đọc biển số.</sys:String>
     <sys:String x:Key="Msg_GateUi_InOcrRunning">Đang đọc biển số xe vào...</sys:String>
     <sys:String x:Key="Msg_GateUi_InRecognized">Đã đọc được biển số: {0}</sys:String>
+    <sys:String x:Key="Msg_GateUi_InLowConfidence">⚠ Độ tin cậy OCR thấp ({1}) với biển {0} – vui lòng kiểm tra, sửa biển số trước khi xác nhận mở cổng.</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutLowConfidence">⚠ Độ tin cậy OCR thấp ({1}) với biển {0} – vui lòng kiểm tra, đối chiếu biển số trước khi mở cổng ra.</sys:String>
+    <sys:String x:Key="Str_GateUi_LowConfTag">⚠ CẦN KIỂM TRA</sys:String>
     <sys:String x:Key="Msg_GateUi_InAutoSaving">Biển số {0}: đang ghi nhận và mở cổng...</sys:String>
     <sys:String x:Key="Msg_GateUi_InNotRecognized">Không đọc được biển số. Vui lòng nhập tay hoặc chụp lại.</sys:String>
     <sys:String x:Key="Msg_GateUi_InOcrError">Không đọc được biển số xe vào. Vui lòng nhập tay.</sys:String>

@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, resource } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { getParkingMap } from '../../../api/functions';
+import { RealtimeService } from '../../../core/realtime/realtime.service';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { SpsIcon } from '../../../shared/ui/icon';
 import { ListStatus } from '../../../shared/ui/list-status';
@@ -145,6 +146,15 @@ import { ListStatus } from '../../../shared/ui/list-status';
 })
 export class ParkingMapPage {
   private readonly api = inject(Api);
+  private readonly realtime = inject(RealtimeService);
 
   protected readonly map = resource({ loader: () => this.api.invoke(getParkingMap) });
+
+  constructor() {
+    effect(() => {
+      if (this.realtime.parkingVersion() > 0) {
+        this.map.reload();
+      }
+    });
+  }
 }

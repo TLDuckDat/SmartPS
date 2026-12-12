@@ -300,7 +300,17 @@
       "expiringTickets7Days": "Vé tháng sắp hết hạn (7 ngày)",
       "manageTickets": "Quản lý vé tháng",
       "daysLeft": "còn {{days}} ngày",
-      "noExpiringTickets": "Không có vé tháng nào sắp hết hạn trong 7 ngày tới."
+      "noExpiringTickets": "Không có vé tháng nào sắp hết hạn trong 7 ngày tới.",
+      "realtimeLive": "Trực tiếp",
+      "refresh": "Làm mới",
+      "overdueSessions48h": "Xe gửi quá 48 giờ",
+      "manageSessions": "Xem lượt gửi",
+      "hoursParked": "{{hours}} giờ",
+      "noOverdueSessions": "Không có xe nào gửi quá 48 giờ.",
+      "shiftAlerts": "Ca trực cần kiểm tra",
+      "manageShifts": "Xem ca trực",
+      "shiftOpenLong": "Đang mở {{hours}} giờ",
+      "noShiftAlerts": "Không có ca trực nào chênh lệch hoặc mở quá lâu."
     },
     "sessions": {
       "title": "Lượt gửi xe",

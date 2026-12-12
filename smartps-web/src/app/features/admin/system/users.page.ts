@@ -53,7 +53,7 @@ import { ListStatus } from '../../../shared/ui/list-status';
           <table mat-table [dataSource]="list">
             <ng-container matColumnDef="user">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.user') }}</th>
-              <td mat-cell *matCellDef="let u">
+              <td mat-cell *matCellDef="let u" class="user-cell">
                 <strong>{{ u.fullName }}</strong>
                 <div class="sps-muted sps-mono">{{ u.username }}</div>
               </td>
@@ -64,19 +64,21 @@ import { ListStatus } from '../../../shared/ui/list-status';
             </ng-container>
             <ng-container matColumnDef="state">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.status') }}</th>
-              <td mat-cell *matCellDef="let u">
-                <span class="sps-chip" [class]="u.isActive ? 'ok' : 'bad'">{{
-                  u.isActive ? t('admin.users.active') : t('admin.users.inactive')
-                }}</span>
-                @if (u.lockedUntil) {
-                  <span class="sps-chip warn">{{ t('admin.users.locked') }}</span>
-                }
-                @if (!u.mfaEnabled) {
-                  <span class="sps-chip warn">{{ t('admin.users.noMfa') }}</span>
-                }
-                @if (u.mustChangePassword) {
-                  <span class="sps-chip">{{ t('admin.users.mustChange') }}</span>
-                }
+              <td mat-cell *matCellDef="let u" class="state-cell">
+                <div class="chip-group">
+                  <span class="sps-chip" [class]="u.isActive ? 'ok' : 'bad'">{{
+                    u.isActive ? t('admin.users.active') : t('admin.users.inactive')
+                  }}</span>
+                  @if (u.lockedUntil) {
+                    <span class="sps-chip warn">{{ t('admin.users.locked') }}</span>
+                  }
+                  @if (!u.mfaEnabled) {
+                    <span class="sps-chip warn">{{ t('admin.users.noMfa') }}</span>
+                  }
+                  @if (u.mustChangePassword) {
+                    <span class="sps-chip">{{ t('admin.users.mustChange') }}</span>
+                  }
+                </div>
               </td>
             </ng-container>
             <ng-container matColumnDef="last">
@@ -146,14 +148,35 @@ import { ListStatus } from '../../../shared/ui/list-status';
     </ng-container>
   `,
   styles: `
+    .user-cell {
+      white-space: normal;
+      min-width: 145px;
+      max-width: 210px;
+      line-height: 1.35;
+    }
+    .state-cell {
+      white-space: normal;
+      min-width: 150px;
+      max-width: 240px;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding-block: 4px;
+    }
     .actions {
       white-space: nowrap;
+      text-align: right;
+
+      button {
+        padding: 0 8px;
+        min-width: auto;
+        font-size: 0.82rem;
+      }
     }
     .danger {
       color: var(--sps-danger);
-    }
-    .sps-chip {
-      margin-right: 4px;
     }
   `,
 })

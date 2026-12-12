@@ -11,6 +11,7 @@ export interface OverviewSnapshot {
   parkedMonthlyPass: number;
   parkedResidents: number;
   parkedVisitors: number;
+  physicalTotalSlots?: number;
   todayCheckIns: number;
   todayCheckOuts: number;
   todayNetRevenue: number;

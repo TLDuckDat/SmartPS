@@ -1281,6 +1281,9 @@
     <sys:String x:Key="Msg_GateUi_PickInImageFirst">Please choose an entry image before running OCR.</sys:String>
     <sys:String x:Key="Msg_GateUi_InOcrRunning">Running AI OCR on the entering vehicle...</sys:String>
     <sys:String x:Key="Msg_GateUi_InRecognized">Recognized: {0} ({1} - {2:0.0}ms)</sys:String>
+    <sys:String x:Key="Msg_GateUi_InLowConfidence">⚠ Low OCR confidence ({1}) for {0} – please verify and correct the plate before opening the gate.</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutLowConfidence">⚠ Low OCR confidence ({1}) for {0} – please verify the plate before opening the exit gate.</sys:String>
+    <sys:String x:Key="Str_GateUi_LowConfTag">⚠ VERIFY</sys:String>
     <sys:String x:Key="Msg_GateUi_InAutoSaving">[AUTO] Plate: {0} -&gt; saving the session &amp; opening the barrier...</sys:String>
     <sys:String x:Key="Msg_GateUi_InNotRecognized">Could not recognize the plate: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_InOcrError">Entry lane OCR error: {0}</sys:String>
