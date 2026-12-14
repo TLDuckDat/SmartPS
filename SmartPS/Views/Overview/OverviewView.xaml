@@ -303,11 +303,11 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock Text="{DynamicResource Str_Ov_ParkedByVehicleType}" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
 
-                        <lvc:CartesianChart Grid.Row="1" Series="{Binding ParkedSeries}" XAxes="{Binding ParkedXAxes}" YAxes="{Binding ParkedYAxes}"
+                        <lvc:CartesianChart Grid.Row="1" Height="{DynamicResource UiCompactChartHeight}" Series="{Binding ParkedSeries}" XAxes="{Binding ParkedXAxes}" YAxes="{Binding ParkedYAxes}"
                                             LegendPosition="Hidden"/>
 
                         <StackPanel Grid.Row="1" VerticalAlignment="Center" Panel.ZIndex="1"
@@ -325,11 +325,11 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock Text="{DynamicResource Str_Ov_ParkedByGroup}" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
 
-                        <Grid Grid.Row="1">
+                        <Grid Grid.Row="1" Height="{DynamicResource UiCompactChartHeight}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="1.15*"/>
                                 <ColumnDefinition Width="1*"/>
@@ -383,10 +383,10 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock Text="Lưu lượng xe vào / ra theo giờ hôm nay" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
-                        <lvc:CartesianChart Grid.Row="1" Series="{Binding HourlySeries}" XAxes="{Binding HourlyXAxes}" YAxes="{Binding HourlyYAxes}"
+                        <lvc:CartesianChart Grid.Row="1" Height="{DynamicResource UiCompactChartHeight}" Series="{Binding HourlySeries}" XAxes="{Binding HourlyXAxes}" YAxes="{Binding HourlyYAxes}"
                                             LegendPosition="Top"/>
                     </Grid>
                 </Border>
@@ -395,10 +395,10 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock Text="Doanh thu 7 ngày gần nhất" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
-                        <lvc:CartesianChart Grid.Row="1" Series="{Binding Revenue7DaysSeries}" XAxes="{Binding Revenue7DaysXAxes}" YAxes="{Binding Revenue7DaysYAxes}"
+                        <lvc:CartesianChart Grid.Row="1" Height="{DynamicResource UiCompactChartHeight}" Series="{Binding Revenue7DaysSeries}" XAxes="{Binding Revenue7DaysXAxes}" YAxes="{Binding Revenue7DaysYAxes}"
                                             LegendPosition="Hidden"/>
                     </Grid>
                 </Border>
