@@ -221,7 +221,7 @@
 
                         <DataGrid.Columns>
                             <!-- Mã vé tháng -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColPassCode}" Binding="{Binding MonthlyTicketCode}" MinWidth="130" Width="130">
+                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColPassCode}" Binding="{Binding MonthlyTicketCode}" MinWidth="160" Width="160">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -233,7 +233,7 @@
                             </DataGridTextColumn>
 
                             <!-- Họ và tên -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColFullName}" Binding="{Binding FullName}" MinWidth="160" Width="160">
+                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColFullName}" Binding="{Binding FullName}" MinWidth="220" Width="220">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -245,7 +245,7 @@
                             </DataGridTextColumn>
 
                             <!-- Số điện thoại -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColPhone}" Binding="{Binding PhoneNumber}" MinWidth="120" Width="120">
+                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColPhone}" Binding="{Binding PhoneNumber}" MinWidth="140" Width="140">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -256,7 +256,7 @@
                             </DataGridTextColumn>
 
                             <!-- Biển số xe đăng ký -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding DefaultLicensePlate}" MinWidth="120" Width="120">
+                            <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding DefaultLicensePlate}" MinWidth="150" Width="150">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -279,7 +279,7 @@
                             </DataGridTextColumn>
 
                             <!-- Phân hạng -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColTier}" Binding="{Binding CustomerTypeDisplay}" MinWidth="140" Width="140">
+                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColTier}" Binding="{Binding CustomerTypeDisplay}" MinWidth="180" Width="180">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -291,7 +291,7 @@
                             </DataGridTextColumn>
 
                             <!-- Hạn sử dụng vé -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColValidUntil}" Binding="{Binding TicketExpiry, StringFormat={}{0:dd/MM/yyyy}}" MinWidth="120" Width="120">
+                            <DataGridTextColumn Header="{DynamicResource Str_Customers_ColValidUntil}" Binding="{Binding TicketExpiry, StringFormat={}{0:dd/MM/yyyy}}" MinWidth="140" Width="140">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
