@@ -4,4 +4,5 @@
   <Project Path="SmartPS.Web.Application/SmartPS.Web.Application.csproj" />
   <Project Path="SmartPS.Web.Infrastructure/SmartPS.Web.Infrastructure.csproj" />
   <Project Path="SmartPS.Web.Api/SmartPS.Web.Api.csproj" />
+  <Project Path="SmartPS.Web.Tests/SmartPS.Web.Tests.csproj" />
 </Solution>
