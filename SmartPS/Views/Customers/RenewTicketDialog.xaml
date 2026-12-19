@@ -15,7 +15,7 @@
         </Grid.RowDefinitions>
         
         <TextBlock Text="{DynamicResource Str_Customers_DlgTicketCode}" Grid.Row="0" Margin="0,5,0,0"/>
-        <TextBlock x:Name="txtTicketCode" Text="{Binding TicketCode}" Grid.Row="0" Margin="120,5,0,10" FontWeight="Bold" Foreground="#E8735A"/>
+        <TextBlock x:Name="txtTicketCode" Text="{Binding TicketCode}" Grid.Row="0" Margin="120,5,0,10" FontWeight="Bold" Foreground="#0B63B8"/>
         
         <TextBlock Text="{DynamicResource Str_Customers_DlgCustomer}" Grid.Row="1" Margin="0,5,0,0"/>
         <TextBlock x:Name="txtCustomerInfo" Text="{Binding CustomerInfo}" Grid.Row="1" Margin="120,5,0,10" FontWeight="SemiBold"/>

@@ -34,7 +34,8 @@ public sealed class RegisterCustomerValidator : AbstractValidator<RegisterCustom
             .Must(ContactRules.IsValidEmail).WithErrorCode("Contact.InvalidEmail")
             .Must(e => !DisposableEmailDomains.IsDisposable(e)).WithErrorCode(DisposableEmailDomains.ErrorCode);
         RuleFor(x => x.PreferredLanguage).Must(l => l is null || CustomerEmails.Languages.Contains(l));
-        RuleFor(x => x.DisplayName).NotEmpty().MaximumLength(100);
+        RuleFor(x => x.DisplayName).NotEmpty().MaximumLength(100)
+            .Must(ContactRules.IsValidPersonName).WithErrorCode("Contact.InvalidName");
         RuleFor(x => x.ContactPhone).NotEmpty().MaximumLength(20)
             .Must(ContactRules.IsVietnamMobile).WithErrorCode("Contact.InvalidPhone");
         RuleFor(x => x.Password).NotEmpty().MaximumLength(PasswordPolicy.MaxLength);

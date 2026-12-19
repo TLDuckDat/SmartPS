@@ -46,7 +46,7 @@ public partial class App : Application
 
         try
         {
-            if (Current?.TryFindResource("Illust_CapybaraLogo") is DrawingImage drawingImage && drawingImage.Drawing != null)
+            if (Current?.TryFindResource("Illust_BrandLogo") is DrawingImage drawingImage && drawingImage.Drawing != null)
             {
                 const int size = 64;
                 var visual = new DrawingVisual();

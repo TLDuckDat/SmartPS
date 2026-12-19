@@ -29,7 +29,7 @@
         </StackPanel>
 
         <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}"
-                BorderThickness="1" CornerRadius="6">
+                BorderThickness="1" CornerRadius="10">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,6,16,12">
                 <ItemsControl x:Name="GroupsList">
                     <ItemsControl.ItemTemplate>

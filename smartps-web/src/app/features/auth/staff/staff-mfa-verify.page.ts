@@ -62,6 +62,18 @@ import { TOTP_CODE_PATTERN } from './staff-mfa-setup.page';
           <button mat-flat-button type="submit" class="submit" [disabled]="submitting()">
             {{ submitting() ? t('common.loading') : t('auth.staff.mfaVerify.submit') }}
           </button>
+          @if (useRecovery()) {
+            <p class="hint">{{ t('auth.staff.mfaVerify.rescanHint') }}</p>
+            <button
+              mat-stroked-button
+              type="button"
+              class="link"
+              [disabled]="submitting()"
+              (click)="rescan()"
+            >
+              {{ t('auth.staff.mfaVerify.rescan') }}
+            </button>
+          }
           <button mat-button type="button" class="link" (click)="toggleMode()">
             {{
               useRecovery()
@@ -108,6 +120,25 @@ export class StaffMfaVerifyPage {
     } else {
       this.form.controls.recoveryCode.disable();
       this.form.controls.code.enable();
+    }
+  }
+
+  protected async rescan(): Promise<void> {
+    const ctrl = this.form.controls.recoveryCode;
+    if (ctrl.invalid || !ctrl.value.trim() || this.submitting()) {
+      ctrl.markAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    this.error.set(null);
+    try {
+      await this.auth.rescanMfa(ctrl.value.trim(), this.returnUrl());
+    } catch (error) {
+      this.error.set(toAppError(error));
+      ctrl.reset();
+    } finally {
+      this.submitting.set(false);
     }
   }
 

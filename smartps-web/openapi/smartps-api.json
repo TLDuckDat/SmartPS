@@ -185,6 +185,37 @@
         }
       }
     },
+    "/api/v1/auth/staff/mfa/rescan": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Lost the authenticator: spend one recovery code to set up a new authenticator (new QR).",
+        "operationId": "RescanStaffMfa",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaRescanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/me": {
       "get": {
         "tags": [
@@ -1667,6 +1698,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MonthlyTicketLookupResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chatbot/ask": {
+      "post": {
+        "tags": [
+          "SmartPS.Web.Api"
+        ],
+        "summary": "Ask the scripted chatbot; personal answers only for the signed-in customer.",
+        "operationId": "AskChatbot",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskChatbotQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatReply"
                 }
               }
             }
@@ -3541,6 +3603,17 @@
           }
         }
       },
+      "AskChatbotQuery": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
       "AttachmentItem": {
         "required": [
           "attachmentId",
@@ -3767,6 +3840,57 @@
           },
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "ChatAction": {
+        "required": [
+          "label",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "description": "Nút đi tắt: chỉ điều hướng tới trang có sẵn của cổng, bot không tự thực hiện thao tác."
+      },
+      "ChatReply": {
+        "required": [
+          "intent",
+          "text",
+          "actions",
+          "suggestions",
+          "needsLogin"
+        ],
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "description": "Tên ý định đã nhận diện (để giao diện xử lý riêng, vd Careers lấy nội dung từ trang Tuyển dụng)."
+          },
+          "text": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatAction"
+            }
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "needsLogin": {
+            "type": "boolean",
+            "description": "Ý định cần đăng nhập nhưng khách chưa đăng nhập."
           }
         }
       },
@@ -4695,6 +4819,17 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "MfaRescanRequest": {
+        "required": [
+          "recoveryCode"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCode": {
+            "type": "string"
           }
         }
       },
@@ -7799,6 +7934,9 @@
     },
     {
       "name": "Public"
+    },
+    {
+      "name": "SmartPS.Web.Api"
     }
   ]
 }

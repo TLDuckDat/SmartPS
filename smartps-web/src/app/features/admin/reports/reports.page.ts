@@ -1,3 +1,4 @@
+import { OpenDatePicker } from '../../../shared/ui/date-picker-open';
 import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -45,6 +46,7 @@ const GROUPS: readonly ReportCustomerGroup[] = ['All', 'Resident', 'MonthlyPass'
   selector: 'sps-reports-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OpenDatePicker,
     DecimalPipe,
     ReactiveFormsModule,
     MatButtonModule,

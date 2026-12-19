@@ -199,6 +199,18 @@ form {
   margin: 4px 0 6px;
   line-height: 1.45;
   font-size: 0.88rem;
+  display: block;
+
+  // Nhãn dài phải xuống dòng bên cạnh ô tick, không để ô tick lệch giữa khối chữ
+  ::ng-deep .mdc-form-field {
+    align-items: flex-start;
+    white-space: normal;
+  }
+
+  ::ng-deep .mdc-label {
+    white-space: normal;
+    padding-top: 11px;
+  }
 }
 
 .login-options {

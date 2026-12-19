@@ -21,7 +21,7 @@
             <Border Grid.Row="0" Margin="0,0,0,12" Padding="{DynamicResource UiCardPadding}"
                     Background="{StaticResource CardBackgroundBrush}"
                     BorderBrush="{StaticResource AppBorderBrush}"
-                    BorderThickness="1" CornerRadius="6">
+                    BorderThickness="1" CornerRadius="10">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -35,8 +35,8 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Image Source="{StaticResource Illust_AuditLog}" Width="30" Height="30" Stretch="Uniform" Margin="0,0,10,0"/>
-                                <TextBlock Text="{DynamicResource Str_Audit_Title}" FontSize="{DynamicResource UiFontSubhead}" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                <Image Source="{StaticResource Illust_AuditLog}" Width="36" Height="36" Stretch="Uniform" Margin="0,0,10,0"/>
+                                <TextBlock Text="{DynamicResource Str_Audit_Title}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Text="{DynamicResource Str_Audit_Subtitle}" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -49,15 +49,15 @@
                     <WrapPanel Grid.Row="1" Orientation="Horizontal">
                         <StackPanel Margin="0,0,10,6">
                             <TextBlock Text="{DynamicResource Str_Audit_FromDate}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
-                            <DatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" Width="122" Height="28"/>
+                            <DatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" Width="140" Height="28"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,10,6">
                             <TextBlock Text="{DynamicResource Str_Audit_ToDate}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
-                            <DatePicker SelectedDate="{Binding ToDate, Mode=TwoWay}" Width="122" Height="28"/>
+                            <DatePicker SelectedDate="{Binding ToDate, Mode=TwoWay}" Width="140" Height="28"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,10,6">
                             <TextBlock Text="{DynamicResource Str_Audit_User}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
-                            <TextBox Text="{Binding UsernameFilter, UpdateSourceTrigger=PropertyChanged}" Width="125" Height="28" VerticalContentAlignment="Center"/>
+                            <TextBox Text="{Binding UsernameFilter, UpdateSourceTrigger=PropertyChanged}" Width="125" Height="34" Style="{StaticResource ModernTextBoxStyle}" VerticalContentAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,10,6">
                             <TextBlock Text="{DynamicResource Str_Audit_Action}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
@@ -71,7 +71,7 @@
                         </StackPanel>
                         <StackPanel Margin="0,0,10,6">
                             <TextBlock Text="{DynamicResource Str_Audit_Search}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
-                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="165" Height="28"
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="165" Height="34" Style="{StaticResource ModernTextBoxStyle}"
                                      VerticalContentAlignment="Center" ToolTip="{DynamicResource Str_Audit_SearchHint}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,6">
@@ -90,7 +90,7 @@
             <Border Grid.Row="1" Padding="{DynamicResource UiCardPadding}"
                     Background="{StaticResource CardBackgroundBrush}"
                     BorderBrush="{StaticResource AppBorderBrush}"
-                    BorderThickness="1" CornerRadius="6">
+                    BorderThickness="1" CornerRadius="10">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -117,32 +117,32 @@
                               HeadersVisibility="Column"
                               SelectionMode="Single">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding AuditLogId}" Width="0.55*" MinWidth="56">
+                            <DataGridTextColumn Binding="{Binding AuditLogId}" Width="0.55*" MinWidth="64">
                                 <DataGridTextColumn.HeaderTemplate>
                                     <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Id}"/></DataTemplate>
                                 </DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding OccurredAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="1.25*" MinWidth="128">
+                            <DataGridTextColumn Binding="{Binding OccurredAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="1.25*" MinWidth="150">
                                 <DataGridTextColumn.HeaderTemplate>
                                     <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Time}"/></DataTemplate>
                                 </DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding Username}" Width="0.95*" MinWidth="92">
+                            <DataGridTextColumn Binding="{Binding Username}" Width="0.95*" MinWidth="115">
                                 <DataGridTextColumn.HeaderTemplate>
                                     <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_User}"/></DataTemplate>
                                 </DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding RoleName, Converter={StaticResource RoleLocalizedConverter}}" Width="0.85*" MinWidth="85">
+                            <DataGridTextColumn Binding="{Binding RoleName, Converter={StaticResource RoleLocalizedConverter}}" Width="0.85*" MinWidth="115">
                                 <DataGridTextColumn.HeaderTemplate>
                                     <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Role}"/></DataTemplate>
                                 </DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding Action, Converter={StaticResource AuditActionConverter}}" Width="1.5*" MinWidth="145">
+                            <DataGridTextColumn Binding="{Binding Action, Converter={StaticResource AuditActionConverter}}" Width="1.5*" MinWidth="210">
                                 <DataGridTextColumn.HeaderTemplate>
                                     <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Action}"/></DataTemplate>
                                 </DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTemplateColumn Width="1.45*" MinWidth="140">
+                            <DataGridTemplateColumn Width="1.45*" MinWidth="230">
                                 <DataGridTemplateColumn.HeaderTemplate>
                                     <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Entity}"/></DataTemplate>
                                 </DataGridTemplateColumn.HeaderTemplate>
@@ -159,12 +159,12 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Binding="{Binding Outcome, Converter={StaticResource AuditOutcomeConverter}}" Width="0.8*" MinWidth="82">
+                            <DataGridTextColumn Binding="{Binding Outcome, Converter={StaticResource AuditOutcomeConverter}}" Width="0.8*" MinWidth="105">
                                 <DataGridTextColumn.HeaderTemplate>
                                     <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Outcome}"/></DataTemplate>
                                 </DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding MachineName}" Width="0.9*" MinWidth="90">
+                            <DataGridTextColumn Binding="{Binding MachineName}" Width="0.9*" MinWidth="125">
                                 <DataGridTextColumn.HeaderTemplate>
                                     <DataTemplate><TextBlock Text="{DynamicResource Str_Audit_Col_Machine}"/></DataTemplate>
                                 </DataGridTextColumn.HeaderTemplate>

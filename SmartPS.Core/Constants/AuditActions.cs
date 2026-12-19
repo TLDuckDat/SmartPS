@@ -29,8 +29,10 @@ public static class AuditActions
     public const string SettingsUpdate = "SETTINGS_UPDATE";
     public const string PricingUpdated = "PRICING_UPDATED";
     public const string HouseholdCreate = "HOUSEHOLD_CREATE";
+    public const string HouseholdUpdate = "HOUSEHOLD_UPDATE";
     public const string HouseholdDelete = "HOUSEHOLD_DELETE";
     public const string CustomerCreate = "CUSTOMER_CREATE";
+    public const string CustomerUpdate = "CUSTOMER_UPDATE";
     public const string CustomerDelete = "CUSTOMER_DELETE";
     public const string VehicleCreate = "VEHICLE_CREATE";
     public const string VehicleDelete = "VEHICLE_DELETE";

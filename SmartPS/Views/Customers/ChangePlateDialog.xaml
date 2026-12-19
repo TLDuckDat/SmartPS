@@ -14,7 +14,7 @@
         </Grid.RowDefinitions>
         
         <TextBlock Text="{DynamicResource Str_Customers_DlgTicketCode}" Grid.Row="0" Margin="0,5,0,0"/>
-        <TextBlock x:Name="txtTicketCode" Text="{Binding TicketCode}" Grid.Row="0" Margin="130,5,0,10" FontWeight="Bold" Foreground="#E8735A"/>
+        <TextBlock x:Name="txtTicketCode" Text="{Binding TicketCode}" Grid.Row="0" Margin="130,5,0,10" FontWeight="Bold" Foreground="#0B63B8"/>
         
         <TextBlock Text="{DynamicResource Str_Customers_DlgCustomer}" Grid.Row="1" Margin="0,5,0,0"/>
         <TextBlock x:Name="txtCustomerInfo" Text="{Binding CustomerInfo}" Grid.Row="1" Margin="130,5,0,10" FontWeight="SemiBold"/>
@@ -26,7 +26,7 @@
         <ComboBox x:Name="cboNewVehicle" ItemsSource="{Binding AvailableVehicles}" SelectedItem="{Binding SelectedNewVehicle, Mode=TwoWay}" DisplayMemberPath="LicensePlate" Grid.Row="3" Margin="130,0,0,10" Height="28"/>
         
         <TextBlock Text="Lý do đổi:" Grid.Row="4" Margin="0,5,0,0"/>
-        <TextBox x:Name="txtReason" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" Grid.Row="4" Margin="130,0,0,10" Height="45" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+        <TextBox Style="{StaticResource ModernTextBoxStyle}" x:Name="txtReason" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" Grid.Row="4" Margin="130,0,0,10" Height="45" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
         
         <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
             <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Common_Cancel}" MinWidth="85" Height="32" Margin="0,0,8,0" Click="BtnCancel_Click"/>

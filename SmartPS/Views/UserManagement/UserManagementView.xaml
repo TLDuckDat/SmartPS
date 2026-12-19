@@ -17,14 +17,14 @@
         <!-- ============================================== -->
         <!-- ROW 0: HEADER PHÂN HỆ QUẢN LÝ NGƯỜI DÙNG       -->
         <!-- ============================================== -->
-        <Border Grid.Row="0" Margin="16,14,16,0" Padding="20,14"
+        <Border Grid.Row="0" Margin="20,16,20,0" Padding="20,16"
                 Background="{StaticResource CardBackgroundBrush}"
                 BorderBrush="{StaticResource AppBorderBrush}"
-                BorderThickness="1" CornerRadius="6">
+                BorderThickness="1" CornerRadius="10">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Image Source="{StaticResource Illust_UserManagement}" Width="34" Height="34" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,12,0"/>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource Str_Menu_UserManagement}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="{DynamicResource Str_Menu_UserManagement}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                     <TextBlock Text="{DynamicResource Str_Dash_TableSubtitle}" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
@@ -33,7 +33,7 @@
         <!-- ============================================== -->
         <!-- ROW 1: 4 THẺ THỐNG KÊ (KPI) PHẲNG CHUẨN LOB   -->
         <!-- ============================================== -->
-        <Grid Grid.Row="1" Margin="16,12,16,12">
+        <Grid Grid.Row="1" Margin="20,14,20,14">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1*"/>
                 <ColumnDefinition Width="1*"/>
@@ -117,7 +117,7 @@
         <!-- ============================================== -->
         <!-- ROW 2: BẢNG TÀI KHOẢN & FORM TẠO TÀI KHOẢN      -->
         <!-- ============================================== -->
-        <Grid Grid.Row="2" Margin="16,0,16,16">
+        <Grid Grid.Row="2" Margin="20,0,20,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MinWidth="450"/>
                 <ColumnDefinition Width="Auto"/>
@@ -127,7 +127,7 @@
             <!-- CỘT 1: BẢNG DANH SÁCH TÀI KHOẢN -->
             <Border Grid.Column="0"
                     Background="{StaticResource CardBackgroundBrush}"
-                    CornerRadius="4"
+                    CornerRadius="10"
                     BorderBrush="{StaticResource AppBorderBrush}"
                     BorderThickness="1"
                     Padding="16">
@@ -324,7 +324,7 @@
                             <!-- Cột Mã (Canh giữa) -->
                             <DataGridTextColumn Header=""
                                                 Binding="{Binding UserId}"
-                                                Width="60"
+                                                MinWidth="60" Width="60"
                                                 HeaderStyle="{StaticResource CenterHeaderStyle}"
                                                 ElementStyle="{StaticResource CenterTextStyle}">
                                 <DataGridTextColumn.HeaderTemplate>
@@ -337,7 +337,7 @@
                             <!-- Cột Tên Đăng Nhập (Canh giữa) -->
                             <DataGridTextColumn Header=""
                                                 Binding="{Binding Username}"
-                                                Width="140"
+                                                MinWidth="140" Width="140"
                                                 HeaderStyle="{StaticResource CenterHeaderStyle}"
                                                 ElementStyle="{StaticResource CenterTextStyle}">
                                 <DataGridTextColumn.HeaderTemplate>
@@ -350,7 +350,7 @@
                             <!-- Cột Họ Và Tên (Canh trái đệm 14px) -->
                             <DataGridTextColumn Header=""
                                                 Binding="{Binding FullName}"
-                                                Width="*"
+                                                Width="*" MinWidth="170"
                                                 HeaderStyle="{StaticResource LeftHeaderStyle}"
                                                 ElementStyle="{StaticResource LeftTextStyle}">
                                 <DataGridTextColumn.HeaderTemplate>
@@ -375,7 +375,7 @@
 
                             <!-- Cột Trạng Thái -->
                             <DataGridTemplateColumn Header=""
-                                                    Width="140"
+                                                    MinWidth="140" Width="140"
                                                     HeaderStyle="{StaticResource CenterHeaderStyle}">
                                 <DataGridTemplateColumn.HeaderTemplate>
                                     <DataTemplate>
@@ -411,7 +411,7 @@
 
                             <!-- Cột Thao Tác -->
                             <DataGridTemplateColumn Header=""
-                                                    Width="140"
+                                                    MinWidth="140" Width="140"
                                                     HeaderStyle="{StaticResource CenterHeaderStyle}">
                                 <DataGridTemplateColumn.HeaderTemplate>
                                     <DataTemplate>
@@ -467,16 +467,16 @@
 
             <!-- CỘT 3: FORM TẠO TÀI KHOẢN -->
             <Border Grid.Column="2"
-                    Width="360"
+                    Width="380"
                     Background="{StaticResource CardBackgroundBrush}"
-                    CornerRadius="4"
+                    CornerRadius="10"
                     BorderBrush="{StaticResource AppBorderBrush}"
                     BorderThickness="1"
                     Padding="18"
                     Visibility="{Binding IsCreatePanelVisible, Converter={StaticResource BoolToVisConverter}}">
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel>
+                    <StackPanel Margin="4,0,14,0">
                         <!-- Header Form tạo mới -->
                         <Grid Margin="0,0,0,14">
                             <Grid.ColumnDefinitions>
@@ -498,7 +498,7 @@
                         </Grid>
 
                         <!-- Tên đăng nhập -->
-                        <StackPanel Margin="0,0,0,12">
+                        <StackPanel Margin="0,0,0,26">
                             <TextBlock Text="{DynamicResource Str_CreateUser_UsernameLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                             <TextBox x:Name="NewUsernameInput"
                                      Style="{StaticResource ModernTextBoxStyle}"
@@ -506,7 +506,7 @@
                         </StackPanel>
 
                         <!-- Họ và tên -->
-                        <StackPanel Margin="0,0,0,12">
+                        <StackPanel Margin="0,0,0,26">
                             <TextBlock Text="{DynamicResource Str_CreateUser_FullNameLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                             <TextBox x:Name="NewFullNameInput"
                                      Style="{StaticResource ModernTextBoxStyle}"
@@ -514,7 +514,7 @@
                         </StackPanel>
 
                         <!-- Mật khẩu -->
-                        <StackPanel Margin="0,0,0,12">
+                        <StackPanel Margin="0,0,0,26">
                             <TextBlock Text="{DynamicResource Str_CreateUser_PasswordLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                             <common:RevealPasswordBox x:Name="NewPasswordInput"
                                                       Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
@@ -528,7 +528,7 @@
                         </StackPanel>
 
                         <!-- Xác nhận mật khẩu -->
-                        <StackPanel Margin="0,0,0,12">
+                        <StackPanel Margin="0,0,0,26">
                             <TextBlock Text="{DynamicResource Str_CreateUser_ConfirmPasswordLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                             <common:RevealPasswordBox x:Name="ConfirmPasswordInput"
                                                       Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"

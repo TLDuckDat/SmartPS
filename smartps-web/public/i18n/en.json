@@ -1,4 +1,19 @@
 {
+  "chat": {
+    "title": "SmartPS assistant",
+    "open": "Open chat assistant",
+    "close": "Close",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "followUp": "Is there anything else I can help you with?",
+    "endSession": "End chat",
+    "endedByUser": "You ended this chat session.",
+    "ended": "This chat session ended after 5 minutes of inactivity.",
+    "restart": "Start a new chat",
+    "typing": "Replying…",
+    "error": "Unable to answer right now. Please try again in a few minutes.",
+    "note": "Automatic assistant; answers are in Vietnamese. Never send ID numbers, passwords or OTP codes in chat."
+  },
   "app": {
     "name": "SmartPS",
     "tagline": "Smart parking"
@@ -237,6 +252,8 @@
         "recoveryDone": "I saved the codes, continue"
       },
       "mfaVerify": {
+        "rescan": "Lost your phone? Scan a new QR code",
+        "rescanHint": "If you lost your authenticator but still have a recovery code, enter one above and press the button to set up again with a new QR code (that code is used up and you get a fresh set). If you lost both, ask another administrator to reset two-factor authentication.",
         "title": "Two-step verification",
         "intro": "Enter the 6-digit code from your authenticator app.",
         "code": "6-digit code",
@@ -262,6 +279,7 @@
       "changeEmail": "Use another email",
       "displayName": "Full name",
       "phoneHint": "Vietnamese mobile number, e.g. 0912 345 678.",
+      "confirmPassword": "Confirm password",
       "passwordHint": "At least {{min}} characters; must not contain your email name, simple repeated characters, or leaked/common passwords.",
       "consentBefore": "I have read and agree to the",
       "consentAnd": "and the",
@@ -606,6 +624,7 @@
     },
     "Validation": "Some information is not valid.",
     "network": "Cannot reach the server. Check your connection and try again.",
+    "passwordMismatch": "The passwords do not match.",
     "required": "This field is required.",
     "codeFormat": "The code has exactly 6 digits.",
     "Range": {
@@ -628,6 +647,7 @@
       "NotFound": "Parking session not found."
     },
     "Contact": {
+      "InvalidName": "Name must contain letters only (at least 2), with no digits or special characters.",
       "InvalidEmail": "The email address is not valid.",
       "InvalidPhone": "The mobile number is not valid.",
       "InvalidIdentityCard": "The citizen ID must have 12 digits.",
@@ -641,12 +661,14 @@
       "AlreadyLinked": "This profile is already linked to another account."
     },
     "Lookup": {
-      "NotFound": "No visit matches that ticket code and plate."
+      "NotFound": "No visit matches that ticket code and plate.",
+      "TicketNotFound": "No monthly ticket matches that ticket code and plate."
     },
     "Notification": {
       "NotFound": "Notification not found."
     },
     "Registration": {
+      "SamePlate": "The new plate is the same as the ticket’s current plate. Please enter a different plate.",
       "Disabled": "Online applications are not open at the moment.",
       "NotLinked": "Link your parking profile first, or apply as a new customer.",
       "AlreadyLinked": "Your account is already linked – choose a new pass instead.",
@@ -1078,7 +1100,7 @@
       "showHistory": "Show history",
       "hideHistory": "Hide history",
       "none": "You have no monthly passes yet.",
-      "counterNote": "Passes are currently issued and renewed at the counter; online registration is coming soon.",
+      "counterNote": "You can apply for a new monthly pass or renew one online under Applications, or do it in person at the counter.",
       "renew": "Renew"
     },
     "vehicles": {
@@ -1124,6 +1146,8 @@
       }
     },
     "registrations": {
+      "qrAfterApproval": "You chose to pay by QR code: the code will appear here as soon as staff approve the application.",
+      "fixForm": "Please complete and correct the fields marked in red.",
       "new": "Apply for a monthly pass",
       "intro": "Applications take effect only after staff approval and payment at the counter.",
       "newCustomerIntro": "You don't have a parking profile yet. Fill in the details below; staff will check your documents when you come to pay.",

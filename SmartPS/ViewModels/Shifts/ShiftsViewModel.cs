@@ -12,7 +12,7 @@ using SmartPS.Services.Shifts;
 
 namespace SmartPS.ViewModels.Shifts;
 
-public class ShiftsViewModel : ViewModelBase
+public class ShiftsViewModel : ValidatableViewModelBase
 {
     private readonly IShiftService _shiftService;
     private readonly IAuthService _authService;
@@ -94,7 +94,11 @@ public class ShiftsViewModel : ViewModelBase
     public string BeginningCashInput
     {
         get => _beginningCashInput;
-        set => SetProperty(ref _beginningCashInput, value);
+        set
+        {
+            if (SetProperty(ref _beginningCashInput, value))
+                ValidateBeginningCash();
+        }
     }
 
     private string _actualCashInput = string.Empty;
@@ -105,6 +109,7 @@ public class ShiftsViewModel : ViewModelBase
         {
             if (SetProperty(ref _actualCashInput, value))
             {
+                ValidateActualCash();
                 OnPropertyChanged(nameof(DifferencePreviewFormatted));
             }
         }
@@ -243,7 +248,11 @@ public class ShiftsViewModel : ViewModelBase
     public string ManualAmountInput
     {
         get => _manualAmountInput;
-        set => SetProperty(ref _manualAmountInput, value);
+        set
+        {
+            if (SetProperty(ref _manualAmountInput, value))
+                ValidateManualAmount();
+        }
     }
 
     private string _manualReferenceCode = string.Empty;
@@ -257,7 +266,11 @@ public class ShiftsViewModel : ViewModelBase
     public string ManualNote
     {
         get => _manualNote;
-        set => SetProperty(ref _manualNote, value);
+        set
+        {
+            if (SetProperty(ref _manualNote, value))
+                ValidateManualNote();
+        }
     }
 
     private string _adjustmentAmountInput = string.Empty;
@@ -267,7 +280,10 @@ public class ShiftsViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _adjustmentAmountInput, value))
+            {
+                ValidateAdjustmentAmount();
                 RaiseAdjustmentPreviewProperties();
+            }
         }
     }
 
@@ -293,7 +309,11 @@ public class ShiftsViewModel : ViewModelBase
     public string AdjustmentNote
     {
         get => _adjustmentNote;
-        set => SetProperty(ref _adjustmentNote, value);
+        set
+        {
+            if (SetProperty(ref _adjustmentNote, value))
+                ValidateAdjustmentNote();
+        }
     }
 
     private PaymentMethod _selectedAdjustmentPaymentMethod = PaymentMethod.Cash;
@@ -410,9 +430,8 @@ public class ShiftsViewModel : ViewModelBase
             return;
         }
 
-        if (!TryParseMoney(BeginningCashInput, out var beginningCash) || beginningCash < 0)
+        if (ValidateBeginningCash() is not null || !TryParseMoney(BeginningCashInput, out var beginningCash))
         {
-            _dialogService.ShowWarning(GetString("Msg_Shifts_BeginningCashInvalid"));
             return;
         }
 
@@ -420,6 +439,7 @@ public class ShiftsViewModel : ViewModelBase
         {
             await _shiftService.OpenShiftAsync(user.UserId, beginningCash);
             BeginningCashInput = "0";
+            ClearFieldErrors(nameof(BeginningCashInput));
             _dialogService.ShowSuccess(GetString("Msg_Shifts_OpenSuccess"));
             await LoadDataAsync();
         }
@@ -437,9 +457,8 @@ public class ShiftsViewModel : ViewModelBase
     {
         if (CurrentShift == null) return;
 
-        if (!TryParseMoney(ActualCashInput, out var actualCash) || actualCash < 0)
+        if (ValidateActualCash() is not null || !TryParseMoney(ActualCashInput, out var actualCash))
         {
-            _dialogService.ShowWarning(GetString("Msg_Shifts_ActualCashInvalid"));
             return;
         }
 
@@ -448,6 +467,7 @@ public class ShiftsViewModel : ViewModelBase
             var closed = await _shiftService.CloseShiftAsync(CurrentShift.ShiftId, _authService.CurrentUser?.UserId ?? 0, actualCash);
             _dialogService.ShowSuccess(GetString("Msg_Shifts_CloseSuccess", FormatAmount(closed.Difference ?? 0)));
             ActualCashInput = string.Empty;
+            ClearFieldErrors(nameof(ActualCashInput));
             await LoadDataAsync();
         }
         catch (PermissionDeniedException)
@@ -579,15 +599,11 @@ public class ShiftsViewModel : ViewModelBase
         var currentUser = _authService.CurrentUser;
         if (currentUser == null || SelectedHistoryShift == null || !CanCreateManualTransaction) return;
 
-        if (!TryParseMoney(ManualAmountInput, out var amount) || amount == 0)
+        var manualAmountError = ValidateManualAmount();
+        var manualNoteError = ValidateManualNote();
+        if (manualAmountError is not null || manualNoteError is not null
+            || !TryParseMoney(ManualAmountInput, out var amount))
         {
-            _dialogService.ShowWarning(GetString("Msg_Shifts_ManualAmountInvalid"));
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(ManualNote))
-        {
-            _dialogService.ShowWarning(GetString("Msg_Shifts_ManualNoteRequired"));
             return;
         }
 
@@ -605,6 +621,7 @@ public class ShiftsViewModel : ViewModelBase
             ManualAmountInput = string.Empty;
             ManualReferenceCode = string.Empty;
             ManualNote = string.Empty;
+            ClearFieldErrors(nameof(ManualAmountInput), nameof(ManualNote));
             _dialogService.ShowSuccess(GetString("Msg_Shifts_ManualSuccess"));
             await LoadSelectedShiftAsync();
             await LoadHistoryAsync();
@@ -624,15 +641,11 @@ public class ShiftsViewModel : ViewModelBase
         var currentUser = _authService.CurrentUser;
         if (currentUser == null || SelectedHistoryShift == null || !CanAdjustSelectedShift) return;
 
-        if (!TryParseMoney(AdjustmentAmountInput, out var amount) || amount <= 0)
+        var adjustmentAmountError = ValidateAdjustmentAmount();
+        var adjustmentNoteError = ValidateAdjustmentNote();
+        if (adjustmentAmountError is not null || adjustmentNoteError is not null
+            || !TryParseMoney(AdjustmentAmountInput, out var amount))
         {
-            _dialogService.ShowWarning(GetString("Msg_Shifts_AdjustmentAmountInvalid"));
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(AdjustmentNote))
-        {
-            _dialogService.ShowWarning(GetString("Msg_Shifts_AdjustmentNoteRequired"));
             return;
         }
 
@@ -654,6 +667,7 @@ public class ShiftsViewModel : ViewModelBase
             AdjustmentAmountInput = string.Empty;
             AdjustmentReferenceCode = string.Empty;
             AdjustmentNote = string.Empty;
+            ClearFieldErrors(nameof(AdjustmentAmountInput), nameof(AdjustmentNote));
             _dialogService.ShowSuccess(GetString("Msg_Shifts_AdjustmentSuccess"));
 
             await LoadSelectedShiftAsync();
@@ -774,6 +788,42 @@ public class ShiftsViewModel : ViewModelBase
 
     private decimal GetCashImpact(decimal signedAmount)
         => SelectedAdjustmentPaymentMethod == PaymentMethod.Cash ? signedAmount : 0;
+
+    // Kiểm tra tại ô nhập (hiện ngay dưới ô), dùng đúng các câu thông báo sẵn có của màn Ca trực
+    private string? ValidateBeginningCash()
+        => SetFieldError(nameof(BeginningCashInput),
+            !TryParseMoney(BeginningCashInput, out var v) || v < 0 ? GetString("Msg_Shifts_BeginningCashInvalid") : null);
+
+    private string? ValidateActualCash()
+        => SetFieldError(nameof(ActualCashInput),
+            !TryParseMoney(ActualCashInput, out var v) || v < 0 ? GetString("Msg_Shifts_ActualCashInvalid") : null);
+
+    private string? ValidateManualAmount()
+        => SetFieldError(nameof(ManualAmountInput),
+            !TryParseMoney(ManualAmountInput, out var v) || v == 0 ? GetString("Msg_Shifts_ManualAmountInvalid") : null);
+
+    private string? ValidateManualNote()
+        => SetFieldError(nameof(ManualNote),
+            string.IsNullOrWhiteSpace(ManualNote) ? GetString("Msg_Shifts_ManualNoteRequired") : null);
+
+    private string? ValidateAdjustmentAmount()
+        => SetFieldError(nameof(AdjustmentAmountInput),
+            !TryParseMoney(AdjustmentAmountInput, out var v) || v <= 0 ? GetString("Msg_Shifts_AdjustmentAmountInvalid") : null);
+
+    private string? ValidateAdjustmentNote()
+        => SetFieldError(nameof(AdjustmentNote),
+            string.IsNullOrWhiteSpace(AdjustmentNote) ? GetString("Msg_Shifts_AdjustmentNoteRequired") : null);
+
+    private string? SetFieldError(string property, string? error)
+    {
+        ValidateProperty(property, error);
+        return error;
+    }
+
+    private void ClearFieldErrors(params string[] properties)
+    {
+        foreach (var p in properties) ClearErrors(p);
+    }
 
     private static bool TryParseMoney(string? text, out decimal value)
     {

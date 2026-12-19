@@ -126,7 +126,7 @@ public partial class ReportPreviewWindow : Window
     private async void BtnSave_Click(object sender, RoutedEventArgs e)
     {
         var filterText = _localization?.GetString(ReportTextKeys.SaveDialogFilter)
-            ?? "Excel Workbook (*.xlsx)|*.xlsx|CSV UTF-8 (*.csv)|*.csv|PDF Document (*.pdf)|*.pdf";
+            ?? "Excel Workbook (*.xlsx)|*.xlsx|CSV UTF-8 (*.csv)|*.csv|PDF Document (*.pdf)|*.pdf|JSON (*.json)|*.json";
         var title = _localization?.GetString(ReportTextKeys.SaveDialogTitle) ?? "Lưu báo cáo";
 
         string? savePath = null;

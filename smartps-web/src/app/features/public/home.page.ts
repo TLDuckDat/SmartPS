@@ -54,11 +54,11 @@ interface ShowcaseItem {
               <sps-icon name="sparkles" [size]="14" />
               <span>{{ t('home.platformBadge') }}</span>
             </div>
-            <p class="hero-sub">{{ t('home.subtitle') }}</p>
           </div>
 
           <div class="hero-bottom">
             <h1>{{ t('home.title') }}</h1>
+            <p class="hero-sub">{{ t('home.subtitle') }}</p>
             <div class="hero-actions">
               @if (session.isCustomer()) {
                 <a mat-flat-button routerLink="/portal" class="btn-lg">
@@ -358,12 +358,11 @@ interface ShowcaseItem {
     .hero-inner {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: clamp(360px, 54vh, 500px);
-      gap: 40px;
+      justify-content: flex-start;
+      gap: 32px;
     }
     .hero-sub {
-      margin: 18px 0 0;
+      margin: -8px 0 20px;
       max-width: 620px;
       font-size: clamp(1.05rem, 1.8vw, 1.28rem);
       line-height: 1.5;

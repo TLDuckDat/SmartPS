@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using SmartPS.Constants;
+using SmartPS.Data.Configurations.Incidents;
 using SmartPS.Models.Incidents;
 using SmartPS.Services.Authorization;
 using SmartPS.Services.Common;
@@ -11,7 +12,7 @@ namespace SmartPS.ViewModels.Incidents;
 
 public sealed record IncidentTypeOption(IncidentType Type, string Name);
 
-public class IncidentsViewModel : ViewModelBase
+public class IncidentsViewModel : ValidatableViewModelBase
 {
     public static IReadOnlyList<string> StatusFilters => new[]
     {
@@ -118,21 +119,39 @@ public class IncidentsViewModel : ViewModelBase
     public IncidentTypeOption? NewType
     {
         get => _newType;
-        set => SetProperty(ref _newType, value);
+        set
+        {
+            if (SetProperty(ref _newType, value))
+            {
+                ValidateNewType();
+            }
+        }
     }
 
     private string _newLicensePlate = string.Empty;
     public string NewLicensePlate
     {
         get => _newLicensePlate;
-        set => SetProperty(ref _newLicensePlate, value);
+        set
+        {
+            if (SetProperty(ref _newLicensePlate, value))
+            {
+                ValidateNewPlate();
+            }
+        }
     }
 
     private string _newDescription = string.Empty;
     public string NewDescription
     {
         get => _newDescription;
-        set => SetProperty(ref _newDescription, value);
+        set
+        {
+            if (SetProperty(ref _newDescription, value))
+            {
+                ValidateNewDescription();
+            }
+        }
     }
 
     #endregion
@@ -158,7 +177,61 @@ public class IncidentsViewModel : ViewModelBase
     public string ResolutionText
     {
         get => _resolutionText;
-        set => SetProperty(ref _resolutionText, value);
+        set
+        {
+            if (SetProperty(ref _resolutionText, value))
+            {
+                ValidateResolution();
+            }
+        }
+    }
+
+    // Kiểm tra tại ô nhập, dùng đúng giới hạn và câu thông báo của IncidentService
+    private string? ValidateNewType()
+    {
+        var err = NewType == null ? AppText.Get("Msg_Inc_ChooseType") : null;
+        ValidateProperty(nameof(NewType), err);
+        return err;
+    }
+
+    private string? ValidateNewPlate()
+    {
+        var plate = NewLicensePlate?.Trim() ?? string.Empty;
+        var err = plate.Length > IncidentConfiguration.LicensePlateMaxLength
+            ? AppText.Get("Msg_IncSvc_PlateTooLong", IncidentConfiguration.LicensePlateMaxLength)
+            : null;
+        ValidateProperty(nameof(NewLicensePlate), err);
+        return err;
+    }
+
+    private string? ValidateNewDescription()
+    {
+        var text = NewDescription?.Trim() ?? string.Empty;
+        var err = text.Length == 0
+            ? AppText.Get("Msg_IncSvc_DescriptionRequired")
+            : text.Length > IncidentConfiguration.TextMaxLength
+                ? AppText.Get("Msg_IncSvc_DescriptionTooLong", IncidentConfiguration.TextMaxLength)
+                : null;
+        ValidateProperty(nameof(NewDescription), err);
+        return err;
+    }
+
+    private string? ValidateResolution()
+    {
+        var text = ResolutionText?.Trim() ?? string.Empty;
+        var err = text.Length == 0
+            ? AppText.Get("Msg_IncSvc_ResolutionRequired")
+            : text.Length > IncidentConfiguration.TextMaxLength
+                ? AppText.Get("Msg_IncSvc_ResolutionTooLong", IncidentConfiguration.TextMaxLength)
+                : null;
+        ValidateProperty(nameof(ResolutionText), err);
+        return err;
+    }
+
+    private bool ValidateReportForm()
+    {
+        var errors = new[] { ValidateNewType(), ValidateNewPlate(), ValidateNewDescription() };
+        return errors.All(e => e is null);
     }
 
     #endregion
@@ -259,21 +332,24 @@ public class IncidentsViewModel : ViewModelBase
         NewType = TypeOptions.FirstOrDefault();
         NewLicensePlate = string.Empty;
         NewDescription = string.Empty;
+        // Mở form mới: chưa nhập gì thì chưa báo lỗi
+        ClearErrors(nameof(NewType));
+        ClearErrors(nameof(NewLicensePlate));
+        ClearErrors(nameof(NewDescription));
         IsReportFormOpen = true;
     }
 
     private async Task SubmitReportAsync()
     {
-        if (NewType == null)
+        if (!ValidateReportForm())
         {
-            _dialogService.ShowWarning(AppText.Get("Msg_Inc_ChooseType"));
             return;
         }
 
         IsBusy = true;
         try
         {
-            var result = await _incidentService.ReportAsync(NewType.Type, NewLicensePlate, NewDescription);
+            var result = await _incidentService.ReportAsync(NewType!.Type, NewLicensePlate, NewDescription);
             if (!ShowFailure(result, AppText.Get("Str_Inc_ReportFailedTitle")))
             {
                 IsReportFormOpen = false;
@@ -291,6 +367,7 @@ public class IncidentsViewModel : ViewModelBase
     {
         var item = ResolvingIncident;
         if (item == null) return;
+        if (ValidateResolution() is not null) return;
 
         IsBusy = true;
         try

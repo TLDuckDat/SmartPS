@@ -24,6 +24,9 @@ internal static class RateLimitPolicies
     /// <summary>Bảng giá, chỗ trống: theo IP mỗi phút.</summary>
     public const string PublicRead = "public-read";
 
+    /// <summary>Hỏi chatbot: theo IP mỗi phút.</summary>
+    public const string Chat = "chat";
+
     /// <summary>Gửi đơn, tải ảnh giấy tờ, tạo thanh toán ở cổng khách: theo tài khoản mỗi phút.</summary>
     public const string PortalWrite = "portal-write";
 
@@ -50,6 +53,9 @@ internal static class RateLimitPolicies
 
             limiter.AddPolicy(PublicRead, context =>
                 RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(options.PublicReadPermitPerMinute)));
+
+            limiter.AddPolicy(Chat, context =>
+                RateLimitPartition.GetFixedWindowLimiter(ClientKey(context), _ => PerMinute(options.ChatPermitPerMinute)));
 
             limiter.AddPolicy(Export, context =>
                 RateLimitPartition.GetFixedWindowLimiter(UserKey(context), _ => PerMinute(options.ExportPermitPerMinute)));

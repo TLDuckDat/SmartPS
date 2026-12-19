@@ -16,28 +16,28 @@ public static class LiveChartsSeriesFactory
     private static readonly Dictionary<string, SKColor> SeriesColors = new(StringComparer.Ordinal)
     {
         [ReportTextKeys.SeriesCash] = SKColor.Parse("#168A5B"),
-        [ReportTextKeys.SeriesVietQr] = SKColor.Parse("#E8735A"),
-        [ReportTextKeys.SeriesCard] = SKColor.Parse("#8E4479"),
-        [ReportTextKeys.SeriesNetRevenue] = SKColor.Parse("#F0A63A"),
-        [ReportTextKeys.SeriesCheckIns] = SKColor.Parse("#E8735A"),
-        [ReportTextKeys.SeriesCheckOuts] = SKColor.Parse("#8E4479"),
-        [ReportTextKeys.SeriesAvgCheckIns] = SKColor.Parse("#E8735A"),
-        [ReportTextKeys.SeriesAvgCheckOuts] = SKColor.Parse("#F0A63A"),
+        [ReportTextKeys.SeriesVietQr] = SKColor.Parse("#0B63B8"),
+        [ReportTextKeys.SeriesCard] = SKColor.Parse("#1B4F8F"),
+        [ReportTextKeys.SeriesNetRevenue] = SKColor.Parse("#38BDF8"),
+        [ReportTextKeys.SeriesCheckIns] = SKColor.Parse("#0B63B8"),
+        [ReportTextKeys.SeriesCheckOuts] = SKColor.Parse("#1B4F8F"),
+        [ReportTextKeys.SeriesAvgCheckIns] = SKColor.Parse("#0B63B8"),
+        [ReportTextKeys.SeriesAvgCheckOuts] = SKColor.Parse("#38BDF8"),
         [ReportTextKeys.SeriesOccupied] = SKColor.Parse("#D9647A"),
-        [ReportTextKeys.SeriesAvailable] = SKColor.Parse("#F2E2D4"),
-        [ReportTextKeys.GroupResident] = SKColor.Parse("#8E4479"),
+        [ReportTextKeys.SeriesAvailable] = SKColor.Parse("#E1EAF4"),
+        [ReportTextKeys.GroupResident] = SKColor.Parse("#1B4F8F"),
         [ReportTextKeys.GroupMonthlyPass] = SKColor.Parse("#168A5B"),
-        [ReportTextKeys.GroupVisitor] = SKColor.Parse("#E8735A")
+        [ReportTextKeys.GroupVisitor] = SKColor.Parse("#0B63B8")
     };
 
     private static readonly SKColor[] Palette =
     {
-        SKColor.Parse("#E8735A"), SKColor.Parse("#F0A63A"), SKColor.Parse("#8E4479"), SKColor.Parse("#168A5B"),
-        SKColor.Parse("#D9647A"), SKColor.Parse("#3F2862"), SKColor.Parse("#C93B4B"), SKColor.Parse("#7A667C")
+        SKColor.Parse("#0B63B8"), SKColor.Parse("#38BDF8"), SKColor.Parse("#1B4F8F"), SKColor.Parse("#168A5B"),
+        SKColor.Parse("#D9647A"), SKColor.Parse("#0B3A70"), SKColor.Parse("#C93B4B"), SKColor.Parse("#55657D")
     };
 
-    private static readonly SKColor LabelColor = SKColor.Parse("#564258");
-    private static readonly SKColor GridColor = SKColor.Parse("#EFE0D6");
+    private static readonly SKColor LabelColor = SKColor.Parse("#2B3A50");
+    private static readonly SKColor GridColor = SKColor.Parse("#E8EEF5");
 
     public static ISeries[] CreateCartesian(CartesianChartData data, Func<string, string> localize)
     {
@@ -293,11 +293,11 @@ public static class LiveChartsSeriesFactory
             {
                 Name = seriesLabel,
                 Values = points.Select(p => (double)p.NetRevenue).ToArray(),
-                Fill = new SolidColorPaint(SKColor.Parse("#22E8735A")),
-                Stroke = new SolidColorPaint(SKColor.Parse("#E8735A"), 2.5f),
+                Fill = new SolidColorPaint(SKColor.Parse("#220B63B8")),
+                Stroke = new SolidColorPaint(SKColor.Parse("#0B63B8"), 2.5f),
                 GeometrySize = 7,
                 GeometryFill = new SolidColorPaint(SKColor.Parse("#FFFFFF")),
-                GeometryStroke = new SolidColorPaint(SKColor.Parse("#E8735A"), 2.5f),
+                GeometryStroke = new SolidColorPaint(SKColor.Parse("#0B63B8"), 2.5f),
                 LineSmoothness = 0.25,
                 YToolTipLabelFormatter = point => $"{seriesLabel}: {ReportFormat.Currency((decimal)point.Coordinate.PrimaryValue)}"
             }

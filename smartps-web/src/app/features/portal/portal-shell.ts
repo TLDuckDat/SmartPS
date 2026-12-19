@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SessionStore } from '../../core/auth/session.store';
 import { LanguageSwitcher } from '../../core/layout/language-switcher';
+import { ChatWidget } from '../chat/chat-widget';
 import { NotificationsStore } from './notifications.store';
 
 const TABS = [
@@ -27,6 +28,7 @@ const TABS = [
     RouterOutlet,
     TranslocoDirective,
     LanguageSwitcher,
+    ChatWidget,
   ],
   template: `
     <ng-container *transloco="let t">
@@ -65,6 +67,7 @@ const TABS = [
       <main class="content">
         <router-outlet />
       </main>
+      <sps-chat-widget />
     </ng-container>
   `,
   styles: `

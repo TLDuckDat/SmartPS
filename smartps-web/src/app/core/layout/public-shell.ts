@@ -13,6 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, fromEvent, map, startWith } from 'rxjs';
 import { SpsIcon } from '../../shared/ui/icon';
 import { SessionStore } from '../auth/session.store';
+import { ChatWidget } from '../../features/chat/chat-widget';
 import { LanguageSwitcher } from './language-switcher';
 
 const DARK_HERO_PATHS = new Set(['/', '/services', '/lookup', '/about', '/news', '/careers']);
@@ -33,6 +34,7 @@ const DARK_HERO_PATHS = new Set(['/', '/services', '/lookup', '/about', '/news',
     TranslocoDirective,
     LanguageSwitcher,
     SpsIcon,
+    ChatWidget,
   ],
   template: `
     <ng-container *transloco="let t">
@@ -193,6 +195,7 @@ const DARK_HERO_PATHS = new Set(['/', '/services', '/lookup', '/about', '/news',
           </div>
         </div>
       </footer>
+      <sps-chat-widget />
     </ng-container>
   `,
   styles: `

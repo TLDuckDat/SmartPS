@@ -43,7 +43,8 @@ public sealed class UpdateCustomerPreferencesValidator : AbstractValidator<Updat
 {
     public UpdateCustomerPreferencesValidator()
     {
-        RuleFor(x => x.DisplayName).NotEmpty().MaximumLength(100);
+        RuleFor(x => x.DisplayName).NotEmpty().MaximumLength(100)
+            .Must(ContactRules.IsValidPersonName).WithErrorCode("Contact.InvalidName");
         RuleFor(x => x.ContactPhone).NotEmpty().MaximumLength(20)
             .Must(ContactRules.IsVietnamMobile).WithErrorCode("Contact.InvalidPhone");
         RuleFor(x => x.PreferredLanguage).Must(l => CustomerEmails.Languages.Contains(l));

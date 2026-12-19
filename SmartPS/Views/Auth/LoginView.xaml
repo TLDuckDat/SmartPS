@@ -32,7 +32,7 @@
             BorderThickness="1"
             Margin="6">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="24" Color="#785046" Opacity="0.16" ShadowDepth="4"/>
+            <DropShadowEffect BlurRadius="24" Color="#0B2545" Opacity="0.14" ShadowDepth="4"/>
         </Border.Effect>
 
         <!-- Grid chính của toàn bộ cửa sổ -->
@@ -55,7 +55,7 @@
 
                 <!-- Logo hoạt hình Capybara & Tiêu đề thương hiệu bên trái -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                    <Image Source="{StaticResource Illust_CapybaraLogo}" Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Image Source="{StaticResource Illust_BrandLogo}" Width="24" Height="24" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Text="{DynamicResource Str_App_Title}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextBrandBrush}" VerticalAlignment="Center"/>
                     <TextBlock Text="|" FontSize="11" Foreground="{StaticResource AppBorderBrush}" Margin="8,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource Str_App_Subtitle}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
@@ -107,9 +107,9 @@
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <!-- Cột 1: Branding Banner Tông Băng (Tỷ lệ 1*, MinWidth 350) -->
-                    <ColumnDefinition Width="1*" MinWidth="350"/>
+                    <ColumnDefinition Width="11*" MinWidth="350"/>
                     <!-- Cột 2: Form Đăng nhập Tông Trắng (Tỷ lệ 1*, MinWidth 350) -->
-                    <ColumnDefinition Width="1*" MinWidth="350"/>
+                    <ColumnDefinition Width="9*" MinWidth="350"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- ========================================== -->
@@ -117,9 +117,9 @@
                 <!-- ========================================== -->
                 <Border Grid.Column="0"
                         Margin="14,4,7,14"
-                        CornerRadius="12"
+                        CornerRadius="16"
                         Background="{StaticResource BannerGradientBrush}"
-                        BorderBrush="#4D3B6E"
+                        BorderBrush="#1E4A80"
                         BorderThickness="1">
 
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -132,65 +132,65 @@
 
                             <!-- Header Thương hiệu với Mascot Hoạt Hình Capybara SVG -->
                             <StackPanel Grid.Row="0" Margin="0,0,0,22">
-                                <Border Background="#28204D"
-                                        BorderBrush="{StaticResource SunsetBadgeGradientBrush}"
-                                        BorderThickness="1.8"
-                                        CornerRadius="18"
+                                <Border Background="#FFFFFF"
+                                        BorderBrush="#38BDF8"
+                                        BorderThickness="2"
+                                        CornerRadius="43"
                                         Width="86" Height="86"
-                                        Padding="4"
+                                        Padding="5"
                                         HorizontalAlignment="Left"
                                         Margin="0,0,0,14">
-                                    <Image Source="{StaticResource Illust_CapybaraLogo}"
+                                    <Image Source="{StaticResource Illust_BrandLogo}"
                                            Stretch="Uniform"
                                            RenderOptions.BitmapScalingMode="HighQuality"/>
                                 </Border>
-                                <TextBlock Text="{DynamicResource Str_Login_BrandTitle}" FontSize="25" FontWeight="Bold" Foreground="#FFF4EA" Margin="0,0,0,2"/>
-                                <TextBlock Text="{DynamicResource Str_Login_BrandSub}" FontSize="15" FontWeight="SemiBold" Foreground="#FF9A76" Margin="0,0,0,6"/>
-                                <TextBlock Text="{DynamicResource Str_Login_BrandDesc}" FontSize="12.5" Foreground="#C8B6CC" TextWrapping="Wrap"/>
+                                <TextBlock Text="{DynamicResource Str_Login_BrandTitle}" FontSize="25" FontWeight="Bold" Foreground="#F2F7FD" Margin="0,0,0,2"/>
+                                <TextBlock Text="{DynamicResource Str_Login_BrandSub}" FontSize="15" FontWeight="SemiBold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                                <TextBlock Text="{DynamicResource Str_Login_BrandDesc}" FontSize="12.5" Foreground="#B8C6D8" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <!-- Danh sách tính năng kèm hình minh họa SVG tự vẽ nhiều lớp -->
                             <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,8,0,18">
-                                <Grid Margin="0,0,0,18">
+                                <Border Margin="0,0,0,10" Padding="14,12" CornerRadius="12" Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1"><Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="42"/>
+                                        <ColumnDefinition Width="48"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Image Grid.Column="0" Source="{StaticResource Illust_GateControl}" Width="30" Height="30" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,2,0,0"/>
+                                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="10" Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,0,0,0"><Image Source="{StaticResource Illust_GateControl}" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" /></Border>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{DynamicResource Str_Login_Feat1_Title}" FontSize="13" FontWeight="SemiBold" Foreground="#FFF4EA"/>
-                                        <TextBlock Text="{DynamicResource Str_Login_Feat1_Desc}" FontSize="12" Foreground="#C8B6CC" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{DynamicResource Str_Login_Feat1_Title}" FontSize="13" FontWeight="SemiBold" Foreground="#F2F7FD"/>
+                                        <TextBlock Text="{DynamicResource Str_Login_Feat1_Desc}" FontSize="12" Foreground="#B8C6D8" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                </Grid>
+                                </Grid></Border>
 
-                                <Grid Margin="0,0,0,18">
+                                <Border Margin="0,0,0,10" Padding="14,12" CornerRadius="12" Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1"><Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="42"/>
+                                        <ColumnDefinition Width="48"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Image Grid.Column="0" Source="{StaticResource Illust_ParkingMap}" Width="30" Height="30" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,2,0,0"/>
+                                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="10" Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,0,0,0"><Image Source="{StaticResource Illust_ParkingMap}" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" /></Border>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{DynamicResource Str_Login_Feat2_Title}" FontSize="13" FontWeight="SemiBold" Foreground="#FFF4EA"/>
-                                        <TextBlock Text="{DynamicResource Str_Login_Feat2_Desc}" FontSize="12" Foreground="#C8B6CC" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{DynamicResource Str_Login_Feat2_Title}" FontSize="13" FontWeight="SemiBold" Foreground="#F2F7FD"/>
+                                        <TextBlock Text="{DynamicResource Str_Login_Feat2_Desc}" FontSize="12" Foreground="#B8C6D8" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                </Grid>
+                                </Grid></Border>
 
-                                <Grid Margin="0,0,0,4">
+                                <Border Margin="0,0,0,10" Padding="14,12" CornerRadius="12" Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1"><Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="42"/>
+                                        <ColumnDefinition Width="48"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Image Grid.Column="0" Source="{StaticResource Illust_Transactions}" Width="30" Height="30" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,2,0,0"/>
+                                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="10" Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,0,0,0"><Image Source="{StaticResource Illust_Transactions}" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" /></Border>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{DynamicResource Str_Login_Feat3_Title}" FontSize="13" FontWeight="SemiBold" Foreground="#FFF4EA"/>
-                                        <TextBlock Text="{DynamicResource Str_Login_Feat3_Desc}" FontSize="12" Foreground="#C8B6CC" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{DynamicResource Str_Login_Feat3_Title}" FontSize="13" FontWeight="SemiBold" Foreground="#F2F7FD"/>
+                                        <TextBlock Text="{DynamicResource Str_Login_Feat3_Desc}" FontSize="12" Foreground="#B8C6D8" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                </Grid>
+                                </Grid></Border>
                             </StackPanel>
 
                             <!-- Footer nhỏ bên banner -->
                             <StackPanel Grid.Row="2">
-                                <TextBlock Text="{DynamicResource Str_Login_Version}" FontSize="11" Foreground="#A592AE"/>
+                                <TextBlock Text="{DynamicResource Str_Login_Version}" FontSize="11" Foreground="#8FB0D6"/>
                             </StackPanel>
                         </Grid>
                     </ScrollViewer>
@@ -202,7 +202,7 @@
                 <Border Grid.Column="1"
                         Margin="7,4,14,14"
                         Background="{StaticResource CardBackgroundBrush}"
-                        CornerRadius="10"
+                        CornerRadius="16"
                         BorderBrush="{StaticResource AppBorderBrush}"
                         BorderThickness="1">
 

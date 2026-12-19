@@ -12,21 +12,21 @@
         <StackPanel Margin="22,20">
             <!-- Họ tên -->
             <TextBlock Text="{DynamicResource Str_Customers_DlgFullName}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-            <TextBox x:Name="txtFullName"
+            <TextBox Style="{StaticResource ModernTextBoxStyle}" x:Name="txtFullName"
                      Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                      Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                      Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,16"/>
 
             <!-- Số điện thoại -->
             <TextBlock Text="{DynamicResource Str_Customers_DlgPhone}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-            <TextBox x:Name="txtPhoneNumber"
+            <TextBox Style="{StaticResource ModernTextBoxStyle}" x:Name="txtPhoneNumber"
                      Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                      Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                      Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,16"/>
 
             <!-- CCCD / CMND -->
             <TextBlock Text="CCCD / CMND (9 hoặc 12 số, không bắt buộc):" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-            <TextBox x:Name="txtIdentityCard"
+            <TextBox Style="{StaticResource ModernTextBoxStyle}" x:Name="txtIdentityCard"
                      Text="{Binding IdentityCard, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                      Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                      Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,16"/>
@@ -84,7 +84,7 @@
                 <TextBlock Text="{DynamicResource Str_Customers_DlgVehicleSection}" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
 
                 <TextBlock Text="{DynamicResource Str_Customers_DlgPlate}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-                <TextBox x:Name="txtPlate"
+                <TextBox Style="{StaticResource ModernTextBoxStyle}" x:Name="txtPlate"
                          Text="{Binding InitialPlate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                          Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                          Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,16"/>

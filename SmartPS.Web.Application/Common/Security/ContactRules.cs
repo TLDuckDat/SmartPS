@@ -24,6 +24,13 @@ public static partial class ContactRules
                && address.Host.Contains('.', StringComparison.Ordinal);
     }
 
+    /// <summary>Họ tên người: chữ cái (có dấu), dấu cách, chấm, nháy đơn, gạch nối; ≥ 2 ký tự sau khi cắt khoảng trắng.</summary>
+    public static bool IsValidPersonName(string name)
+    {
+        var trimmed = (name ?? string.Empty).Trim();
+        return trimmed.Length >= 2 && PersonName().IsMatch(trimmed);
+    }
+
     /// <summary>"+84 912 345 678" → "0912345678"; chỉ giữ chữ số.</summary>
     public static string NormalizePhone(string phone)
     {
@@ -40,6 +47,9 @@ public static partial class ContactRules
         var at = email.IndexOf('@', StringComparison.Ordinal);
         return at <= 0 ? "***" : email[0] + "***" + email[at..];
     }
+
+    [GeneratedRegex(@"^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$")]
+    private static partial Regex PersonName();
 
     [GeneratedRegex("^0(3|5|7|8|9)[0-9]{8}$")]
     private static partial Regex VietnamMobile();

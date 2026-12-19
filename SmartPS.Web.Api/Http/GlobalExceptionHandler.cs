@@ -17,6 +17,8 @@ internal sealed partial class GlobalExceptionHandler(IProblemDetailsService prob
         {
             // Guard của Core đã ghi ACCESS_DENIED vào nhật ký kiểm toán
             PermissionDeniedException => (StatusCodes.Status403Forbidden, "Security.Forbidden", "You do not have permission to perform this action."),
+            // Body/JSON hỏng hoặc tham số sai kiểu: lỗi của client, không phải lỗi máy chủ
+            BadHttpRequestException bad => (bad.StatusCode, "Request.Malformed", "The request could not be read."),
             OperationCanceledException when httpContext.RequestAborted.IsCancellationRequested
                 => (StatusCodes.Status499ClientClosedRequest, "Request.Cancelled", "The request was cancelled."),
             _ => (StatusCodes.Status500InternalServerError, "Server.Unexpected", "An unexpected error occurred."),

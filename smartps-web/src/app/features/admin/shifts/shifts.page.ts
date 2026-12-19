@@ -1,3 +1,4 @@
+import { OpenDatePicker } from '../../../shared/ui/date-picker-open';
 import { ChangeDetectionStrategy, Component, inject, input, resource } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -28,6 +29,7 @@ const STATUSES: readonly ShiftStatus[] = ['Active', 'Locked', 'Reviewed'];
   selector: 'sps-shifts-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OpenDatePicker,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,

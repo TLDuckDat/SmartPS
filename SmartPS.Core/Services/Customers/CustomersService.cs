@@ -156,6 +156,119 @@ public class CustomersService : ICustomersService
         return OperationResult.Ok();
     }
 
+    public async Task<OperationResult> UpdateHouseholdAsync(UpdateHouseholdRequest request, CancellationToken ct = default)
+    {
+        await DemandAsync("Household", ct, request.HouseholdId.ToString());
+        var code = request.ApartmentCode?.Trim();
+        if (string.IsNullOrEmpty(code))
+        {
+            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_DlgAptRequired"));
+        }
+
+        if (request.MaxVehicles.HasValue && request.MaxVehicles.Value < 1)
+        {
+            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_DlgAptMaxVehicles"));
+        }
+
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var household = await db.Households.FirstOrDefaultAsync(h => h.HouseholdId == request.HouseholdId, ct);
+        if (household is null)
+        {
+            return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
+        }
+
+        if (await db.Households.AnyAsync(h => h.ApartmentCode == code && h.HouseholdId != request.HouseholdId, ct))
+        {
+            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_ApartmentExists"));
+        }
+
+        var before = HouseholdSnapshot(household);
+        await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+        {
+            household.ApartmentCode = code;
+            household.MaxVehicles = request.MaxVehicles;
+            household.Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim();
+            await db.SaveChangesAsync(ct);
+            await _audit.AppendChangeAsync(db, AuditActions.HouseholdUpdate, "Household", household.HouseholdId, before, HouseholdSnapshot(household), ct);
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+
+        return OperationResult.Ok();
+    }
+
+    public async Task<OperationResult> UpdateCustomerAsync(UpdateCustomerRequest request, CancellationToken ct = default)
+    {
+        await DemandAsync("Customer", ct, request.CustomerId.ToString());
+        var name = request.FullName?.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_DlgNameRequired"));
+        }
+
+        var phoneError = InputValidationRules.ValidatePhoneNumber(request.PhoneNumber, required: true);
+        if (phoneError != null)
+        {
+            return OperationResult.Fail(OperationError.Validation, phoneError);
+        }
+
+        // Ô CCCD hiển thị dạng che (********1234): giữ nguyên nếu không sửa, chỉ mã hoá lại khi nhập số mới
+        var rawCard = request.IdentityCard?.Trim();
+        var cardChanged = !string.IsNullOrEmpty(rawCard) && !rawCard.Contains('*', StringComparison.Ordinal);
+        if (cardChanged)
+        {
+            var cccdError = InputValidationRules.ValidateIdentityCard(rawCard, required: false);
+            if (cccdError != null)
+            {
+                return OperationResult.Fail(OperationError.Validation, cccdError);
+            }
+
+            if (!_identityCards.IsConfigured)
+            {
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_IdentityKeysMissing"));
+            }
+        }
+
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var customer = await db.Customers.FirstOrDefaultAsync(c => c.CustomerId == request.CustomerId, ct);
+        if (customer is null)
+        {
+            return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
+        }
+
+        if (request.HouseholdId.HasValue && !await db.Households.AnyAsync(h => h.HouseholdId == request.HouseholdId.Value, ct))
+        {
+            return OperationResult.Fail(OperationError.Validation, "Hộ gia đình đã chọn không tồn tại trong hệ thống.");
+        }
+
+        var before = new { customer.FullName, customer.PhoneNumber, customer.HouseholdId, Type = customer.Type.ToString() };
+        await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+        {
+            customer.FullName = name;
+            customer.PhoneNumber = InputValidationRules.NormalizePhone(request.PhoneNumber);
+            customer.HouseholdId = request.HouseholdId;
+            customer.Type = request.HouseholdId.HasValue ? CustomerType.Resident : CustomerType.External;
+            if (cardChanged)
+            {
+                customer.SetIdentityCard(_identityCards.Protect(rawCard!));
+            }
+
+            await db.SaveChangesAsync(ct);
+            await _audit.AppendChangeAsync(db, AuditActions.CustomerUpdate, "Customer", customer.CustomerId, before, new
+            {
+                customer.FullName,
+                customer.PhoneNumber,
+                customer.HouseholdId,
+                Type = customer.Type.ToString(),
+                IdentityCardChanged = cardChanged
+            }, ct);
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+
+        return OperationResult.Ok();
+    }
+
     public async Task<OperationResult> DeleteHouseholdAsync(int householdId, CancellationToken ct = default)
     {
         await DemandAsync("Household", ct, householdId.ToString());

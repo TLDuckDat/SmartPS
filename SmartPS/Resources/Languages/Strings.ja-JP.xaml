@@ -1,4 +1,4 @@
-<ResourceDictionary xml:space="preserve"
+﻿<ResourceDictionary xml:space="preserve"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
@@ -664,7 +664,7 @@
     <sys:String x:Key="Str_Rpt_Export_Finalizing">ファイルを完了中...</sys:String>
     <sys:String x:Key="Str_Rpt_Export_Completed">完了</sys:String>
     <sys:String x:Key="Str_Rpt_Export_Cancel">出力をキャンセル</sys:String>
-    <sys:String x:Key="Str_Rpt_SaveDialogFilter">Excel ブック (*.xlsx)|*.xlsx|CSV UTF-8 (*.csv)|*.csv|PDF ドキュメント (*.pdf)|*.pdf</sys:String>
+    <sys:String x:Key="Str_Rpt_SaveDialogFilter">Excel ブック (*.xlsx)|*.xlsx|CSV UTF-8 (*.csv)|*.csv|PDF ドキュメント (*.pdf)|*.pdf|JSON ファイル (*.json)|*.json</sys:String>
     <sys:String x:Key="Msg_Rpt_LoadError">レポートを読み込めませんでした。データベース接続を確認して再試行してください。</sys:String>
     <sys:String x:Key="Msg_Rpt_InvalidRange">日付範囲が無効です。開始日は終了日以前にしてください。</sys:String>
     <sys:String x:Key="Msg_Rpt_RangeTooLong">日付範囲は最大366日です。</sys:String>
@@ -871,6 +871,14 @@
     <sys:String x:Key="Str_Customers_PassesTitle">有効な定期券一覧</sys:String>
     <sys:String x:Key="Str_Customers_BlacklistTitle">入場禁止車両一覧</sys:String>
     <sys:String x:Key="Str_Customers_SortBy">並べ替え:</sys:String>
+    <sys:String x:Key="Str_Customers_EditCustomer">顧客情報の編集</sys:String>
+    <sys:String x:Key="Str_Customers_EditHousehold">世帯の編集</sys:String>
+    <sys:String x:Key="Str_Customers_EditCustomerTip">選択した顧客を編集</sys:String>
+    <sys:String x:Key="Str_Customers_EditHouseholdTip">選択した世帯を編集</sys:String>
+    <sys:String x:Key="Msg_Customers_SelectCustomerToEdit">編集する顧客を一覧から選択してください。</sys:String>
+    <sys:String x:Key="Msg_Customers_SelectHouseholdToEdit">編集する世帯を一覧から選択してください。</sys:String>
+    <sys:String x:Key="Msg_Customers_CustomerUpdated">顧客情報を更新しました。</sys:String>
+    <sys:String x:Key="Msg_Customers_HouseholdUpdated">世帯情報を更新しました。</sys:String>
     <sys:String x:Key="Str_Customers_AddHousehold">世帯を追加</sys:String>
     <sys:String x:Key="Str_Customers_AddCustomer">顧客を追加</sys:String>
     <sys:String x:Key="Str_Customers_AddVehicle">車両を追加</sys:String>
@@ -937,6 +945,8 @@
     <sys:String x:Key="Str_Customers_DlgApartment">部屋番号:</sys:String>
     <sys:String x:Key="Str_Customers_DlgMaxVehicles">最大台数:</sys:String>
     <sys:String x:Key="Str_Customers_DlgNotes">備考:</sys:String>
+    <sys:String x:Key="Str_Customers_DlgAptCode">部屋番号:</sys:String>
+    <sys:String x:Key="Str_Customers_DlgAptMaxVehicles">最大台数:</sys:String>
     <sys:String x:Key="Str_Customers_DlgNewHousehold">新しい世帯を追加</sys:String>
     <sys:String x:Key="Str_Customers_DlgCustomer">顧客:</sys:String>
     <sys:String x:Key="Str_Customers_DlgVehicle">車両:</sys:String>
@@ -1174,7 +1184,8 @@
 
     <!-- Localization: CustomersViewModel -->
     <sys:String x:Key="Msg_Customers_ImportFileNotFound">??????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportUnsupportedFile">CSV ? XLSX ????????????</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportUnsupportedFile">CSV、XLSX、または JSON ファイルのみ対応しています。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportInvalidJson">JSON ファイルはオブジェクトの配列で、1 行のデータにつき 1 つのオブジェクトにしてください（例: {&quot;apartmentCode&quot;: &quot;A-1305&quot;, &quot;fullName&quot;: &quot;...&quot;, ...}）。</sys:String>
     <sys:String x:Key="Msg_Customers_ImportNoSheet">Excel ??????????????</sys:String>
     <sys:String x:Key="Msg_Customers_ImportEmptyFile">????????????????</sys:String>
     <sys:String x:Key="Msg_Customers_ImportMissingHeaders">???????: {0}</sys:String>
@@ -1479,6 +1490,10 @@
     <sys:String x:Key="Msg_Fee_Calculated">料金を計算しました。</sys:String>
     <sys:String x:Key="Str_Fee_Line_Grace">最初の{0}分は無料（猶予時間）。</sys:String>
     <sys:String x:Key="Str_Fee_Line_MonthlyFree">有効な月極券：{0}は無料。</sys:String>
+    <sys:String x:Key="Str_Fee_Part_Days">{0}日 × {1:N0}</sys:String>
+    <sys:String x:Key="Str_Fee_Part_DayCapped">{0:0.##}時間（1日上限）× {1:N0}</sys:String>
+    <sys:String x:Key="Str_Fee_Part_Hours">{0:0.##}時間 × {1:N0}</sys:String>
+    <sys:String x:Key="Str_Fee_Part_HoursBlocks">{0:0.##}時間 × {1}枠 × {2:N0}</sys:String>
     <sys:String x:Key="Str_Fee_Line_Cycle">24時間サイクル #{0}（{1}）：{2}枠 x {3:N0} = {4:N0}</sys:String>
     <sys:String x:Key="Str_Fee_Line_CycleCapped">24時間サイクル #{0}（{1}）：{2}枠 x {3:N0}、1日上限適用 = {4:N0}</sys:String>
     <sys:String x:Key="Str_Fee_Line_OverQuota">24時間サイクル #{0}（{1}）：台数超過車両 = {2:N0}</sys:String>
@@ -1639,6 +1654,8 @@
     <sys:String x:Key="Str_AuditAction_SETTINGS_UPDATE">設定変更</sys:String>
     <sys:String x:Key="Str_AuditAction_PRICING_UPDATED">料金変更</sys:String>
     <sys:String x:Key="Str_AuditAction_HOUSEHOLD_CREATE">世帯追加</sys:String>
+    <sys:String x:Key="Str_AuditAction_HOUSEHOLD_UPDATE">世帯編集</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_UPDATE">顧客情報編集</sys:String>
     <sys:String x:Key="Str_AuditAction_HOUSEHOLD_DELETE">世帯削除</sys:String>
     <sys:String x:Key="Str_AuditAction_CUSTOMER_CREATE">顧客追加</sys:String>
     <sys:String x:Key="Str_AuditAction_CUSTOMER_DELETE">顧客削除</sys:String>

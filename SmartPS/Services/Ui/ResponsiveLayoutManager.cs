@@ -173,7 +173,8 @@ public sealed class ResponsiveLayoutManager
 
         // 3. Chiều cao biểu đồ & khoảng đệm trang/thẻ
         res["UiChartHeight"] = Math.Round(Math.Clamp(viewportHeight * 0.28, 165.0, 240.0));
-        res["UiCompactChartHeight"] = Math.Round(Math.Clamp(viewportHeight * 0.24, 150.0, 210.0));
+        // RowDefinition.Height cần GridLength; gán double sẽ ném XamlParseException khi tải màn Tổng quan
+        res["UiCompactChartHeight"] = new GridLength(Math.Round(Math.Clamp(viewportHeight * 0.24, 150.0, 210.0)));
 
         var pagePadX = viewportWidth < 1080 ? 14.0 : viewportWidth < 1360 ? 20.0 : 28.0;
         var pagePadY = viewportHeight < 520 ? 12.0 : viewportHeight < 680 ? 16.0 : 22.0;

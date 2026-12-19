@@ -5,6 +5,7 @@ import {
   beginStaffMfaSetup,
   changeStaffPassword,
   enableStaffMfa,
+  rescanStaffMfa,
   staffLogin,
   verifyStaffMfa,
 } from '../../../api/functions';
@@ -63,6 +64,12 @@ export class StaffAuthApi {
       body: { code: input.code ?? null, recoveryCode: input.recoveryCode ?? null },
     });
     await this.continueWith(null, returnUrl);
+  }
+
+  /** Mất điện thoại: dùng một mã khôi phục để quét lại mã QR mới (huỷ ứng dụng cũ). */
+  async rescanMfa(recoveryCode: string, returnUrl?: string): Promise<void> {
+    const result = await this.api.invoke(rescanStaffMfa, { body: { recoveryCode } });
+    await this.continueWith(result.stage, returnUrl);
   }
 
   async enterAdminArea(returnUrl?: string): Promise<void> {

@@ -102,9 +102,10 @@ internal static class ReportSql
         "WHERE s.\"CheckInTime\" < @from AND (s.\"CheckOutTime\" IS NULL OR s.\"CheckOutTime\" >= @from) AND " + SessionFilter;
 
     /// <summary>Q8: slots matching the vehicle-type and zone filters, any status.</summary>
+    // Sức chứa = ô dùng được (trừ ô bảo trì, Status = 2), khớp màn Tổng quan và Sơ đồ bãi
     public const string Capacity =
         "SELECT COUNT(*) AS \"Value\" FROM \"ParkingSlots\" sl " +
-        "WHERE (@vt IS NULL OR sl.\"VehicleTypeId\" = @vt) AND (@zone IS NULL OR sl.\"ZoneId\" = @zone)";
+        "WHERE sl.\"Status\" <> 2 AND (@vt IS NULL OR sl.\"VehicleTypeId\" = @vt) AND (@zone IS NULL OR sl.\"ZoneId\" = @zone)";
 
     /// <summary>Q9: vehicles in the lot now.</summary>
     public const string ActiveNow =

@@ -4,6 +4,7 @@ import {
   DestroyRef,
   inject,
   input,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -73,11 +74,13 @@ const POLL_LIMIT = 120;
     }
   `,
 })
-export class OnlinePayment {
+export class OnlinePayment implements OnInit {
   private readonly api = inject(Api);
   protected readonly errorText = inject(ErrorText);
 
   readonly requestCode = input.required<string>();
+  /** Khách đã chọn thanh toán QR: hiện mã ngay, không bắt bấm thêm một nút nữa. */
+  readonly autoStart = input(false);
   /** Phát khi đơn đã hoàn tất để trang cha tải lại. */
   readonly completed = output();
 
@@ -89,6 +92,12 @@ export class OnlinePayment {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stop());
+  }
+
+  ngOnInit(): void {
+    if (this.autoStart()) {
+      void this.start();
+    }
   }
 
   protected async start(): Promise<void> {

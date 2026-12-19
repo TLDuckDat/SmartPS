@@ -16,6 +16,7 @@ import {
   normalizedRequiredValidator,
   normalizeEmailInput,
   normalizePasswordInput,
+  personNameValidator,
 } from '../../../shared/credential-normalize';
 import { SpsPasswordToggle } from '../../../shared/ui/password-toggle';
 import { CustomerAuthApi } from './customer-auth.api';
@@ -74,7 +75,7 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
           </form>
         } @else {
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <mat-form-field appearance="outline" class="field">
+            <mat-form-field appearance="outline" class="field" subscriptSizing="dynamic">
               <mat-label>{{ t('auth.customer.displayName') }}</mat-label>
               <input
                 matInput
@@ -83,11 +84,13 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
                 required
                 maxlength="100"
               />
-              @if (form.controls.displayName.invalid) {
+              @if (form.controls.displayName.hasError('required')) {
                 <mat-error>{{ t('errors.required') }}</mat-error>
+              } @else if (form.controls.displayName.invalid) {
+                <mat-error>{{ t('errors.Contact.InvalidName') }}</mat-error>
               }
             </mat-form-field>
-            <mat-form-field appearance="outline" class="field">
+            <mat-form-field appearance="outline" class="field" subscriptSizing="dynamic">
               <mat-label>{{ t('common.email') }}</mat-label>
               <input
                 matInput
@@ -102,7 +105,7 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
                 <mat-error>{{ t('errors.Contact.InvalidEmail') }}</mat-error>
               }
             </mat-form-field>
-            <mat-form-field appearance="outline" class="field">
+            <mat-form-field appearance="outline" class="field" subscriptSizing="dynamic">
               <mat-label>{{ t('common.phone') }}</mat-label>
               <input
                 matInput
@@ -117,7 +120,7 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
                 <mat-error>{{ t('errors.Contact.InvalidPhone') }}</mat-error>
               }
             </mat-form-field>
-            <mat-form-field appearance="outline" class="field">
+            <mat-form-field appearance="outline" class="field" subscriptSizing="dynamic">
               <mat-label>{{ t('auth.customer.password') }}</mat-label>
               <input
                 #regPwd
@@ -134,6 +137,25 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN, VN_MOBILE_PATTERN } from './custome
               <mat-hint>{{ t('auth.customer.passwordHint', { min: passwordMin }) }}</mat-hint>
               @if (passwordErrorKey(); as errKey) {
                 <mat-error>{{ t(errKey) }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="field" subscriptSizing="dynamic">
+              <mat-label>{{ t('auth.customer.confirmPassword') }}</mat-label>
+              <input
+                #regPwd2
+                matInput
+                name="confirmPassword"
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                required
+                maxlength="128"
+              />
+              <sps-password-toggle matSuffix [target]="regPwd2" />
+              @if (form.controls.confirmPassword.hasError('required')) {
+                <mat-error>{{ t('errors.required') }}</mat-error>
+              } @else if (form.controls.confirmPassword.invalid) {
+                <mat-error>{{ t('errors.passwordMismatch') }}</mat-error>
               }
             </mat-form-field>
             <mat-checkbox formControlName="acceptPrivacyPolicy" class="consent">
@@ -172,7 +194,10 @@ export class CustomerRegisterPage {
 
   protected readonly passwordMin = CUSTOMER_PASSWORD_MIN;
   protected readonly form = this.fb.group({
-    displayName: ['', [Validators.required, Validators.maxLength(100)]],
+    displayName: [
+      '',
+      [normalizedRequiredValidator((v) => v.trim()), personNameValidator, Validators.maxLength(100)],
+    ],
     email: [
       '',
       [
@@ -190,8 +215,10 @@ export class CustomerRegisterPage {
         Validators.maxLength(128),
       ],
     ],
+    confirmPassword: ['', [Validators.required]],
     acceptPrivacyPolicy: [false, Validators.requiredTrue],
   });
+  private readonly passwordsMatch = this.form.valueChanges.subscribe(() => this.syncConfirm());
   protected readonly codeForm = this.fb.group({
     code: ['', [Validators.required, Validators.pattern(OTP_PATTERN)]],
   });
@@ -209,6 +236,21 @@ export class CustomerRegisterPage {
       return 'errors.Password.TooShort';
     }
     return null;
+  }
+
+  private syncConfirm(): void {
+    const { password, confirmPassword } = this.form.controls;
+    const mismatch = confirmPassword.value !== '' && confirmPassword.value !== password.value;
+    const errors = { ...(confirmPassword.errors ?? {}) };
+    if (mismatch) {
+      errors['mismatch'] = true;
+    } else {
+      delete errors['mismatch'];
+    }
+    const next = Object.keys(errors).length ? errors : null;
+    if (JSON.stringify(next) !== JSON.stringify(confirmPassword.errors)) {
+      confirmPassword.setErrors(next);
+    }
   }
 
   protected clearServerPasswordError(): void {
@@ -239,10 +281,10 @@ export class CustomerRegisterPage {
       const value = this.form.getRawValue();
       const email = normalizeEmailInput(value.email);
       await this.auth.register({
-        ...value,
+        displayName: value.displayName.trim(),
+        acceptPrivacyPolicy: value.acceptPrivacyPolicy,
         email,
         password: normalizePasswordInput(value.password),
-        displayName: value.displayName.trim(),
         contactPhone: value.contactPhone.trim(),
         captchaToken: this.captchaToken(),
         // Email xác minh và các thư sau này dùng ngôn ngữ khách đang xem

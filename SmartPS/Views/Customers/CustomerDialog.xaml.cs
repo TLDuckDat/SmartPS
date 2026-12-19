@@ -30,6 +30,7 @@ public partial class CustomerDialog : Window
         if (ViewModel.IsEditing)
         {
             panelVehicle.Visibility = Visibility.Collapsed;
+            SetResourceReference(TitleProperty, "Str_Customers_EditCustomer");
         }
     }
 

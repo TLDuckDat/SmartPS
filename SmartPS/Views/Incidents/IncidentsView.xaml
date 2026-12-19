@@ -54,7 +54,7 @@
 
             <!-- 1. Header Phân Hệ -->
             <Border Background="{StaticResource CardBackgroundBrush}"
-                    CornerRadius="6"
+                    CornerRadius="10"
                     BorderBrush="{StaticResource AppBorderBrush}"
                     BorderThickness="1"
                     Padding="24,16"
@@ -102,7 +102,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- KPI 1: Tổng sự cố ghi nhận -->
-                <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18">
+                <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18">
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="{DynamicResource Str_Inc_KpiTotal}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
@@ -114,7 +114,7 @@
                 </Border>
 
                 <!-- KPI 2: Đang chờ xử lý -->
-                <Border Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18">
+                <Border Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18">
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="{DynamicResource Str_Inc_KpiOpen}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
@@ -126,7 +126,7 @@
                 </Border>
 
                 <!-- KPI 3: Đã giải quyết an toàn -->
-                <Border Grid.Column="4" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18">
+                <Border Grid.Column="4" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18">
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="{DynamicResource Str_Inc_KpiResolved}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
@@ -142,7 +142,7 @@
             <Border Background="{StaticResource CardBackgroundBrush}"
                     BorderBrush="{StaticResource PrimaryButtonBrush}"
                     BorderThickness="1"
-                    CornerRadius="6"
+                    CornerRadius="10"
                     Padding="20"
                     Margin="0,0,0,20"
                     Visibility="{Binding IsReportFormOpen, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
@@ -157,7 +157,8 @@
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="{DynamicResource Str_Inc_TypeLabel}" Style="{StaticResource IncidentFieldLabelStyle}"/>
                             <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding NewType}"
-                                      DisplayMemberPath="Name" Height="36" FontSize="13" VerticalContentAlignment="Center"/>
+                                      DisplayMemberPath="Name" Height="36" FontSize="13" VerticalContentAlignment="Center"
+                                      Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="{DynamicResource Str_Inc_PlateTip}" Style="{StaticResource IncidentFieldLabelStyle}"/>
@@ -167,6 +168,7 @@
                     </Grid>
                     <TextBlock Text="{DynamicResource Str_Inc_DescLabel}" Style="{StaticResource IncidentFieldLabelStyle}" Margin="0,14,0,6"/>
                     <TextBox Style="{StaticResource IncidentMultilineTextBoxStyle}"
+                             Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                              Text="{Binding NewDescription, UpdateSourceTrigger=PropertyChanged}"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Common_Cancel}" Margin="0,0,8,0"
@@ -179,16 +181,16 @@
 
             <!-- 3b. Khung xử lý biên bản đang chọn -->
             <Border Background="{StaticResource CardBackgroundBrush}"
-                    BorderBrush="#8E4479"
+                    BorderBrush="#1B4F8F"
                     BorderThickness="1"
-                    CornerRadius="6"
+                    CornerRadius="10"
                     Padding="20"
                     Margin="0,0,0,20"
                     Visibility="{Binding IsResolvePanelOpen, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
                 <StackPanel>
                     <TextBlock FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6">
                         <Run Text="{DynamicResource Str_Inc_ResolveTitle}"/>
-                        <Run Text="{Binding ResolvingIncident.IncidentCode, Mode=OneWay}" Foreground="#8E4479"/>
+                        <Run Text="{Binding ResolvingIncident.IncidentCode, Mode=OneWay}" Foreground="#1B4F8F"/>
                     </TextBlock>
                     <TextBlock FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14">
                         <Run Text="{Binding ResolvingIncident.IncidentType, Mode=OneWay}" FontWeight="SemiBold"/>
@@ -199,6 +201,7 @@
                     </TextBlock>
                     <TextBlock Text="{DynamicResource Str_Inc_ResolutionLabel}" Style="{StaticResource IncidentFieldLabelStyle}"/>
                     <TextBox Style="{StaticResource IncidentMultilineTextBoxStyle}"
+                             Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                              Text="{Binding ResolutionText, UpdateSourceTrigger=PropertyChanged}"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Common_Cancel}" Margin="0,0,8,0"
@@ -213,7 +216,7 @@
             <Border Background="{StaticResource CardBackgroundBrush}"
                     BorderBrush="{StaticResource AppBorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="6"
+                    CornerRadius="10"
                     Padding="16"
                     Margin="0,0,0,20">
                 <Grid>
@@ -224,7 +227,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Background="{StaticResource SurfaceMutedBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Height="36">
+                    <Border Grid.Column="0" Background="{StaticResource InputBackgroundBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="10" Height="38">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="32"/>
@@ -253,7 +256,7 @@
             <Border Background="{StaticResource CardBackgroundBrush}"
                     BorderBrush="{StaticResource AppBorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="6"
+                    CornerRadius="10"
                     Padding="20">
                 <StackPanel>
                     <Grid Margin="0,0,0,14">
@@ -280,7 +283,7 @@
 
                         <DataGrid.Columns>
                             <!-- Mã sự cố -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Inc_ColCode}" Binding="{Binding IncidentCode}" Width="110">
+                            <DataGridTextColumn Header="{DynamicResource Str_Inc_ColCode}" Binding="{Binding IncidentCode}" MinWidth="110" Width="110">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource IncidentCellTextStyle}">
                                         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -290,7 +293,7 @@
                             </DataGridTextColumn>
 
                             <!-- Loại sự cố -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Inc_ColType}" Binding="{Binding IncidentType}" Width="1.6*">
+                            <DataGridTextColumn Header="{DynamicResource Str_Inc_ColType}" Binding="{Binding IncidentType}" MinWidth="170" Width="1.6*">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource IncidentCellTextStyle}">
                                         <Setter Property="FontWeight" Value="Bold"/>
@@ -301,7 +304,7 @@
                             </DataGridTextColumn>
 
                             <!-- Biển số xe liên quan -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate}" Width="110">
+                            <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate}" MinWidth="110" Width="110">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource IncidentCellTextStyle}">
                                         <Setter Property="FontWeight" Value="Bold"/>
@@ -311,15 +314,15 @@
                             </DataGridTextColumn>
 
                             <!-- Thời gian phát sinh -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Common_TimeTitle}" Binding="{Binding ReportedTime, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="125"
+                            <DataGridTextColumn Header="{DynamicResource Str_Common_TimeTitle}" Binding="{Binding ReportedTime, StringFormat={}{0:dd/MM/yyyy HH:mm}}" MinWidth="125" Width="125"
                                                 ElementStyle="{StaticResource IncidentCellTextStyle}"/>
 
                             <!-- Người báo cáo -->
-                            <DataGridTextColumn Header="{DynamicResource Str_Inc_ColReporter}" Binding="{Binding ReportedBy}" Width="1*"
+                            <DataGridTextColumn Header="{DynamicResource Str_Inc_ColReporter}" Binding="{Binding ReportedBy}" MinWidth="130" Width="1*"
                                                 ElementStyle="{StaticResource IncidentCellTextStyle}"/>
 
                             <!-- Trạng thái -->
-                            <DataGridTemplateColumn Header="{DynamicResource Str_Common_Status}" Width="115">
+                            <DataGridTemplateColumn Header="{DynamicResource Str_Common_Status}" MinWidth="115" Width="115">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border CornerRadius="3" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0">
@@ -351,7 +354,7 @@
                             </DataGridTemplateColumn>
 
                             <!-- Hành động xử lý -->
-                            <DataGridTemplateColumn Header="{DynamicResource Str_Common_Actions}" Width="120">
+                            <DataGridTemplateColumn Header="{DynamicResource Str_Common_Actions}" MinWidth="120" Width="120">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button Command="{Binding DataContext.ResolveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"

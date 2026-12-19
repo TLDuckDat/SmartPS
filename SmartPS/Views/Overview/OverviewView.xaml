@@ -165,7 +165,7 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Str_Ov_KpiParked}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
                             <TextBlock Style="{StaticResource OvKpiValueStyle}">
-                                <Run Text="{Binding TotalParkedVehicles, Mode=OneWay}" Foreground="#E8735A"/>
+                                <Run Text="{Binding TotalParkedVehicles, Mode=OneWay}" Foreground="#0B63B8"/>
                                 <Run Text="{DynamicResource Str_Unit_Vehicle}" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
                             </TextBlock>
                             <TextBlock Style="{StaticResource OvKpiSubStyle}">
@@ -176,7 +176,7 @@
                                 <Run Text="("/><Run Text="{Binding MaintenanceSlots, Mode=OneWay}"/><Run Text=" ô đang bảo trì)"/>
                             </TextBlock>
                         </StackPanel>
-                        <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#FFF0E8" Padding="5">
+                        <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#E8F1FB" Padding="5">
                             <Image Source="{StaticResource Illust_Car}" Stretch="Uniform"/>
                         </Border>
                     </Grid>
@@ -235,14 +235,14 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Str_Ov_KpiCheckIns}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
                             <TextBlock Style="{StaticResource OvKpiValueStyle}">
-                                <Run Text="{Binding TodayCheckIns, Mode=OneWay}" Foreground="#C85A8A"/>
+                                <Run Text="{Binding TodayCheckIns, Mode=OneWay}" Foreground="#0891B2"/>
                                 <Run Text="{DynamicResource Str_Unit_Visit}" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
                             </TextBlock>
                             <TextBlock Style="{StaticResource OvKpiSubStyle}">
                                 <Run Text="{DynamicResource Str_Ov_CheckedOutPrefix}"/><Run Text="{Binding TodayCheckOuts, Mode=OneWay}"/><Run Text="{DynamicResource Str_Unit_VehicleSuffix}"/>
                             </TextBlock>
                         </StackPanel>
-                        <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#FCEEF4" Padding="5">
+                        <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#E0F5FA" Padding="5">
                             <Image Source="{StaticResource Illust_GateControl}" Stretch="Uniform"/>
                         </Border>
                     </Grid>
@@ -258,12 +258,12 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Str_Ov_KpiRevenue}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
                             <TextBlock Style="{StaticResource OvKpiValueStyle}">
-                                <Run Text="{Binding TodayRevenueAmount, Mode=OneWay}" Foreground="#8E4479"/>
+                                <Run Text="{Binding TodayRevenueAmount, Mode=OneWay}" Foreground="#1B4F8F"/>
                                 <Run Text=" ₫" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
                             </TextBlock>
                             <TextBlock Text="{DynamicResource Str_Ov_KpiRevenueSub}" Style="{StaticResource OvKpiSubStyle}"/>
                         </StackPanel>
-                        <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#F6EBF3" Padding="5">
+                        <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#E8F0FA" Padding="5">
                             <Image Source="{StaticResource Illust_Pricing}" Stretch="Uniform"/>
                         </Border>
                     </Grid>
@@ -341,7 +341,7 @@
                                 <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,7">
                                     <Grid>
                                         <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="8" Height="8" Fill="#8E4479" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <Ellipse Width="8" Height="8" Fill="#1B4F8F" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="{DynamicResource Str_Rpt_Group_Resident}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                         <TextBlock FontSize="{DynamicResource UiFontBody}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right">
@@ -363,7 +363,7 @@
                                 <Border Padding="0,7">
                                     <Grid>
                                         <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="8" Height="8" Fill="#E8735A" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <Ellipse Width="8" Height="8" Fill="#0B63B8" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="{DynamicResource Str_Rpt_Group_Visitor}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                         <TextBlock FontSize="{DynamicResource UiFontBody}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right">
@@ -470,7 +470,7 @@
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock" BasedOn="{StaticResource OvCellTextStyle}">
                                                             <Setter Property="FontWeight" Value="SemiBold"/>
-                                                            <Setter Property="Foreground" Value="#8E4479"/>
+                                                            <Setter Property="Foreground" Value="#1B4F8F"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsEstimated}" Value="True">
                                                                     <Setter Property="Foreground" Value="#C2410C"/>
@@ -481,7 +481,7 @@
                                                     </TextBlock.Style>
                                                 </TextBlock>
                                                 <TextBlock Text="{DynamicResource Str_Ov_FeeEstimated}" FontSize="10.5" FontStyle="Italic"
-                                                           Foreground="#9A6B4F" Margin="4,0,0,0" VerticalAlignment="Center"
+                                                           Foreground="#55657D" Margin="4,0,0,0" VerticalAlignment="Center"
                                                            ToolTip="{DynamicResource Str_Ov_FeeEstimatedTip}"
                                                            Visibility="{Binding IsEstimated, Converter={StaticResource BoolToVisConverter}}"/>
                                             </StackPanel>
@@ -498,7 +498,7 @@
                                                         <Setter Property="Background" Value="#FFF3D6"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Status}" Value="Active">
-                                                                <Setter Property="Background" Value="#FFF0E8"/>
+                                                                <Setter Property="Background" Value="#E8F1FB"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Status}" Value="Completed">
                                                                 <Setter Property="Background" Value="#E6F9F0"/>
@@ -513,7 +513,7 @@
                                                                 <Setter Property="Fill" Value="#B86B14"/>
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding Status}" Value="Active">
-                                                                        <Setter Property="Fill" Value="#E8735A"/>
+                                                                        <Setter Property="Fill" Value="#0B63B8"/>
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding Status}" Value="Completed">
                                                                         <Setter Property="Fill" Value="#168A5B"/>
@@ -530,7 +530,7 @@
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding Status}" Value="Active">
                                                                         <Setter Property="Text" Value="{DynamicResource Str_Ov_StatusParked}"/>
-                                                                        <Setter Property="Foreground" Value="#E8735A"/>
+                                                                        <Setter Property="Foreground" Value="#0B63B8"/>
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding Status}" Value="Completed">
                                                                         <Setter Property="Text" Value="{DynamicResource Str_Ov_StatusLeft}"/>

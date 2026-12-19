@@ -1,4 +1,19 @@
 {
+  "chat": {
+    "title": "Trợ lý SmartPS",
+    "open": "Mở trợ lý chat",
+    "close": "Đóng",
+    "placeholder": "Nhập câu hỏi…",
+    "send": "Gửi",
+    "followUp": "Bạn còn cần tôi hỗ trợ gì không?",
+    "endSession": "Kết thúc phiên",
+    "endedByUser": "Bạn đã kết thúc phiên trò chuyện.",
+    "ended": "Phiên trò chuyện đã kết thúc do không có hoạt động trong 5 phút.",
+    "restart": "Bắt đầu cuộc trò chuyện mới",
+    "typing": "Đang trả lời…",
+    "error": "Hiện chưa trả lời được. Vui lòng thử lại sau ít phút.",
+    "note": "Trợ lý trả lời tự động bằng tiếng Việt. Không gửi CCCD, mật khẩu hay mã OTP qua chat."
+  },
   "app": {
     "name": "SmartPS",
     "tagline": "Bãi đỗ xe thông minh"
@@ -237,6 +252,8 @@
         "recoveryDone": "Tôi đã lưu mã, vào hệ thống"
       },
       "mfaVerify": {
+        "rescan": "Mất điện thoại? Quét lại mã QR",
+        "rescanHint": "Đã mất ứng dụng xác thực nhưng còn mã khôi phục: nhập một mã khôi phục ở trên rồi bấm nút dưới để thiết lập lại bằng mã QR mới (mã đó sẽ bị dùng hết và có bộ mã khôi phục mới). Mất cả hai thì nhờ một quản trị viên khác đặt lại xác thực hai lớp.",
         "title": "Xác thực hai lớp",
         "intro": "Nhập mã 6 số trong ứng dụng xác thực của bạn.",
         "code": "Mã 6 số",
@@ -262,6 +279,7 @@
       "changeEmail": "Dùng email khác",
       "displayName": "Họ và tên",
       "phoneHint": "Số di động Việt Nam, ví dụ 0912 345 678.",
+      "confirmPassword": "Nhập lại mật khẩu",
       "passwordHint": "Ít nhất {{min}} ký tự, không trùng tên email, không lặp ký tự đơn giản và không dùng mật khẩu phổ biến/bị lộ.",
       "consentBefore": "Tôi đã đọc và đồng ý với",
       "consentAnd": "và",
@@ -606,6 +624,7 @@
     },
     "Validation": "Thông tin nhập chưa hợp lệ.",
     "network": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+    "passwordMismatch": "Mật khẩu nhập lại không khớp.",
     "required": "Vui lòng nhập thông tin này.",
     "codeFormat": "Mã gồm đúng 6 chữ số.",
     "Range": {
@@ -628,6 +647,7 @@
       "NotFound": "Không tìm thấy lượt gửi xe."
     },
     "Contact": {
+      "InvalidName": "Họ và tên chỉ gồm chữ cái, tối thiểu 2 ký tự, không chứa số hoặc ký tự đặc biệt.",
       "InvalidEmail": "Email không hợp lệ.",
       "InvalidPhone": "Số di động không hợp lệ.",
       "InvalidIdentityCard": "Số CCCD phải gồm 12 chữ số.",
@@ -641,12 +661,14 @@
       "AlreadyLinked": "Hồ sơ này đã được liên kết với một tài khoản khác."
     },
     "Lookup": {
-      "NotFound": "Không tìm thấy lượt gửi khớp với mã vé và biển số."
+      "NotFound": "Không tìm thấy lượt gửi khớp với mã vé và biển số.",
+      "TicketNotFound": "Không tìm thấy vé tháng khớp với mã vé và biển số."
     },
     "Notification": {
       "NotFound": "Không tìm thấy thông báo."
     },
     "Registration": {
+      "SamePlate": "Biển số mới trùng với biển số hiện tại của vé. Vui lòng nhập biển số khác.",
       "Disabled": "Hiện chưa nhận đơn đăng ký online.",
       "NotLinked": "Hãy liên kết hồ sơ ở bãi xe trước, hoặc đăng ký với tư cách khách mới.",
       "AlreadyLinked": "Tài khoản đã liên kết hồ sơ – hãy chọn đăng ký vé mới.",
@@ -1078,7 +1100,7 @@
       "showHistory": "Xem lịch sử",
       "hideHistory": "Ẩn lịch sử",
       "none": "Bạn chưa có vé tháng nào.",
-      "counterNote": "Đăng ký và gia hạn vé tháng hiện làm tại quầy; đăng ký trực tuyến sẽ sớm có.",
+      "counterNote": "Bạn có thể đăng ký mới hoặc gia hạn vé tháng trực tuyến ở mục Đơn đăng ký, hoặc làm trực tiếp tại quầy.",
       "renew": "Gia hạn"
     },
     "vehicles": {
@@ -1124,6 +1146,8 @@
       }
     },
     "registrations": {
+      "qrAfterApproval": "Bạn đã chọn thanh toán bằng mã QR: mã sẽ hiện tại đây ngay sau khi nhân viên duyệt đơn.",
+      "fixForm": "Vui lòng điền đầy đủ và đúng các thông tin được đánh dấu đỏ.",
       "new": "Đăng ký vé tháng",
       "intro": "Đơn chỉ có hiệu lực khi nhân viên duyệt và bạn thanh toán tại quầy.",
       "newCustomerIntro": "Bạn chưa có hồ sơ ở bãi xe. Điền thông tin dưới đây; nhân viên sẽ kiểm tra giấy tờ khi bạn đến thanh toán.",

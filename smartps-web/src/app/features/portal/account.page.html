@@ -27,7 +27,9 @@
             required
             maxlength="100"
           />
-          @if (profileForm.controls.displayName.invalid) {
+          @if (profileForm.controls.displayName.hasError('personName')) {
+            <mat-error>{{ t('errors.Contact.InvalidName') }}</mat-error>
+          } @else if (profileForm.controls.displayName.invalid) {
             <mat-error>{{ t('errors.required') }}</mat-error>
           }
         </mat-form-field>

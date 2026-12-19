@@ -111,7 +111,7 @@ public sealed class CustomerImportViewModel : ViewModelBase, IDisposable
     private void ChooseFile()
     {
         var path = _dialogService.ShowOpenFileDialog(
-            "Excel/CSV (*.xlsx;*.csv)|*.xlsx;*.csv|Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv",
+            "Excel/CSV/JSON (*.xlsx;*.csv;*.json)|*.xlsx;*.csv;*.json|Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|JSON (*.json)|*.json",
             AppText.Get("Str_Customers_ImportTitle"));
         if (!string.IsNullOrWhiteSpace(path))
         {
@@ -140,6 +140,10 @@ public sealed class CustomerImportViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(HasIgnoredColumns));
             OnPropertyChanged(nameof(IgnoredColumnsWarning));
             SaveCommand.RaiseCanExecuteChanged();
+
+            // Xem trước xong thì thôi hiện giai đoạn "Đang kiểm tra dữ liệu..." của bước trước
+            ProgressPercent = 100;
+            ProgressMessage = AppText.Get("Str_Customers_ImportCompleted");
         });
     }
 

@@ -55,9 +55,27 @@ internal abstract partial class EmailSenderBase(
 {
     protected EmailOptions Options { get; } = options.Value;
 
+    /// <summary>
+    /// Email là kênh phụ: lỗi hạ tầng (DB/SMTP/timeout) chỉ ghi log và trả false, không làm hỏng
+    /// nghiệp vụ đã lưu (vd. đơn đăng ký đã ghi nhưng API trả 500 vì gửi mail lỗi).
+    /// Chỉ hủy do chính người gọi (cancellationToken) mới được ném tiếp.
+    /// </summary>
     public async Task<bool> SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
+        try
+        {
+            return await SendCoreAsync(message, cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            LogDeliveryFailed(logger, ex, message.TemplateKey);
+            return false;
+        }
+    }
+
+    private async Task<bool> SendCoreAsync(EmailMessage message, CancellationToken cancellationToken)
+    {
         var now = clock.GetUtcNow().UtcDateTime;
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

@@ -1,3 +1,4 @@
+import { OpenDatePicker } from '../../../shared/ui/date-picker-open';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -35,6 +36,7 @@ const CUSTOMER_TYPES: readonly CustomerType[] = ['Resident', 'External'];
   selector: 'sps-sessions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OpenDatePicker,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,

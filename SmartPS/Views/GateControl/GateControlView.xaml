@@ -10,8 +10,8 @@
     <UserControl.Resources>
         <!-- Nền banner điều khiển: nâu espresso ấm, hợp với nút coral và chữ kem của bảng cổng -->
         <LinearGradientBrush x:Key="GateControlBannerBrush" StartPoint="0,0" EndPoint="1,0">
-            <GradientStop Color="#4A2A22" Offset="0"/>
-            <GradientStop Color="#7A3F33" Offset="1"/>
+            <GradientStop Color="#0B2545" Offset="0"/>
+            <GradientStop Color="#0B3A70" Offset="1"/>
         </LinearGradientBrush>
     </UserControl.Resources>
 
@@ -30,7 +30,7 @@
             <!-- ============================================== -->
             <Border Grid.Row="0"
                     Background="{StaticResource CardBackgroundBrush}"
-                    CornerRadius="6"
+                    CornerRadius="10"
                     BorderBrush="{StaticResource AppBorderBrush}"
                     BorderThickness="1"
                     Padding="20,14"
@@ -53,8 +53,8 @@
                                         <Setter Property="BorderBrush" Value="#F5B4B4"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsOcrEngineAvailable}" Value="True">
-                                                <Setter Property="Background" Value="#FFF0E8"/>
-                                                <Setter Property="BorderBrush" Value="#F7C8B4"/>
+                                                <Setter Property="Background" Value="#E8F1FB"/>
+                                                <Setter Property="BorderBrush" Value="#B7D3F0"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -78,7 +78,7 @@
                                                 <Setter Property="Foreground" Value="#C93B4B"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsOcrEngineAvailable}" Value="True">
-                                                        <Setter Property="Foreground" Value="#E8735A"/>
+                                                        <Setter Property="Foreground" Value="#0B63B8"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -119,7 +119,7 @@
             <Border Grid.Row="1"
                     CornerRadius="8"
                     Background="{StaticResource GateControlBannerBrush}"
-                    BorderBrush="#7A4A3A"
+                    BorderBrush="#0B3A70"
                     BorderThickness="1"
                     Padding="16,12"
                     Margin="0,0,0,16">
@@ -136,12 +136,12 @@
                         <Button Command="{Binding ToggleAutoModeCommand}"
                                 Cursor="Hand" BorderThickness="0" Background="Transparent">
                             <Border CornerRadius="6" Padding="12,7"
-                                    Background="{Binding AutoModeBadgeBackground, FallbackValue=#28204D}"
-                                    BorderBrush="{Binding AutoModeBadgeBorder, FallbackValue=#FFC46A}"
+                                    Background="{Binding AutoModeBadgeBackground, FallbackValue=#0B3A70}"
+                                    BorderBrush="{Binding AutoModeBadgeBorder, FallbackValue=#7DD3FC}"
                                     BorderThickness="1">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Bolt}" Width="14" Height="14" Stroke="{Binding AutoModeBadgeForeground, FallbackValue=#FFC46A}" Margin="0,0,6,0"/>
-                                    <TextBlock Text="{Binding AutoModeStatusText, FallbackValue='TỰ ĐỘNG HÓA: TẮT'}" FontSize="12" FontWeight="Bold" Foreground="{Binding AutoModeBadgeForeground, FallbackValue=#FFC46A}" VerticalAlignment="Center"/>
+                                    <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Bolt}" Width="14" Height="14" Stroke="{Binding AutoModeBadgeForeground, FallbackValue=#7DD3FC}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding AutoModeStatusText, FallbackValue='TỰ ĐỘNG HÓA: TẮT'}" FontSize="12" FontWeight="Bold" Foreground="{Binding AutoModeBadgeForeground, FallbackValue=#7DD3FC}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                         </Button>
@@ -149,7 +149,7 @@
                         <!-- Tùy chọn: Tự động cho ra cả xe vãng lai -->
                         <CheckBox Content="{DynamicResource Str_GateUi_AutoExitVisitors}"
                                   IsChecked="{Binding IsAutoCheckoutAllVehicles}"
-                                  Foreground="#FFF4EA" FontSize="12"
+                                  Foreground="#F2F7FD" FontSize="12"
                                   VerticalAlignment="Center" Margin="16,0,0,0"/>
                     </StackPanel>
 
@@ -212,7 +212,7 @@
                 <!-- ========================================== -->
                 <Border Grid.Column="0"
                         Background="{StaticResource CardBackgroundBrush}"
-                        CornerRadius="6"
+                        CornerRadius="10"
                         BorderBrush="{StaticResource AppBorderBrush}"
                         BorderThickness="1"
                         Padding="16">
@@ -225,7 +225,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Background="#E8735A" Width="10" Height="10" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <Border Background="#0B63B8" Width="10" Height="10" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="{DynamicResource Str_GateUi_InLaneTitle}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                 </StackPanel>
                                 <TextBlock Text="{DynamicResource Str_GateUi_InLaneSub}"
@@ -265,7 +265,7 @@
                         </Grid>
 
                         <!-- Khung Camera / Ảnh Xe Vào -->
-                        <Border Height="230" Background="#1D1840" CornerRadius="8" ClipToBounds="True" Margin="0,0,0,12">
+                        <Border Height="230" Background="#0B2545" CornerRadius="8" ClipToBounds="True" Margin="0,0,0,12">
                             <Grid>
                                 <!-- Ảnh xe vào -->
                                 <Image Source="{Binding InAnnotatedImagePath, Converter={StaticResource ImagePathConverter}}"
@@ -298,18 +298,18 @@
                                         </Style>
                                     </StackPanel.Style>
                                     <Image Source="{StaticResource Illust_CameraScene}" Width="88" Height="66" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                    <TextBlock Text="{DynamicResource Str_GateUi_InCameraTitle}" FontSize="12" Foreground="#C8B6CC" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource Str_GateUi_InCameraHint}" FontSize="11" Foreground="#968298" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_GateUi_InCameraTitle}" FontSize="12" Foreground="#B8C6D8" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource Str_GateUi_InCameraHint}" FontSize="11" Foreground="#8392A8" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                                 </StackPanel>
 
                                 <!-- Overlay thông số OCR bên góc trên -->
-                                <Border Background="#CC1D1840" CornerRadius="6" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
+                                <Border Background="#CC0B2545" CornerRadius="6" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{DynamicResource Str_GateUi_Ocr}" FontSize="10.5" Foreground="#C8B6CC"/>
+                                        <TextBlock Text="{DynamicResource Str_GateUi_Ocr}" FontSize="10.5" Foreground="#B8C6D8"/>
                                         <TextBlock Text="{Binding InConfidenceFormatted}" FontSize="10.5" FontWeight="Bold" Foreground="{Binding InConfidenceBrush}" Margin="0,0,8,0"/>
                                         <TextBlock Text="{DynamicResource Str_GateUi_LowConfTag}" FontSize="10.5" FontWeight="Bold" Foreground="#FF6B6B" Margin="0,0,8,0"
                                                    Visibility="{Binding IsInLowConfidence, Converter={StaticResource BoolToVisConverter}}"/>
-                                        <TextBlock Text="{DynamicResource Str_GateUi_Time}" FontSize="10.5" Foreground="#C8B6CC"/>
+                                        <TextBlock Text="{DynamicResource Str_GateUi_Time}" FontSize="10.5" Foreground="#B8C6D8"/>
                                         <TextBlock Text="{Binding InProcessingTimeMs, StringFormat={}{0:0.0}ms}" FontSize="10.5" FontWeight="Bold" Foreground="#3DDC84"/>
                                     </StackPanel>
                                 </Border>
@@ -347,11 +347,11 @@
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{DynamicResource Str_GateUi_InPlateTitle}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextDimBrush}"/>
                                     <TextBox Text="{Binding InPlateText, UpdateSourceTrigger=PropertyChanged}"
-                                             FontSize="20" FontWeight="Bold" Foreground="#3A2A3C"
-                                             Background="#FFF3D6" BorderBrush="#F0A63A" BorderThickness="2"
+                                             FontSize="20" FontWeight="Bold" Foreground="#0F1B2D"
+                                             Background="#FFF3D6" BorderBrush="#38BDF8" BorderThickness="2"
                                              Height="38" Padding="10,2" Margin="0,4,0,4"
                                              VerticalContentAlignment="Center" CharacterCasing="Upper"/>
-                                    <TextBlock Text="{Binding InCustomerBadge}" FontSize="11" FontWeight="SemiBold" Foreground="#E8735A"/>
+                                    <TextBlock Text="{Binding InCustomerBadge}" FontSize="11" FontWeight="SemiBold" Foreground="#0B63B8"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -461,7 +461,7 @@
                 <!-- ========================================== -->
                 <Border Grid.Column="2"
                         Background="{StaticResource CardBackgroundBrush}"
-                        CornerRadius="6"
+                        CornerRadius="10"
                         BorderBrush="{StaticResource AppBorderBrush}"
                         BorderThickness="1"
                         Padding="16">
@@ -514,7 +514,7 @@
                         </Grid>
 
                         <!-- Khung Camera / Ảnh Xe Ra -->
-                        <Border Height="230" Background="#1D1840" CornerRadius="8" ClipToBounds="True" Margin="0,0,0,12">
+                        <Border Height="230" Background="#0B2545" CornerRadius="8" ClipToBounds="True" Margin="0,0,0,12">
                             <Grid>
                                 <!-- Ảnh xe ra -->
                                 <Image Source="{Binding OutAnnotatedImagePath, Converter={StaticResource ImagePathConverter}}"
@@ -547,18 +547,18 @@
                                         </Style>
                                     </StackPanel.Style>
                                     <Image Source="{StaticResource Illust_CameraScene}" Width="88" Height="66" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                    <TextBlock Text="{DynamicResource Str_GateUi_OutCameraTitle}" FontSize="12" Foreground="#C8B6CC" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource Str_GateUi_OutCameraHint}" FontSize="11" Foreground="#968298" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_GateUi_OutCameraTitle}" FontSize="12" Foreground="#B8C6D8" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource Str_GateUi_OutCameraHint}" FontSize="11" Foreground="#8392A8" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                                 </StackPanel>
 
                                 <!-- Overlay thông số OCR bên góc trên -->
-                                <Border Background="#CC1D1840" CornerRadius="6" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
+                                <Border Background="#CC0B2545" CornerRadius="6" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{DynamicResource Str_GateUi_Ocr}" FontSize="10.5" Foreground="#C8B6CC"/>
+                                        <TextBlock Text="{DynamicResource Str_GateUi_Ocr}" FontSize="10.5" Foreground="#B8C6D8"/>
                                         <TextBlock Text="{Binding OutConfidenceFormatted}" FontSize="10.5" FontWeight="Bold" Foreground="{Binding OutConfidenceBrush}" Margin="0,0,8,0"/>
                                         <TextBlock Text="{DynamicResource Str_GateUi_LowConfTag}" FontSize="10.5" FontWeight="Bold" Foreground="#FF6B6B" Margin="0,0,8,0"
                                                    Visibility="{Binding IsOutLowConfidence, Converter={StaticResource BoolToVisConverter}}"/>
-                                        <TextBlock Text="{DynamicResource Str_GateUi_Time}" FontSize="10.5" Foreground="#C8B6CC"/>
+                                        <TextBlock Text="{DynamicResource Str_GateUi_Time}" FontSize="10.5" Foreground="#B8C6D8"/>
                                         <TextBlock Text="{Binding OutProcessingTimeMs, StringFormat={}{0:0.0}ms}" FontSize="10.5" FontWeight="Bold" Foreground="#3DDC84"/>
                                     </StackPanel>
                                 </Border>
@@ -596,8 +596,8 @@
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{DynamicResource Str_GateUi_OutPlateTitle}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextDimBrush}"/>
                                     <TextBox Text="{Binding OutPlateText, UpdateSourceTrigger=PropertyChanged}"
-                                             FontSize="20" FontWeight="Bold" Foreground="#3A2A3C"
-                                             Background="#FFF3D6" BorderBrush="#F0A63A" BorderThickness="2"
+                                             FontSize="20" FontWeight="Bold" Foreground="#0F1B2D"
+                                             Background="#FFF3D6" BorderBrush="#38BDF8" BorderThickness="2"
                                              Height="38" Padding="10,2" Margin="0,4,0,4"
                                              VerticalContentAlignment="Center" CharacterCasing="Upper"/>
                                     <TextBlock Text="{Binding PlateMatchStatusText}" FontSize="11.5" FontWeight="Bold">
@@ -716,7 +716,7 @@
             <!-- ============================================== -->
             <Border Grid.Row="3"
                     Background="{StaticResource CardBackgroundBrush}"
-                    CornerRadius="6"
+                    CornerRadius="10"
                     BorderBrush="{StaticResource AppBorderBrush}"
                     BorderThickness="1"
                     Padding="18,16">
@@ -825,7 +825,7 @@
                                         <Setter Property="VerticalAlignment" Value="Center"/>
                                         <Setter Property="Margin" Value="10,0"/>
                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                        <Setter Property="Foreground" Value="#E8735A"/>
+                                        <Setter Property="Foreground" Value="#0B63B8"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
@@ -838,13 +838,13 @@
                                             <Border CornerRadius="4" Padding="6,2">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="#FDF2E4"/>
+                                                        <Setter Property="Background" Value="#EEF3F9"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsMonthlyPass}" Value="True">
                                                                 <Setter Property="Background" Value="#E6F9F0"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding CustomerType}" Value="Resident">
-                                                                <Setter Property="Background" Value="#FFF0E8"/>
+                                                                <Setter Property="Background" Value="#E8F1FB"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -853,7 +853,7 @@
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Text" Value="{DynamicResource Str_GateUi_Visitor}"/>
-                                                            <Setter Property="Foreground" Value="#7A667C"/>
+                                                            <Setter Property="Foreground" Value="#55657D"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsMonthlyPass}" Value="True">
                                                                     <Setter Property="Text" Value="{DynamicResource Str_GateUi_MonthlyPass}"/>
@@ -861,7 +861,7 @@
                                                                 </DataTrigger>
                                                                 <DataTrigger Binding="{Binding CustomerType}" Value="Resident">
                                                                     <Setter Property="Text" Value="{DynamicResource Str_GateUi_Resident}"/>
-                                                                    <Setter Property="Foreground" Value="#E8735A"/>
+                                                                    <Setter Property="Foreground" Value="#0B63B8"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -922,7 +922,7 @@
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Background="{StaticResource IceBadgeBackgroundBrush}" CornerRadius="10" Padding="8,7" Margin="0,0,12,0">
-                                <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_QrCode}" Width="20" Height="20" Stroke="#E8735A"/>
+                                <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_QrCode}" Width="20" Height="20" Stroke="#0B63B8"/>
                             </Border>
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource Str_GateUi_QrTitle}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -935,7 +935,7 @@
                     <Border Grid.Column="1" Background="#FFF3D6" BorderBrush="#FCD98B" BorderThickness="1" CornerRadius="8" Padding="14,6" Margin="0,0,14,0" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="Xe: " FontSize="12.5" FontWeight="SemiBold" Foreground="#B86B14"/>
-                            <TextBlock Text="{Binding MatchedSession.LicensePlate}" FontSize="17" FontWeight="Bold" Foreground="#3A2A3C"/>
+                            <TextBlock Text="{Binding MatchedSession.LicensePlate}" FontSize="17" FontWeight="Bold" Foreground="#0F1B2D"/>
                         </StackPanel>
                     </Border>
 
@@ -961,7 +961,7 @@
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <!-- Badge mạng thanh toán -->
                             <Border Background="{StaticResource IceBadgeBackgroundBrush}" BorderBrush="{StaticResource IceBadgeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,5" Margin="0,0,0,12" HorizontalAlignment="Center">
-                                <TextBlock Text="{DynamicResource Str_GateUi_QrNetwork}" FontSize="11.5" FontWeight="Bold" Foreground="#E8735A"/>
+                                <TextBlock Text="{DynamicResource Str_GateUi_QrNetwork}" FontSize="11.5" FontWeight="Bold" Foreground="#0B63B8"/>
                             </Border>
 
                             <Border Width="270" Height="270" Background="White" CornerRadius="10"
@@ -981,7 +981,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </StackPanel.Style>
-                                        <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Hourglass}" Width="34" Height="34" Stroke="#E8735A" Margin="0,0,0,8"/>
+                                        <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Hourglass}" Width="34" Height="34" Stroke="#0B63B8" Margin="0,0,0,8"/>
                                         <TextBlock Text="{DynamicResource Str_GateUi_QrCreating}" FontSize="13" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>
@@ -1046,10 +1046,10 @@
                                         <Grid Margin="0,0,0,4">
                                             <TextBlock Text="{DynamicResource Str_GateUi_QrContent}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding VietQrDescription}" FontSize="13.5" FontWeight="Bold" FontFamily="Consolas" Foreground="#E8735A" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <TextBlock Text="{Binding VietQrDescription}" FontSize="13.5" FontWeight="Bold" FontFamily="Consolas" Foreground="#0B63B8" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                                 <Button Command="{Binding CopyDescriptionCommand}"
                                                         Background="{StaticResource IceBadgeBackgroundBrush}" BorderBrush="{StaticResource IceBadgeBorderBrush}" BorderThickness="1" Padding="8,3" Cursor="Hand">
-                                                    <TextBlock Text="{DynamicResource Str_GateUi_QrCopy}" FontSize="11" Foreground="#E8735A" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{DynamicResource Str_GateUi_QrCopy}" FontSize="11" Foreground="#0B63B8" FontWeight="SemiBold"/>
                                                 </Button>
                                             </StackPanel>
                                         </Grid>
@@ -1059,7 +1059,7 @@
                                 <!-- Badge Trạng Thái Chờ -->
                                 <Border Background="{StaticResource IceBadgeBackgroundBrush}" BorderBrush="{StaticResource IceBadgeBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10">
                                     <StackPanel HorizontalAlignment="Center">
-                                        <TextBlock Text="{Binding VietQrStatusText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#E8735A" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding VietQrStatusText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#0B63B8" HorizontalAlignment="Center"/>
                                         <TextBlock Text="{DynamicResource Str_GateUi_QrWaitingScanDetail}" FontSize="11" FontStyle="Italic" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </Border>

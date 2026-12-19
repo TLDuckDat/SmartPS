@@ -162,7 +162,7 @@ public sealed class PublicQueries(
         if (ticket is null || plateKey.Length < 4
             || !plateKey.EndsWith(query.PlateLast4.ToUpperInvariant(), StringComparison.Ordinal))
         {
-            return Error.NotFound("Lookup.NotFound", "No monthly ticket matches this code.");
+            return Error.NotFound("Lookup.TicketNotFound", "No monthly ticket matches this code.");
         }
 
         var now = clock.GetUtcNow().UtcDateTime;

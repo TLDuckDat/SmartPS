@@ -132,7 +132,7 @@
                     </WrapPanel>
 
                     <ProgressBar IsIndeterminate="True" Height="5" Margin="0,6,0,6"
-                                 Foreground="{StaticResource PrimaryButtonBrush}" Background="#F3E7DD" BorderThickness="0"
+                                 Foreground="{StaticResource PrimaryButtonBrush}" Background="#E8EEF5" BorderThickness="0"
                                  Visibility="{Binding IsBackupBusy, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}"/>
 
                     <TextBlock Text="{Binding BackupStatusMessage}" FontSize="12" FontWeight="SemiBold"

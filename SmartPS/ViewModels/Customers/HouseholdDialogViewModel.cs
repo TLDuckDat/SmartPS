@@ -82,10 +82,23 @@ public class HouseholdDialogViewModel : ValidatableViewModelBase
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
 
-    public HouseholdDialogViewModel()
+    public bool IsEditing { get; }
+    public int? EditingHouseholdId { get; }
+
+    public HouseholdDialogViewModel(SmartPS.Models.Parking.Household? existing = null)
     {
         SaveCommand = new RelayCommand(OnSave);
         CancelCommand = new RelayCommand(() => RequestClose?.Invoke(false));
+
+        if (existing != null)
+        {
+            IsEditing = true;
+            EditingHouseholdId = existing.HouseholdId;
+            _apartmentCode = existing.ApartmentCode;
+            _maxVehicles = existing.MaxVehicles;
+            _maxVehiclesText = existing.MaxVehicles?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+            _notes = existing.Notes;
+        }
     }
 
     private string? ValidateApartmentCode()
@@ -129,6 +142,12 @@ public class HouseholdDialogViewModel : ValidatableViewModelBase
         if (!Validate()) return;
         RequestClose?.Invoke(true);
     }
+
+    public UpdateHouseholdRequest ToUpdateRequest() => new(
+        EditingHouseholdId ?? 0,
+        ApartmentCode.Trim(),
+        MaxVehicles,
+        string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim());
 
     public CreateHouseholdRequest ToRequest()
     {

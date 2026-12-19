@@ -356,7 +356,9 @@ public class ParkingMapViewModel : ViewModelBase
             OccupiedSlots = _groups.Sum(g => g.OccupiedCount);
             AvailableSlots = _groups.Sum(g => g.AvailableCount);
             MaintenanceSlots = _groups.Sum(g => g.MaintenanceCount);
-            OccupancyRate = TotalSlots > 0 ? Math.Round((double)OccupiedSlots / TotalSlots * 100, 1) : 0;
+            // Mẫu số = ô đang dùng được (trừ ô bảo trì), khớp với màn Tổng quan
+            var usableSlots = TotalSlots - MaintenanceSlots;
+            OccupancyRate = usableSlots > 0 ? Math.Round((double)OccupiedSlots / usableSlots * 100, 1) : 0;
             ZonesSummary = string.Join(" · ", _groups.Select(g => string.IsNullOrWhiteSpace(g.ZoneName) ? g.ZoneCode : g.ZoneName));
 
             BuildDynamicOptions(vehicleTypes, zones);

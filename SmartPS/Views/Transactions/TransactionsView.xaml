@@ -12,7 +12,7 @@
             <StackPanel Margin="28,24">
                 <!-- 1. Header Phân Hệ & Nút Làm Mới Dữ Liệu -->
                 <Border Background="{StaticResource CardBackgroundBrush}"
-                        CornerRadius="6"
+                        CornerRadius="10"
                         BorderBrush="{StaticResource AppBorderBrush}"
                         BorderThickness="1"
                         Padding="24,16"
@@ -63,18 +63,18 @@
                         <ColumnDefinition Width="1*"/>
                     </Grid.ColumnDefinitions>
                     <!-- KPI 1: Tổng doanh thu cước -->
-                    <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                    <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="{DynamicResource Str_Tx_KpiRevenue}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
                                 <Image Source="{StaticResource Illust_Pricing}" Width="24" Height="24" Stretch="Uniform" HorizontalAlignment="Right"/>
                             </Grid>
-                            <TextBlock Text="{Binding TotalRevenueFormatted}" FontSize="24" FontWeight="Bold" Foreground="#8E4479" Margin="0,8,0,2"/>
+                            <TextBlock Text="{Binding TotalRevenueFormatted}" FontSize="24" FontWeight="Bold" Foreground="#1B4F8F" Margin="0,8,0,2"/>
                             <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"><Run Text="{DynamicResource Str_Tx_FromCompletedPrefix}"/><Run Text="{Binding CompletedTransactions, Mode=OneWay}"/><Run Text="{DynamicResource Str_Tx_FromCompletedSuffix}"/></TextBlock>
                         </StackPanel>
                     </Border>
                     <!-- KPI 2: Thu Tiền mặt -->
-                    <Border Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                    <Border Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="{DynamicResource Str_Tx_KpiCash}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
@@ -85,18 +85,18 @@
                         </StackPanel>
                     </Border>
                     <!-- KPI 3: Thu Chuyển khoản VietQR -->
-                    <Border Grid.Column="4" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                    <Border Grid.Column="4" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="{DynamicResource Str_Tx_KpiVietQr}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
                                 <Image Source="{StaticResource Illust_Reports}" Width="24" Height="24" Stretch="Uniform" HorizontalAlignment="Right"/>
                             </Grid>
-                            <TextBlock Text="{Binding VietQrRevenueFormatted}" FontSize="24" FontWeight="Bold" Foreground="#C85A8A" Margin="0,8,0,2"/>
+                            <TextBlock Text="{Binding VietQrRevenueFormatted}" FontSize="24" FontWeight="Bold" Foreground="#0891B2" Margin="0,8,0,2"/>
                             <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"><Run Text="{Binding PaidElectronicPayments, Mode=OneWay}"/><Run Text="{DynamicResource Str_Tx_PaidVietQrSuffix}"/></TextBlock>
                         </StackPanel>
                     </Border>
                     <!-- KPI 4: Tổng số phiên phát sinh -->
-                    <Border Grid.Column="6" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                    <Border Grid.Column="6" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="{DynamicResource Str_Tx_KpiSessions}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
@@ -111,12 +111,12 @@
                 <Border Background="{StaticResource CardBackgroundBrush}"
                         BorderBrush="{StaticResource AppBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="6"
+                        CornerRadius="10"
                         Padding="16,14,6,6"
                         Margin="0,0,0,20">
                     <WrapPanel Orientation="Horizontal">
                         <!-- Tìm kiếm từ khóa -->
-                        <Border Background="{StaticResource SurfaceMutedBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Height="36" Width="220" Margin="0,0,10,8">
+                        <Border Background="{StaticResource InputBackgroundBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="10" Height="38" Width="220" Margin="0,0,10,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="32"/>
@@ -212,7 +212,7 @@
                 <Border Background="{StaticResource CardBackgroundBrush}"
                         BorderBrush="{StaticResource AppBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="6"
+                        CornerRadius="10"
                         Padding="20">
                     <TabControl SelectedIndex="{Binding SelectedTabIndex}" BorderThickness="0" Background="Transparent">
                         <TabItem Header="{DynamicResource Str_Shifts_HistoryTab}" FontSize="13" FontWeight="Bold" Padding="16,8">
@@ -220,13 +220,13 @@
                                       IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column"
                                       GridLinesVisibility="All" BorderThickness="0">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_ShiftCode}" Binding="{Binding ShiftCode}" Width="130"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_OpenedAt}" Binding="{Binding OpenedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="155"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_ClosedAt}" Binding="{Binding ClosedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}, TargetNullValue='--'}" Width="155"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Expected}" Binding="{Binding ExpectedCashFormatted}" Width="120"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Actual}" Binding="{Binding ActualCashFormatted}" Width="120"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Difference}" Binding="{Binding DifferenceFormatted}" Width="120"/>
-                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Status}" Binding="{Binding StatusText}" Width="*"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_ShiftCode}" Binding="{Binding ShiftCode}" MinWidth="130" Width="130"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_OpenedAt}" Binding="{Binding OpenedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" MinWidth="155" Width="155"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_ClosedAt}" Binding="{Binding ClosedAtLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}, TargetNullValue='--'}" MinWidth="155" Width="155"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Expected}" Binding="{Binding ExpectedCashFormatted}" MinWidth="120" Width="120"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Actual}" Binding="{Binding ActualCashFormatted}" MinWidth="120" Width="120"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Difference}" Binding="{Binding DifferenceFormatted}" MinWidth="120" Width="120"/>
+                                    <DataGridTextColumn Header="{DynamicResource Str_Shifts_Column_Status}" Binding="{Binding StatusText}" MinWidth="140" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </TabItem>
@@ -254,7 +254,7 @@
                                           SelectionMode="Single">
                                     <DataGrid.Columns>
                                         <!-- Mã GD Tham Chiếu -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColTxCode}" Binding="{Binding TransactionReference}" Width="160">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColTxCode}" Binding="{Binding TransactionReference}" MinWidth="160" Width="160">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -275,7 +275,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Biển Số Xe -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate}" Width="110">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate}" MinWidth="110" Width="110">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -286,7 +286,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Mã Vé -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColTicket}" Binding="{Binding TicketCode}" Width="120">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColTicket}" Binding="{Binding TicketCode}" MinWidth="120" Width="120">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -296,18 +296,18 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Số Tiền -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColAmount}" Binding="{Binding Amount, StringFormat={}{0:N0} đ}" Width="105">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColAmount}" Binding="{Binding Amount, StringFormat={}{0:N0} đ}" MinWidth="105" Width="105">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
                                                     <Setter Property="Margin" Value="10,0"/>
                                                     <Setter Property="FontWeight" Value="Bold"/>
-                                                    <Setter Property="Foreground" Value="#7C3AED"/>
+                                                    <Setter Property="Foreground" Value="#1B4F8F"/>
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Cổng Thanh Toán -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColGateway}" Binding="{Binding Gateway}" Width="90" Visibility="{x:Static mode:AppMode.DeveloperVisibility}">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColGateway}" Binding="{Binding Gateway}" MinWidth="90" Width="90" Visibility="{x:Static mode:AppMode.DeveloperVisibility}">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -317,7 +317,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Trạng Thái -->
-                                        <DataGridTemplateColumn Header="{DynamicResource Str_Common_Status}" Width="110">
+                                        <DataGridTemplateColumn Header="{DynamicResource Str_Common_Status}" MinWidth="110" Width="110">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border CornerRadius="3" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0">
@@ -338,7 +338,7 @@
                                                                         <Setter Property="Background" Value="#F3F4F6"/>
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding Status}" Value="Refunded">
-                                                                        <Setter Property="Background" Value="#FFF7ED"/>
+                                                                        <Setter Property="Background" Value="#EFF6FF"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -378,7 +378,7 @@
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                         <!-- Thời Gian Thanh Toán -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColPaidAt}" Binding="{Binding CreatedAt, Converter={StaticResource UtcToVietnamTimeConverter}, TargetNullValue='--:--:--'}" Width="145">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColPaidAt}" Binding="{Binding CreatedAt, Converter={StaticResource UtcToVietnamTimeConverter}, TargetNullValue='--:--:--'}" MinWidth="145" Width="145">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -388,7 +388,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Thời Gian Thanh Toán theo UTC
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColPaidAtUtc}" Binding="{Binding PaidAt, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}, TargetNullValue='vì không được để - - nên có thể làm theo cái ở trên'}" Width="145">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColPaidAtUtc}" Binding="{Binding PaidAt, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}, TargetNullValue='vì không được để - - nên có thể làm theo cái ở trên'}" MinWidth="145" Width="145">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -398,34 +398,14 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn> -->
                                         <!-- Thao Tác Chi Tiết -->
-                                        <DataGridTemplateColumn Header="{DynamicResource Str_Common_Actions}" Width="190">
+                                        <DataGridTemplateColumn Header="{DynamicResource Str_Common_Actions}" MinWidth="110" Width="110">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal">
-                                                        <Button Command="{Binding DataContext.ViewPaymentDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                CommandParameter="{Binding}"
-                                                                Height="28" Padding="10,0"
-                                                                Background="#F1F5F9"
-                                                                BorderBrush="#CBD5E1"
-                                                                BorderThickness="1"
-                                                                Cursor="Hand"
-                                                                VerticalAlignment="Center"
-                                                                Margin="8,0,4,0">
-                                                            <Button.Template>
-                                                                <ControlTemplate TargetType="Button">
-                                                                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" Padding="{TemplateBinding Padding}">
-                                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                                            <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Search}" Width="11" Height="11" Stroke="{StaticResource TextPrimaryBrush}" Margin="0,0,4,0"/>
-                                                                            <TextBlock Text="{DynamicResource Str_Common_Details}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                                        </StackPanel>
-                                                                    </Border>
-                                                                </ControlTemplate>
-                                                            </Button.Template>
-                                                        </Button>
                                                         <Button Command="{Binding DataContext.RefundPaymentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}"
                                                                 Height="28" Padding="10,0"
-                                                                Background="#FFF7ED"
+                                                                Background="#EFF6FF"
                                                                 BorderBrush="#FED7AA"
                                                                 BorderThickness="1"
                                                                 Cursor="Hand"
@@ -470,7 +450,7 @@
                                           SelectionMode="Single">
                                     <DataGrid.Columns>
                                         <!-- Mã vé / Mã GD -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColTicketOrTx}" Binding="{Binding TicketCode}" Width="140">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColTicketOrTx}" Binding="{Binding TicketCode}" MinWidth="140" Width="140">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -481,7 +461,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Biển số xe -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate}" Width="120">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate}" MinWidth="120" Width="120">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -492,7 +472,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Loại phương tiện -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Common_VehicleType}" Binding="{Binding VehicleType.TypeName}" Width="110">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Common_VehicleType}" Binding="{Binding VehicleType.TypeName}" MinWidth="110" Width="110">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -502,7 +482,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Hạng vé -->
-                                        <DataGridTemplateColumn Header="{DynamicResource Str_Tx_ColTicketClass}" Width="95">
+                                        <DataGridTemplateColumn Header="{DynamicResource Str_Tx_ColTicketClass}" MinWidth="95" Width="95">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border CornerRadius="3" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0">
@@ -535,7 +515,7 @@
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                         <!-- Thời gian vào -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColCheckIn}" Binding="{Binding CheckInTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="145">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColCheckIn}" Binding="{Binding CheckInTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" MinWidth="145" Width="145">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -545,7 +525,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Thời gian ra -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColCheckOut}" Binding="{Binding CheckOutTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}, TargetNullValue='--:--:--'}" Width="145">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColCheckOut}" Binding="{Binding CheckOutTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}, TargetNullValue='--:--:--'}" MinWidth="145" Width="145">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -555,7 +535,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Thời lượng đỗ -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColDuration}" Binding="{Binding DurationDisplay}" Width="100">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColDuration}" Binding="{Binding DurationDisplay}" MinWidth="100" Width="100">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -565,7 +545,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Phương thức thanh toán -->
-                                        <DataGridTemplateColumn Header="{DynamicResource Str_Tx_ColMethod}" Width="1.1*" MinWidth="118">
+                                        <DataGridTemplateColumn Header="{DynamicResource Str_Tx_ColMethod}" Width="1.1*" MinWidth="130">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding PaymentMethod, Converter={StaticResource PaymentMethodLocalizedConverter}}" FontSize="{DynamicResource UiFontBody}" VerticalAlignment="Center" Margin="4,0" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
@@ -573,18 +553,18 @@
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                         <!-- Số tiền thu -->
-                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColFee}" Binding="{Binding TotalFee, StringFormat={}{0:N0} đ}" Width="105">
+                                        <DataGridTextColumn Header="{DynamicResource Str_Tx_ColFee}" Binding="{Binding TotalFee, StringFormat={}{0:N0} đ}" MinWidth="105" Width="105">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
                                                     <Setter Property="Margin" Value="10,0"/>
                                                     <Setter Property="FontWeight" Value="Bold"/>
-                                                    <Setter Property="Foreground" Value="#7C3AED"/>
+                                                    <Setter Property="Foreground" Value="#1B4F8F"/>
                                                 </Style>
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Trạng thái -->
-                                        <DataGridTemplateColumn Header="{DynamicResource Str_Common_Status}" Width="*">
+                                        <DataGridTemplateColumn Header="{DynamicResource Str_Common_Status}" MinWidth="140" Width="*">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border CornerRadius="3" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0">
@@ -664,7 +644,7 @@
                     <Grid Grid.Row="0" Margin="0,0,0,16">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Search}" Width="17" Height="17" Stroke="#E8735A" Margin="0,0,8,0"/>
+                                <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Search}" Width="17" Height="17" Stroke="#0B63B8" Margin="0,0,8,0"/>
                                 <TextBlock Text="{DynamicResource Str_Tx_DetailTitle}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                             </StackPanel>
                             <TextBlock Text="{DynamicResource Str_Tx_DetailSubtitle}" 
@@ -710,7 +690,7 @@
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
                                             <TextBlock Text="{DynamicResource Str_Tx_PaymentAmount}" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
-                                            <TextBlock Text="{Binding SelectedPaymentDetails.Payment.Amount, StringFormat={}{0:N0} đ}" FontSize="16" FontWeight="Bold" Foreground="#7C3AED"/>
+                                            <TextBlock Text="{Binding SelectedPaymentDetails.Payment.Amount, StringFormat={}{0:N0} đ}" FontSize="16" FontWeight="Bold" Foreground="#1B4F8F"/>
                                         </StackPanel>
                                         <!-- Hàng 2 -->
                                         <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,12,10">
@@ -781,7 +761,7 @@
                                     </Grid>
                                 </Border>
                                 <!-- Card Danh Sách Lần Thử Gọi Cổng (Payment Attempts Audit Trail) -->
-                                <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,16" Visibility="{x:Static mode:AppMode.DeveloperVisibility}">
+                                <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,16" Visibility="{x:Static mode:AppMode.DeveloperVisibility}">
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource Str_Tx_AttemptsTitle}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                                         <DataGrid ItemsSource="{Binding SelectedPaymentDetails.Attempts}"
@@ -798,18 +778,18 @@
                                                   RowHeaderWidth="0"
                                                   HeadersVisibility="Column">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColAttempt}" Binding="{Binding AttemptNumber}" Width="50"/>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColGatewayShort}" Binding="{Binding Gateway}" Width="80"/>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Common_StatusLower}" Binding="{Binding Status}" Width="90"/>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColErrorCode}" Binding="{Binding ErrorCode, TargetNullValue='-'}" Width="80"/>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Common_Time}" Binding="{Binding CreatedAt, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="140"/>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ResponseSanitized}" Binding="{Binding ResponsePayload}" Width="*"/>
+                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColAttempt}" Binding="{Binding AttemptNumber}" MinWidth="50" Width="50"/>
+                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColGatewayShort}" Binding="{Binding Gateway}" MinWidth="80" Width="80"/>
+                                                <DataGridTextColumn Header="{DynamicResource Str_Common_StatusLower}" Binding="{Binding Status}" MinWidth="90" Width="90"/>
+                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColErrorCode}" Binding="{Binding ErrorCode, TargetNullValue='-'}" MinWidth="80" Width="80"/>
+                                                <DataGridTextColumn Header="{DynamicResource Str_Common_Time}" Binding="{Binding CreatedAt, Converter={StaticResource UtcToVietnamTimeConverter}}" MinWidth="140" Width="140"/>
+                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ResponseSanitized}" Binding="{Binding ResponsePayload}" MinWidth="240" Width="*"/>
                                             </DataGrid.Columns>
                                         </DataGrid>
                                     </StackPanel>
                                 </Border>
                                 <!-- Card Lịch Sử Webhook Nhận Được (Webhook History) -->
-                                <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="14" Visibility="{x:Static mode:AppMode.DeveloperVisibility}">
+                                <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14" Visibility="{x:Static mode:AppMode.DeveloperVisibility}">
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource Str_Tx_WebhooksTitle}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                                         <DataGrid ItemsSource="{Binding SelectedPaymentDetails.Webhooks}"
@@ -826,13 +806,13 @@
                                                   RowHeaderWidth="0"
                                                   HeadersVisibility="Column">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColEventId}" Binding="{Binding EventId}" Width="150"/>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColGatewayShort}" Binding="{Binding Provider}" Width="70"/>
-                                                <DataGridCheckBoxColumn Header="{DynamicResource Str_Tx_ColSignatureOk}" Binding="{Binding IsValid}" Width="90"/>
-                                                <DataGridCheckBoxColumn Header="{DynamicResource Str_Tx_ColDuplicate}" Binding="{Binding IsDuplicate}" Width="75"/>
-                                                <DataGridCheckBoxColumn Header="{DynamicResource Str_Tx_ColProcessed}" Binding="{Binding IsProcessed}" Width="75"/>
-                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColReceivedAt}" Binding="{Binding ReceivedAt, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="140"/>
-                                                <DataGridTemplateColumn Header="{DynamicResource Str_Tx_ColNoteError}" Width="*">
+                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColEventId}" Binding="{Binding EventId}" MinWidth="150" Width="150"/>
+                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColGatewayShort}" Binding="{Binding Provider}" MinWidth="70" Width="70"/>
+                                                <DataGridCheckBoxColumn Header="{DynamicResource Str_Tx_ColSignatureOk}" Binding="{Binding IsValid}" MinWidth="90" Width="90"/>
+                                                <DataGridCheckBoxColumn Header="{DynamicResource Str_Tx_ColDuplicate}" Binding="{Binding IsDuplicate}" MinWidth="75" Width="75"/>
+                                                <DataGridCheckBoxColumn Header="{DynamicResource Str_Tx_ColProcessed}" Binding="{Binding IsProcessed}" MinWidth="75" Width="75"/>
+                                                <DataGridTextColumn Header="{DynamicResource Str_Tx_ColReceivedAt}" Binding="{Binding ReceivedAt, Converter={StaticResource UtcToVietnamTimeConverter}}" MinWidth="140" Width="140"/>
+                                                <DataGridTemplateColumn Header="{DynamicResource Str_Tx_ColNoteError}" MinWidth="220" Width="*">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
                                                             <TextBlock VerticalAlignment="Center">

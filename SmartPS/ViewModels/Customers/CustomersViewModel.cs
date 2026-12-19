@@ -142,6 +142,8 @@ public class CustomersViewModel : ViewModelBase
     public AsyncRelayCommand RefreshCommand { get; }
 
     // Add Commands
+    public AsyncRelayCommand EditCustomerCommand { get; }
+    public AsyncRelayCommand EditHouseholdCommand { get; }
     public AsyncRelayCommand AddHouseholdCommand { get; }
     public AsyncRelayCommand AddCustomerCommand { get; }
     public AsyncRelayCommand AddVehicleCommand { get; }
@@ -186,6 +188,8 @@ public class CustomersViewModel : ViewModelBase
         AppText.Changed += OnLanguageChanged;
         RefreshCommand = new AsyncRelayCommand(LoadDataAsync, () => CanManage);
 
+        EditCustomerCommand = new AsyncRelayCommand(() => RunGuardedAsync(EditCustomerAsync), () => CanManage);
+        EditHouseholdCommand = new AsyncRelayCommand(() => RunGuardedAsync(EditHouseholdAsync), () => CanManage);
         AddHouseholdCommand = new AsyncRelayCommand(() => RunGuardedAsync(AddHouseholdAsync), () => CanManage);
         AddCustomerCommand = new AsyncRelayCommand(() => RunGuardedAsync(AddCustomerAsync), () => CanManage);
         AddVehicleCommand = new AsyncRelayCommand(() => RunGuardedAsync(AddVehicleAsync), () => CanManage);
@@ -585,6 +589,70 @@ public class CustomersViewModel : ViewModelBase
             {
                 _dialogService.ShowError(res.Message);
             }
+        }
+    }
+
+    private async Task EditHouseholdAsync()
+    {
+        if (SelectedHousehold == null)
+        {
+            _dialogService.ShowWarning(AppText.Get("Msg_Customers_SelectHouseholdToEdit"));
+            return;
+        }
+
+        var vm = new HouseholdDialogViewModel(SelectedHousehold);
+        var dlg = new HouseholdDialog(vm);
+        if (dlg.ShowDialog() != true) return;
+
+        var res = await _customersService.UpdateHouseholdAsync(vm.ToUpdateRequest());
+        if (res.Success)
+        {
+            await LoadDataAsync();
+            _dialogService.ShowSuccess(AppText.Get("Msg_Customers_HouseholdUpdated"));
+        }
+        else
+        {
+            _dialogService.ShowError(res.Message);
+        }
+    }
+
+    private async Task EditCustomerAsync()
+    {
+        if (SelectedCustomer == null)
+        {
+            _dialogService.ShowWarning(AppText.Get("Msg_Customers_SelectCustomerToEdit"));
+            return;
+        }
+
+        try
+        {
+            var customerId = SelectedCustomer.CustomerId;
+            var existing = (await _customersService.GetCustomersAsync()).FirstOrDefault(c => c.CustomerId == customerId);
+            if (existing == null)
+            {
+                _dialogService.ShowError(AppText.Get("Msg_Common_NotFound"));
+                return;
+            }
+
+            var hhs = await _customersService.GetHouseholdsAsync();
+            var vm = new CustomerDialogViewModel(hhs, null, existing, _vehiclesService);
+            var dlg = new CustomerDialog(vm);
+            if (dlg.ShowDialog() != true) return;
+
+            var res = await _customersService.UpdateCustomerAsync(vm.ToUpdateRequest());
+            if (res.Success)
+            {
+                await LoadDataAsync();
+                _dialogService.ShowSuccess(AppText.Get("Msg_Customers_CustomerUpdated"));
+            }
+            else
+            {
+                _dialogService.ShowError(res.Message);
+            }
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowError(AppText.Get("Msg_Common_ErrorDetail", ex.Message));
         }
     }
 

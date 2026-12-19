@@ -4,6 +4,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
@@ -592,8 +593,13 @@ public sealed class CustomerImportService : ICustomerImportService
     private static ReadRowsResult ReadRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
     {
         var extension = Path.GetExtension(filePath);
-        return extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase)
-            ? ReadExcelRows(filePath, progress, cancellationToken)
+        if (extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+        {
+            return ReadExcelRows(filePath, progress, cancellationToken);
+        }
+
+        return extension.Equals(".json", StringComparison.OrdinalIgnoreCase)
+            ? ReadJsonRows(filePath, progress, cancellationToken)
             : ReadCsvRows(filePath, progress, cancellationToken);
     }
 
@@ -642,6 +648,101 @@ public sealed class CustomerImportService : ICustomerImportService
         }
 
         return new ReadRowsResult(rows, ignoredColumns);
+    }
+
+    /// <summary>
+    /// JSON là một mảng đối tượng; tên khóa nhận cùng bí danh với tiêu đề cột của Excel/CSV
+    /// (apartmentCode, fullName, phoneNumber, licensePlate, vehicleType...), nên dùng lại đúng bước kiểm tra và lưu.
+    /// </summary>
+    private static ReadRowsResult ReadJsonRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
+    {
+        JsonDocument document;
+        try
+        {
+            using var stream = File.OpenRead(filePath);
+            document = JsonDocument.Parse(stream, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
+        }
+        catch (JsonException)
+        {
+            throw new FormatException(AppText.Get("Msg_Customers_ImportInvalidJson"));
+        }
+
+        using (document)
+        {
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Array)
+            {
+                throw new FormatException(AppText.Get("Msg_Customers_ImportInvalidJson"));
+            }
+
+            var items = root.EnumerateArray().ToList();
+            if (items.Count == 0)
+            {
+                throw new FormatException(AppText.Get("Msg_Customers_ImportEmptyFile"));
+            }
+
+            if (items.Any(item => item.ValueKind != JsonValueKind.Object))
+            {
+                throw new FormatException(AppText.Get("Msg_Customers_ImportInvalidJson"));
+            }
+
+            // Tiêu đề = các khóa theo thứ tự xuất hiện đầu tiên trong toàn bộ mảng
+            var headers = new List<string>();
+            foreach (var item in items)
+            {
+                foreach (var property in item.EnumerateObject())
+                {
+                    if (!headers.Contains(property.Name, StringComparer.Ordinal))
+                    {
+                        headers.Add(property.Name);
+                    }
+                }
+            }
+
+            var (columns, ignoredColumns) = MapHeaders(headers);
+            var rows = new List<RawImportRow>();
+            for (var index = 0; index < items.Count; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var values = headers.Select(header => JsonValueToText(items[index], header)).ToList();
+                if (values.All(string.IsNullOrWhiteSpace))
+                {
+                    continue;
+                }
+
+                rows.Add(CreateRawRow(index + 1, values, columns));
+                progress?.Report(new CustomerImportProgress
+                {
+                    Phase = AppText.Get("Str_Customers_ImportReading"),
+                    ProcessedRows = rows.Count,
+                    TotalRows = Math.Max(items.Count, 1)
+                });
+            }
+
+            if (rows.Count == 0)
+            {
+                throw new FormatException(AppText.Get("Msg_Customers_ImportEmptyFile"));
+            }
+
+            return new ReadRowsResult(rows, ignoredColumns);
+        }
+    }
+
+    private static string JsonValueToText(JsonElement item, string property)
+    {
+        if (!item.TryGetProperty(property, out var value))
+        {
+            return string.Empty;
+        }
+
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString() ?? string.Empty,
+            JsonValueKind.Number => value.GetRawText(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            _ => string.Empty
+        };
     }
 
     private static ReadRowsResult ReadCsvRows(string filePath, IProgress<CustomerImportProgress>? progress, CancellationToken cancellationToken)
@@ -908,7 +1009,8 @@ public sealed class CustomerImportService : ICustomerImportService
 
         var extension = Path.GetExtension(filePath);
         if (!extension.Equals(".csv", StringComparison.OrdinalIgnoreCase) &&
-            !extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+            !extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase) &&
+            !extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
         {
             throw new NotSupportedException(AppText.Get("Msg_Customers_ImportUnsupportedFile"));
         }

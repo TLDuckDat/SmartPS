@@ -66,17 +66,45 @@ public sealed class PricingEngine : IPricingEngine
         else
         {
             var blockTicks = TimeSpan.FromHours(Math.Max(1, policy.BlockHours)).Ticks;
-            AddCycles(lines, chargeable, ref raw, (cycleIndex, length) =>
+            var parts = new List<string>();
+            var fullDays = 0;
+            decimal cycleTotal = 0m;
+
+            void FlushDays()
+            {
+                if (fullDays > 0)
+                {
+                    parts.Add(AppText.Get("Str_Fee_Part_Days", fullDays, policy.DailyPrice));
+                    fullDays = 0;
+                }
+            }
+
+            AddCycles(null, chargeable, ref raw, (cycleIndex, length) =>
             {
                 var blocks = (length.Ticks + blockTicks - 1) / blockTicks;
                 var byBlocks = blocks * policy.Block4hPrice;
                 var capped = byBlocks > policy.DailyPrice;
                 var amount = capped ? policy.DailyPrice : byBlocks;
-                var text = capped
-                    ? AppText.Get("Str_Fee_Line_CycleCapped", cycleIndex, FormatHours(length), blocks, policy.Block4hPrice, amount)
-                    : AppText.Get("Str_Fee_Line_Cycle", cycleIndex, FormatHours(length), blocks, policy.Block4hPrice, amount);
-                return (FeeLineCodes.Cycle, text, amount);
+                cycleTotal += amount;
+                if (capped && length >= CycleLength)
+                {
+                    // Chu kỳ 24h trọn vẹn đã chạm giá ngày: gộp thành "N ngày × giá ngày"
+                    fullDays++;
+                }
+                else
+                {
+                    FlushDays();
+                    parts.Add(capped
+                        ? AppText.Get("Str_Fee_Part_DayCapped", length.TotalHours, policy.DailyPrice)
+                        : blocks == 1
+                            ? AppText.Get("Str_Fee_Part_Hours", length.TotalHours, policy.Block4hPrice)
+                            : AppText.Get("Str_Fee_Part_HoursBlocks", length.TotalHours, blocks, policy.Block4hPrice));
+                }
+
+                return (FeeLineCodes.Cycle, string.Empty, amount);
             });
+            FlushDays();
+            lines.Add(new FeeLine(FeeLineCodes.Cycle, string.Join(" + ", parts), cycleTotal));
         }
 
         var nights = CountMidnights(chargeStart, exit);
@@ -91,7 +119,7 @@ public sealed class PricingEngine : IPricingEngine
         return Build(raw, lines, policy, duration, isMonthly: false);
     }
 
-    private static void AddCycles(List<FeeLine> lines, TimeSpan chargeable, ref decimal raw,
+    private static void AddCycles(List<FeeLine>? lines, TimeSpan chargeable, ref decimal raw,
         Func<int, TimeSpan, (string Code, string Text, decimal Amount)> price)
     {
         var remaining = chargeable;
@@ -101,7 +129,7 @@ public sealed class PricingEngine : IPricingEngine
             var length = remaining < CycleLength ? remaining : CycleLength;
             var (code, text, amount) = price(index, length);
             raw += amount;
-            lines.Add(new FeeLine(code, text, amount));
+            lines?.Add(new FeeLine(code, text, amount));
             remaining -= length;
             index++;
         }

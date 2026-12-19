@@ -10,14 +10,14 @@
         Background="{StaticResource CardBackgroundBrush}">
     <StackPanel Margin="22,20">
         <TextBlock Text="{DynamicResource Str_Customers_DlgAptCode}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-        <TextBox x:Name="txtApartmentCode"
+        <TextBox Style="{StaticResource ModernTextBoxStyle}" x:Name="txtApartmentCode"
                  Text="{Binding ApartmentCode, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                  Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                  Height="32" VerticalContentAlignment="Center" Padding="8,0" Margin="0,0,0,18"/>
 
         <TextBlock Text="{DynamicResource Str_Customers_DlgAptMaxVehicles}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
         <Grid Margin="0,0,0,18">
-            <TextBox x:Name="txtMaxVehicles"
+            <TextBox Style="{StaticResource ModernTextBoxStyle}" x:Name="txtMaxVehicles"
                      Text="{Binding MaxVehiclesText, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                      Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                      Height="32" VerticalContentAlignment="Center" Padding="8,0"/>
@@ -36,7 +36,7 @@
         </Grid>
 
         <TextBlock Text="{DynamicResource Str_Customers_DlgNotes}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
-        <TextBox x:Name="txtNotes"
+        <TextBox Style="{StaticResource ModernTextBoxStyle}" x:Name="txtNotes"
                  Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
                  Height="60" Padding="8,6" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16"/>
 

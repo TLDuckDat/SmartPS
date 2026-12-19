@@ -189,3 +189,50 @@ public sealed class VerifyStaffMfaHandler(
         return await StaffAccounts.CompleteAsync(db, audit, user, now, "Totp", ct);
     }
 }
+
+public sealed record RescanStaffMfaCommand(int UserId, string RecoveryCode);
+
+public sealed class RescanStaffMfaValidator : AbstractValidator<RescanStaffMfaCommand>
+{
+    public RescanStaffMfaValidator() => RuleFor(x => x.RecoveryCode).NotEmpty().MaximumLength(16);
+}
+
+/// <summary>
+/// Mất điện thoại nhưng còn mã khôi phục: dùng 1 mã để huỷ liên kết ứng dụng cũ và quay lại bước quét QR mới
+/// (kèm bộ mã khôi phục mới). Mọi phiên đăng nhập cũ của tài khoản bị huỷ.
+/// </summary>
+public sealed class RescanStaffMfaHandler(
+    IDbContextFactory<SmartPsDbContext> dbFactory,
+    IAuditService audit,
+    TimeProvider clock)
+{
+    public async Task<Result<StaffSignInTicket>> HandleAsync(RescanStaffMfaCommand command, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var now = clock.GetUtcNow().UtcDateTime;
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var user = await StaffAccounts.FindByIdAsync(db, command.UserId, ct);
+        if (user is null || !StaffAccounts.HasWebAccess(user) || user.Mfa?.EnabledAt is null)
+        {
+            return StaffAccounts.SessionExpired();
+        }
+
+        if (StaffAccounts.IsLockedOut(user, now))
+        {
+            return StaffAccounts.LockedOut();
+        }
+
+        if (RecoveryCodes.TryConsume(user.Mfa.RecoveryCodeHashes, command.RecoveryCode) is null)
+        {
+            return await EnableStaffMfaHandler.RejectCodeAsync(db, audit, user, now, ct);
+        }
+
+        db.UserMfa.Remove(user.Mfa);
+        user.SecurityStamp = Guid.NewGuid().ToString("N");
+        StaffAccounts.ResetFailures(user);
+        await db.SaveChangesAsync(ct);
+        await StaffAccounts.LogAsync(audit, user, AuditActions.AuthMfaReset, new { Channel = "recovery-code" });
+        return StaffAccounts.Ticket(user, StaffSignInStage.SetupMfa);
+    }
+}

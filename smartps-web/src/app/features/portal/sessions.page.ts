@@ -1,3 +1,4 @@
+import { OpenDatePicker } from '../../shared/ui/date-picker-open';
 import { ChangeDetectionStrategy, Component, inject, input, resource } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -15,6 +16,7 @@ import { statusTone } from '../../shared/ui/status-tone';
   selector: 'sps-portal-sessions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OpenDatePicker,
     MatFormFieldModule,
     MatInputModule,
     MatPaginatorModule,

@@ -10,6 +10,7 @@ using SmartPS.Web.Application.Features.Admin.Shifts;
 using SmartPS.Web.Application.Features.Admin.Tickets;
 using SmartPS.Web.Application.Features.Auth.Customer;
 using SmartPS.Web.Application.Features.Auth.Staff;
+using SmartPS.Web.Application.Features.Chatbot;
 using SmartPS.Web.Application.Features.Portal;
 using SmartPS.Web.Application.Features.Public;
 using SmartPS.Web.Application.Features.Registrations;
@@ -30,6 +31,7 @@ public static class WebApplicationServiceCollectionExtensions
         services.AddScoped<BeginStaffMfaSetupHandler>();
         services.AddScoped<EnableStaffMfaHandler>();
         services.AddScoped<VerifyStaffMfaHandler>();
+        services.AddScoped<RescanStaffMfaHandler>();
         services.AddScoped<StaffLogoutHandler>();
         services.AddScoped<StaffSessionReader>();
 
@@ -70,6 +72,7 @@ public static class WebApplicationServiceCollectionExtensions
         services.AddScoped<Features.Admin.Commands.OperationsAdministration>();
         services.AddScoped<PortalQueries>();
         services.AddScoped<PublicQueries>();
+        services.AddScoped<ChatbotService>();
 
         return services;
     }

@@ -254,6 +254,7 @@ public class DashboardViewModel : ViewModelBase
             _dialogService.ShowInfo(_localizationService.GetString("Msg_Help_About", AppVersion), _localizationService.GetString("Str_MainMenu_About")));
 
         ApplyRolePermissions();
+        StartAutoRefresh();
     }
 
     private void InitializeNavigationMenu()
@@ -391,6 +392,75 @@ public class DashboardViewModel : ViewModelBase
         if (isNewTab)
         {
             _ = LoadContentAsync(tab!.Content, isRefresh: false);
+        }
+        else
+        {
+            // Quay lại thẻ đã mở: nạp lại số liệu để thấy ngay xe vừa vào/ra, không phải bấm Làm mới
+            _ = AutoRefreshAsync(tab!.Content);
+        }
+    }
+
+    /// <summary>Chu kỳ tự làm mới số liệu của thẻ đang xem.</summary>
+    private static readonly TimeSpan AutoRefreshInterval = TimeSpan.FromSeconds(10);
+
+    private System.Windows.Threading.DispatcherTimer? _autoRefreshTimer;
+    private bool _autoRefreshing;
+
+    /// <summary>Bật tự làm mới mỗi 10 giây cho thẻ đang xem (chỉ các màn xem số liệu, xem <see cref="AutoRefreshAsync"/>).</summary>
+    private void StartAutoRefresh()
+    {
+        if (_autoRefreshTimer is not null) return;
+        _autoRefreshTimer = new System.Windows.Threading.DispatcherTimer { Interval = AutoRefreshInterval };
+        _autoRefreshTimer.Tick += (_, _) =>
+        {
+            // Cửa sổ chính không đang được dùng (đang mở hộp thoại, hoặc chuyển sang ứng dụng khác) thì bỏ qua, tránh làm mất thao tác dở
+            if (CurrentViewModel is { } current && System.Windows.Application.Current?.MainWindow is { IsActive: true })
+            {
+                _ = AutoRefreshAsync(current);
+            }
+        };
+        _autoRefreshTimer.Start();
+    }
+
+    /// <summary>
+    /// Chỉ làm mới các màn thuần xem số liệu. Không làm mới màn có biểu mẫu đang nhập (Bảng giá, Cài đặt, Tài khoản, Phân quyền, Khách hàng, Báo cáo)
+    /// để không ghi đè dữ liệu người dùng đang sửa hoặc nạp lại báo cáo nặng.
+    /// </summary>
+    private async Task AutoRefreshAsync(ViewModelBase content)
+    {
+        if (_autoRefreshing) return;
+        try
+        {
+            _autoRefreshing = true;
+            switch (content)
+            {
+                case OverviewViewModel ovm:
+                    await ovm.LoadDataAsync();
+                    break;
+                case ParkingMapViewModel pvm:
+                    await pvm.LoadDataAsync();
+                    break;
+                case TransactionsViewModel tvm:
+                    await tvm.LoadDataAsync();
+                    break;
+                case ShiftsViewModel svm:
+                    await svm.LoadDataAsync();
+                    break;
+                case IncidentsViewModel ivm:
+                    await ivm.LoadDataAsync();
+                    break;
+                case GateControlViewModel gvm:
+                    await gvm.LoadActiveSessionsAsync();
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Dashboard] Auto refresh failed: {ex.Message}");
+        }
+        finally
+        {
+            _autoRefreshing = false;
         }
     }
 

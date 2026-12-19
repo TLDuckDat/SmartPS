@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:conv="clr-namespace:SmartPS.Resources.Converters">
 
@@ -81,161 +81,17 @@
     <Geometry x:Key="Icon_WinMinimize">M5,12 H19</Geometry>
     <Geometry x:Key="Icon_WinMaximize">M5,5 H19 V19 H5 Z</Geometry>
     <Geometry x:Key="Icon_WinRestore">M8,5 H19 V16 M5,8 H16 V19 H5 Z</Geometry>
+    <Geometry x:Key="Icon_Power">M12,3.5 V11.5 M7,6.6 A7.5,7.5 0 1,0 17,6.6</Geometry>
+    <Geometry x:Key="Icon_Keyboard">M3.5,7 A1.5,1.5 0 0,1 5,5.5 H19 A1.5,1.5 0 0,1 20.5,7 V17 A1.5,1.5 0 0,1 19,18.5 H5 A1.5,1.5 0 0,1 3.5,17 Z M7,9.5 H7.01 M10.5,9.5 H10.51 M14,9.5 H14.01 M17.5,9.5 H17.51 M7,13 H7.01 M10.5,13 H10.51 M14,13 H14.01 M17.5,13 H17.51 M8,15.8 H16</Geometry>
+    <Geometry x:Key="Icon_CloseAll">M7,7 L17,17 M17,7 L7,17 M4,4 H20 V20 H4 Z</Geometry>
     <Geometry x:Key="Icon_ArrowRight">M5,12 H19 M13.5,6.5 L19,12 L13.5,17.5</Geometry>
 
     <!-- ========================================================================= -->
-    <!-- 3. LOGO HOẠT HÌNH CAPYBARA SMARTPS (MULTI-LAYER COLORED SVG ILLUSTRATION)  -->
+    <!-- 3. LOGO CBC SMARTPS (ảnh PNG nền trong suốt, dùng cho giao diện và icon cửa sổ) -->
     <!-- ========================================================================= -->
-    <DrawingImage x:Key="Illust_CapybaraLogo">
+    <DrawingImage x:Key="Illust_BrandLogo">
         <DrawingImage.Drawing>
-            <DrawingGroup>
-                <!-- Nền hoàng hôn bo góc -->
-                <GeometryDrawing>
-                    <GeometryDrawing.Brush>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1B1640" Offset="0"/>
-                            <GradientStop Color="#3F2862" Offset="0.45"/>
-                            <GradientStop Color="#8E4479" Offset="0.82"/>
-                            <GradientStop Color="#E8735A" Offset="1"/>
-                        </LinearGradientBrush>
-                    </GeometryDrawing.Brush>
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="4.5" Brush="{StaticResource SunsetBadgeGradientBrush}"/>
-                    </GeometryDrawing.Pen>
-                    <GeometryDrawing.Geometry>
-                        <RectangleGeometry Rect="8,8,224,224" RadiusX="52" RadiusY="52"/>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
-                <!-- Mặt trời hoàng hôn phía sau -->
-                <GeometryDrawing Brush="#28FFC46A">
-                    <GeometryDrawing.Geometry>
-                        <EllipseGeometry Center="120,112" RadiusX="74" RadiusY="74"/>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
-                <GeometryDrawing Brush="#D8FFE0A0">
-                    <GeometryDrawing.Geometry>
-                        <EllipseGeometry Center="176,56" RadiusX="17" RadiusY="17"/>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
-                <!-- Thanh chắn Barrier sọc cam-trắng phía sau -->
-                <GeometryDrawing Brush="#FFF4EA" Geometry="M28,158 L208,116 L212,130 L32,172 Z">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="2.5" Brush="#3A1F45" LineJoin="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <GeometryDrawing Brush="#E8735A" Geometry="M56,151.5 L76,146.8 L70,163.1 L50,167.8 Z M102,140.7 L122,136 L116,152.4 L96,157 Z M148,130 L168,125.3 L162,141.6 L142,146.3 Z"/>
-                <!-- Hai tai tròn nhỏ của Capybara -->
-                <GeometryDrawing Brush="#7A3E18" Geometry="M62,90 C54,76 62,62 76,65 C86,67 88,82 78,92 Z M166,90 C174,76 166,62 152,65 C142,67 140,82 150,92 Z">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="2.5" Brush="#4A220B" LineJoin="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <GeometryDrawing Brush="#E89484" Geometry="M67,85 C62,77 67,69 75,71 C80,72 81,81 75,86 Z M161,85 C166,77 161,69 153,71 C148,72 147,81 153,86 Z"/>
-                <!-- Thân & Vai Capybara -->
-                <GeometryDrawing Geometry="M52,216 C52,166 74,146 116,146 C158,146 180,166 180,216 Z">
-                    <GeometryDrawing.Brush>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#D98B52" Offset="0"/>
-                            <GradientStop Color="#B86B35" Offset="0.6"/>
-                            <GradientStop Color="#8F4D20" Offset="1"/>
-                        </LinearGradientBrush>
-                    </GeometryDrawing.Brush>
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="3" Brush="#4A220B" LineJoin="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <!-- Ngực kem ấm -->
-                <GeometryDrawing Brush="#F7E3D0" Geometry="M84,216 C84,180 96,166 116,166 C136,166 148,180 148,216 Z"/>
-                <!-- Khăn quàng cổ đỏ san hô -->
-                <GeometryDrawing Brush="#C93B4B" Geometry="M70,152 C88,164 144,164 162,152 C166,164 158,176 144,178 C124,182 106,182 86,178 C72,176 66,164 70,152 Z">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="2.5" Brush="#4A220B" LineJoin="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <GeometryDrawing Brush="#E8735A" Geometry="M132,168 L148,204 L126,200 Z">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="2.2" Brush="#4A220B" LineJoin="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <!-- Đầu Capybara bầu bĩnh -->
-                <GeometryDrawing Geometry="M58,118 C56,82 78,66 114,66 C152,66 174,82 172,118 C170,148 150,160 114,160 C78,160 60,148 58,118 Z">
-                    <GeometryDrawing.Brush>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#DF935B" Offset="0"/>
-                            <GradientStop Color="#BD6F38" Offset="0.65"/>
-                            <GradientStop Color="#965122" Offset="1"/>
-                        </LinearGradientBrush>
-                    </GeometryDrawing.Brush>
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="3" Brush="#4A220B" LineJoin="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <!-- Mõm nâu đậm to tròn đặc trưng -->
-                <GeometryDrawing>
-                    <GeometryDrawing.Brush>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#9E5727" Offset="0"/>
-                            <GradientStop Color="#6E3815" Offset="1"/>
-                        </LinearGradientBrush>
-                    </GeometryDrawing.Brush>
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="2.5" Brush="#4A220B"/>
-                    </GeometryDrawing.Pen>
-                    <GeometryDrawing.Geometry>
-                        <RectangleGeometry Rect="84,98,66,48" RadiusX="22" RadiusY="22"/>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
-                <!-- Hai lỗ mũi & miệng chữ Y điềm tĩnh -->
-                <GeometryDrawing Brush="#2B1406" Geometry="M100,114 A4.5,3.2 0 1,0 109,114 A4.5,3.2 0 1,0 100,114 Z M125,114 A4.5,3.2 0 1,0 134,114 A4.5,3.2 0 1,0 125,114 Z"/>
-                <GeometryDrawing Geometry="M117,120 V132 M106,134 Q117,140 128,134">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="2.8" Brush="#2B1406" StartLineCap="Round" EndLineCap="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <!-- Đôi mắt long lanh & chân mày thư thái -->
-                <GeometryDrawing Brush="#241208" Geometry="M73,104 A6,6 0 1,0 85,104 A6,6 0 1,0 73,104 Z M145,104 A6,6 0 1,0 157,104 A6,6 0 1,0 145,104 Z"/>
-                <GeometryDrawing Brush="#FFFFFF" Geometry="M78,101.5 A2.2,2.2 0 1,0 82.4,101.5 A2.2,2.2 0 1,0 78,101.5 Z M150,101.5 A2.2,2.2 0 1,0 154.4,101.5 A2.2,2.2 0 1,0 150,101.5 Z"/>
-                <GeometryDrawing Geometry="M70,96 Q79,92 87,97 M143,97 Q151,92 160,96">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="2.4" Brush="#4A220B" StartLineCap="Round" EndLineCap="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <!-- Hai má hồng phấn -->
-                <GeometryDrawing Brush="#8CFF857A" Geometry="M64,118 A8,4.5 0 1,0 80,118 A8,4.5 0 1,0 64,118 Z M149,118 A8,4.5 0 1,0 165,118 A8,4.5 0 1,0 149,118 Z"/>
-                <!-- Quả quýt Yuzu vàng cam đội trên đầu -->
-                <GeometryDrawing Brush="#FFA940">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="2.4" Brush="#4A220B"/>
-                    </GeometryDrawing.Pen>
-                    <GeometryDrawing.Geometry>
-                        <EllipseGeometry Center="114,54" RadiusX="16" RadiusY="13.5"/>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
-                <GeometryDrawing Brush="#3DDC84" Geometry="M114,41 C118,32 130,32 132,40 C125,44 118,43 114,41 Z">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="1.8" Brush="#168A5B" LineJoin="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <!-- Biển hiệu chữ P (Smart Parking) góc phải dưới -->
-                <GeometryDrawing Brush="#FFC46A">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="3" Brush="#3A1F45"/>
-                    </GeometryDrawing.Pen>
-                    <GeometryDrawing.Geometry>
-                        <RectangleGeometry Rect="154,152,54,54" RadiusX="14" RadiusY="14"/>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
-                <GeometryDrawing Brush="#1D1840">
-                    <GeometryDrawing.Geometry>
-                        <RectangleGeometry Rect="159,157,44,44" RadiusX="10" RadiusY="10"/>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
-                <GeometryDrawing Geometry="M174,190 V168 H183 A6.5,6.5 0 0,1 183,181 H174">
-                    <GeometryDrawing.Pen>
-                        <Pen Thickness="4.2" Brush="#FFC46A" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/>
-                    </GeometryDrawing.Pen>
-                </GeometryDrawing>
-            </DrawingGroup>
+            <ImageDrawing ImageSource="pack://application:,,,/Resources/Images/cbc-logo.png" Rect="0,0,100,100"/>
         </DrawingImage.Drawing>
     </DrawingImage>
 
@@ -248,16 +104,16 @@
         <DrawingImage.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FFF0E8" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#F5B89E"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#A5C8EE"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Các cột biểu đồ đa sắc -->
-                <GeometryDrawing Brush="#F0A63A" Geometry="M10,36 H17 V24 H10 Z"/>
-                <GeometryDrawing Brush="#8E4479" Geometry="M21,36 H28 V16 H21 Z"/>
+                <GeometryDrawing Brush="#38BDF8" Geometry="M10,36 H17 V24 H10 Z"/>
+                <GeometryDrawing Brush="#1B4F8F" Geometry="M21,36 H28 V16 H21 Z"/>
                 <GeometryDrawing Brush="#168A5B" Geometry="M32,36 H39 V12 H32 Z"/>
                 <!-- Đèn tín hiệu trực tuyến -->
                 <GeometryDrawing Brush="#168A5B" Geometry="M46,18 A5,5 0 1,0 56,18 A5,5 0 1,0 46,18 Z"/>
                 <!-- Chiếc xe ô tô cam san hô phía trước -->
-                <GeometryDrawing Brush="#E8735A" Geometry="M12,48 L16,40 H44 L48,48 H52 A2,2 0 0,1 54,50 V53 H10 V50 A2,2 0 0,1 12,48 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M12,48 L16,40 H44 L48,48 H52 A2,2 0 0,1 54,50 V53 H10 V50 A2,2 0 0,1 12,48 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#D6E6F0" Geometry="M18,47 L21,42 H39 L42,47 Z"/>
@@ -271,20 +127,20 @@
         <DrawingImage.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FFF0E8" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#F5B89E"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#A5C8EE"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Tia sáng quét AI vàng nắng -->
-                <GeometryDrawing Brush="#45FFC46A" Geometry="M48,16 L24,42 L56,42 Z"/>
+                <GeometryDrawing Brush="#457DD3FC" Geometry="M48,16 L24,42 L56,42 Z"/>
                 <!-- Cần chắn Barrier sọc đỏ-trắng -->
                 <GeometryDrawing Brush="#FFFFFF" Geometry="M18,32 L54,14 L57,20 L21,38 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#E8735A" Geometry="M25,28.5 L33,24.5 L36,30.5 L28,34.5 Z M41,20.5 L49,16.5 L52,22.5 L44,26.5 Z"/>
+                <GeometryDrawing Brush="#0B63B8" Geometry="M25,28.5 L33,24.5 L36,30.5 L28,34.5 Z M41,20.5 L49,16.5 L52,22.5 L44,26.5 Z"/>
                 <!-- Trụ máy Barrier cam-tím -->
-                <GeometryDrawing Brush="#E8735A" Geometry="M10,26 A4,4 0 0,1 14,22 H20 A4,4 0 0,1 24,26 V52 H10 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M10,26 A4,4 0 0,1 14,22 H20 A4,4 0 0,1 24,26 V52 H10 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#FFC46A" Geometry="M14,31 A3,3 0 1,0 20,31 A3,3 0 1,0 14,31 Z"/>
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M14,31 A3,3 0 1,0 20,31 A3,3 0 1,0 14,31 Z"/>
                 <GeometryDrawing Brush="#3A2A3C" Geometry="M7,51 H27 V55 H7 Z"/>
             </DrawingGroup>
         </DrawingImage.Drawing>
@@ -306,16 +162,16 @@
                 </GeometryDrawing>
                 <!-- Ô đỗ 2 (Có xe đỗ - Cam san hô) -->
                 <GeometryDrawing Brush="#FFF0E8" Geometry="M34,12 H56 V52 H34 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#E8735A"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#0B63B8"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Xe ô tô nhìn từ trên xuống trong ô 2 -->
-                <GeometryDrawing Brush="#E8735A" Geometry="M39,18 A5,5 0 0,1 44,15 H46 A5,5 0 0,1 51,18 V44 A4,4 0 0,1 47,48 H43 A4,4 0 0,1 39,44 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M39,18 A5,5 0 0,1 44,15 H46 A5,5 0 0,1 51,18 V44 A4,4 0 0,1 47,48 H43 A4,4 0 0,1 39,44 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.6" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#D6E6F0" Geometry="M41,22 H49 V28 H41 Z M41,37 H49 V42 H41 Z"/>
                 <!-- Ô đỗ 3 (Bảo trì - Vàng nắng) -->
                 <GeometryDrawing Brush="#FFF3D6" Geometry="M8,36 H28 V52 H8 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#F0A63A"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#38BDF8"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
         </DrawingImage.Drawing>
@@ -325,19 +181,19 @@
     <DrawingImage x:Key="Illust_Customers">
         <DrawingImage.Drawing>
             <DrawingGroup>
-                <GeometryDrawing Brush="#F6EBF3" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#D9B2CF"/></GeometryDrawing.Pen>
+                <GeometryDrawing Brush="#E8F0FA" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#B7D3F0"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Thẻ từ vé tháng phía sau -->
-                <GeometryDrawing Brush="#8E4479" Geometry="M22,14 H54 A4,4 0 0,1 58,18 V38 A4,4 0 0,1 54,42 H22 A4,4 0 0,1 18,38 V18 A4,4 0 0,1 22,14 Z">
+                <GeometryDrawing Brush="#1B4F8F" Geometry="M22,14 H54 A4,4 0 0,1 58,18 V38 A4,4 0 0,1 54,42 H22 A4,4 0 0,1 18,38 V18 A4,4 0 0,1 22,14 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#FFC46A" Geometry="M24,21 H32 V27 H24 Z M46,20 L48,24 L52,24.5 L49,27.5 L50,31.5 L46,29.5 L42,31.5 L43,27.5 L40,24.5 L44,24 Z"/>
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M24,21 H32 V27 H24 Z M46,20 L48,24 L52,24.5 L49,27.5 L50,31.5 L46,29.5 L42,31.5 L43,27.5 L40,24.5 L44,24 Z"/>
                 <!-- Hình đại diện khách hàng/cư dân phía trước -->
-                <GeometryDrawing Brush="#E8735A" Geometry="M8,52 C8,42 14,37 22,37 C30,37 36,42 36,52 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M8,52 C8,42 14,37 22,37 C30,37 36,42 36,52 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#FFE0C2" Geometry="M15,27 A7,7 0 1,0 29,27 A7,7 0 1,0 15,27 Z">
+                <GeometryDrawing Brush="#DCEBFA" Geometry="M15,27 A7,7 0 1,0 29,27 A7,7 0 1,0 15,27 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
@@ -352,16 +208,16 @@
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#FCD98B"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Thẻ bảng giá cam san hô -->
-                <GeometryDrawing Brush="#E8735A" Geometry="M12,14 H34 L48,28 L30,46 L12,28 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M12,14 H34 L48,28 L30,46 L12,28 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#FFFDF9" Geometry="M18,21 A3,3 0 1,0 24,21 A3,3 0 1,0 18,21 Z"/>
                 <!-- Đồng tiền vàng phía trước -->
-                <GeometryDrawing Brush="#FFC46A" Geometry="M30,40 A13,13 0 1,0 56,40 A13,13 0 1,0 30,40 Z">
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M30,40 A13,13 0 1,0 56,40 A13,13 0 1,0 30,40 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M43,33 V47 M39,37 H46 M39,43 H46">
-                    <GeometryDrawing.Pen><Pen Thickness="2.4" Brush="#3A1F45" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2.4" Brush="#082038" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
         </DrawingImage.Drawing>
@@ -372,21 +228,21 @@
         <DrawingImage.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FFF0E8" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#F5B89E"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#A5C8EE"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Két tiền giao ca -->
-                <GeometryDrawing Brush="#3F2862" Geometry="M10,32 H44 A3,3 0 0,1 47,35 V50 A3,3 0 0,1 44,53 H10 A3,3 0 0,1 7,50 V35 A3,3 0 0,1 10,32 Z">
+                <GeometryDrawing Brush="#0B3A70" Geometry="M10,32 H44 A3,3 0 0,1 47,35 V50 A3,3 0 0,1 44,53 H10 A3,3 0 0,1 7,50 V35 A3,3 0 0,1 10,32 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#168A5B" Geometry="M14,26 H34 V32 H14 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.5" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Đồng hồ ca trực vàng cam -->
-                <GeometryDrawing Brush="#FFC46A" Geometry="M30,24 A13,13 0 1,0 56,24 A13,13 0 1,0 30,24 Z">
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M30,24 A13,13 0 1,0 56,24 A13,13 0 1,0 30,24 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M43,16 V24 L49,27">
-                    <GeometryDrawing.Pen><Pen Thickness="2.4" Brush="#3A1F45" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2.4" Brush="#082038" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
         </DrawingImage.Drawing>
@@ -404,10 +260,10 @@
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M34,20 H48 M34,27 H48 M34,34 H43">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#8E4479" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#1B4F8F" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Chóp nón giao thông (Traffic Cone) cam-trắng -->
-                <GeometryDrawing Brush="#E8735A" Geometry="M22,16 L34,48 H10 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M22,16 L34,48 H10 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#FFFFFF" Geometry="M17.5,28 H26.5 L28.8,34 H15.2 Z"/>
@@ -423,16 +279,16 @@
         <DrawingImage.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FFF0E8" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#F5B89E"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#A5C8EE"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- 4 cột biểu đồ đa sắc -->
-                <GeometryDrawing Brush="#F0A63A" Geometry="M10,50 V34 H18 V50 Z">
+                <GeometryDrawing Brush="#38BDF8" Geometry="M10,50 V34 H18 V50 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.6" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#E8735A" Geometry="M22,50 V24 H30 V50 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M22,50 V24 H30 V50 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.6" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#8E4479" Geometry="M34,50 V30 H42 V50 Z">
+                <GeometryDrawing Brush="#1B4F8F" Geometry="M34,50 V30 H42 V50 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.6" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#168A5B" Geometry="M46,50 V16 H54 V50 Z">
@@ -442,7 +298,7 @@
                 <GeometryDrawing Geometry="M14,26 L26,16 L38,21 L50,10">
                     <GeometryDrawing.Pen><Pen Thickness="2.8" Brush="#C93B4B" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#FFC46A" Geometry="M47,10 A3.5,3.5 0 1,0 54,10 A3.5,3.5 0 1,0 47,10 Z">
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M47,10 A3.5,3.5 0 1,0 54,10 A3.5,3.5 0 1,0 47,10 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.5" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
@@ -454,13 +310,13 @@
         <DrawingImage.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FCEEF4" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#E8B8CE"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#B7D3F0"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Thẻ thanh toán tím hoàng hôn -->
-                <GeometryDrawing Brush="#3F2862" Geometry="M8,16 H44 A4,4 0 0,1 48,20 V42 A4,4 0 0,1 44,46 H8 A4,4 0 0,1 4,42 V20 A4,4 0 0,1 8,16 Z">
+                <GeometryDrawing Brush="#0B3A70" Geometry="M8,16 H44 A4,4 0 0,1 48,20 V42 A4,4 0 0,1 44,46 H8 A4,4 0 0,1 4,42 V20 A4,4 0 0,1 8,16 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#FFC46A" Geometry="M4,23 H48 V29 H4 Z M10,35 H20 V40 H10 Z"/>
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M4,23 H48 V29 H4 Z M10,35 H20 V40 H10 Z"/>
                 <!-- Huy hiệu VietQR / Xác nhận xanh ngọc -->
                 <GeometryDrawing Brush="#168A5B" Geometry="M34,42 A11,11 0 1,0 56,42 A11,11 0 1,0 34,42 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#FFFFFF"/></GeometryDrawing.Pen>
@@ -477,21 +333,21 @@
         <DrawingImage.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FFF0E8" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#F5B89E"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#A5C8EE"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Nhân viên vận hành -->
-                <GeometryDrawing Brush="#3F2862" Geometry="M10,52 C10,40 17,34 27,34 C37,34 44,40 44,52 Z">
+                <GeometryDrawing Brush="#0B3A70" Geometry="M10,52 C10,40 17,34 27,34 C37,34 44,40 44,52 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#FFE0C2" Geometry="M18,22 A9,9 0 1,0 36,22 A9,9 0 1,0 18,22 Z">
+                <GeometryDrawing Brush="#DCEBFA" Geometry="M18,22 A9,9 0 1,0 36,22 A9,9 0 1,0 18,22 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Khiên bảo mật vàng cam -->
-                <GeometryDrawing Brush="#FFC46A" Geometry="M46,26 L36,30 V39 C36,46 40,51 46,53 C52,51 56,46 56,39 V30 Z">
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M46,26 L36,30 V39 C36,46 40,51 46,53 C52,51 56,46 56,39 V30 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M42,39 L45,42 L50,36">
-                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#3A1F45" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#082038" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
         </DrawingImage.Drawing>
@@ -506,15 +362,15 @@
                 </GeometryDrawing>
                 <!-- Càng khóa -->
                 <GeometryDrawing Geometry="M18,28 V20 A8,8 0 0,1 34,20 V28">
-                    <GeometryDrawing.Pen><Pen Thickness="3.2" Brush="#8E4479" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="3.2" Brush="#1B4F8F" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Thân ổ khóa cam san hô -->
-                <GeometryDrawing Brush="#E8735A" Geometry="M14,28 H38 A4,4 0 0,1 42,32 V48 A4,4 0 0,1 38,52 H14 A4,4 0 0,1 10,48 V32 A4,4 0 0,1 14,28 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M14,28 H38 A4,4 0 0,1 42,32 V48 A4,4 0 0,1 38,52 H14 A4,4 0 0,1 10,48 V32 A4,4 0 0,1 14,28 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#FFFDF9" Geometry="M23,38 A3,3 0 1,0 29,38 A3,3 0 1,0 23,38 Z M25,40 H27 V46 H25 Z"/>
                 <!-- Chìa khóa vàng phía trước -->
-                <GeometryDrawing Brush="#FFC46A" Geometry="M38,22 A7,7 0 1,1 46,28 V46 H52 V41 H46 V36 H51 V32 H46 Z">
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M38,22 A7,7 0 1,1 46,28 V46 H52 V41 H46 V36 H51 V32 H46 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
@@ -525,19 +381,19 @@
     <DrawingImage x:Key="Illust_AuditLog">
         <DrawingImage.Drawing>
             <DrawingGroup>
-                <GeometryDrawing Brush="#F6EBF3" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#D9B2CF"/></GeometryDrawing.Pen>
+                <GeometryDrawing Brush="#E8F0FA" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#B7D3F0"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Sổ nhật ký -->
                 <GeometryDrawing Brush="#FFFFFF" Geometry="M14,10 H42 A4,4 0 0,1 46,14 V48 A4,4 0 0,1 42,52 H14 A4,4 0 0,1 10,48 V14 A4,4 0 0,1 14,10 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M17,20 H38 M17,28 H38 M17,36 H30">
-                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#8E4479" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#1B4F8F" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Kính lúp kiểm toán cam-vàng -->
                 <GeometryDrawing Brush="#E6F9F0" Geometry="M32,38 A10,10 0 1,0 52,38 A10,10 0 1,0 32,38 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2.6" Brush="#E8735A"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2.6" Brush="#0B63B8"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M49,45 L56,52 M38,38 L41,41 L46,35">
                     <GeometryDrawing.Pen><Pen Thickness="2.6" Brush="#168A5B" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
@@ -551,16 +407,16 @@
         <DrawingImage.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FFF0E8" Geometry="M8,6 H56 A6,6 0 0,1 62,12 V52 A6,6 0 0,1 56,58 H8 A6,6 0 0,1 2,52 V12 A6,6 0 0,1 8,6 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#F5B89E"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#A5C8EE"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Khối Server CSDL -->
-                <GeometryDrawing Brush="#3F2862" Geometry="M10,14 H44 A3,3 0 0,1 47,17 V27 A3,3 0 0,1 44,30 H10 A3,3 0 0,1 7,27 V17 A3,3 0 0,1 10,14 Z M10,33 H36 A3,3 0 0,1 39,36 V46 A3,3 0 0,1 36,49 H10 A3,3 0 0,1 7,46 V36 A3,3 0 0,1 10,33 Z">
+                <GeometryDrawing Brush="#0B3A70" Geometry="M10,14 H44 A3,3 0 0,1 47,17 V27 A3,3 0 0,1 44,30 H10 A3,3 0 0,1 7,27 V17 A3,3 0 0,1 10,14 Z M10,33 H36 A3,3 0 0,1 39,36 V46 A3,3 0 0,1 36,49 H10 A3,3 0 0,1 7,46 V36 A3,3 0 0,1 10,33 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.8" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#3DDC84" Geometry="M13,22 A2.5,2.5 0 1,0 18,22 A2.5,2.5 0 1,0 13,22 Z M13,41 A2.5,2.5 0 1,0 18,41 A2.5,2.5 0 1,0 13,41 Z"/>
                 <!-- Vòng bánh răng cam-vàng -->
-                <GeometryDrawing Brush="#FFC46A" Geometry="M32,40 A12,12 0 1,0 56,40 A12,12 0 1,0 32,40 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#E8735A"/></GeometryDrawing.Pen>
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M32,40 A12,12 0 1,0 56,40 A12,12 0 1,0 32,40 Z">
+                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#0B63B8"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#1D1840" Geometry="M39,40 A5,5 0 1,0 49,40 A5,5 0 1,0 39,40 Z"/>
             </DrawingGroup>
@@ -576,13 +432,13 @@
         <DrawingImage.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FFF0E8" Geometry="M6,6 H58 A6,6 0 0,1 64,12 V52 A6,6 0 0,1 58,58 H6 A6,6 0 0,1 0,52 V12 A6,6 0 0,1 6,6 Z"/>
-                <GeometryDrawing Brush="#E8735A" Geometry="M8,36 L15,22 A4,4 0 0,1 18.6,19.8 H45.4 A4,4 0 0,1 49,22 L56,36 H59 A3,3 0 0,1 62,39 V46 A2,2 0 0,1 60,48 H7 A2,2 0 0,1 5,46 V39 A3,3 0 0,1 8,36 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M8,36 L15,22 A4,4 0 0,1 18.6,19.8 H45.4 A4,4 0 0,1 49,22 L56,36 H59 A3,3 0 0,1 62,39 V46 A2,2 0 0,1 60,48 H7 A2,2 0 0,1 5,46 V39 A3,3 0 0,1 8,36 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#D6E6F0" Geometry="M15,35 L20,24 H44 L49,35 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.5" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#FFC46A" Geometry="M7,40 H12 V44 H7 Z M53,40 H58 V44 H53 Z"/>
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M7,40 H12 V44 H7 Z M53,40 H58 V44 H53 Z"/>
                 <GeometryDrawing Brush="#3A2A3C" Geometry="M13,48 A6.5,6.5 0 1,0 26,48 A6.5,6.5 0 1,0 13,48 Z M38,48 A6.5,6.5 0 1,0 51,48 A6.5,6.5 0 1,0 38,48 Z"/>
                 <GeometryDrawing Brush="#FFF6EA" Geometry="M17,48 A2.5,2.5 0 1,0 22,48 A2.5,2.5 0 1,0 17,48 Z M42,48 A2.5,2.5 0 1,0 47,48 A2.5,2.5 0 1,0 42,48 Z"/>
             </DrawingGroup>
@@ -600,10 +456,10 @@
                 <GeometryDrawing Brush="#168A5B" Geometry="M14,44 L18,32 H34 L38,40 L44,24 L50,24 L48,44 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#8F4D20" Geometry="M18,28 H33 A3,3 0 0,1 36,31 V33 H18 Z">
+                <GeometryDrawing Brush="#0B3A70" Geometry="M18,28 H33 A3,3 0 0,1 36,31 V33 H18 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.6" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#FFC46A" Geometry="M50,22 A3.5,3.5 0 1,0 57,22 A3.5,3.5 0 1,0 50,22 Z">
+                <GeometryDrawing Brush="#7DD3FC" Geometry="M50,22 A3.5,3.5 0 1,0 57,22 A3.5,3.5 0 1,0 50,22 Z">
                     <GeometryDrawing.Pen><Pen Thickness="1.6" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M39,18 H47 L49,46">
@@ -622,10 +478,10 @@
                     <GeometryDrawing.Pen><Pen Thickness="2.5" Brush="#3A2A3C"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M15.5,43 L26,27 H42 L31,43 Z M26,27 L31,43 M42,27 L48.5,43">
-                    <GeometryDrawing.Pen><Pen Thickness="2.6" Brush="#E8735A" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2.6" Brush="#0B63B8" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Geometry="M22,23 H30 M39,21 H46">
-                    <GeometryDrawing.Pen><Pen Thickness="3" Brush="#8F4D20" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="3" Brush="#0B3A70" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
         </DrawingImage.Drawing>
@@ -635,11 +491,11 @@
     <DrawingImage x:Key="Illust_Truck">
         <DrawingImage.Drawing>
             <DrawingGroup>
-                <GeometryDrawing Brush="#F6EBF3" Geometry="M6,6 H58 A6,6 0 0,1 64,12 V52 A6,6 0 0,1 58,58 H6 A6,6 0 0,1 0,52 V12 A6,6 0 0,1 6,6 Z"/>
-                <GeometryDrawing Brush="#8E4479" Geometry="M6,18 H38 V44 H6 Z">
+                <GeometryDrawing Brush="#E8F0FA" Geometry="M6,6 H58 A6,6 0 0,1 64,12 V52 A6,6 0 0,1 58,58 H6 A6,6 0 0,1 0,52 V12 A6,6 0 0,1 6,6 Z"/>
+                <GeometryDrawing Brush="#1B4F8F" Geometry="M6,18 H38 V44 H6 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#E8735A" Geometry="M38,26 H50 L58,35 V44 H38 Z">
+                <GeometryDrawing Brush="#0B63B8" Geometry="M38,26 H50 L58,35 V44 H38 Z">
                     <GeometryDrawing.Pen><Pen Thickness="2" Brush="#3A2A3C" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#D6E6F0" Geometry="M41,29 H49 L54,35 H41 Z"/>
@@ -654,18 +510,18 @@
             <DrawingGroup>
                 <!-- Khung ngắm AI bốn góc vàng cam -->
                 <GeometryDrawing Geometry="M14,26 V14 H26 M94,14 H106 V26 M14,70 V82 H26 M94,82 H106 V70">
-                    <GeometryDrawing.Pen><Pen Thickness="2.6" Brush="#FFC46A" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2.6" Brush="#7DD3FC" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Thân Camera AI ở giữa -->
-                <GeometryDrawing Brush="#3F2862" Geometry="M32,30 H70 A6,6 0 0,1 76,36 V60 A6,6 0 0,1 70,66 H32 A6,6 0 0,1 26,60 V36 A6,6 0 0,1 32,30 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#FF9A76"/></GeometryDrawing.Pen>
+                <GeometryDrawing Brush="#0B3A70" Geometry="M32,30 H70 A6,6 0 0,1 76,36 V60 A6,6 0 0,1 70,66 H32 A6,6 0 0,1 26,60 V36 A6,6 0 0,1 32,30 Z">
+                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#38BDF8"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#8E4479" Geometry="M76,40 L92,32 V64 L76,56 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#FF9A76" LineJoin="Round"/></GeometryDrawing.Pen>
+                <GeometryDrawing Brush="#1B4F8F" Geometry="M76,40 L92,32 V64 L76,56 Z">
+                    <GeometryDrawing.Pen><Pen Thickness="2" Brush="#38BDF8" LineJoin="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <!-- Ống kính phát sáng -->
                 <GeometryDrawing Brush="#1B1640" Geometry="M41,48 A10,10 0 1,0 61,48 A10,10 0 1,0 41,48 Z">
-                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#FFC46A"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Pen><Pen Thickness="2.2" Brush="#7DD3FC"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#3DDC84" Geometry="M32,37 A2.5,2.5 0 1,0 37,37 A2.5,2.5 0 1,0 32,37 Z"/>
                 <GeometryDrawing Brush="#FFFFFF" Geometry="M47,44 A2.5,2.5 0 1,0 52,44 A2.5,2.5 0 1,0 47,44 Z"/>

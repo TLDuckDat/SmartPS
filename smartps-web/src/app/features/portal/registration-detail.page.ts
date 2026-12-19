@@ -105,7 +105,17 @@ import { AttachmentList } from '../../shared/ui/attachment-list';
         />
 
         @if (r.status === 'AwaitingPayment' && config.onlinePaymentsEnabled()) {
-          <sps-online-payment [requestCode]="requestCode()" (completed)="data.reload()" />
+          <sps-online-payment
+            [requestCode]="requestCode()"
+            [autoStart]="r.paymentPreference === 'Online'"
+            (completed)="data.reload()"
+          />
+        } @else if (
+          r.paymentPreference === 'Online' &&
+          config.onlinePaymentsEnabled() &&
+          (r.status === 'Submitted' || r.status === 'UnderReview' || r.status === 'NeedsMoreInfo')
+        ) {
+          <p class="sps-muted">{{ t('portal.registrations.qrAfterApproval') }}</p>
         }
 
         @if (r.status === 'NeedsMoreInfo') {

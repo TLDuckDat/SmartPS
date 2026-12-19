@@ -83,6 +83,7 @@ type LookupKind = 'session' | 'ticket';
                 autocomplete="off"
                 maxlength="30"
                 class="sps-mono"
+                (input)="stripSpaces($event)"
                 required
               />
               <mat-hint>{{
@@ -100,6 +101,7 @@ type LookupKind = 'session' | 'ticket';
                 autocomplete="off"
                 maxlength="4"
                 class="sps-mono"
+                (input)="stripSpaces($event)"
                 required
               />
               @if (form.controls.plateLast4.invalid) {
@@ -316,6 +318,18 @@ export class LookupPage {
   protected switchKind(kind: LookupKind): void {
     this.kind.set(kind);
     this.clearResults();
+    this.form.reset();
+    this.captcha().reset();
+  }
+
+  /** Bỏ mọi khoảng trắng ngay khi gõ/dán (mã vé và 4 ký tự cuối biển số không có khoảng trắng). */
+  protected stripSpaces(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const cleaned = input.value.replace(/\s+/g, '');
+    if (cleaned !== input.value) {
+      input.value = cleaned;
+      input.dispatchEvent(new Event('input'));
+    }
   }
 
   protected async submit(): Promise<void> {

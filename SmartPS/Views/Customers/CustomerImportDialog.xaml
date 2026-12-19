@@ -24,7 +24,7 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0"
+            <TextBox Style="{StaticResource ModernTextBoxStyle}" Grid.Column="0"
                      Text="{Binding FilePath, Mode=OneWay}"
                      IsReadOnly="True"
                      Height="34"
@@ -121,12 +121,12 @@
                   BorderThickness="1"
                   Margin="0,0,0,12">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_ImportRow}" Binding="{Binding RowNumber, Mode=OneWay}" Width="60"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_DlgApartment}" Binding="{Binding ApartmentCode, Mode=OneWay}" Width="120"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_ColFullName}" Binding="{Binding OwnerName, Mode=OneWay}" Width="180"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate, Mode=OneWay}" Width="130"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Common_VehicleType}" Binding="{Binding VehicleTypeName, Mode=OneWay}" Width="150"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_ImportStatus}" Binding="{Binding StatusText, Mode=OneWay}" Width="100"/>
+                <DataGridTextColumn Header="{DynamicResource Str_Customers_ImportRow}" Binding="{Binding RowNumber, Mode=OneWay}" MinWidth="60" Width="60"/>
+                <DataGridTextColumn Header="{DynamicResource Str_Customers_DlgApartment}" Binding="{Binding ApartmentCode, Mode=OneWay}" MinWidth="120" Width="120"/>
+                <DataGridTextColumn Header="{DynamicResource Str_Customers_ColFullName}" Binding="{Binding OwnerName, Mode=OneWay}" MinWidth="180" Width="180"/>
+                <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate, Mode=OneWay}" MinWidth="130" Width="130"/>
+                <DataGridTextColumn Header="{DynamicResource Str_Common_VehicleType}" Binding="{Binding VehicleTypeName, Mode=OneWay}" MinWidth="150" Width="150"/>
+                <DataGridTextColumn Header="{DynamicResource Str_Customers_ImportStatus}" Binding="{Binding StatusText, Mode=OneWay}" MinWidth="100" Width="100"/>
                 <DataGridTextColumn Header="{DynamicResource Str_Customers_ImportMessage}" Binding="{Binding Message, Mode=OneWay}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
@@ -141,9 +141,8 @@
                     Command="{Binding SaveCommand}"
                     Height="34"
                     Padding="14,0"
-                    Background="#16A34A"
-                    Foreground="White"
-                    BorderThickness="0"/>
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Background="#16A34A"/>
         </StackPanel>
     </Grid>
 </Window>

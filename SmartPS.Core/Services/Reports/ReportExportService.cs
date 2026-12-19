@@ -57,9 +57,9 @@ public sealed class ReportExportService : IReportExportService
         }
 
         var ext = Path.GetExtension(filePath)?.ToLowerInvariant();
-        if (ext != ".xlsx" && ext != ".csv" && ext != ".pdf")
+        if (ext != ".xlsx" && ext != ".csv" && ext != ".pdf" && ext != ".json")
         {
-            throw new ArgumentException("The target file must have the .xlsx, .csv, or .pdf extension.", nameof(filePath));
+            throw new ArgumentException("The target file must have the .xlsx, .csv, .pdf, or .json extension.", nameof(filePath));
         }
 
         var fullPath = Path.GetFullPath(filePath);
@@ -93,6 +93,11 @@ public sealed class ReportExportService : IReportExportService
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         written = new ReportCsvWriter(labels).Write(stream, report, sessions);
+                    }
+                    else if (string.Equals(ext, ".json", StringComparison.OrdinalIgnoreCase))
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        written = new ReportJsonWriter().Write(stream, report, sessions);
                     }
                     else if (string.Equals(ext, ".pdf", StringComparison.OrdinalIgnoreCase))
                     {

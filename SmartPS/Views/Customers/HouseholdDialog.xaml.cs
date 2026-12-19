@@ -12,6 +12,10 @@ public partial class HouseholdDialog : Window
         InitializeComponent();
         ViewModel = viewModel ?? new HouseholdDialogViewModel();
         DataContext = ViewModel;
+        if (ViewModel.IsEditing)
+        {
+            SetResourceReference(TitleProperty, "Str_Customers_EditHousehold");
+        }
 
         ViewModel.RequestClose += result =>
         {

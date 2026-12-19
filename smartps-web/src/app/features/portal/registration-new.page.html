@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <h1>{{ t('portal.registrations.new') }}</h1>
+  <h1 class="title">{{ t('portal.registrations.new') }}</h1>
   @if (!linked()) {
     <p class="sps-muted">{{ t('portal.registrations.newCustomerIntro') }}</p>
   }
@@ -21,7 +21,12 @@
     @if (value().type === 'NewCustomer') {
       <mat-form-field appearance="outline">
         <mat-label>{{ t('auth.customer.displayName') }}</mat-label>
-        <input matInput formControlName="fullName" autocomplete="name" maxlength="100" required />
+        <input matInput formControlName="fullName" autocomplete="name" maxlength="100" />
+        @if (form.controls.fullName.hasError('required')) {
+          <mat-error>{{ t('errors.required') }}</mat-error>
+        } @else if (form.controls.fullName.invalid) {
+          <mat-error>{{ t('errors.Contact.InvalidName') }}</mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ t('portal.account.identityNumber') }}</mat-label>
@@ -31,9 +36,13 @@
           inputmode="numeric"
           autocomplete="off"
           maxlength="20"
-          required
         />
         <mat-hint>{{ t('portal.account.identityHint') }}</mat-hint>
+        @if (form.controls.identityCard.hasError('required')) {
+          <mat-error>{{ t('errors.required') }}</mat-error>
+        } @else if (form.controls.identityCard.invalid) {
+          <mat-error>{{ t('errors.Contact.InvalidIdentityCard') }}</mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ t('admin.registrations.apartment') }}</mat-label>
@@ -45,13 +54,16 @@
     @if (value().type === 'Renew' || value().type === 'ChangePlate') {
       <mat-form-field appearance="outline">
         <mat-label>{{ t('admin.registrations.ticket') }}</mat-label>
-        <mat-select formControlName="ticketCode" required>
+        <mat-select formControlName="ticketCode">
           @for (tk of renewableTickets(); track tk.ticketId) {
             <mat-option [value]="tk.ticketCode"
               >{{ tk.ticketCode }} · {{ tk.licensePlate }}</mat-option
             >
           }
         </mat-select>
+        @if (form.controls.ticketCode.invalid) {
+          <mat-error>{{ t('errors.required') }}</mat-error>
+        }
       </mat-form-field>
     }
 
@@ -77,19 +89,29 @@
             formControlName="licensePlate"
             autocomplete="off"
             maxlength="20"
-            required
           />
+          @if (form.controls.licensePlate.hasError('required')) {
+            <mat-error>{{ t('errors.required') }}</mat-error>
+          } @else if (form.controls.licensePlate.invalid) {
+            <mat-error>{{ t('errors.Registration.InvalidPlate') }}</mat-error>
+          }
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ t('common.vehicleType') }}</mat-label>
-          <mat-select formControlName="vehicleTypeId" required>
+          <mat-select formControlName="vehicleTypeId">
             @for (p of pricing.value() ?? []; track p.vehicleTypeId) {
               <mat-option [value]="p.vehicleTypeId">{{
                 p.vehicleTypeName | catalogName
               }}</mat-option>
             }
           </mat-select>
+          @if (form.controls.vehicleTypeId.invalid) {
+            <mat-error>{{ t('errors.required') }}</mat-error>
+          }
         </mat-form-field>
+      }
+      @if (samePlate()) {
+        <p class="field-error" role="alert">{{ t('errors.Registration.SamePlate') }}</p>
       }
     }
 
@@ -134,7 +156,13 @@
           : t('portal.registrations.payAtCounter')
       }}
     </p>
-    <p class="error" role="alert" aria-live="assertive">{{ errorText.message(error()) }}</p>
+    <p class="error" role="alert" aria-live="assertive">
+      @if (invalidSubmit() && (form.invalid || samePlate())) {
+        {{ t('portal.registrations.fixForm') }}
+      } @else {
+        {{ errorText.message(error()) }}
+      }
+    </p>
     <button mat-flat-button type="submit" [disabled]="submitting()">
       {{ submitting() ? t('common.loading') : t('portal.registrations.submit') }}
     </button>

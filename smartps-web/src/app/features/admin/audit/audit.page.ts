@@ -1,3 +1,4 @@
+import { OpenDatePicker } from '../../../shared/ui/date-picker-open';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,6 +34,7 @@ const OUTCOMES: readonly AuditOutcome[] = ['Success', 'Denied', 'Failed'];
   selector: 'sps-audit-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OpenDatePicker,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,

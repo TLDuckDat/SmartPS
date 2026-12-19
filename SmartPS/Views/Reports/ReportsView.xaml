@@ -8,6 +8,7 @@
              mc:Ignorable="d"
              d:DesignHeight="850" d:DesignWidth="1100">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <!-- Nhãn nhỏ phía trên các ô lọc -->
         <Style x:Key="FilterLabelStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11"/>
@@ -18,7 +19,7 @@
         <!-- Thẻ KPI: tiêu đề, giá trị, so sánh kỳ trước, dòng phụ -->
         <DataTemplate x:Key="KpiTileTemplate">
             <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}"
-                    BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,10,10">
+                    BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,10,10">
                 <StackPanel>
                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding ValueText}" FontSize="21" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,6,0,2"/>
@@ -50,7 +51,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="28,24">
                 <!-- 1. Header: tiêu đề, Làm mới, Xuất Excel -->
-                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="6" BorderBrush="{StaticResource AppBorderBrush}"
+                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="10" BorderBrush="{StaticResource AppBorderBrush}"
                         BorderThickness="1" Padding="24,16" Margin="0,0,0,14">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -77,8 +78,8 @@
                                 </Button>
                             </StackPanel>
                             <Border Visibility="{Binding IsExporting, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}"
-                                    Background="#FFF0E8"
-                                    BorderBrush="#F5B89E"
+                                    Background="#E8F1FB"
+                                    BorderBrush="#A5C8EE"
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     Padding="10,6"
@@ -96,13 +97,13 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding ExportProgressText, Mode=OneWay}"
                                                    FontSize="11"
-                                                   Foreground="#E8735A"
+                                                   Foreground="#0B63B8"
                                                    VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding ExportProgress, Mode=OneWay, StringFormat={}{0}%}"
                                                    FontSize="11"
                                                    FontWeight="Bold"
-                                                   Foreground="#E8735A"/>
+                                                   Foreground="#0B63B8"/>
                                     </Grid>
                                     <Grid Grid.Row="1" Margin="0,6,0,0">
                                         <ProgressBar Value="{Binding ExportProgress, Mode=OneWay}"
@@ -117,8 +118,8 @@
                                                 Height="24"
                                                 Padding="8,0"
                                                 Background="White"
-                                                Foreground="#E8735A"
-                                                BorderBrush="#F5B89E"
+                                                Foreground="#0B63B8"
+                                                BorderBrush="#A5C8EE"
                                                 BorderThickness="1"/>
                                     </Grid>
                                 </Grid>
@@ -127,7 +128,7 @@
                     </Grid>
                 </Border>
                 <!-- 2. Bộ lọc chung -->
-                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="6" BorderBrush="{StaticResource AppBorderBrush}"
+                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="10" BorderBrush="{StaticResource AppBorderBrush}"
                         BorderThickness="1" Padding="18,14,18,6" Margin="0,0,0,14">
                     <StackPanel>
                         <!-- Bộ lọc chung hợp nhất trong 1 WrapPanel: ưu tiên nằm ngang và tự động co giãn/xuống dòng theo độ rộng màn hình -->
@@ -185,7 +186,7 @@
                 <ItemsControl ItemsSource="{Binding KpiTiles}" ItemTemplate="{StaticResource KpiTileTemplate}" Margin="0,0,-10,4">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <WrapPanel common:WrapPanelFill.MinItemWidth="210" common:WrapPanelFill.MaxColumns="4"/>
+                            <WrapPanel common:WrapPanelFill.MinItemWidth="170" common:WrapPanelFill.MaxColumns="6"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
@@ -202,66 +203,66 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}"
-                            BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,14">
+                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="300"/></Grid.RowDefinitions>
                             <TextBlock Text="{DynamicResource Str_Rpt_Chart_RevenueByDay}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                            <lvc:CartesianChart Grid.Row="1" Series="{Binding RevenueSeries}" XAxes="{Binding RevenueXAxes}" YAxes="{Binding RevenueYAxes}" LegendPosition="Bottom"/>
+                            <lvc:CartesianChart Grid.Row="1" Series="{Binding RevenueSeries}" XAxes="{Binding RevenueXAxes}" YAxes="{Binding RevenueYAxes}" LegendPosition="Bottom" Visibility="{Binding RevenueHasData, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock Grid.Row="1" Text="{DynamicResource Str_Rpt_Chart_Empty}" FontSize="12.5" Foreground="{StaticResource TextDimBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                        Visibility="{Binding RevenueHasData, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="0" Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}"
-                            BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,14">
+                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="300"/></Grid.RowDefinitions>
                             <TextBlock Text="{DynamicResource Str_Rpt_Chart_HourlyTraffic}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                            <lvc:CartesianChart Grid.Row="1" Series="{Binding HourlySeries}" XAxes="{Binding HourlyXAxes}" YAxes="{Binding HourlyYAxes}" LegendPosition="Bottom"/>
+                            <lvc:CartesianChart Grid.Row="1" Series="{Binding HourlySeries}" XAxes="{Binding HourlyXAxes}" YAxes="{Binding HourlyYAxes}" LegendPosition="Bottom" Visibility="{Binding HourlyHasData, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock Grid.Row="1" Text="{DynamicResource Str_Rpt_Chart_Empty}" FontSize="12.5" Foreground="{StaticResource TextDimBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                        Visibility="{Binding HourlyHasData, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}"
-                            BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,14">
+                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="300"/></Grid.RowDefinitions>
                             <TextBlock Text="{DynamicResource Str_Rpt_Chart_DailyTraffic}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                            <lvc:CartesianChart Grid.Row="1" Series="{Binding DailyTrafficSeries}" XAxes="{Binding DailyTrafficXAxes}" YAxes="{Binding DailyTrafficYAxes}" LegendPosition="Bottom"/>
+                            <lvc:CartesianChart Grid.Row="1" Series="{Binding DailyTrafficSeries}" XAxes="{Binding DailyTrafficXAxes}" YAxes="{Binding DailyTrafficYAxes}" LegendPosition="Bottom" Visibility="{Binding DailyTrafficHasData, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock Grid.Row="1" Text="{DynamicResource Str_Rpt_Chart_Empty}" FontSize="12.5" Foreground="{StaticResource TextDimBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                        Visibility="{Binding DailyTrafficHasData, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="1" Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}"
-                            BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,14">
+                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="300"/></Grid.RowDefinitions>
                             <TextBlock Text="{DynamicResource Str_Rpt_Chart_CustomerGroups}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                            <lvc:PieChart Grid.Row="1" Series="{Binding CustomerGroupSeries}" LegendPosition="Bottom"/>
+                            <lvc:PieChart Grid.Row="1" Series="{Binding CustomerGroupSeries}" LegendPosition="Bottom" Visibility="{Binding CustomerGroupHasData, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock Grid.Row="1" Text="{DynamicResource Str_Rpt_Chart_Empty}" FontSize="12.5" Foreground="{StaticResource TextDimBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                        Visibility="{Binding CustomerGroupHasData, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="2" Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}"
-                            BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,14">
+                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="300"/></Grid.RowDefinitions>
                             <TextBlock Text="{DynamicResource Str_Rpt_Chart_ZoneOccupancy}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                            <lvc:CartesianChart Grid.Row="1" Series="{Binding ZoneSeries}" XAxes="{Binding ZoneXAxes}" YAxes="{Binding ZoneYAxes}" LegendPosition="Bottom"/>
+                            <lvc:CartesianChart Grid.Row="1" Series="{Binding ZoneSeries}" XAxes="{Binding ZoneXAxes}" YAxes="{Binding ZoneYAxes}" LegendPosition="Bottom" Visibility="{Binding ZoneHasData, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock Grid.Row="1" Text="{DynamicResource Str_Rpt_Chart_Empty}" FontSize="12.5" Foreground="{StaticResource TextDimBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                        Visibility="{Binding ZoneHasData, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="2" Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}"
-                            BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,14">
+                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="300"/></Grid.RowDefinitions>
                             <TextBlock Text="{DynamicResource Str_Rpt_Chart_VehicleTypes}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                            <lvc:PieChart Grid.Row="1" Series="{Binding VehicleTypeSeries}" LegendPosition="Bottom"/>
+                            <lvc:PieChart Grid.Row="1" Series="{Binding VehicleTypeSeries}" LegendPosition="Bottom" Visibility="{Binding VehicleTypeHasData, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock Grid.Row="1" Text="{DynamicResource Str_Rpt_Chart_Empty}" FontSize="12.5" Foreground="{StaticResource TextDimBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                        Visibility="{Binding VehicleTypeHasData, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
@@ -270,7 +271,7 @@
                 </Grid>
                 <!-- 6. Bảng chi tiết (4 tab) -->
                 <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1"
-                        CornerRadius="6" Padding="18,12,18,14">
+                        CornerRadius="10" Padding="18,12,18,14">
                     <TabControl Background="Transparent" BorderThickness="0" Padding="0">
                         <TabItem Header="{DynamicResource Str_Rpt_Tab_Daily}">
                             <DataGrid ItemsSource="{Binding DailyRows}"
@@ -280,43 +281,43 @@
                                       BorderThickness="1" BorderBrush="{StaticResource DividerBrush}" RowHeaderWidth="0"
                                       HeadersVisibility="Column" SelectionMode="Single" Margin="0,10,0,0">
                                 <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding DayVn, Converter={StaticResource DateOnlyVnConverter}}" Width="100">
+                            <DataGridTextColumn Binding="{Binding DayVn, Converter={StaticResource DateOnlyVnConverter}}" MinWidth="100" Width="100">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Date}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding CheckIns}" Width="80">
+                            <DataGridTextColumn Binding="{Binding CheckIns}" MinWidth="80" Width="80">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_CheckIns}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding CheckOuts}" Width="80">
+                            <DataGridTextColumn Binding="{Binding CheckOuts}" MinWidth="80" Width="80">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_CheckOuts}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding CashRevenue, Converter={StaticResource VndCurrencyConverter}}" Width="*">
+                            <DataGridTextColumn Binding="{Binding CashRevenue, Converter={StaticResource VndCurrencyConverter}}" MinWidth="125" Width="*">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Cash}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding VietQrRevenue, Converter={StaticResource VndCurrencyConverter}}" Width="*">
+                            <DataGridTextColumn Binding="{Binding VietQrRevenue, Converter={StaticResource VndCurrencyConverter}}" MinWidth="125" Width="*">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_VietQr}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding CardRevenue, Converter={StaticResource VndCurrencyConverter}}" Width="*">
+                            <DataGridTextColumn Binding="{Binding CardRevenue, Converter={StaticResource VndCurrencyConverter}}" MinWidth="125" Width="*">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Card}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding RefundTotal, Converter={StaticResource VndCurrencyConverter}}" Width="*">
+                            <DataGridTextColumn Binding="{Binding RefundTotal, Converter={StaticResource VndCurrencyConverter}}" MinWidth="120" Width="*">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Refund}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding AdjustmentTotal, Converter={StaticResource VndCurrencyConverter}}" Width="*">
+                            <DataGridTextColumn Binding="{Binding AdjustmentTotal, Converter={StaticResource VndCurrencyConverter}}" MinWidth="125" Width="*">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Adjustment}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding NetRevenue, Converter={StaticResource VndCurrencyConverter}}" Width="*">
+                            <DataGridTextColumn Binding="{Binding NetRevenue, Converter={StaticResource VndCurrencyConverter}}" MinWidth="130" Width="*">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_NetRevenue}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding FreeCheckOuts}" Width="90">
+                            <DataGridTextColumn Binding="{Binding FreeCheckOuts}" MinWidth="90" Width="90">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_FreeCheckOuts}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding AverageDurationMinutes, StringFormat='{}{0:0.0}'}" Width="110">
+                            <DataGridTextColumn Binding="{Binding AverageDurationMinutes, StringFormat='{}{0:0.0}'}" MinWidth="110" Width="110">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_AvgDuration}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
                                 </DataGrid.Columns>
@@ -330,32 +331,32 @@
                                       BorderThickness="1" BorderBrush="{StaticResource DividerBrush}" RowHeaderWidth="0"
                                       HeadersVisibility="Column" SelectionMode="Single" Margin="0,10,0,0">
                                 <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding OpenedByName}" Width="*">
+                            <DataGridTextColumn Binding="{Binding OpenedByName}" MinWidth="150" Width="*">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_OpenedBy}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding OpenedAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="140">
+                            <DataGridTextColumn Binding="{Binding OpenedAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" MinWidth="140" Width="140">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_OpenedAt}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding ClosedAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="140">
+                            <DataGridTextColumn Binding="{Binding ClosedAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" MinWidth="140" Width="140">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_ClosedAt}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding BeginningCash, Converter={StaticResource VndCurrencyConverter}}" Width="110">
+                            <DataGridTextColumn Binding="{Binding BeginningCash, Converter={StaticResource VndCurrencyConverter}}" MinWidth="110" Width="110">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_BeginningCash}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding ExpectedCash, Converter={StaticResource VndCurrencyConverter}}" Width="110">
+                            <DataGridTextColumn Binding="{Binding ExpectedCash, Converter={StaticResource VndCurrencyConverter}}" MinWidth="110" Width="110">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_ExpectedCash}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding ActualCash, Converter={StaticResource VndCurrencyConverter}}" Width="110">
+                            <DataGridTextColumn Binding="{Binding ActualCash, Converter={StaticResource VndCurrencyConverter}}" MinWidth="110" Width="110">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_ActualCash}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding Difference, Converter={StaticResource VndCurrencyConverter}}" Width="100">
+                            <DataGridTextColumn Binding="{Binding Difference, Converter={StaticResource VndCurrencyConverter}}" MinWidth="100" Width="100">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Difference}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTemplateColumn Width="110">
+                            <DataGridTemplateColumn MinWidth="110" Width="110">
                                 <DataGridTemplateColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Status}"/></DataTemplate></DataGridTemplateColumn.HeaderTemplate>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -388,20 +389,20 @@
                                       BorderThickness="1" BorderBrush="{StaticResource DividerBrush}" RowHeaderWidth="0"
                                       HeadersVisibility="Column" SelectionMode="Single" Margin="0,10,0,0">
                                 <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding VehicleTypeName}" Width="*">
+                            <DataGridTextColumn Binding="{Binding VehicleTypeName}" MinWidth="150" Width="*">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_VehicleType}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding CheckIns}" Width="100">
+                            <DataGridTextColumn Binding="{Binding CheckIns}" MinWidth="100" Width="100">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_CheckIns}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding CheckOuts}" Width="100">
+                            <DataGridTextColumn Binding="{Binding CheckOuts}" MinWidth="100" Width="100">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_CheckOuts}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding NetRevenue, Converter={StaticResource VndCurrencyConverter}}" Width="150">
+                            <DataGridTextColumn Binding="{Binding NetRevenue, Converter={StaticResource VndCurrencyConverter}}" MinWidth="130" Width="150">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Margin" Value="0,0,8,0"/></Style></DataGridTextColumn.ElementStyle>
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_NetRevenue}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding AverageDurationMinutes, StringFormat='{}{0:0.0}'}" Width="130">
+                            <DataGridTextColumn Binding="{Binding AverageDurationMinutes, StringFormat='{}{0:0.0}'}" MinWidth="130" Width="130">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_AvgDuration}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
                                 </DataGrid.Columns>
@@ -415,16 +416,16 @@
                                       BorderThickness="1" BorderBrush="{StaticResource DividerBrush}" RowHeaderWidth="0"
                                       HeadersVisibility="Column" SelectionMode="Single" Margin="0,10,0,0">
                                 <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding Rank}" Width="80">
+                            <DataGridTextColumn Binding="{Binding Rank}" MinWidth="80" Width="80">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Rank}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding LicensePlate}" Width="*">
+                            <DataGridTextColumn Binding="{Binding LicensePlate}" MinWidth="130" Width="*">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_LicensePlate}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding Visits}" Width="100">
+                            <DataGridTextColumn Binding="{Binding Visits}" MinWidth="100" Width="100">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_Visits}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Binding="{Binding LastCheckInUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" Width="160">
+                            <DataGridTextColumn Binding="{Binding LastCheckInUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" MinWidth="160" Width="160">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_LastCheckIn}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
                                 </DataGrid.Columns>
@@ -435,14 +436,14 @@
             </StackPanel>
         </ScrollViewer>
         <!-- 7. Thanh tiến trình & vòng chờ rõ ràng kèm nút Hủy (không khóa cứng vô thời hạn) -->
-        <Border Background="#CCFFFDF9" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
+        <Border Background="#CCFFFFFF" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
             <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource AppBorderBrush}" BorderThickness="1"
                     CornerRadius="10" Padding="24,18" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="280">
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="{DynamicResource Str_Rpt_Loading}" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrandBrush}"
                                HorizontalAlignment="Center" Margin="0,0,0,10"/>
                     <ProgressBar IsIndeterminate="True" Height="6" Width="220" Foreground="{StaticResource PrimaryButtonBrush}"
-                                 Background="#F3E7DD" BorderThickness="0" Margin="0,0,0,12"/>
+                                 Background="#E8EEF5" BorderThickness="0" Margin="0,0,0,12"/>
                     <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Common_Cancel}"
                             Height="30" Padding="14,0" HorizontalAlignment="Center" Command="{Binding CancelLoadingCommand}"/>
                 </StackPanel>

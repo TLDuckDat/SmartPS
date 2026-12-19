@@ -30,6 +30,8 @@ internal static class AuthEndpoints
 
     public sealed record MfaVerifyRequest(string? Code, string? RecoveryCode);
 
+    public sealed record MfaRescanRequest(string RecoveryCode);
+
     public sealed record MfaEnabledResponse(IReadOnlyList<string> RecoveryCodes);
 
     public static RouteGroupBuilder MapAuthEndpoints(this RouteGroupBuilder api)
@@ -76,6 +78,12 @@ internal static class AuthEndpoints
             .RequireAuthorization(Policies.PendingVerifyMfa)
             .RequireRateLimiting(RateLimitPolicies.Auth)
             .WithSummary("Sign-in step 2: authenticator code or recovery code.");
+
+        staff.MapPost("/mfa/rescan", RescanMfaAsync)
+            .WithName("RescanStaffMfa")
+            .RequireAuthorization(Policies.PendingVerifyMfa)
+            .RequireRateLimiting(RateLimitPolicies.Auth)
+            .WithSummary("Lost the authenticator: spend one recovery code to set up a new authenticator (new QR).");
 
         return api;
     }
@@ -219,6 +227,31 @@ internal static class AuthEndpoints
 
         await signIn.ApplyAsync(context, result.Value);
         return TypedResults.Ok(new StageResponse(null));
+    }
+
+    private static async Task<Results<Ok<StageResponse>, ProblemHttpResult>> RescanMfaAsync(
+        MfaRescanRequest request, HttpContext context, RequestValidator validator, RescanStaffMfaHandler handler,
+        StaffSignInService signIn, CancellationToken ct)
+    {
+        if (!StaffSessionValidator.TryReadIdentity(context.User, out var userId, out _))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var command = new RescanStaffMfaCommand(userId, request.RecoveryCode ?? string.Empty);
+        if (await validator.ValidateAsync(command, ct) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var result = await handler.HandleAsync(command, ct);
+        if (!result.IsSuccess)
+        {
+            return result.Error.ToProblem();
+        }
+
+        await signIn.ApplyAsync(context, result.Value);
+        return TypedResults.Ok(new StageResponse(result.Value.NextStage));
     }
 
     private static async Task<NoContent> LogoutAsync(

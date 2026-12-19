@@ -238,9 +238,19 @@ public sealed class SubmitRegistrationHandler(
 
             // Đổi biển số: xe mới phải cùng loại với vé (giá vé đã trả theo loại xe)
             var error = await SetVehicleAsync(db, request, command, customerId, ct);
-            return error ?? (request.VehicleTypeId != ticket.VehicleTypeId
+            if (error is not null)
+            {
+                return error;
+            }
+
+            if (LicensePlateNormalizer.Normalize(request.LicensePlate) == LicensePlateNormalizer.Normalize(ticket.RegisteredLicensePlate))
+            {
+                return RegistrationErrors.Validation("Registration.SamePlate", "The new license plate is the same as the plate on the ticket.");
+            }
+
+            return request.VehicleTypeId != ticket.VehicleTypeId
                 ? RegistrationErrors.Validation("Registration.VehicleTypeMismatch", "The new vehicle must be of the same type as the ticket.")
-                : null);
+                : null;
         }
 
         return await SetVehicleAsync(db, request, command, customerId, ct);

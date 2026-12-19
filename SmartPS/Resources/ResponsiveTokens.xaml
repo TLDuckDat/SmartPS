@@ -27,7 +27,7 @@
 
     <!-- Biểu đồ và khoảng đệm -->
     <sys:Double x:Key="UiChartHeight">200</sys:Double>
-    <sys:Double x:Key="UiCompactChartHeight">175</sys:Double>
+    <GridLength x:Key="UiCompactChartHeight">175</GridLength>
     <Thickness x:Key="UiPageMargin">20,16</Thickness>
     <Thickness x:Key="UiCardPadding">16,14</Thickness>
 

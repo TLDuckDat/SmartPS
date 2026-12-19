@@ -59,7 +59,7 @@ public static class WrapPanelFill
 
         // Tránh tràn 1px do làm tròn DPI
         var itemWidth = Math.Floor((panel.ActualWidth - 0.5) / columns);
-        if (itemWidth > 0 && Math.Abs(panel.ItemWidth - itemWidth) > 0.5)
+        if (itemWidth > 0 && (double.IsNaN(panel.ItemWidth) || Math.Abs(panel.ItemWidth - itemWidth) > 0.5))
         {
             panel.ItemWidth = itemWidth;
         }

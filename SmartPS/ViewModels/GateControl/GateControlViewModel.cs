@@ -74,9 +74,9 @@ public class GateControlViewModel : ViewModelBase
     }
 
     public string AutoModeStatusText => _localizationService.GetString(IsAutoModeEnabled ? "Str_GateUi_AutoOn" : "Str_GateUi_AutoOff");
-    public string AutoModeBadgeBackground => IsAutoModeEnabled ? "#E6F9F0" : "#28204D";
-    public string AutoModeBadgeBorder => IsAutoModeEnabled ? "#9AE6C1" : "#4D3B6E";
-    public string AutoModeBadgeForeground => IsAutoModeEnabled ? "#168A5B" : "#C8B6CC";
+    public string AutoModeBadgeBackground => IsAutoModeEnabled ? "#E6F9F0" : "#0B3A70";
+    public string AutoModeBadgeBorder => IsAutoModeEnabled ? "#9AE6C1" : "#1E4A80";
+    public string AutoModeBadgeForeground => IsAutoModeEnabled ? "#168A5B" : "#B8C6D8";
 
     private bool _isAutoCheckoutAllVehicles = true;
     public bool IsAutoCheckoutAllVehicles
@@ -203,7 +203,7 @@ public class GateControlViewModel : ViewModelBase
     }
     public string InConfidenceFormatted => _inConfidence > 0 ? $"{_inConfidence * 100:0.0}%" : "0%";
     public bool IsInLowConfidence => _inConfidence > 0 && _inConfidence < LowConfidenceThreshold;
-    public string InConfidenceBrush => IsInLowConfidence ? "#FF6B6B" : "#FFC46A";
+    public string InConfidenceBrush => IsInLowConfidence ? "#FF6B6B" : "#7DD3FC";
 
     private double _inProcessingTimeMs;
     public double InProcessingTimeMs
@@ -367,7 +367,7 @@ public class GateControlViewModel : ViewModelBase
     }
     public string OutConfidenceFormatted => _outConfidence > 0 ? $"{_outConfidence * 100:0.0}%" : "0%";
     public bool IsOutLowConfidence => _outConfidence > 0 && _outConfidence < LowConfidenceThreshold;
-    public string OutConfidenceBrush => IsOutLowConfidence ? "#FF6B6B" : "#FFC46A";
+    public string OutConfidenceBrush => IsOutLowConfidence ? "#FF6B6B" : "#7DD3FC";
 
     private double _outProcessingTimeMs;
     public double OutProcessingTimeMs
@@ -414,7 +414,7 @@ public class GateControlViewModel : ViewModelBase
     {
         true => "#168A5B",   // Emerald Green
         false => "#C93B4B",  // Crimson Coral
-        _ => "#7A667C"       // Warm Plum Gray
+        _ => "#55657D"       // Warm Plum Gray
     };
 
     private string _durationFormatted = "--:--";

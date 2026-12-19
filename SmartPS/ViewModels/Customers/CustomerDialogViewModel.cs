@@ -247,6 +247,7 @@ public class CustomerDialogViewModel : ValidatableViewModelBase
         if (existing != null)
         {
             IsEditing = true;
+            EditingCustomerId = existing.CustomerId;
             _fullName = existing.FullName;
             _phoneNumber = existing.PhoneNumber;
             _identityCard = existing.HasIdentityCard
@@ -364,6 +365,15 @@ public class CustomerDialogViewModel : ValidatableViewModelBase
         if (!Validate()) return;
         RequestClose?.Invoke(true);
     }
+
+    public int? EditingCustomerId { get; private set; }
+
+    public UpdateCustomerRequest ToUpdateRequest() => new(
+        EditingCustomerId ?? 0,
+        FullName.Trim(),
+        InputValidationRules.NormalizePhone(PhoneNumber),
+        string.IsNullOrWhiteSpace(IdentityCard) ? null : IdentityCard.Trim(),
+        SelectedHouseholdId);
 
     public CreateCustomerRequest ToRequest()
     {

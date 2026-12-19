@@ -1,3 +1,4 @@
+import { personNameValidator } from '../../shared/credential-normalize';
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -91,7 +92,10 @@ export class PortalAccountPage {
   protected readonly passwordMin = CUSTOMER_PASSWORD_MIN;
 
   protected readonly profileForm = this.fb.group({
-    displayName: ['', [Validators.required, Validators.maxLength(100)]],
+    displayName: [
+      '',
+      [Validators.required, Validators.maxLength(100), personNameValidator],
+    ],
     contactPhone: ['', [Validators.required, Validators.pattern(VN_MOBILE_PATTERN)]],
     preferredLanguage: ['vi'],
     notifyByEmail: [true],

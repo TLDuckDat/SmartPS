@@ -8,8 +8,14 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -31,9 +37,31 @@ import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
 import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
 import { MoneyPipe } from '../../shared/format/format.pipes';
+import { personNameValidator } from '../../shared/credential-normalize';
 
 const LINKED_TYPES: readonly RegistrationType[] = ['NewTicket', 'Renew', 'ChangePlate'];
 const DURATIONS = [1, 3, 6] as const;
+
+/** Biển số: 5–12 chữ/số sau khi bỏ dấu cách, chấm, gạch nối (khớp LicensePlateNormalizer ở server). */
+export function normalizePlate(value: string): string {
+  return value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+}
+
+function plateValidator(control: AbstractControl): ValidationErrors | null {
+  const raw = typeof control.value === 'string' ? control.value.trim() : '';
+  if (!raw) {
+    return null;
+  }
+  const n = normalizePlate(raw);
+  return /^[A-Za-z0-9 .-]+$/.test(raw) && n.length >= 5 && n.length <= 12
+    ? null
+    : { plate: true };
+}
+
+function identityValidator(control: AbstractControl): ValidationErrors | null {
+  const digits = typeof control.value === 'string' ? control.value.replace(/[\s.-]/g, '') : '';
+  return !digits || /^\d{12}$/.test(digits) ? null : { identity: true };
+}
 
 /**
  * Gửi đơn vé tháng. Tài khoản chưa liên kết: đăng ký khách mới (họ tên + CCCD đầy đủ, được mã hoá ở server).
@@ -59,12 +87,21 @@ const DURATIONS = [1, 3, 6] as const;
       display: block;
       max-width: 560px;
     }
+    .title {
+      font-size: 1.4rem;
+      margin: 4px 0 8px;
+    }
     form {
       display: grid;
       gap: 8px;
     }
     .price {
       font-size: 1.1rem;
+    }
+    .field-error {
+      margin: -2px 0 6px;
+      font-size: 0.8rem;
+      color: var(--sps-danger);
     }
     .error {
       min-height: 1.25rem;
@@ -103,11 +140,11 @@ export class PortalRegistrationNewPage implements OnInit {
     type: this.fb.control<RegistrationType>('NewTicket'),
     ticketCode: [''],
     vehicleId: this.fb.control<number | null>(null),
-    licensePlate: ['', [Validators.maxLength(20)]],
+    licensePlate: ['', [Validators.maxLength(20), plateValidator]],
     vehicleTypeId: this.fb.control<number | null>(null),
     durationMonths: this.fb.control<number>(1),
-    fullName: ['', [Validators.maxLength(100)]],
-    identityCard: ['', [Validators.maxLength(20)]],
+    fullName: ['', [Validators.maxLength(100), personNameValidator]],
+    identityCard: ['', [Validators.maxLength(20), identityValidator]],
     apartmentCode: ['', [Validators.maxLength(20)]],
     note: ['', [Validators.maxLength(500)]],
     paymentPreference: this.fb.control<PaymentPreference>('AtCounter'),
@@ -152,24 +189,76 @@ export class PortalRegistrationNewPage implements OnInit {
 
   protected readonly submitting = signal(false);
   protected readonly error = signal<AppError | null>(null);
+  /** Đã bấm Gửi nhưng còn trường chưa hợp lệ → hiện dòng nhắc trên nút (kèm lỗi ngay dưới từng ô). */
+  protected readonly invalidSubmit = signal(false);
+
+  constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.applyRules());
+  }
+
+  /** Trường nào bắt buộc phụ thuộc loại đơn và việc đã chọn xe có sẵn hay chưa. */
+  private applyRules(): void {
+    const c = this.form.controls;
+    const v = this.form.getRawValue();
+    const needsVehicle = v.type !== 'Renew';
+    const newVehicle = needsVehicle && (v.type === 'NewCustomer' || !v.vehicleId);
+    const set = (ctrl: AbstractControl, required: boolean) => {
+      if (ctrl.hasValidator(Validators.required) === required) {
+        return;
+      }
+      if (required) {
+        ctrl.addValidators(Validators.required);
+      } else {
+        ctrl.removeValidators(Validators.required);
+      }
+      ctrl.updateValueAndValidity({ emitEvent: false });
+    };
+    set(c.fullName, v.type === 'NewCustomer');
+    set(c.identityCard, v.type === 'NewCustomer');
+    set(c.ticketCode, v.type === 'Renew' || v.type === 'ChangePlate');
+    set(c.licensePlate, newVehicle);
+    set(c.vehicleTypeId, newVehicle);
+  }
+
+  /** Đổi biển số: biển số mới (xe có sẵn hoặc nhập mới) không được trùng biển hiện tại của vé. */
+  protected readonly samePlate = computed(() => {
+    const v = this.value();
+    if (v.type !== 'ChangePlate' || !v.ticketCode) {
+      return false;
+    }
+    const current = this.tickets.value()?.find((t) => t.ticketCode === v.ticketCode)?.licensePlate;
+    const next = v.vehicleId
+      ? this.vehicles.value()?.find((x) => x.vehicleId === v.vehicleId)?.licensePlate
+      : v.licensePlate;
+    return !!current && !!next && normalizePlate(current) === normalizePlate(next);
+  });
 
   ngOnInit(): void {
     const requested = this.type() as RegistrationType | undefined;
     if (!this.linked()) {
       this.form.controls.type.setValue('NewCustomer');
+      // Mặc định lấy đúng họ tên khách đã đăng ký tài khoản, để tên hồ sơ bãi xe không lệch với tên tài khoản
+      const name = this.session.customer()?.displayName;
+      if (name && !this.form.controls.fullName.value) {
+        this.form.controls.fullName.setValue(name);
+      }
     } else if (requested && LINKED_TYPES.includes(requested)) {
       this.form.controls.type.setValue(requested);
     }
     if (this.ticket()) {
       this.form.controls.ticketCode.setValue(this.ticket()!);
     }
+    this.applyRules();
   }
 
   protected async submit(): Promise<void> {
-    if (this.form.invalid || this.submitting()) {
+    this.applyRules();
+    if (this.form.invalid || this.samePlate() || this.submitting()) {
       this.form.markAllAsTouched();
+      this.invalidSubmit.set(true);
       return;
     }
+    this.invalidSubmit.set(false);
 
     const v = this.form.getRawValue();
     const needsVehicle = v.type !== 'Renew';

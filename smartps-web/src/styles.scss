@@ -118,9 +118,9 @@ html {
       outlined-container-shape: 12px,
       outlined-outline-color: #c6c6c6,
       outlined-hover-outline-color: #6b7280,
-      outlined-focus-outline-color: #d44004,
+      outlined-focus-outline-color: #2563eb,
       outlined-label-text-color: #4b5563,
-      outlined-focus-label-text-color: #b83502,
+      outlined-focus-label-text-color: #1d4ed8,
       outlined-error-outline-color: #dc2626,
       outlined-error-label-text-color: #b91c1c,
     )
@@ -360,9 +360,20 @@ a {
 // KPI tiles
 .sps-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
   margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .sps-tiles:not(.single-kpi) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sps-tiles .sps-tile {
+    padding: 14px;
+  }
 }
 
 .sps-tile {
@@ -1069,5 +1080,22 @@ a.sps-pill-link {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Ô chọn ngày: luôn hiện biểu tượng lịch và bấm vào cả ô là mở lịch (Material mặc định làm mờ biểu tượng này) */
+input[type='date'].mat-mdc-input-element {
+  cursor: pointer;
+
+  &::-webkit-calendar-picker-indicator {
+    opacity: 0.75;
+    cursor: pointer;
+    display: block;
+    padding: 4px;
+    margin-left: 6px;
+
+    &:hover {
+      opacity: 1;
+    }
   }
 }

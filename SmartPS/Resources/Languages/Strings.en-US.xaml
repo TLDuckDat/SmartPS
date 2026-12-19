@@ -1,4 +1,4 @@
-<ResourceDictionary xml:space="preserve"
+﻿<ResourceDictionary xml:space="preserve"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
@@ -664,7 +664,7 @@
     <sys:String x:Key="Str_Rpt_Export_Finalizing">Finalizing file...</sys:String>
     <sys:String x:Key="Str_Rpt_Export_Completed">Completed</sys:String>
     <sys:String x:Key="Str_Rpt_Export_Cancel">Cancel export</sys:String>
-    <sys:String x:Key="Str_Rpt_SaveDialogFilter">Excel Workbook (*.xlsx)|*.xlsx|CSV UTF-8 (*.csv)|*.csv|PDF Document (*.pdf)|*.pdf</sys:String>
+    <sys:String x:Key="Str_Rpt_SaveDialogFilter">Excel Workbook (*.xlsx)|*.xlsx|CSV UTF-8 (*.csv)|*.csv|PDF Document (*.pdf)|*.pdf|JSON File (*.json)|*.json</sys:String>
     <sys:String x:Key="Msg_Rpt_LoadError">Could not load the report. Check the database connection and try again.</sys:String>
     <sys:String x:Key="Msg_Rpt_InvalidRange">Invalid date range: the start date must not be after the end date.</sys:String>
     <sys:String x:Key="Msg_Rpt_RangeTooLong">The date range can span at most 366 days.</sys:String>
@@ -871,6 +871,14 @@
     <sys:String x:Key="Str_Customers_PassesTitle">ACTIVE MONTHLY PASSES</sys:String>
     <sys:String x:Key="Str_Customers_BlacklistTitle">VEHICLES BANNED FROM THE LOT</sys:String>
     <sys:String x:Key="Str_Customers_SortBy">Sort by:</sys:String>
+    <sys:String x:Key="Str_Customers_EditCustomer">Edit customer</sys:String>
+    <sys:String x:Key="Str_Customers_EditHousehold">Edit household</sys:String>
+    <sys:String x:Key="Str_Customers_EditCustomerTip">Edit the selected customer</sys:String>
+    <sys:String x:Key="Str_Customers_EditHouseholdTip">Edit the selected household</sys:String>
+    <sys:String x:Key="Msg_Customers_SelectCustomerToEdit">Please select a customer in the list to edit.</sys:String>
+    <sys:String x:Key="Msg_Customers_SelectHouseholdToEdit">Please select a household in the list to edit.</sys:String>
+    <sys:String x:Key="Msg_Customers_CustomerUpdated">Customer details updated.</sys:String>
+    <sys:String x:Key="Msg_Customers_HouseholdUpdated">Household details updated.</sys:String>
     <sys:String x:Key="Str_Customers_AddHousehold">Add household</sys:String>
     <sys:String x:Key="Str_Customers_AddCustomer">Add customer</sys:String>
     <sys:String x:Key="Str_Customers_AddVehicle">Add vehicle</sys:String>
@@ -937,6 +945,8 @@
     <sys:String x:Key="Str_Customers_DlgApartment">Apartment:</sys:String>
     <sys:String x:Key="Str_Customers_DlgMaxVehicles">Max vehicles:</sys:String>
     <sys:String x:Key="Str_Customers_DlgNotes">Notes:</sys:String>
+    <sys:String x:Key="Str_Customers_DlgAptCode">Apartment code:</sys:String>
+    <sys:String x:Key="Str_Customers_DlgAptMaxVehicles">Max vehicles:</sys:String>
     <sys:String x:Key="Str_Customers_DlgNewHousehold">Add new household</sys:String>
     <sys:String x:Key="Str_Customers_DlgCustomer">Customer:</sys:String>
     <sys:String x:Key="Str_Customers_DlgVehicle">Vehicle:</sys:String>
@@ -1174,7 +1184,8 @@
 
     <!-- Localization: CustomersViewModel -->
     <sys:String x:Key="Msg_Customers_ImportFileNotFound">Import file was not found.</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportUnsupportedFile">Only CSV or XLSX files are supported.</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportUnsupportedFile">Only CSV, XLSX or JSON files are supported.</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportInvalidJson">The JSON file must be an array of objects, one object per data row (for example: {&quot;apartmentCode&quot;: &quot;A-1305&quot;, &quot;fullName&quot;: &quot;...&quot;, ...}).</sys:String>
     <sys:String x:Key="Msg_Customers_ImportNoSheet">The Excel file has no worksheet.</sys:String>
     <sys:String x:Key="Msg_Customers_ImportEmptyFile">The import file has no data.</sys:String>
     <sys:String x:Key="Msg_Customers_ImportMissingHeaders">Missing required columns: {0}</sys:String>
@@ -1479,6 +1490,10 @@
     <sys:String x:Key="Msg_Fee_Calculated">Fee calculated.</sys:String>
     <sys:String x:Key="Str_Fee_Line_Grace">Free within the first {0} minutes (grace period).</sys:String>
     <sys:String x:Key="Str_Fee_Line_MonthlyFree">Valid monthly pass: free for {0}.</sys:String>
+    <sys:String x:Key="Str_Fee_Part_Days">{0} days × {1:N0}</sys:String>
+    <sys:String x:Key="Str_Fee_Part_DayCapped">{0:0.##} h (daily cap) × {1:N0}</sys:String>
+    <sys:String x:Key="Str_Fee_Part_Hours">{0:0.##} h × {1:N0}</sys:String>
+    <sys:String x:Key="Str_Fee_Part_HoursBlocks">{0:0.##} h × {1} blocks × {2:N0}</sys:String>
     <sys:String x:Key="Str_Fee_Line_Cycle">24h cycle #{0} ({1}): {2} blocks x {3:N0} = {4:N0}</sys:String>
     <sys:String x:Key="Str_Fee_Line_CycleCapped">24h cycle #{0} ({1}): {2} blocks x {3:N0}, daily cap applied = {4:N0}</sys:String>
     <sys:String x:Key="Str_Fee_Line_OverQuota">24h cycle #{0} ({1}): over-quota vehicle = {2:N0}</sys:String>
@@ -1639,6 +1654,8 @@
     <sys:String x:Key="Str_AuditAction_SETTINGS_UPDATE">Changed settings</sys:String>
     <sys:String x:Key="Str_AuditAction_PRICING_UPDATED">Changed pricing</sys:String>
     <sys:String x:Key="Str_AuditAction_HOUSEHOLD_CREATE">Added household</sys:String>
+    <sys:String x:Key="Str_AuditAction_HOUSEHOLD_UPDATE">Edited household</sys:String>
+    <sys:String x:Key="Str_AuditAction_CUSTOMER_UPDATE">Edited customer</sys:String>
     <sys:String x:Key="Str_AuditAction_HOUSEHOLD_DELETE">Deleted household</sys:String>
     <sys:String x:Key="Str_AuditAction_CUSTOMER_CREATE">Added customer</sys:String>
     <sys:String x:Key="Str_AuditAction_CUSTOMER_DELETE">Deleted customer</sys:String>
