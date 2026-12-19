@@ -17,7 +17,8 @@ public enum OtpIssueResult
 
 /// <summary>
 /// Mã OTP email (SECURITY.md SEC-19): 6 chữ số ngẫu nhiên an toàn, lưu HMAC, hết hạn 5 phút, sai tối đa 5 lần,
-/// dùng một lần, mã mới vô hiệu mã cũ cùng mục đích, cách nhau ≥ 60 giây và tối đa 3 lần/giờ cho mỗi địa chỉ.
+/// dùng một lần, mã mới vô hiệu mã cũ cùng mục đích, cách nhau ≥ 60 giây và tối đa 3 lần/giờ cho mỗi địa chỉ email
+/// và tối đa 5 lần/giờ cho mỗi địa chỉ IP (mọi mục đích).
 /// </summary>
 public sealed class OtpService(
     IDbContextFactory<SmartPsDbContext> dbFactory,
@@ -29,6 +30,7 @@ public sealed class OtpService(
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan Cooldown = TimeSpan.FromSeconds(60);
     public const int MaxPerHour = 3;
+    public const int MaxPerHourPerIp = 5;
     public const int MaxAttempts = 5;
 
     public async Task<OtpIssueResult> IssueAsync(
@@ -44,6 +46,14 @@ public sealed class OtpService(
             .ToListAsync(ct);
 
         if (recent.Count >= MaxPerHour || recent.Any(v => v.CreatedAt > now - Cooldown))
+        {
+            return OtpIssueResult.Throttled;
+        }
+
+        // Giới hạn theo IP (mọi mục đích): chống một nguồn dùng form để gửi thư tới nhiều địa chỉ
+        var ip = request.ClientIp;
+        if (!string.IsNullOrEmpty(ip)
+            && await db.VerificationCodes.CountAsync(v => v.CreatedIp == ip && v.CreatedAt > now.AddHours(-1), ct) >= MaxPerHourPerIp)
         {
             return OtpIssueResult.Throttled;
         }
