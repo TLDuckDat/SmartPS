@@ -3,8 +3,6 @@
     "title": "SmartPS アシスタント",
     "open": "チャットを開く",
     "close": "閉じる",
-    "placeholder": "質問を入力…",
-    "send": "送信",
     "followUp": "他にお手伝いできることはありますか？",
     "endSession": "チャットを終了",
     "endedByUser": "チャットを終了しました。",
@@ -12,19 +10,35 @@
     "restart": "新しいチャットを開始",
     "typing": "返信中…",
     "greeting": "こんにちは。ご用件をお聞かせください。",
-    "suggestion": {
-      "price": "駐車料金と月極券の料金",
-      "slots": "空きはありますか",
-      "register": "月極券の登録手順",
-      "contact": "営業時間と電話番号",
-      "expiry": "月極券の有効期限はいつですか",
-      "quota": "世帯の車両枠はあと何台ですか",
-      "yesterday": "昨日の入出庫は何時でしたか",
-      "lostCard": "カードを紛失したら",
-      "careers": "採用情報"
-    },
     "error": "現在お答えできません。しばらくしてからお試しください。",
-    "note": "自動応答です（回答はベトナム語）。身分証番号・パスワード・OTPは送信しないでください。"
+    "note": "一覧から質問を選ぶと、アシスタントがベトナム語で回答します。",
+    "pickTitle": "質問を選ぶ",
+    "menuError": "質問の一覧を読み込めませんでした。",
+    "retry": "再試行",
+    "cat": {
+      "pricing": "料金と空き状況",
+      "monthly": "月極券",
+      "account": "アカウント",
+      "lostcard": "カードの紛失",
+      "contact": "連絡先と窓口",
+      "mine": "自分の情報（要ログイン）"
+    },
+    "q": {
+      "pricing": "駐車料金と月極券の料金",
+      "availability": "今、空きはありますか",
+      "register": "月極券のオンライン登録手順",
+      "approval": "月極券の申請が承認されるまでの期間",
+      "otp": "アカウント登録時にOTPコードが届かない場合",
+      "proxy": "代理人が窓口で手続きできますか",
+      "lost-day": "日額カード（1回券）を紛失した",
+      "lost-monthly": "月極カードを紛失した",
+      "lost-inlot": "車が駐車場内にある状態でカードを紛失した",
+      "contact": "営業時間と電話番号",
+      "visit": "窓口にはいつ行けますか",
+      "my-expiry": "自分の月極券の有効期限はいつか",
+      "my-quota": "世帯の車両枠はあと何台か",
+      "my-yesterday": "昨日の入出庫は何時だったか"
+    }
   },
   "app": {
     "name": "SmartPS",
@@ -944,10 +958,22 @@
       "title": "透明でスピーディ、安全な駐車体験を創る",
       "subtitle": "CBC SmartPSは、ベトナムの集合住宅や商業施設の駐車場運用をデジタル化するために開発された統合プラットフォームです。",
       "metrics": [
-        { "label": "安定稼働", "value": "24/7" },
-        { "label": "対応言語", "value": "3" },
-        { "label": "管理者保護", "value": "MFA" },
-        { "label": "デジタル決済", "value": "VietQR" }
+        {
+          "label": "安定稼働",
+          "value": "24/7"
+        },
+        {
+          "label": "対応言語",
+          "value": "3"
+        },
+        {
+          "label": "管理者保護",
+          "value": "MFA"
+        },
+        {
+          "label": "デジタル決済",
+          "value": "VietQR"
+        }
       ],
       "valuesHeading": "私たちの価値観",
       "values": [
@@ -1031,7 +1057,7 @@
       ],
       "openingsHeading": "募集中のポジション",
       "applyAction": "応募する",
-      "applyHint": "応募職種を明記のうえ careers@2dtech.id.vn まで履歴書をお送りいただくか、CBCオフィスまでご連絡ください。",
+      "applyHint": "応募職種を明記のうえ support@2dtech.id.vn まで履歴書をお送りいただくか、CBCオフィスまでご連絡ください。",
       "jobs": [
         {
           "title": "Senior .NET Backend Engineer",

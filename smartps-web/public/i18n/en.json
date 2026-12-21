@@ -3,8 +3,6 @@
     "title": "SmartPS assistant",
     "open": "Open chat assistant",
     "close": "Close",
-    "placeholder": "Type your question…",
-    "send": "Send",
     "followUp": "Is there anything else I can help you with?",
     "endSession": "End chat",
     "endedByUser": "You ended this chat session.",
@@ -12,19 +10,35 @@
     "restart": "Start a new chat",
     "typing": "Replying…",
     "greeting": "Hello, how can I help you?",
-    "suggestion": {
-      "price": "Parking and monthly pass prices",
-      "slots": "Are there free slots?",
-      "register": "How to register a monthly pass",
-      "contact": "Opening hours and phone number",
-      "expiry": "When does my monthly pass expire?",
-      "quota": "How many vehicles can my household still add?",
-      "yesterday": "When did my vehicle enter and leave yesterday?",
-      "lostCard": "What to do if I lose my card",
-      "careers": "Job openings"
-    },
     "error": "Unable to answer right now. Please try again in a few minutes.",
-    "note": "Automatic assistant; answers are in Vietnamese. Never send ID numbers, passwords or OTP codes in chat."
+    "note": "Pick a question from the list; the assistant answers in Vietnamese.",
+    "pickTitle": "Choose a question",
+    "menuError": "Could not load the list of questions.",
+    "retry": "Try again",
+    "cat": {
+      "pricing": "Prices and availability",
+      "monthly": "Monthly pass",
+      "account": "Account",
+      "lostcard": "Lost card",
+      "contact": "Contact and counter",
+      "mine": "Mine (sign-in required)"
+    },
+    "q": {
+      "pricing": "Parking and monthly pass prices",
+      "availability": "Are there free slots now?",
+      "register": "How to register a monthly pass online",
+      "approval": "How long until my monthly pass application is approved?",
+      "otp": "What if I do not receive the OTP code when signing up?",
+      "proxy": "Can someone else go to the counter for me?",
+      "lost-day": "Lost a day card (single-visit card)",
+      "lost-monthly": "Lost a monthly card",
+      "lost-inlot": "Lost my card while the vehicle is still in the lot",
+      "contact": "Opening hours and phone number",
+      "visit": "When can I visit the counter?",
+      "my-expiry": "When does my monthly pass expire?",
+      "my-quota": "How many vehicles can my household still add?",
+      "my-yesterday": "When did my vehicle enter and leave yesterday?"
+    }
   },
   "app": {
     "name": "SmartPS",
@@ -944,10 +958,22 @@
       "title": "Building transparent, fast, and secure parking operations",
       "subtitle": "CBC SmartPS is engineered to modernize end-to-end car park management across residences and commercial buildings in Vietnam.",
       "metrics": [
-        { "label": "Operations ready", "value": "24/7" },
-        { "label": "Supported languages", "value": "3" },
-        { "label": "Admin security", "value": "MFA" },
-        { "label": "Digital payment", "value": "VietQR" }
+        {
+          "label": "Operations ready",
+          "value": "24/7"
+        },
+        {
+          "label": "Supported languages",
+          "value": "3"
+        },
+        {
+          "label": "Admin security",
+          "value": "MFA"
+        },
+        {
+          "label": "Digital payment",
+          "value": "VietQR"
+        }
       ],
       "valuesHeading": "Our core principles",
       "values": [
@@ -1031,7 +1057,7 @@
       ],
       "openingsHeading": "Open positions",
       "applyAction": "Apply now",
-      "applyHint": "Send your CV with the role title to careers@2dtech.id.vn or contact the CBC office directly.",
+      "applyHint": "Send your CV with the role title to support@2dtech.id.vn or contact the CBC office directly.",
       "jobs": [
         {
           "title": "Senior .NET Backend Engineer",

@@ -1,6 +1,7 @@
 ﻿import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   DestroyRef,
   effect,
@@ -11,8 +12,8 @@
 import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Api } from '../../api/api';
-import { askChatbot } from '../../api/functions';
-import { ChatAction, ChatReply } from '../../api/models';
+import { askChatbot, getChatbotMenu } from '../../api/functions';
+import { ChatAction, ChatCategory, ChatQuestion } from '../../api/models';
 import { SpsIcon } from '../../shared/ui/icon';
 
 interface ChatMessage {
@@ -21,41 +22,14 @@ interface ChatMessage {
   readonly actions: readonly ChatAction[];
 }
 
-interface CareersContent {
-  readonly openingsHeading: string;
-  readonly applyHint: string;
-  readonly jobs: readonly { readonly title: string; readonly dept: string; readonly type: string }[];
-}
-
-const MAX_LENGTH = 300;
-
 /** Thời gian tối thiểu hiện "đang nhập" trước khi bot trả lời (cảm giác trò chuyện tự nhiên). */
 const MIN_TYPING_MS = 1500;
 
 /** Khách không hỏi gì trong khoảng này thì phiên trò chuyện kết thúc. */
 const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
 
-/** Ý định không hỏi thêm "còn cần hỗ trợ gì không" vì chính câu trả lời đang chờ khách chọn. */
-const NO_FOLLOW_UP = new Set(['Greeting', 'LostCard']);
-
 /**
- * Gợi ý do server trả về (tiếng Việt, cũng là câu gửi lại cho bot). Nhãn hiển thị dịch theo ngôn ngữ
- * giao diện; câu gửi đi vẫn là tiếng Việt vì bot chỉ hiểu tiếng Việt.
- */
-const SUGGESTION_LABEL_KEYS: Readonly<Record<string, string>> = {
-  'Giá gửi xe và vé tháng': 'chat.suggestion.price',
-  'Còn chỗ trống không': 'chat.suggestion.slots',
-  'Thủ tục đăng ký vé tháng': 'chat.suggestion.register',
-  'Giờ hoạt động và số điện thoại': 'chat.suggestion.contact',
-  'Vé tháng của tôi hết hạn khi nào': 'chat.suggestion.expiry',
-  'Hộ tôi còn mấy xe trong hạn mức': 'chat.suggestion.quota',
-  'Hôm qua xe tôi vào ra lúc mấy giờ': 'chat.suggestion.yesterday',
-  'Mất thẻ phải làm gì': 'chat.suggestion.lostCard',
-  'Thông tin tuyển dụng': 'chat.suggestion.careers',
-};
-
-/**
- * Chatbot theo kịch bản. Mọi con số (giá, hạn vé, chỗ trống) do server trả; bot chỉ hiển thị.
+ * Chatbot theo kịch bản: khách chỉ chọn câu hỏi trong menu (không gõ chữ). Mọi con số (giá, hạn vé, chỗ trống) do server trả; bot chỉ hiển thị.
  * Nút trong câu trả lời chỉ điều hướng tới trang có sẵn – bot không tự thanh toán hay sửa dữ liệu.
  */
 @Component({
@@ -74,7 +48,7 @@ const SUGGESTION_LABEL_KEYS: Readonly<Record<string, string>> = {
                   {{ t('chat.endSession') }}
                 </button>
               }
-              <button type="button" class="icon-btn" [attr.aria-label]="t('chat.close')" (click)="open.set(false)">
+              <button type="button" class="icon-btn" [attr.aria-label]="t('chat.close')" (click)="close()">
                 <sps-icon name="close" [size]="18" />
               </button>
             </span>
@@ -100,14 +74,6 @@ const SUGGESTION_LABEL_KEYS: Readonly<Record<string, string>> = {
             }
           </div>
 
-          @if (suggestions().length > 0) {
-            <div class="suggestions">
-              @for (s of suggestions(); track s) {
-                <button type="button" class="chip" [disabled]="busy()" (click)="send(s, label(s))">{{ label(s) }}</button>
-              }
-            </div>
-          }
-
           @if (ended()) {
             <div class="ended">
               <button type="button" class="send restart" (click)="restart()">
@@ -115,17 +81,48 @@ const SUGGESTION_LABEL_KEYS: Readonly<Record<string, string>> = {
               </button>
             </div>
           } @else {
-            <form class="composer" (submit)="$event.preventDefault(); submit(draft)">
-              <input
-                #draft
-                type="text"
-                [maxLength]="maxLength"
-                [placeholder]="t('chat.placeholder')"
-                [attr.aria-label]="t('chat.placeholder')"
-                autocomplete="off"
-              />
-              <button type="submit" class="send" [disabled]="busy()">{{ t('chat.send') }}</button>
-            </form>
+            <div class="picker">
+              <button
+                type="button"
+                class="picker-head"
+                [attr.aria-expanded]="pickerOpen()"
+                (click)="pickerOpen.set(!pickerOpen())"
+              >
+                <span>{{ t('chat.pickTitle') }}</span>
+                <sps-icon name="chevron-down" [size]="16" [class.flip]="!pickerOpen()" />
+              </button>
+              @if (pickerOpen()) {
+                @if (menuFailed()) {
+                  <p class="picker-error" role="alert">{{ t('chat.menuError') }}</p>
+                  <button type="button" class="chip" (click)="loadMenu()">{{ t('chat.retry') }}</button>
+                } @else {
+                  <div class="cats" role="tablist" [attr.aria-label]="t('chat.pickTitle')">
+                    @for (c of menu(); track c.id) {
+                      <button
+                        type="button"
+                        role="tab"
+                        class="cat"
+                        [class.on]="c.id === category()?.id"
+                        [attr.aria-selected]="c.id === category()?.id"
+                        (click)="activeCategory.set(c.id)"
+                      >
+                        {{ categoryLabel(c) }}
+                      </button>
+                    }
+                  </div>
+                  <ul class="questions" role="list">
+                    @for (q of category()?.questions ?? []; track q.id) {
+                      <li>
+                        <button type="button" class="question" [disabled]="busy()" (click)="pick(q)">
+                          <span>{{ questionLabel(q) }}</span>
+                          <sps-icon name="arrow-right" [size]="14" />
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+            </div>
           }
           <p class="note">{{ t('chat.note') }}</p>
         </section>
@@ -317,20 +314,6 @@ const SUGGESTION_LABEL_KEYS: Readonly<Record<string, string>> = {
       opacity: 0.5;
       cursor: default;
     }
-    .composer {
-      display: flex;
-      gap: 8px;
-      padding: 10px 14px;
-      border-top: 1px solid var(--sps-border);
-    }
-    .composer input {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid var(--sps-border-strong);
-      border-radius: var(--sps-radius-pill);
-      padding: 8px 14px;
-      font: inherit;
-    }
     .send {
       border: 0;
       border-radius: var(--sps-radius-pill);
@@ -348,6 +331,96 @@ const SUGGESTION_LABEL_KEYS: Readonly<Record<string, string>> = {
       justify-content: center;
       padding: 12px 14px;
       border-top: 1px solid var(--sps-border);
+    }
+    .picker {
+      border-top: 1px solid var(--sps-border);
+      padding: 8px 14px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 0;
+      background: transparent;
+      padding: 2px 0;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--sps-ink);
+      cursor: pointer;
+    }
+    .picker-head sps-icon {
+      transition: transform 0.15s;
+    }
+    .picker-head sps-icon.flip {
+      transform: rotate(180deg);
+    }
+    .picker-error {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--sps-danger);
+    }
+    .cats {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .cat {
+      flex: none;
+      border: 1px solid var(--sps-border-strong);
+      background: var(--sps-surface-elevated);
+      color: var(--sps-ink);
+      border-radius: var(--sps-radius-pill);
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat.on {
+      background: var(--sps-brand);
+      border-color: var(--sps-brand);
+      color: #fff;
+      font-weight: 600;
+    }
+    .questions {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 168px;
+      overflow-y: auto;
+    }
+    .question {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      border: 1px solid var(--sps-border);
+      background: var(--sps-surface);
+      color: var(--sps-ink);
+      border-radius: var(--sps-radius);
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .question:hover:not(:disabled) {
+      border-color: var(--sps-brand);
+      color: var(--sps-brand);
+    }
+    .question:disabled {
+      opacity: 0.5;
+      cursor: default;
     }
     .send.restart {
       padding: 10px 18px;
@@ -367,12 +440,18 @@ export class ChatWidget {
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   private idleTimer: ReturnType<typeof setTimeout> | undefined;
 
-  protected readonly maxLength = MAX_LENGTH;
   protected readonly open = signal(false);
   protected readonly busy = signal(false);
   protected readonly messages = signal<readonly ChatMessage[]>([]);
-  protected readonly suggestions = signal<readonly string[]>([]);
   protected readonly ended = signal(false);
+  protected readonly pickerOpen = signal(true);
+  protected readonly menu = signal<readonly ChatCategory[]>([]);
+  protected readonly menuFailed = signal(false);
+  protected readonly activeCategory = signal<string | null>(null);
+  protected readonly category = computed(() => {
+    const all = this.menu();
+    return all.find((c) => c.id === this.activeCategory()) ?? all[0];
+  });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.idleTimer));
@@ -386,44 +465,67 @@ export class ChatWidget {
     });
   }
 
+  /** Đóng bằng nút X: kết thúc hẳn cuộc trò chuyện, lần mở sau là cuộc mới. */
+  protected close(): void {
+    clearTimeout(this.idleTimer);
+    this.messages.set([]);
+    this.ended.set(false);
+    this.open.set(false);
+  }
+
   protected toggle(): void {
-    this.open.update((v) => !v);
-    if (this.open() && this.messages().length === 0) {
-      void this.ask('xin chào', false);
+    if (this.open()) {
+      this.close();
+      return;
+    }
+
+    this.open.set(true);
+    if (this.messages().length === 0) {
+      this.greet();
+    }
+    if (this.menu().length === 0) {
+      void this.loadMenu();
     }
   }
 
-  /** Gửi nội dung đang gõ rồi xoá ô nhập (chỉ xoá khi thực sự gửi đi). */
-  protected submit(input: HTMLInputElement): void {
-    if (this.send(input.value)) {
-      input.value = '';
+  protected async loadMenu(): Promise<void> {
+    this.menuFailed.set(false);
+    try {
+      this.menu.set(await this.api.invoke(getChatbotMenu));
+    } catch {
+      this.menuFailed.set(true);
     }
   }
 
-  protected send(text: string, display?: string): boolean {
-    const message = text.trim().slice(0, MAX_LENGTH);
-    if (message.length === 0 || this.busy()) {
-      return false;
+  protected categoryLabel(c: ChatCategory): string {
+    return this.translated(`chat.cat.${c.id}`, c.title);
+  }
+
+  protected questionLabel(q: ChatQuestion): string {
+    return this.translated(`chat.q.${q.id}`, q.text);
+  }
+
+  /** Khách chọn một câu hỏi: hiện câu hỏi (đúng ngôn ngữ giao diện) rồi hỏi server theo mã câu hỏi. */
+  protected pick(question: ChatQuestion): void {
+    if (this.busy()) {
+      return;
     }
 
-    void this.ask(message, true, display);
-    return true;
+    void this.ask(question.id, this.questionLabel(question));
   }
 
   /** Khách chủ động kết thúc phiên (khác nút X chỉ thu nhỏ khung chat). */
   protected endSession(): void {
     clearTimeout(this.idleTimer);
     this.push({ from: 'bot', text: this.transloco.translate('chat.endedByUser'), actions: [] });
-    this.suggestions.set([]);
     this.ended.set(true);
   }
 
   /** Bắt đầu lại sau khi phiên kết thúc: xoá hội thoại cũ và chào lại. */
   protected restart(): void {
     this.messages.set([]);
-    this.suggestions.set([]);
     this.ended.set(false);
-    void this.ask('xin chào', false);
+    this.greet();
   }
 
   protected go(action: ChatAction): void {
@@ -431,43 +533,42 @@ export class ChatWidget {
     this.open.set(false);
   }
 
-  private async ask(message: string, showUser: boolean, display?: string): Promise<void> {
-    if (showUser) {
-      this.push({ from: 'user', text: display ?? message, actions: [] });
-    }
+  private greet(): void {
+    this.push({ from: 'bot', text: this.transloco.translate('chat.greeting'), actions: [] });
+    this.startIdleTimer();
+  }
 
-    // Ẩn gợi ý cũ ngay khi khách hỏi; gợi ý mới xuất hiện cùng câu trả lời
-    const previousSuggestions = this.suggestions();
-    this.suggestions.set([]);
+  private translated(key: string, fallback: string): string {
+    const value = this.transloco.translate(key);
+    return value === key ? fallback : value;
+  }
+
+  private async ask(questionId: string, display: string): Promise<void> {
+    this.push({ from: 'user', text: display, actions: [] });
     clearTimeout(this.idleTimer);
     this.busy.set(true);
     const startedAt = Date.now();
     try {
-      const reply = await this.api.invoke(askChatbot, { body: { message } });
+      const reply = await this.api.invoke(askChatbot, { body: { questionId } });
       await this.waitTyping(startedAt);
-      this.push({ from: 'bot', text: this.textOf(reply), actions: reply.actions });
-      this.suggestions.set(reply.suggestions);
-      if (!NO_FOLLOW_UP.has(reply.intent)) {
-        await new Promise((resolve) => setTimeout(resolve, 700));
-        this.push({ from: 'bot', text: this.transloco.translate('chat.followUp'), actions: [] });
-      }
+      this.push({ from: 'bot', text: reply.text, actions: reply.actions });
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      this.push({ from: 'bot', text: this.transloco.translate('chat.followUp'), actions: [] });
     } catch {
       // Lỗi mạng hoặc vượt giới hạn tần suất: báo chung, không lộ mã kỹ thuật
       await this.waitTyping(startedAt);
       this.push({ from: 'bot', text: this.transloco.translate('chat.error'), actions: [] });
-      this.suggestions.set(previousSuggestions);
     } finally {
       this.busy.set(false);
       this.startIdleTimer();
     }
   }
 
-  /** Đếm 5 phút từ câu trả lời cuối của bot; quá hạn thì kết thúc phiên. */
+  /** Đếm 5 phút từ lần tương tác cuối của bot; quá hạn thì kết thúc phiên. */
   private startIdleTimer(): void {
     clearTimeout(this.idleTimer);
     this.idleTimer = setTimeout(() => {
       this.push({ from: 'bot', text: this.transloco.translate('chat.ended'), actions: [] });
-      this.suggestions.set([]);
       this.ended.set(true);
     }, SESSION_TIMEOUT_MS);
   }
@@ -475,26 +576,6 @@ export class ChatWidget {
   private waitTyping(startedAt: number): Promise<void> {
     const remaining = MIN_TYPING_MS - (Date.now() - startedAt);
     return remaining > 0 ? new Promise((resolve) => setTimeout(resolve, remaining)) : Promise.resolve();
-  }
-
-  /** Ý định Tuyển dụng lấy nội dung từ trang /careers đã có thay vì để server giữ bản sao. */
-  protected label(suggestion: string): string {
-    const key = SUGGESTION_LABEL_KEYS[suggestion];
-    return key ? this.transloco.translate(key) : suggestion;
-  }
-
-  private textOf(reply: ChatReply): string {
-    if (reply.intent === 'Greeting') {
-      return this.transloco.translate('chat.greeting');
-    }
-
-    if (reply.intent !== 'Careers') {
-      return reply.text;
-    }
-
-    const c = this.transloco.translateObject<CareersContent>('public.careers');
-    const jobs = c.jobs.map((j) => `• ${j.title} (${j.dept}, ${j.type})`).join('\n');
-    return `${c.openingsHeading}:\n${jobs}\n${c.applyHint}`;
   }
 
   private push(message: ChatMessage): void {

@@ -3,8 +3,6 @@
     "title": "Trợ lý SmartPS",
     "open": "Mở trợ lý chat",
     "close": "Đóng",
-    "placeholder": "Nhập câu hỏi…",
-    "send": "Gửi",
     "followUp": "Bạn còn cần tôi hỗ trợ gì không?",
     "endSession": "Kết thúc phiên",
     "endedByUser": "Bạn đã kết thúc phiên trò chuyện.",
@@ -12,19 +10,35 @@
     "restart": "Bắt đầu cuộc trò chuyện mới",
     "typing": "Đang trả lời…",
     "greeting": "Xin chào, tôi có thể giúp gì cho bạn?",
-    "suggestion": {
-      "price": "Giá gửi xe và vé tháng",
-      "slots": "Còn chỗ trống không",
-      "register": "Thủ tục đăng ký vé tháng",
-      "contact": "Giờ hoạt động và số điện thoại",
-      "expiry": "Vé tháng của tôi hết hạn khi nào",
-      "quota": "Hộ tôi còn mấy xe trong hạn mức",
-      "yesterday": "Hôm qua xe tôi vào ra lúc mấy giờ",
-      "lostCard": "Mất thẻ phải làm gì",
-      "careers": "Thông tin tuyển dụng"
-    },
     "error": "Hiện chưa trả lời được. Vui lòng thử lại sau ít phút.",
-    "note": "Trợ lý trả lời tự động bằng tiếng Việt. Không gửi CCCD, mật khẩu hay mã OTP qua chat."
+    "note": "Chọn một câu hỏi trong danh sách, trợ lý sẽ trả lời bằng tiếng Việt.",
+    "pickTitle": "Chọn câu hỏi",
+    "menuError": "Chưa tải được danh sách câu hỏi.",
+    "retry": "Thử lại",
+    "cat": {
+      "pricing": "Giá và chỗ trống",
+      "monthly": "Vé tháng",
+      "account": "Tài khoản",
+      "lostcard": "Mất thẻ",
+      "contact": "Liên hệ và quầy",
+      "mine": "Của tôi (cần đăng nhập)"
+    },
+    "q": {
+      "pricing": "Bảng giá gửi xe và vé tháng",
+      "availability": "Hiện còn chỗ trống không",
+      "register": "Thủ tục đăng ký vé tháng online",
+      "approval": "Đơn đăng ký vé tháng bao lâu thì được duyệt",
+      "otp": "Không nhận được mã OTP khi đăng ký tài khoản",
+      "proxy": "Nhờ người khác đến quầy làm thay được không",
+      "lost-day": "Mất thẻ ngày (thẻ lượt)",
+      "lost-monthly": "Mất thẻ tháng",
+      "lost-inlot": "Mất thẻ khi xe còn trong bãi",
+      "contact": "Giờ hoạt động và số điện thoại",
+      "visit": "Khi nào có thể đến quầy",
+      "my-expiry": "Vé tháng của tôi hết hạn khi nào",
+      "my-quota": "Hộ của tôi còn mấy xe trong hạn mức",
+      "my-yesterday": "Hôm qua xe của tôi vào ra lúc mấy giờ"
+    }
   },
   "app": {
     "name": "SmartPS",
@@ -944,10 +958,22 @@
       "title": "Kiến tạo trải nghiệm đỗ xe minh bạch, nhanh gọn và an toàn",
       "subtitle": "CBC SmartPS được phát triển bởi đội ngũ kỹ sư công nghệ với mục tiêu số hóa toàn bộ quy trình vận hành bãi đỗ xe hiện đại tại Việt Nam.",
       "metrics": [
-        { "label": "Sẵn sàng vận hành", "value": "24/7" },
-        { "label": "Ngôn ngữ hỗ trợ", "value": "3" },
-        { "label": "Bảo mật xác thực", "value": "MFA" },
-        { "label": "Thanh toán số", "value": "VietQR" }
+        {
+          "label": "Sẵn sàng vận hành",
+          "value": "24/7"
+        },
+        {
+          "label": "Ngôn ngữ hỗ trợ",
+          "value": "3"
+        },
+        {
+          "label": "Bảo mật xác thực",
+          "value": "MFA"
+        },
+        {
+          "label": "Thanh toán số",
+          "value": "VietQR"
+        }
       ],
       "valuesHeading": "Giá trị cốt lõi",
       "values": [
@@ -1031,7 +1057,7 @@
       ],
       "openingsHeading": "Vị trí đang mở",
       "applyAction": "Ứng tuyển ngay",
-      "applyHint": "Gửi CV kèm tiêu đề vị trí ứng tuyển về địa chỉ careers@2dtech.id.vn hoặc liên hệ trực tiếp văn phòng CBC.",
+      "applyHint": "Gửi CV kèm tiêu đề vị trí ứng tuyển về địa chỉ support@2dtech.id.vn hoặc liên hệ trực tiếp văn phòng CBC.",
       "jobs": [
         {
           "title": "Senior .NET Backend Engineer",

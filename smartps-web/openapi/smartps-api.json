@@ -1733,7 +1733,7 @@
         "tags": [
           "SmartPS.Web.Api"
         ],
-        "summary": "Ask the scripted chatbot; personal answers only for the signed-in customer.",
+        "summary": "Answer a question picked from the menu; personal answers only for the signed-in customer.",
         "operationId": "AskChatbot",
         "requestBody": {
           "content": {
@@ -1752,6 +1752,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChatReply"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chatbot/menu": {
+      "get": {
+        "tags": [
+          "SmartPS.Web.Api"
+        ],
+        "summary": "The fixed list of questions a visitor can pick from.",
+        "operationId": "GetChatbotMenu",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChatCategory"
+                  }
                 }
               }
             }
@@ -3628,14 +3652,15 @@
       },
       "AskChatbotQuery": {
         "required": [
-          "message"
+          "questionId"
         ],
         "type": "object",
         "properties": {
-          "message": {
+          "questionId": {
             "type": "string"
           }
-        }
+        },
+        "description": "Khách chỉ chọn câu hỏi có sẵn trong menu; bot không nhận chữ tự gõ."
       },
       "AttachmentItem": {
         "required": [
@@ -3882,19 +3907,84 @@
         },
         "description": "Nút đi tắt: chỉ điều hướng tới trang có sẵn của cổng, bot không tự thực hiện thao tác."
       },
+      "ChatCategory": {
+        "required": [
+          "id",
+          "title",
+          "questions"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatQuestion"
+            }
+          }
+        }
+      },
+      "ChatIntent": {
+        "enum": [
+          "Pricing",
+          "Availability",
+          "Contact",
+          "CounterVisit",
+          "RegisterTicket",
+          "ProxyVisit",
+          "OtpNotReceived",
+          "ApprovalTime",
+          "LostCardInLot",
+          "LostDayCard",
+          "LostMonthlyCard",
+          "MyTicketExpiry",
+          "MyQuota",
+          "MyYesterdaySessions"
+        ],
+        "description": "Chủ đề mà một câu hỏi trong menu dẫn tới (mỗi câu hỏi có một câu trả lời kịch bản)."
+      },
+      "ChatQuestion": {
+        "required": [
+          "id",
+          "text",
+          "intent"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Mã ổn định gửi lên server; giao diện dịch nhãn theo mã này."
+          },
+          "text": {
+            "type": "string",
+            "description": "Câu hỏi tiếng Việt (dùng khi giao diện chưa có bản dịch)."
+          },
+          "intent": {
+            "$ref": "#/components/schemas/ChatIntent"
+          },
+          "requiresLogin": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
       "ChatReply": {
         "required": [
           "intent",
           "text",
           "actions",
-          "suggestions",
           "needsLogin"
         ],
         "type": "object",
         "properties": {
           "intent": {
             "type": "string",
-            "description": "Tên ý định đã nhận diện (để giao diện xử lý riêng, vd Careers lấy nội dung từ trang Tuyển dụng)."
+            "description": "Tên câu hỏi/ý định đã trả lời (để giao diện xử lý riêng, vd Careers lấy nội dung từ trang Tuyển dụng)."
           },
           "text": {
             "type": "string"
@@ -3905,15 +3995,9 @@
               "$ref": "#/components/schemas/ChatAction"
             }
           },
-          "suggestions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "needsLogin": {
             "type": "boolean",
-            "description": "Ý định cần đăng nhập nhưng khách chưa đăng nhập."
+            "description": "Câu hỏi cần đăng nhập nhưng khách chưa đăng nhập."
           }
         }
       },
