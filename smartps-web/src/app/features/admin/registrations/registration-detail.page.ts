@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -51,6 +52,7 @@ const REJECT_REASONS = [
   imports: [
     FormsModule,
     MatButtonModule,
+    MatRadioModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -98,6 +100,12 @@ const REJECT_REASONS = [
       display: grid;
       gap: 8px;
       max-width: 520px;
+    }
+    .pay-method {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-bottom: 12px;
     }
     .buttons {
       display: flex;
@@ -151,11 +159,13 @@ export class RegistrationDetailPage {
     });
   }
 
+  protected readonly counterMethod = signal<'Cash' | 'VietQR'>('Cash');
+
   protected confirmPayment(): Promise<void> {
     return this.act(async (rowVersion) => {
       const result = await this.api.invoke(confirmRegistrationPayment, {
         requestCode: this.requestCode(),
-        body: { rowVersion },
+        body: { rowVersion, method: this.counterMethod() },
       });
       this.issuedTicket.set(result.ticketCode);
     });

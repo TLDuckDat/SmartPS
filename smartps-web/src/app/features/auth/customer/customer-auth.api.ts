@@ -6,6 +6,7 @@ import {
   forgotCustomerPassword,
   registerCustomer,
   resetCustomerPassword,
+  verifyCustomerResetCode,
   verifyCustomerEmail,
 } from '../../../api/functions';
 import { RegisterCustomerCommand } from '../../../api/models';
@@ -44,6 +45,11 @@ export class CustomerAuthApi {
 
   forgotPassword(email: string, captchaToken: string | null): Promise<unknown> {
     return this.api.invoke(forgotCustomerPassword, { body: { email, captchaToken } });
+  }
+
+  /** Kiểm tra mã đặt lại (không tiêu hao mã) trước khi cho nhập mật khẩu mới. */
+  verifyResetCode(email: string, code: string): Promise<unknown> {
+    return this.api.invoke(verifyCustomerResetCode, { body: { email, code } });
   }
 
   resetPassword(email: string, code: string, newPassword: string): Promise<unknown> {

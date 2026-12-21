@@ -148,7 +148,7 @@ export class HouseholdsPage {
           required: true,
           maxLength: 20,
         },
-        { key: 'max', labelKey: 'admin.actions.maxVehicles', kind: 'number', min: 0, max: 50 },
+        { key: 'max', labelKey: 'admin.actions.maxVehicles', kind: 'number', min: 1, max: 20 },
         { key: 'notes', labelKey: 'common.notes', kind: 'textarea', maxLength: 500 },
       ],
     });

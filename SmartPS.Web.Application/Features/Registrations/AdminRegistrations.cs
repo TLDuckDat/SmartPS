@@ -47,7 +47,8 @@ public enum ReviewDecision
 /// <param name="RowVersion">Phiên bản đơn lúc nhân viên mở (base64) – người khác đã xử lý trước thì trả 409.</param>
 public sealed record ReviewRegistrationCommand(string RequestCode, ReviewDecision Decision, string? ReasonCode, string? Note, string RowVersion);
 
-public sealed record ConfirmCounterPaymentCommand(string RequestCode, string RowVersion);
+/// <param name="Method">Hình thức thu tại quầy: tiền mặt (mặc định) hoặc chuyển khoản/QR tại quầy.</param>
+public sealed record ConfirmCounterPaymentCommand(string RequestCode, string RowVersion, PaymentMethod? Method = null);
 
 public sealed record RegistrationActionResult(RegistrationStatus Status, string? TicketCode);
 
@@ -73,6 +74,7 @@ public sealed class ConfirmCounterPaymentValidator : AbstractValidator<ConfirmCo
     {
         RuleFor(x => x.RequestCode).NotEmpty().MaximumLength(20);
         RuleFor(x => x.RowVersion).NotEmpty().MaximumLength(64);
+        RuleFor(x => x.Method).Must(m => m is null or PaymentMethod.Cash or PaymentMethod.VietQR);
     }
 }
 
@@ -259,6 +261,7 @@ public sealed class AdminRegistrations(
         await guard.DemandAsync(Permissions.RegistrationReview, "RegistrationRequest", command.RequestCode, ct);
         var userId = currentUser.User!.UserId;
         var now = clock.GetUtcNow().UtcDateTime;
+        var method = command.Method ?? PaymentMethod.Cash;
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var request = await LoadForUpdateAsync(db, command.RequestCode, command.RowVersion, ct);
@@ -283,7 +286,7 @@ public sealed class AdminRegistrations(
                 OrderCode = NewOrderCode(),
                 Amount = request.QuotedAmount,
                 Status = PaymentStatus.Paid,
-                Method = PaymentMethod.Cash,
+                Method = method,
                 ConfirmedByUserId = userId,
                 ShiftId = shift?.ShiftId,
                 CreatedAt = now,
@@ -292,10 +295,10 @@ public sealed class AdminRegistrations(
             });
             await db.SaveChangesAsync(ct);
             await audit.AppendAsync(db, RegistrationAudit.Entry(AuditActions.RegistrationPaid, request, null,
-                new { Method = "Cash", request.QuotedAmount, shift?.ShiftId }), ct);
+                new { Method = method.ToString(), request.QuotedAmount, shift?.ShiftId }), ct);
 
             string? error;
-            (ticket, error) = await CompleteAsync(db, request, userId, PaymentMethod.Cash, now, ct);
+            (ticket, error) = await CompleteAsync(db, request, userId, method, now, ct);
             if (error is not null)
             {
                 return RegistrationErrors.Validation(error, "The ticket could not be issued.");

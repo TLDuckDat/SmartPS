@@ -11,6 +11,18 @@
     "ended": "5分間操作がなかったため、チャットを終了しました。",
     "restart": "新しいチャットを開始",
     "typing": "返信中…",
+    "greeting": "こんにちは。ご用件をお聞かせください。",
+    "suggestion": {
+      "price": "駐車料金と月極券の料金",
+      "slots": "空きはありますか",
+      "register": "月極券の登録手順",
+      "contact": "営業時間と電話番号",
+      "expiry": "月極券の有効期限はいつですか",
+      "quota": "世帯の車両枠はあと何台ですか",
+      "yesterday": "昨日の入出庫は何時でしたか",
+      "lostCard": "カードを紛失したら",
+      "careers": "採用情報"
+    },
     "error": "現在お答えできません。しばらくしてからお試しください。",
     "note": "自動応答です（回答はベトナム語）。身分証番号・パスワード・OTPは送信しないでください。"
   },
@@ -290,7 +302,9 @@
       "sendCode": "コードを送信",
       "resetCodeSent": "{{email}} にアカウントがある場合、6桁のコードを送信しました。コードの有効期限は5分です。",
       "newPassword": "新しいパスワード",
-      "resetSubmit": "パスワードを再設定"
+      "resetSubmit": "パスワードを再設定",
+      "resetCodeOk": "コードを確認しました。新しいパスワードを入力してください。",
+      "verifyCode": "コードを確認"
     }
   },
   "admin": {
@@ -497,7 +511,10 @@
       "requestInfo": "追加情報を依頼",
       "reject": "却下",
       "counterPayment": "窓口での支払い",
-      "counterPaymentIntro": "お客様が窓口で {{amount}} を現金で支払います。確認するとすぐに発券・更新されます。",
+      "counterPaymentIntro": "お客様が窓口で {{amount}} を支払います。支払方法を選んで確認すると、すぐに発券・更新されます。",
+      "counterMethod": "支払方法",
+      "methodCash": "窓口で現金",
+      "methodTransfer": "窓口で振込・QRスキャン",
       "confirmPayment": "入金確認・発券",
       "pending": "審査待ち {{count}} 件"
     },
@@ -626,6 +643,9 @@
     "network": "サーバーに接続できません。ネットワークを確認してください。",
     "passwordMismatch": "パスワードが一致しません。",
     "required": "この項目は必須です。",
+    "min": "最小値は{{min}}です。",
+    "max": "最大値は{{max}}です。",
+    "maxLength": "{{max}}文字以内で入力してください。",
     "codeFormat": "コードは6桁の数字です。",
     "Range": {
       "Invalid": "期間が正しくありません（最大366日）。"
@@ -1046,6 +1066,7 @@
   },
   "lookup": {
     "title": "駐車記録の照会",
+    "titleTicket": "月極券の照会",
     "intro": "駐車券に印字されたコードとナンバープレートの末尾4文字を入力してください。",
     "ticketCode": "券コード",
     "ticketCodeHint": "例: VL-261121-0098",

@@ -33,7 +33,7 @@ internal static class RegistrationEndpoints
 
     public sealed record ReviewRequest(ReviewDecision Decision, string? ReasonCode, string? Note, string RowVersion);
 
-    public sealed record ConfirmPaymentRequest(string RowVersion);
+    public sealed record ConfirmPaymentRequest(string RowVersion, PaymentMethod? Method = null);
 
     public sealed record PendingCount(int Count);
 
@@ -268,7 +268,7 @@ internal static class RegistrationEndpoints
         admin.MapPost("/{requestCode}/confirm-payment", async Task<Results<Ok<RegistrationActionResult>, ProblemHttpResult>> (
                 string requestCode, ConfirmPaymentRequest request, RequestValidator validator, AdminRegistrations q, CancellationToken ct) =>
             {
-                var command = new ConfirmCounterPaymentCommand(requestCode, request.RowVersion);
+                var command = new ConfirmCounterPaymentCommand(requestCode, request.RowVersion, request.Method);
                 if (await validator.ValidateAsync(command, ct) is { } invalid)
                 {
                     return invalid;
@@ -278,7 +278,7 @@ internal static class RegistrationEndpoints
                 return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Error.ToProblem();
             })
             .WithName("ConfirmRegistrationPayment").RequireAuthorization(review)
-            .WithSummary("Record a cash payment at the counter and issue/renew the ticket in one audited transaction.");
+            .WithSummary("Record a payment at the counter (cash by default, or bank transfer/QR) and issue/renew the ticket in one audited transaction.");
     }
 
     private static string? Truncate(string? note) => note is { Length: > 500 } ? note[..500] : note;

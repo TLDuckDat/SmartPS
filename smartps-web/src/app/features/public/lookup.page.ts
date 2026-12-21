@@ -53,7 +53,7 @@ type LookupKind = 'session' | 'ticket';
             <sps-icon name="search" [size]="14" />
             <span>{{ t('public.nav.lookup') }}</span>
           </span>
-          <h1>{{ t('lookup.title') }}</h1>
+          <h1>{{ kind() === 'session' ? t('lookup.title') : t('lookup.titleTicket') }}</h1>
           <p class="lead">
             {{ kind() === 'session' ? t('lookup.intro') : t('lookup.introTicket') }}
           </p>

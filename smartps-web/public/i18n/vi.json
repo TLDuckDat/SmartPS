@@ -11,6 +11,18 @@
     "ended": "Phiên trò chuyện đã kết thúc do không có hoạt động trong 5 phút.",
     "restart": "Bắt đầu cuộc trò chuyện mới",
     "typing": "Đang trả lời…",
+    "greeting": "Xin chào, tôi có thể giúp gì cho bạn?",
+    "suggestion": {
+      "price": "Giá gửi xe và vé tháng",
+      "slots": "Còn chỗ trống không",
+      "register": "Thủ tục đăng ký vé tháng",
+      "contact": "Giờ hoạt động và số điện thoại",
+      "expiry": "Vé tháng của tôi hết hạn khi nào",
+      "quota": "Hộ tôi còn mấy xe trong hạn mức",
+      "yesterday": "Hôm qua xe tôi vào ra lúc mấy giờ",
+      "lostCard": "Mất thẻ phải làm gì",
+      "careers": "Thông tin tuyển dụng"
+    },
     "error": "Hiện chưa trả lời được. Vui lòng thử lại sau ít phút.",
     "note": "Trợ lý trả lời tự động bằng tiếng Việt. Không gửi CCCD, mật khẩu hay mã OTP qua chat."
   },
@@ -290,7 +302,9 @@
       "sendCode": "Gửi mã",
       "resetCodeSent": "Nếu {{email}} có tài khoản, mã 6 số đã được gửi tới hộp thư đó. Mã có hiệu lực 5 phút.",
       "newPassword": "Mật khẩu mới",
-      "resetSubmit": "Đặt lại mật khẩu"
+      "resetSubmit": "Đặt lại mật khẩu",
+      "resetCodeOk": "Mã đã đúng. Hãy nhập mật khẩu mới.",
+      "verifyCode": "Xác minh mã"
     }
   },
   "admin": {
@@ -497,7 +511,10 @@
       "requestInfo": "Yêu cầu bổ sung",
       "reject": "Từ chối",
       "counterPayment": "Thu tiền tại quầy",
-      "counterPaymentIntro": "Khách thanh toán {{amount}} tiền mặt tại quầy. Xác nhận sẽ cấp/gia hạn vé ngay.",
+      "counterPaymentIntro": "Khách thanh toán {{amount}} tại quầy. Chọn hình thức thu rồi xác nhận để cấp/gia hạn vé ngay.",
+      "counterMethod": "Hình thức thu tiền",
+      "methodCash": "Tiền mặt tại quầy",
+      "methodTransfer": "Chuyển khoản / quét QR tại quầy",
       "confirmPayment": "Đã thu tiền – cấp vé",
       "pending": "{{count}} đơn chờ duyệt"
     },
@@ -626,6 +643,9 @@
     "network": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
     "passwordMismatch": "Mật khẩu nhập lại không khớp.",
     "required": "Vui lòng nhập thông tin này.",
+    "min": "Giá trị tối thiểu là {{min}}.",
+    "max": "Giá trị tối đa là {{max}}.",
+    "maxLength": "Tối đa {{max}} ký tự.",
     "codeFormat": "Mã gồm đúng 6 chữ số.",
     "Range": {
       "Invalid": "Khoảng ngày không hợp lệ (tối đa 366 ngày)."
@@ -1046,6 +1066,7 @@
   },
   "lookup": {
     "title": "Tra cứu lượt gửi xe",
+    "titleTicket": "Tra cứu vé tháng",
     "intro": "Nhập mã vé in trên vé lượt và 4 ký tự cuối của biển số xe.",
     "ticketCode": "Mã vé",
     "ticketCodeHint": "Ví dụ: VL-261121-0098",

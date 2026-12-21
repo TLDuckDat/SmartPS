@@ -39,6 +39,22 @@ const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
 const NO_FOLLOW_UP = new Set(['Greeting', 'LostCard']);
 
 /**
+ * Gợi ý do server trả về (tiếng Việt, cũng là câu gửi lại cho bot). Nhãn hiển thị dịch theo ngôn ngữ
+ * giao diện; câu gửi đi vẫn là tiếng Việt vì bot chỉ hiểu tiếng Việt.
+ */
+const SUGGESTION_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'Giá gửi xe và vé tháng': 'chat.suggestion.price',
+  'Còn chỗ trống không': 'chat.suggestion.slots',
+  'Thủ tục đăng ký vé tháng': 'chat.suggestion.register',
+  'Giờ hoạt động và số điện thoại': 'chat.suggestion.contact',
+  'Vé tháng của tôi hết hạn khi nào': 'chat.suggestion.expiry',
+  'Hộ tôi còn mấy xe trong hạn mức': 'chat.suggestion.quota',
+  'Hôm qua xe tôi vào ra lúc mấy giờ': 'chat.suggestion.yesterday',
+  'Mất thẻ phải làm gì': 'chat.suggestion.lostCard',
+  'Thông tin tuyển dụng': 'chat.suggestion.careers',
+};
+
+/**
  * Chatbot theo kịch bản. Mọi con số (giá, hạn vé, chỗ trống) do server trả; bot chỉ hiển thị.
  * Nút trong câu trả lời chỉ điều hướng tới trang có sẵn – bot không tự thanh toán hay sửa dữ liệu.
  */
@@ -87,7 +103,7 @@ const NO_FOLLOW_UP = new Set(['Greeting', 'LostCard']);
           @if (suggestions().length > 0) {
             <div class="suggestions">
               @for (s of suggestions(); track s) {
-                <button type="button" class="chip" [disabled]="busy()" (click)="send(s)">{{ s }}</button>
+                <button type="button" class="chip" [disabled]="busy()" (click)="send(s, label(s))">{{ label(s) }}</button>
               }
             </div>
           }
@@ -384,13 +400,13 @@ export class ChatWidget {
     }
   }
 
-  protected send(text: string): boolean {
+  protected send(text: string, display?: string): boolean {
     const message = text.trim().slice(0, MAX_LENGTH);
     if (message.length === 0 || this.busy()) {
       return false;
     }
 
-    void this.ask(message, true);
+    void this.ask(message, true, display);
     return true;
   }
 
@@ -415,9 +431,9 @@ export class ChatWidget {
     this.open.set(false);
   }
 
-  private async ask(message: string, showUser: boolean): Promise<void> {
+  private async ask(message: string, showUser: boolean, display?: string): Promise<void> {
     if (showUser) {
-      this.push({ from: 'user', text: message, actions: [] });
+      this.push({ from: 'user', text: display ?? message, actions: [] });
     }
 
     // Ẩn gợi ý cũ ngay khi khách hỏi; gợi ý mới xuất hiện cùng câu trả lời
@@ -462,7 +478,16 @@ export class ChatWidget {
   }
 
   /** Ý định Tuyển dụng lấy nội dung từ trang /careers đã có thay vì để server giữ bản sao. */
+  protected label(suggestion: string): string {
+    const key = SUGGESTION_LABEL_KEYS[suggestion];
+    return key ? this.transloco.translate(key) : suggestion;
+  }
+
   private textOf(reply: ChatReply): string {
+    if (reply.intent === 'Greeting') {
+      return this.transloco.translate('chat.greeting');
+    }
+
     if (reply.intent !== 'Careers') {
       return reply.text;
     }

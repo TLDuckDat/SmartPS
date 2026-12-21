@@ -94,6 +94,19 @@ internal static class CustomerEndpoints
             })
             .WithName("ForgotCustomerPassword").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Otp);
 
+        auth.MapPost("/verify-reset-code", async Task<Results<NoContent, ProblemHttpResult>> (
+                VerifyResetCodeCommand request, RequestValidator validator, VerifyResetCodeHandler handler, CancellationToken ct) =>
+            {
+                if (await validator.ValidateAsync(request, ct) is { } invalid)
+                {
+                    return invalid;
+                }
+
+                var result = await handler.HandleAsync(request, ct);
+                return result.IsSuccess ? TypedResults.NoContent() : result.Error.ToProblem();
+            })
+            .WithName("VerifyCustomerResetCode").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Auth);
+
         auth.MapPost("/reset-password", async Task<Results<NoContent, ProblemHttpResult>> (
                 ResetCustomerPasswordCommand request, RequestValidator validator, ResetCustomerPasswordHandler handler, CancellationToken ct) =>
             {

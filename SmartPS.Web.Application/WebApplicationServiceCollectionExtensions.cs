@@ -52,6 +52,7 @@ public static class WebApplicationServiceCollectionExtensions
         services.AddScoped<CustomerLoginHandler>();
         services.AddScoped<ForgotCustomerPasswordHandler>();
         services.AddScoped<ResetCustomerPasswordHandler>();
+        services.AddScoped<VerifyResetCodeHandler>();
         services.AddScoped<ChangeCustomerPasswordHandler>();
         services.AddScoped<LinkCustomerProfileHandler>();
         services.AddScoped<RequestEmailChangeHandler>();

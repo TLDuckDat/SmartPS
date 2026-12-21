@@ -217,4 +217,30 @@ public sealed class OtpServiceTests
 
         Assert.Equal(OtpIssueResult.DeliveryFailed, result);
     }
+
+    [Fact]
+    public async Task PeekAcceptsCorrectCodeWithoutConsumingIt()
+    {
+        var f = new Fixture();
+        var svc = f.Create();
+        var (_, code) = await Fixture.IssueAsync(svc, purpose: VerificationPurpose.ResetPassword);
+        var ct = TestContext.Current.CancellationToken;
+
+        Assert.True(await svc.PeekAsync("a@example.com", VerificationPurpose.ResetPassword, code!, ct));
+        Assert.True(await svc.PeekAsync("a@example.com", VerificationPurpose.ResetPassword, code!, ct));
+        // Mã vẫn dùng được ở bước đặt lại mật khẩu, và chỉ dùng được một lần.
+        Assert.True(await svc.VerifyAsync("a@example.com", VerificationPurpose.ResetPassword, code!, ct));
+        Assert.False(await svc.PeekAsync("a@example.com", VerificationPurpose.ResetPassword, code!, ct));
+    }
+
+    [Fact]
+    public async Task PeekRejectsWrongCode()
+    {
+        var f = new Fixture();
+        var svc = f.Create();
+        var (_, code) = await Fixture.IssueAsync(svc, purpose: VerificationPurpose.ResetPassword);
+        var wrong = code == "000000" ? "111111" : "000000";
+
+        Assert.False(await svc.PeekAsync("a@example.com", VerificationPurpose.ResetPassword, wrong, TestContext.Current.CancellationToken));
+    }
 }

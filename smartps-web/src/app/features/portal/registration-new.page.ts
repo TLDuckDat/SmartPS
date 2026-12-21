@@ -194,6 +194,29 @@ export class PortalRegistrationNewPage implements OnInit {
 
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.applyRules());
+    // Đổi loại đơn (Vé mới / Gia hạn / Đổi biển số): xoá những gì đã nhập dở ở tab trước
+    this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.resetEntry());
+    // Chọn xe có sẵn thì bỏ biển số/loại xe đã gõ dở (ô này bị ẩn nên khách không thấy nó đang sai)
+    this.form.controls.vehicleId.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
+      if (id) {
+        this.form.patchValue({ licensePlate: '', vehicleTypeId: null });
+        this.form.controls.licensePlate.markAsUntouched();
+        this.form.controls.vehicleTypeId.markAsUntouched();
+      }
+    });
+  }
+
+  private resetEntry(): void {
+    this.form.patchValue({
+      ticketCode: '',
+      vehicleId: null,
+      licensePlate: '',
+      vehicleTypeId: null,
+      note: '',
+    });
+    this.form.markAsUntouched();
+    this.error.set(null);
+    this.invalidSubmit.set(false);
   }
 
   /** Trường nào bắt buộc phụ thuộc loại đơn và việc đã chọn xe có sẵn hay chưa. */

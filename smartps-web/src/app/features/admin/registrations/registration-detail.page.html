@@ -173,6 +173,15 @@
           <p>
             {{ t('admin.registrations.counterPaymentIntro', { amount: (r.quotedAmount | money) }) }}
           </p>
+          <mat-radio-group
+            class="pay-method"
+            [value]="counterMethod()"
+            (change)="counterMethod.set($event.value)"
+            [attr.aria-label]="t('admin.registrations.counterMethod')"
+          >
+            <mat-radio-button value="Cash">{{ t('admin.registrations.methodCash') }}</mat-radio-button>
+            <mat-radio-button value="VietQR">{{ t('admin.registrations.methodTransfer') }}</mat-radio-button>
+          </mat-radio-group>
           <p class="sps-error" role="alert">{{ errorText.message(error()) }}</p>
           <div class="buttons">
             <button mat-flat-button type="button" (click)="confirmPayment()" [disabled]="busy()">

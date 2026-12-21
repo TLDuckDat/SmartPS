@@ -140,7 +140,15 @@ export type ActionValues = Record<string, string | number | null>;
                 <mat-hint>{{ t(f.hintKey) }}</mat-hint>
               }
               @if (form.controls[f.key].invalid) {
-                <mat-error>{{ t('errors.required') }}</mat-error>
+                @if (form.controls[f.key].hasError('min')) {
+                  <mat-error>{{ t('errors.min', { min: f.min }) }}</mat-error>
+                } @else if (form.controls[f.key].hasError('max')) {
+                  <mat-error>{{ t('errors.max', { max: f.max }) }}</mat-error>
+                } @else if (form.controls[f.key].hasError('maxlength')) {
+                  <mat-error>{{ t('errors.maxLength', { max: f.maxLength }) }}</mat-error>
+                } @else {
+                  <mat-error>{{ t('errors.required') }}</mat-error>
+                }
               }
             </mat-form-field>
           }

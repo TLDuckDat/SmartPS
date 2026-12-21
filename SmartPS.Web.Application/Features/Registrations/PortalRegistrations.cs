@@ -109,8 +109,10 @@ public sealed class SubmitRegistrationHandler(
             return RegistrationErrors.Validation(RegistrationErrors.Disabled, "Online registration is turned off.");
         }
 
-        if (command.PaymentPreference == PaymentPreference.Online && !payments.OnlineEnabled
-            || command.PaymentPreference == PaymentPreference.AtCounter && !settings.AllowPayAtCounter)
+        // Đổi biển số không thu phí nên không phụ thuộc hình thức thanh toán đang bật/tắt
+        if (command.Type != RegistrationType.ChangePlate
+            && (command.PaymentPreference == PaymentPreference.Online && !payments.OnlineEnabled
+                || command.PaymentPreference == PaymentPreference.AtCounter && !settings.AllowPayAtCounter))
         {
             return RegistrationErrors.Validation(RegistrationErrors.PayAtCounterDisabled, "This payment option is not available.");
         }

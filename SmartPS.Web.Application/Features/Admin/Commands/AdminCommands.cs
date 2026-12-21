@@ -4,6 +4,7 @@ using SmartPS.Services.Common;
 using SmartPS.Services.Customers;
 using SmartPS.Services.GateControl;
 using SmartPS.Services.Security;
+using SmartPS.Services.Settings;
 using SmartPS.Web.Application.Common.Results;
 using SmartPS.Web.Application.Common.Security;
 
@@ -100,7 +101,7 @@ public sealed class AddHouseholdValidator : AbstractValidator<AddHouseholdComman
     public AddHouseholdValidator()
     {
         RuleFor(x => x.ApartmentCode).NotEmpty().MaximumLength(20);
-        RuleFor(x => x.MaxVehicles).InclusiveBetween(0, 50).When(x => x.MaxVehicles.HasValue);
+        RuleFor(x => x.MaxVehicles).InclusiveBetween(OperationalSettings.MinVehiclesPerHousehold, OperationalSettings.MaxVehiclesPerHouseholdLimit).When(x => x.MaxVehicles.HasValue);
         RuleFor(x => x.Notes).MaximumLength(500);
     }
 }

@@ -1180,6 +1180,29 @@
         }
       }
     },
+    "/api/v1/auth/customer/verify-reset-code": {
+      "post": {
+        "tags": [
+          "Customer auth"
+        ],
+        "operationId": "VerifyCustomerResetCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyResetCodeCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/auth/customer/reset-password": {
       "post": {
         "tags": [
@@ -2341,7 +2364,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Record a cash payment at the counter and issue/renew the ticket in one audited transaction.",
+        "summary": "Record a payment at the counter (cash by default, or bank transfer/QR) and issue/renew the ticket in one audited transaction.",
         "operationId": "ConfirmRegistrationPayment",
         "parameters": [
           {
@@ -3917,6 +3940,16 @@
         "properties": {
           "rowVersion": {
             "type": "string"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
           }
         }
       },
@@ -7831,6 +7864,21 @@
         }
       },
       "VerifyCustomerEmailCommand": {
+        "required": [
+          "email",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "VerifyResetCodeCommand": {
         "required": [
           "email",
           "code"

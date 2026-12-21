@@ -20,7 +20,7 @@ import { SpsPasswordToggle } from '../../../shared/ui/password-toggle';
 import { CustomerAuthApi } from './customer-auth.api';
 import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
 
-/** Quên mật khẩu (2 bước): nhập email → nhập mã 6 số + mật khẩu mới. Đặt lại xong mọi phiên cũ bị đăng xuất. */
+/** Quên mật khẩu (3 bước): nhập email → nhập mã 6 số (xác minh) → nhập mật khẩu mới. Đặt lại xong mọi phiên cũ bị đăng xuất. */
 @Component({
   selector: 'sps-customer-forgot-password-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +39,8 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
     <ng-container *transloco="let t">
       <sps-auth-card [heading]="t('auth.customer.forgotTitle')">
         @if (sentTo(); as email) {
-          <form [formGroup]="resetForm" (ngSubmit)="reset(email)" novalidate>
+          <form [formGroup]="resetForm" (ngSubmit)="codeVerified() ? reset(email) : verifyCode(email)" novalidate>
+            @if (!codeVerified()) {
             <p class="intro" role="status">{{ t('auth.customer.resetCodeSent', { email }) }}</p>
             <mat-form-field appearance="outline" class="field sps-otp-field">
               <mat-label>{{ t('auth.customer.code') }}</mat-label>
@@ -57,6 +58,8 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
                 <mat-error>{{ t('errors.codeFormat') }}</mat-error>
               }
             </mat-form-field>
+            } @else {
+            <p class="intro" role="status">{{ t('auth.customer.resetCodeOk') }}</p>
             <mat-form-field appearance="outline" class="field">
               <mat-label>{{ t('auth.customer.newPassword') }}</mat-label>
               <input
@@ -75,9 +78,10 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
                 <mat-error>{{ t('errors.Password.TooShort') }}</mat-error>
               }
             </mat-form-field>
+            }
             <p class="error" role="alert" aria-live="assertive">{{ errorText.message(error()) }}</p>
             <button mat-flat-button type="submit" class="submit" [disabled]="submitting()">
-              {{ submitting() ? t('common.loading') : t('auth.customer.resetSubmit') }}
+              {{ submitting() ? t('common.loading') : codeVerified() ? t('auth.customer.resetSubmit') : t('auth.customer.verifyCode') }}
             </button>
           </form>
         } @else {
@@ -142,6 +146,7 @@ export class CustomerForgotPasswordPage {
   });
   protected readonly captchaToken = signal<string | null>(null);
   protected readonly sentTo = signal<string | null>(null);
+  protected readonly codeVerified = signal(false);
   protected readonly submitting = signal(false);
   protected readonly error = signal<AppError | null>(null);
 
@@ -182,6 +187,27 @@ export class CustomerForgotPasswordPage {
     }
   }
 
+  protected async verifyCode(email: string): Promise<void> {
+    const codeControl = this.resetForm.controls.code;
+    if (codeControl.invalid || this.submitting()) {
+      codeControl.markAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    this.error.set(null);
+    try {
+      await this.auth.verifyResetCode(email, codeControl.value);
+      this.codeVerified.set(true);
+    } catch (error) {
+      this.error.set(toAppError(error));
+      codeControl.reset();
+      codeControl.markAsUntouched();
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
   protected async reset(email: string): Promise<void> {
     if (this.resetForm.invalid || this.submitting()) {
       this.resetForm.markAllAsTouched();
@@ -195,7 +221,9 @@ export class CustomerForgotPasswordPage {
       await this.auth.resetPassword(email, code, normalizePasswordInput(newPassword));
       await this.router.navigate(['/login'], { queryParams: { reset: 'done' } });
     } catch (error) {
+      // Mã sai/hết hạn ở bước cuối: quay lại bước nhập mã.
       this.error.set(toAppError(error));
+      this.codeVerified.set(false);
       this.resetForm.controls.code.reset();
       this.resetForm.controls.code.markAsUntouched();
     } finally {

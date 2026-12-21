@@ -24,6 +24,8 @@ public sealed record ForgotCustomerPasswordCommand(string Email, string? Captcha
 
 public sealed record ResetCustomerPasswordCommand(string Email, string Code, string NewPassword);
 
+public sealed record VerifyResetCodeCommand(string Email, string Code);
+
 public sealed record ChangeCustomerPasswordCommand(int AccountId, string CurrentPassword, string NewPassword);
 
 public sealed class RegisterCustomerValidator : AbstractValidator<RegisterCustomerCommand>
@@ -68,6 +70,15 @@ public sealed class ForgotCustomerPasswordValidator : AbstractValidator<ForgotCu
     {
         RuleFor(x => x.Email).NotEmpty().MaximumLength(ContactRules.EmailMaxLength);
         RuleFor(x => x.CaptchaToken).MaximumLength(4096);
+    }
+}
+
+public sealed class VerifyResetCodeValidator : AbstractValidator<VerifyResetCodeCommand>
+{
+    public VerifyResetCodeValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty().MaximumLength(ContactRules.EmailMaxLength);
+        RuleFor(x => x.Code).NotEmpty().Matches("^[0-9]{6}$");
     }
 }
 
@@ -273,6 +284,22 @@ public sealed class ForgotCustomerPasswordHandler(
         }
 
         return Result.Success();
+    }
+}
+
+/// <summary>
+/// Bước 2 của quên mật khẩu: báo mã đúng hay sai (không tiêu thụ mã) trước khi cho nhập mật khẩu mới.
+/// Email không có tài khoản cũng nhận "mã không hợp lệ" như mã sai (chống dò tài khoản).
+/// </summary>
+public sealed class VerifyResetCodeHandler(OtpService otp)
+{
+    public async Task<Result> HandleAsync(VerifyResetCodeCommand command, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var address = ContactRules.NormalizeEmail(command.Email);
+        return await otp.PeekAsync(address, VerificationPurpose.ResetPassword, command.Code, ct)
+            ? Result.Success()
+            : Error.Validation(CustomerAuthErrors.InvalidCode, "The verification code is not valid or has expired.");
     }
 }
 

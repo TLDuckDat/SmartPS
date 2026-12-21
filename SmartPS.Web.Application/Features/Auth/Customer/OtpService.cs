@@ -80,7 +80,17 @@ public sealed class OtpService(
     }
 
     /// <summary>Kiểm tra và tiêu thụ mã; sai thì tăng số lần thử, quá giới hạn thì mã bị huỷ.</summary>
-    public async Task<bool> VerifyAsync(string targetEmail, VerificationPurpose purpose, string code, CancellationToken ct)
+    public Task<bool> VerifyAsync(string targetEmail, VerificationPurpose purpose, string code, CancellationToken ct)
+        => CheckAsync(targetEmail, purpose, code, consume: true, ct);
+
+    /// <summary>
+    /// Kiểm tra mã nhưng KHÔNG tiêu thụ khi đúng (để báo đúng/sai trước khi cho nhập bước tiếp theo, vd. mật khẩu mới).
+    /// Nhập sai vẫn tính vào số lần thử như VerifyAsync nên không dò mã được; bước cuối vẫn phải gọi VerifyAsync.
+    /// </summary>
+    public Task<bool> PeekAsync(string targetEmail, VerificationPurpose purpose, string code, CancellationToken ct)
+        => CheckAsync(targetEmail, purpose, code, consume: false, ct);
+
+    private async Task<bool> CheckAsync(string targetEmail, VerificationPurpose purpose, string code, bool consume, CancellationToken ct)
     {
         var target = ContactRules.NormalizeEmail(targetEmail);
         var now = clock.GetUtcNow().UtcDateTime;
@@ -99,7 +109,10 @@ public sealed class OtpService(
         var matches = CryptographicOperations.FixedTimeEquals(current.CodeHash, hasher.Hash(target, purpose, code.Trim()));
         if (matches)
         {
-            current.ConsumedAt = now;
+            if (consume)
+            {
+                current.ConsumedAt = now;
+            }
         }
         else if (++current.Attempts >= MaxAttempts)
         {

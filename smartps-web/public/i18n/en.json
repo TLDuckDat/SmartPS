@@ -11,6 +11,18 @@
     "ended": "This chat session ended after 5 minutes of inactivity.",
     "restart": "Start a new chat",
     "typing": "Replying…",
+    "greeting": "Hello, how can I help you?",
+    "suggestion": {
+      "price": "Parking and monthly pass prices",
+      "slots": "Are there free slots?",
+      "register": "How to register a monthly pass",
+      "contact": "Opening hours and phone number",
+      "expiry": "When does my monthly pass expire?",
+      "quota": "How many vehicles can my household still add?",
+      "yesterday": "When did my vehicle enter and leave yesterday?",
+      "lostCard": "What to do if I lose my card",
+      "careers": "Job openings"
+    },
     "error": "Unable to answer right now. Please try again in a few minutes.",
     "note": "Automatic assistant; answers are in Vietnamese. Never send ID numbers, passwords or OTP codes in chat."
   },
@@ -290,7 +302,9 @@
       "sendCode": "Send code",
       "resetCodeSent": "If {{email}} has an account, a 6-digit code has been sent to it. The code is valid for 5 minutes.",
       "newPassword": "New password",
-      "resetSubmit": "Reset password"
+      "resetSubmit": "Reset password",
+      "resetCodeOk": "Code verified. Enter your new password.",
+      "verifyCode": "Verify code"
     }
   },
   "admin": {
@@ -497,7 +511,10 @@
       "requestInfo": "Ask for information",
       "reject": "Reject",
       "counterPayment": "Payment at the counter",
-      "counterPaymentIntro": "The customer pays {{amount}} in cash at the counter. Confirming issues/renews the pass immediately.",
+      "counterPaymentIntro": "The customer pays {{amount}} at the counter. Choose the payment method, then confirm to issue/renew the pass immediately.",
+      "counterMethod": "Payment method",
+      "methodCash": "Cash at the counter",
+      "methodTransfer": "Bank transfer / QR scan at the counter",
       "confirmPayment": "Payment received – issue pass",
       "pending": "{{count}} applications awaiting review"
     },
@@ -626,6 +643,9 @@
     "network": "Cannot reach the server. Check your connection and try again.",
     "passwordMismatch": "The passwords do not match.",
     "required": "This field is required.",
+    "min": "The minimum value is {{min}}.",
+    "max": "The maximum value is {{max}}.",
+    "maxLength": "At most {{max}} characters.",
     "codeFormat": "The code has exactly 6 digits.",
     "Range": {
       "Invalid": "The date range is not valid (at most 366 days)."
@@ -1046,6 +1066,7 @@
   },
   "lookup": {
     "title": "Look up a parking visit",
+    "titleTicket": "Look up a monthly pass",
     "intro": "Enter the code printed on your ticket and the last 4 characters of the plate.",
     "ticketCode": "Ticket code",
     "ticketCodeHint": "For example: VL-261121-0098",
