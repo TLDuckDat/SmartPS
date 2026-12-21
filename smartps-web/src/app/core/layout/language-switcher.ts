@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SpsIcon } from '../../shared/ui/icon';
-import { LANGUAGES } from '../i18n/languages';
+import { LANGUAGES, rememberLanguage } from '../i18n/languages';
 
 export type LanguageSwitcherVariant = 'default' | 'minimal' | 'ghost';
 
@@ -129,5 +129,6 @@ export class LanguageSwitcher {
   protected change(code: string): void {
     this.transloco.setActiveLang(code);
     this.document.documentElement.lang = code;
+    rememberLanguage(code);
   }
 }

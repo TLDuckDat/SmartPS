@@ -8,3 +8,16 @@ export const LANGUAGES = [
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
 export const DEFAULT_LANGUAGE: LanguageCode = 'vi';
+
+const COOKIE_NAME = 'smartps_lang';
+const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
+
+/** Ngôn ngữ khách đã chọn lần trước (cookie tuỳ chọn giao diện, không chứa phiên) để tải lại trang không bị về tiếng Việt. */
+export function storedLanguage(): LanguageCode {
+  const match = new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`).exec(document.cookie);
+  return LANGUAGES.find((l) => l.code === match?.[1])?.code ?? DEFAULT_LANGUAGE;
+}
+
+export function rememberLanguage(code: string): void {
+  document.cookie = `${COOKIE_NAME}=${code}; max-age=${ONE_YEAR_SECONDS}; path=/; SameSite=Lax`;
+}

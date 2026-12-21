@@ -53,7 +53,10 @@
     "zones": {
       "zoneA": "Zone A – Motorbikes (B1)",
       "zoneB": "Zone B – Cars (B2)",
-      "zoneR": "Resident Zone (B2)"
+      "zoneR": "Resident Zone (B2)",
+      "zoneC": "Zone C – Visitor motorbikes (B1)",
+      "zoneD": "Zone D – Cars (B3)",
+      "zoneE": "Zone E – Bicycles and e-bikes (back yard)"
     }
   },
   "common": {

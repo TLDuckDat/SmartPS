@@ -3658,9 +3658,15 @@
         "properties": {
           "questionId": {
             "type": "string"
+          },
+          "lang": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "Khách chỉ chọn câu hỏi có sẵn trong menu; bot không nhận chữ tự gõ."
+        "description": "Khách chỉ chọn câu hỏi có sẵn trong menu; bot không nhận chữ tự gõ. `Lang`: vi/en/ja (rỗng = vi)."
       },
       "AttachmentItem": {
         "required": [
@@ -3984,7 +3990,7 @@
         "properties": {
           "intent": {
             "type": "string",
-            "description": "Tên câu hỏi/ý định đã trả lời (để giao diện xử lý riêng, vd Careers lấy nội dung từ trang Tuyển dụng)."
+            "description": "Tên câu hỏi/ý định đã trả lời."
           },
           "text": {
             "type": "string"

@@ -38,4 +38,36 @@ public sealed class ChatbotContent
     public string ProxyGuide { get; set; } = string.Empty;
 
     public string LostMonthlyCardNote { get; set; } = string.Empty;
+
+    /// <summary>Bản dịch tiếng Anh các đoạn hướng dẫn (mục nào để trống thì dùng bản tiếng Việt ở trên).</summary>
+    public ChatbotContent? En { get; set; }
+
+    /// <summary>Bản dịch tiếng Nhật các đoạn hướng dẫn (mục nào để trống thì dùng bản tiếng Việt ở trên).</summary>
+    public ChatbotContent? Ja { get; set; }
+
+    /// <summary>Nội dung theo ngôn ngữ: chữ lấy từ bản dịch nếu có, số liệu (số điện thoại, phí, email) dùng chung.</summary>
+    public ChatbotContent For(ChatLang lang)
+    {
+        var t = lang switch { ChatLang.En => En, ChatLang.Ja => Ja, _ => null };
+        if (t is null)
+        {
+            return this;
+        }
+
+        static string Or(string translated, string fallback) => string.IsNullOrWhiteSpace(translated) ? fallback : translated;
+        return new ChatbotContent
+        {
+            ManagementPhone = Or(t.ManagementPhone, ManagementPhone),
+            WorkingHours = Or(t.WorkingHours, WorkingHours),
+            CounterLocation = Or(t.CounterLocation, CounterLocation),
+            LostCardGuide = Or(t.LostCardGuide, LostCardGuide),
+            LostDayCardFee = t.LostDayCardFee > 0 ? t.LostDayCardFee : LostDayCardFee,
+            LostMonthlyCardFee = t.LostMonthlyCardFee > 0 ? t.LostMonthlyCardFee : LostMonthlyCardFee,
+            LostCardInLotGuide = Or(t.LostCardInLotGuide, LostCardInLotGuide),
+            ApprovalTimeGuide = Or(t.ApprovalTimeGuide, ApprovalTimeGuide),
+            ManagementEmail = Or(t.ManagementEmail, ManagementEmail),
+            ProxyGuide = Or(t.ProxyGuide, ProxyGuide),
+            LostMonthlyCardNote = Or(t.LostMonthlyCardNote, LostMonthlyCardNote),
+        };
+    }
 }

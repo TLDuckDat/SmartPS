@@ -53,7 +53,10 @@
     "zones": {
       "zoneA": "Khu A - Xe Máy (Tầng B1)",
       "zoneB": "Khu B - Ô Tô (Tầng B2)",
-      "zoneR": "Khu Cư dân (B2)"
+      "zoneR": "Khu Cư dân (B2)",
+      "zoneC": "Khu C – Xe máy khách (B1)",
+      "zoneD": "Khu D – Ô tô (B3)",
+      "zoneE": "Khu E – Xe đạp, xe điện (sân sau)"
     }
   },
   "common": {

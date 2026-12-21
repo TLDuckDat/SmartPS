@@ -13,6 +13,9 @@ const CATALOG_KEY_MAP: Readonly<Record<string, string>> = {
   'khu a - xe máy (tầng b1)': 'catalog.zones.zoneA',
   'khu b - ô tô (tầng b2)': 'catalog.zones.zoneB',
   'khu cư dân (b2)': 'catalog.zones.zoneR',
+  'khu c - xe máy khách (tầng b1)': 'catalog.zones.zoneC',
+  'khu d - ô tô (tầng b3)': 'catalog.zones.zoneD',
+  'khu e - xe đạp, xe điện (sân sau)': 'catalog.zones.zoneE',
 };
 
 export function catalogKeyFor(value: string | null | undefined): string | null {

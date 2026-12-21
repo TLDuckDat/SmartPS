@@ -7,6 +7,7 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import {
   TitleStrategy,
   provideRouter,
@@ -19,7 +20,7 @@ import { SessionStore } from './core/auth/session.store';
 import { sessionExpiredInterceptor } from './core/http/session-expired.interceptor';
 import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
 import { TranslocoTitleStrategy } from './core/i18n/transloco-title.strategy';
-import { DEFAULT_LANGUAGE, LANGUAGES } from './core/i18n/languages';
+import { DEFAULT_LANGUAGE, LANGUAGES, storedLanguage } from './core/i18n/languages';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -39,13 +40,16 @@ export const appConfig: ApplicationConfig = {
     provideTransloco({
       config: {
         availableLangs: LANGUAGES.map((l) => l.code),
-        defaultLang: DEFAULT_LANGUAGE,
+        defaultLang: storedLanguage(),
         fallbackLang: DEFAULT_LANGUAGE,
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
         missingHandler: { useFallbackTranslation: true },
       },
       loader: TranslocoHttpLoader,
+    }),
+    provideAppInitializer(() => {
+      inject(DOCUMENT).documentElement.lang = storedLanguage();
     }),
     // Nạp phiên hiện tại (và token XSRF) trước khi điều hướng để guard có thông tin đúng
     provideAppInitializer(() =>

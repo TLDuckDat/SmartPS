@@ -549,7 +549,7 @@ export class ChatWidget {
     this.busy.set(true);
     const startedAt = Date.now();
     try {
-      const reply = await this.api.invoke(askChatbot, { body: { questionId } });
+      const reply = await this.api.invoke(askChatbot, { body: { questionId, lang: this.transloco.getActiveLang() } });
       await this.waitTyping(startedAt);
       this.push({ from: 'bot', text: reply.text, actions: reply.actions });
       await new Promise((resolve) => setTimeout(resolve, 700));
