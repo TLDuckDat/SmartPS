@@ -224,6 +224,9 @@ form {
 }
 
 .forgot-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   color: var(--sps-brand-strong);
   font-weight: 600;
   text-decoration: none;

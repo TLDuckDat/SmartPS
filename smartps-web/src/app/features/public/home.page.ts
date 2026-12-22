@@ -499,6 +499,11 @@ interface ShowcaseItem {
       font-size: 1.05rem;
       font-weight: 700;
     }
+    @media (max-width: 480px) {
+      .sps-bento-tile .big {
+        font-size: 1.6rem;
+      }
+    }
     .bento-eyebrow {
       font-size: 0.78rem;
       font-weight: 700;

@@ -241,6 +241,7 @@ const DARK_HERO_PATHS = new Set(['/', '/services', '/lookup', '/about', '/news',
     .brand {
       display: inline-flex;
       align-items: center;
+      min-height: 44px;
       text-decoration: none;
       justify-self: start;
     }

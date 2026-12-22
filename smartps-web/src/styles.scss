@@ -303,7 +303,8 @@ a {
     mat-form-field,
     .search {
       width: 100% !important;
-      min-width: 0 !important;
+      min-width: 0;
+      max-width: none;
     }
 
     > button,
@@ -892,7 +893,7 @@ a.sps-pill-link {
   }
 
   .footer-body {
-    padding: 24px 0 28px;
+    padding-block: 24px 28px;
   }
 
   .footer-grid {
@@ -1056,7 +1057,6 @@ a.sps-pill-link {
   .sps-table-wrap a,
   .mat-mdc-paginator button,
   .mat-mdc-slide-toggle,
-  .forgot-link,
   .switch a,
   .consent a {
     min-height: 40px;

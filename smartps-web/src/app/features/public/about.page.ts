@@ -184,6 +184,14 @@ interface AboutContent {
         grid-template-columns: 1fr;
       }
     }
+    @media (max-width: 480px) {
+      .metric-tile {
+        padding: 18px;
+      }
+      .m-val {
+        font-size: 1.7rem;
+      }
+    }
   `,
 })
 export class AboutPage {

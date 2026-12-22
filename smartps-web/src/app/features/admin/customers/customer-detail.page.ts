@@ -259,7 +259,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
   styles: `
     .info {
       display: grid;
-      grid-template-columns: max-content 1fr;
+      grid-template-columns: max-content minmax(0, 1fr);
       gap: 6px 16px;
     }
     dt {
@@ -267,6 +267,8 @@ import { statusTone } from '../../../shared/ui/status-tone';
     }
     dd {
       margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .spacer {
       flex: 1;

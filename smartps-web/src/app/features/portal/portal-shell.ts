@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -45,10 +53,16 @@ const TABS = [
             </button>
           </div>
         </header>
-        <nav class="tabs" [attr.aria-label]="t('portal.nav.label')">
+        <nav #bar class="tabs" [attr.aria-label]="t('portal.nav.label')">
           <div class="tabs-inner">
             @for (tab of tabs; track tab.path) {
-              <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <a
+                #link
+                [routerLink]="tab.path"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                (isActiveChange)="$event && centerTab(link)"
+              >
                 {{ t(tab.labelKey) }}
                 @if (tab.path === 'notifications' && notifications.unread() > 0) {
                   <span
@@ -94,6 +108,7 @@ const TABS = [
     .brand {
       display: inline-flex;
       align-items: center;
+      min-height: 44px;
       text-decoration: none;
     }
     .logo-img {
@@ -164,6 +179,12 @@ const TABS = [
       margin: 0 auto;
       padding: clamp(20px, 3vw, 28px) clamp(16px, 3vw, 28px) 40px;
     }
+    /* Chừa chỗ cho nút chat nổi để không che nút cuối trang */
+    @media (max-width: 1200px) {
+      .content {
+        padding-bottom: 96px;
+      }
+    }
   `,
 })
 export class PortalShell {
@@ -171,9 +192,30 @@ export class PortalShell {
   private readonly router = inject(Router);
   protected readonly notifications = inject(NotificationsStore);
   protected readonly tabs = TABS;
+  private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
+  private readonly links = viewChildren<ElementRef<HTMLElement>>('link');
 
   constructor() {
     void this.notifications.refresh();
+    // Font, số thông báo hay ngôn ngữ đổi làm tab dài ra: căn lại tab đang mở
+    effect((onCleanup) => {
+      const links = this.links().map((l) => l.nativeElement);
+      const observer = new ResizeObserver(() => {
+        const active = links.find((l) => l.classList.contains('active'));
+        if (active) this.centerTab(active);
+      });
+      links.forEach((l) => observer.observe(l));
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
+  /** Trên màn hẹp thanh tab cuộn ngang: đưa tab đang mở vào giữa để luôn nhìn thấy. */
+  protected centerTab(link: HTMLElement): void {
+    const bar = this.bar()?.nativeElement;
+    if (!bar) return;
+    const tab = link.getBoundingClientRect();
+    const view = bar.getBoundingClientRect();
+    bar.scrollLeft += tab.left + tab.width / 2 - (view.left + view.width / 2);
   }
 
   protected async signOut(): Promise<void> {

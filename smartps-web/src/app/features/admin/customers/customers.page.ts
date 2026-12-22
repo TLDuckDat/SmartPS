@@ -146,7 +146,7 @@ const CUSTOMER_TYPES: readonly CustomerType[] = ['Resident', 'External'];
   `,
   styles: `
     .search {
-      min-width: 320px;
+      min-width: min(320px, 100%);
     }
   `,
 })

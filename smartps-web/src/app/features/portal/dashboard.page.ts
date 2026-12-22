@@ -269,6 +269,12 @@ type ZoneState = 'open' | 'low' | 'full';
     </ng-container>
   `,
   styles: `
+    /* Máy tính bảng: 4 ô xếp 2x2, tránh hàng 3 + 1 */
+    @media (min-width: 601px) and (max-width: 940px) {
+      .sps-tiles:not(.single-kpi) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
     .dash-head {
       display: flex;
       flex-wrap: wrap;

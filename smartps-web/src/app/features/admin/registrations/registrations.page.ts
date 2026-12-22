@@ -138,7 +138,7 @@ export const REGISTRATION_STATUSES: readonly RegistrationStatus[] = [
   `,
   styles: `
     .search {
-      min-width: 260px;
+      min-width: min(260px, 100%);
     }
   `,
 })

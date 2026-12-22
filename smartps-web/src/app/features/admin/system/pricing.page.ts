@@ -135,7 +135,8 @@ const COLUMNS: readonly PriceKey[] = [
         font-weight: 600;
       }
       input {
-        width: clamp(78px, 6.2vw, 104px);
+        width: 102px;
+        min-height: 40px;
         padding: 6px;
         border: 1px solid var(--sps-border);
         border-radius: 6px;
@@ -151,7 +152,12 @@ const COLUMNS: readonly PriceKey[] = [
       margin-top: 12px;
       input {
         width: 80px;
-        padding: 6px;
+        min-height: 40px;
+        padding: 6px 8px;
+        border: 1px solid var(--sps-border);
+        border-radius: 6px;
+        font: inherit;
+        text-align: right;
       }
     }
     .ok {
