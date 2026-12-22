@@ -148,7 +148,7 @@ const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
         </section>
       }
 
-      <button type="button" class="fab" [attr.aria-label]="t('chat.open')" (click)="toggle()">
+      <button type="button" class="fab" [class.opened]="open()" [attr.aria-label]="t('chat.open')" (click)="toggle()">
         <sps-icon [name]="open() ? 'close' : 'chat'" [size]="24" />
       </button>
     </ng-container>
@@ -385,6 +385,68 @@ const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
       font-size: 0.72rem;
       color: var(--sps-text-subtle);
     }
+    .log {
+      overscroll-behavior: contain;
+    }
+    .chip {
+      font-family: inherit;
+    }
+    /* Điện thoại (dọc hoặc xoay ngang): khung chat kín màn hình, nút đủ lớn để bấm bằng ngón tay */
+    @media (max-width: 600px), (max-height: 500px) {
+      .panel {
+        position: fixed;
+        top: var(--chat-top, 0);
+        left: 0;
+        width: 100%;
+        height: var(--chat-height, 100dvh);
+        border: 0;
+        border-radius: 0;
+      }
+      .fab.opened {
+        display: none;
+      }
+      .head {
+        padding: 4px 6px 4px 16px;
+      }
+      .head strong,
+      .text-btn {
+        white-space: nowrap;
+      }
+      .head-actions {
+        gap: 0;
+      }
+      .text-btn {
+        min-height: 44px;
+        padding: 0 8px;
+      }
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+      }
+      .choices,
+      .actions {
+        gap: 8px;
+      }
+      .chip {
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: 0.88rem;
+      }
+      .composer .send {
+        min-height: 44px;
+      }
+    }
+    /* Màn thấp (bàn phím đang mở, xoay ngang): nhường chỗ cho tin nhắn */
+    @media (max-height: 500px) {
+      .composer {
+        padding: 6px 14px;
+      }
+      .note {
+        padding-bottom: 6px;
+        font-size: 0.66rem;
+        line-height: 1.3;
+      }
+    }
   `,
 })
 export class ChatWidget {
@@ -418,6 +480,24 @@ export class ChatWidget {
         this.messages.set([]);
       }
     });
+    // Bàn phím điện thoại che một phần màn hình: khung chat co theo phần còn nhìn thấy và giữ tin mới nhất trong tầm mắt
+    const viewport = typeof window === 'undefined' ? null : window.visualViewport;
+    if (viewport) {
+      const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+      const fit = () => {
+        host.style.setProperty('--chat-height', `${viewport.height}px`);
+        host.style.setProperty('--chat-top', `${viewport.offsetTop}px`);
+        const el = this.log()?.nativeElement;
+        el?.scrollTo({ top: el.scrollHeight });
+      };
+      fit();
+      viewport.addEventListener('resize', fit);
+      viewport.addEventListener('scroll', fit);
+      inject(DestroyRef).onDestroy(() => {
+        viewport.removeEventListener('resize', fit);
+        viewport.removeEventListener('scroll', fit);
+      });
+    }
     // Luôn cuộn tới tin mới nhất
     effect(() => {
       this.messages();
