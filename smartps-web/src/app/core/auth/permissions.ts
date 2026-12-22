@@ -54,6 +54,11 @@ export const ADMIN_AREAS: readonly AdminArea[] = [
   { path: 'reports', labelKey: 'nav.reports', permission: PERMISSIONS.reportView },
   { path: 'audit', labelKey: 'nav.audit', permission: PERMISSIONS.auditView },
   {
+    path: 'chatbot-questions',
+    labelKey: 'nav.chatbotQuestions',
+    permission: PERMISSIONS.auditView,
+  },
+  {
     path: 'customer-accounts',
     labelKey: 'nav.customerAccounts',
     permission: PERMISSIONS.manageCustomerAccounts,

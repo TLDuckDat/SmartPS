@@ -1,24 +1,5 @@
 namespace SmartPS.Web.Application.Features.Chatbot;
 
-/// <summary>Chủ đề mà một câu hỏi trong menu dẫn tới (mỗi câu hỏi có một câu trả lời kịch bản).</summary>
-public enum ChatIntent
-{
-    Pricing,
-    Availability,
-    Contact,
-    CounterVisit,
-    RegisterTicket,
-    ProxyVisit,
-    OtpNotReceived,
-    ApprovalTime,
-    LostCardInLot,
-    LostDayCard,
-    LostMonthlyCard,
-    MyTicketExpiry,
-    MyQuota,
-    MyYesterdaySessions,
-}
-
 /// <param name="Id">Mã ổn định gửi lên server; giao diện dịch nhãn theo mã này.</param>
 /// <param name="Text">Câu hỏi tiếng Việt (dùng khi giao diện chưa có bản dịch).</param>
 public sealed record ChatQuestion(string Id, string Text, ChatIntent Intent, bool RequiresLogin = false);

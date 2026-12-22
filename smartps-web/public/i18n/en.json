@@ -3,7 +3,6 @@
     "title": "SmartPS assistant",
     "open": "Open chat assistant",
     "close": "Close",
-    "followUp": "Is there anything else I can help you with?",
     "endSession": "End chat",
     "endedByUser": "You ended this chat session.",
     "ended": "This chat session ended after 5 minutes of inactivity.",
@@ -11,8 +10,7 @@
     "typing": "Replying…",
     "greeting": "Hello, how can I help you?",
     "error": "Unable to answer right now. Please try again in a few minutes.",
-    "note": "Pick a question from the list; the assistant answers in Vietnamese.",
-    "pickTitle": "Choose a question",
+    "note": "Automatic answers may be inaccurate; do not send ID numbers, passwords or OTP codes in chat.",
     "menuError": "Could not load the list of questions.",
     "retry": "Try again",
     "cat": {
@@ -38,7 +36,12 @@
       "my-expiry": "When does my monthly pass expire?",
       "my-quota": "How many vehicles can my household still add?",
       "my-yesterday": "When did my vehicle enter and leave yesterday?"
-    }
+    },
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "pickTopic": { "0": "Sure, what would you like to talk about?", "1": "Of course. Which of these fits best?", "2": "No problem, let's look at something else." },
+    "pickQuestion": { "0": "Sure, which part would you like to know about?", "1": "Of course. What exactly do you need?", "2": "Happy to help. What would you like to know here?" },
+    "otherTopics": "Other topics"
   },
   "app": {
     "name": "SmartPS",
@@ -113,7 +116,8 @@
     "roles": "Permissions",
     "pricing": "Prices",
     "settings": "Settings",
-    "myAccount": "My account"
+    "myAccount": "My account",
+    "chatbotQuestions": "Chatbot questions"
   },
   "home": {
     "title": "SmartPS – Smart parking",
@@ -623,6 +627,25 @@
       "recoveryTitle": "Recovery codes",
       "recoveryIntro": "Create 10 new codes if you lost the old set; the old codes stop working.",
       "regenerate": "Regenerate recovery codes"
+    },
+    "chatbotQuestions": {
+      "title": "Chatbot questions",
+      "intro": "Questions customers asked the chatbot (picked from the menu or typed). Typed text has phone numbers, plates and long numbers masked. Questions answered by AI or left unanswered are good candidates for new scripted answers.",
+      "source": "Asked by",
+      "answeredBy": "Answered by",
+      "question": "Question",
+      "intent": "Topic",
+      "language": "Language",
+      "signedIn": "Signed in",
+      "sources": {
+        "Menu": "Menu pick",
+        "Typed": "Typed"
+      },
+      "answers": {
+        "Script": "Script",
+        "Ai": "AI",
+        "Fallback": "Not answered"
+      }
     }
   },
   "errors": {

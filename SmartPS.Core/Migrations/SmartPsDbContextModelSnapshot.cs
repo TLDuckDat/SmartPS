@@ -1345,6 +1345,50 @@ namespace SmartPS.Migrations
                     b.ToTable("PaymentWebhooks", (string)null);
                 });
 
+            modelBuilder.Entity("SmartPS.Models.Portal.ChatQuestionLog", b =>
+                {
+                    b.Property<long>("ChatQuestionLogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ChatQuestionLogId"));
+
+                    b.Property<byte>("AnsweredBy")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("AskedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CustomerAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Intent")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<byte>("Source")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("ChatQuestionLogId");
+
+                    b.HasIndex("AskedAt");
+
+                    b.ToTable("ChatQuestionLogs", (string)null);
+                });
+
             modelBuilder.Entity("SmartPS.Models.Portal.CustomerAccount", b =>
                 {
                     b.Property<int>("CustomerAccountId")

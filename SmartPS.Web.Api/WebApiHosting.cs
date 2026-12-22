@@ -52,6 +52,10 @@ internal static partial class WebApiHosting
         services.AddWebApplication();
         services.AddSingleton(configuration.GetSection(SmartPS.Web.Application.Features.Chatbot.ChatbotContent.SectionName)
             .Get<SmartPS.Web.Application.Features.Chatbot.ChatbotContent>() ?? new SmartPS.Web.Application.Features.Chatbot.ChatbotContent());
+        var gemini = configuration.GetSection(SmartPS.Web.Application.Features.Chatbot.GeminiOptions.SectionName)
+            .Get<SmartPS.Web.Application.Features.Chatbot.GeminiOptions>() ?? new SmartPS.Web.Application.Features.Chatbot.GeminiOptions();
+        services.AddSingleton(gemini);
+        services.AddHttpClient<SmartPS.Web.Application.Features.Chatbot.IChatAiClient, SmartPS.Web.Application.Features.Chatbot.GeminiClient>();
         services.AddWebInfrastructure(configuration);
         // Công cụ sinh OpenAPI lúc build (GetDocument.Insider) chạy app không có cấu hình thật – không áp kiểm tra này
         var isOpenApiGeneration = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";

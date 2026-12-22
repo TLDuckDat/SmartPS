@@ -17,6 +17,7 @@ public class SmartPsDbContext : DbContext
     public DbSet<UserMfa> UserMfa => Set<UserMfa>();
     public DbSet<SmartPS.Models.Portal.CustomerAccount> CustomerAccounts => Set<SmartPS.Models.Portal.CustomerAccount>();
     public DbSet<SmartPS.Models.Portal.VerificationCode> VerificationCodes => Set<SmartPS.Models.Portal.VerificationCode>();
+    public DbSet<SmartPS.Models.Portal.ChatQuestionLog> ChatQuestionLogs => Set<SmartPS.Models.Portal.ChatQuestionLog>();
     public DbSet<SmartPS.Models.Portal.OutboundMessage> OutboundMessages => Set<SmartPS.Models.Portal.OutboundMessage>();
     public DbSet<SmartPS.Models.Portal.CustomerNotification> CustomerNotifications => Set<SmartPS.Models.Portal.CustomerNotification>();
     public DbSet<SmartPS.Models.Portal.RegistrationRequest> RegistrationRequests => Set<SmartPS.Models.Portal.RegistrationRequest>();

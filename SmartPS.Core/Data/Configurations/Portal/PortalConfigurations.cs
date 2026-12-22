@@ -80,3 +80,18 @@ public class CustomerNotificationConfiguration : IEntityTypeConfiguration<Custom
                .OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+public class ChatQuestionLogConfiguration : IEntityTypeConfiguration<ChatQuestionLog>
+{
+    public void Configure(EntityTypeBuilder<ChatQuestionLog> builder)
+    {
+        builder.ToTable("ChatQuestionLogs");
+        builder.HasKey(x => x.ChatQuestionLogId);
+
+        builder.Property(x => x.Language).HasMaxLength(2).IsUnicode(false).IsRequired();
+        builder.Property(x => x.Question).HasMaxLength(300).IsRequired();
+        builder.Property(x => x.Intent).HasMaxLength(40).IsUnicode(false).IsRequired();
+
+        builder.HasIndex(x => x.AskedAt);
+    }
+}

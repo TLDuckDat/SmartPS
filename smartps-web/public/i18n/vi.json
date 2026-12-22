@@ -3,16 +3,14 @@
     "title": "Trợ lý SmartPS",
     "open": "Mở trợ lý chat",
     "close": "Đóng",
-    "followUp": "Bạn còn cần tôi hỗ trợ gì không?",
     "endSession": "Kết thúc phiên",
     "endedByUser": "Bạn đã kết thúc phiên trò chuyện.",
     "ended": "Phiên trò chuyện đã kết thúc do không có hoạt động trong 5 phút.",
     "restart": "Bắt đầu cuộc trò chuyện mới",
     "typing": "Đang trả lời…",
-    "greeting": "Xin chào, tôi có thể giúp gì cho bạn?",
-    "error": "Hiện chưa trả lời được. Vui lòng thử lại sau ít phút.",
-    "note": "Chọn một câu hỏi trong danh sách, trợ lý sẽ trả lời bằng tiếng Việt.",
-    "pickTitle": "Chọn câu hỏi",
+    "greeting": "Xin chào, mình có thể giúp gì cho bạn ạ?",
+    "error": "Dạ, hiện mình chưa trả lời được. Bạn thử lại sau ít phút giúp mình nhé.",
+    "note": "Câu trả lời tự động có thể chưa chính xác; không gửi CCCD, mật khẩu hay mã OTP qua chat.",
     "menuError": "Chưa tải được danh sách câu hỏi.",
     "retry": "Thử lại",
     "cat": {
@@ -38,7 +36,12 @@
       "my-expiry": "Vé tháng của tôi hết hạn khi nào",
       "my-quota": "Hộ của tôi còn mấy xe trong hạn mức",
       "my-yesterday": "Hôm qua xe của tôi vào ra lúc mấy giờ"
-    }
+    },
+    "placeholder": "Nhập câu hỏi…",
+    "send": "Gửi",
+    "pickTopic": { "0": "Dạ, bạn đang cần hỏi về chuyện gì ạ?", "1": "Dạ vâng, bạn xem giúp mình mục nào đúng ý nhé.", "2": "Dạ, vậy mình chuyển sang phần khác nhé, bạn chọn giúp mình ạ." },
+    "pickQuestion": { "0": "Dạ, bạn muốn hỏi phần nào ạ?", "1": "Dạ vâng, cụ thể là chuyện gì ạ?", "2": "Dạ, phần này bạn cần biết điều gì ạ?" },
+    "otherTopics": "Chủ đề khác"
   },
   "app": {
     "name": "SmartPS",
@@ -113,7 +116,8 @@
     "roles": "Phân quyền",
     "pricing": "Bảng giá",
     "settings": "Cài đặt",
-    "myAccount": "Tài khoản của tôi"
+    "myAccount": "Tài khoản của tôi",
+    "chatbotQuestions": "Câu hỏi chatbot"
   },
   "home": {
     "title": "SmartPS – Bãi đỗ xe thông minh",
@@ -623,6 +627,25 @@
       "recoveryTitle": "Mã khôi phục",
       "recoveryIntro": "Tạo bộ 10 mã mới khi bạn làm mất bộ cũ; các mã cũ sẽ hết hiệu lực.",
       "regenerate": "Tạo lại mã khôi phục"
+    },
+    "chatbotQuestions": {
+      "title": "Câu hỏi chatbot",
+      "intro": "Các câu khách đã hỏi chatbot (chọn trong menu hoặc tự gõ). Chữ tự gõ đã được che số điện thoại, biển số và số dài. Câu do AI trả lời hoặc không có câu trả lời là chỗ nên bổ sung kịch bản.",
+      "source": "Cách hỏi",
+      "answeredBy": "Trả lời bởi",
+      "question": "Câu hỏi",
+      "intent": "Chủ đề",
+      "language": "Ngôn ngữ",
+      "signedIn": "Đã đăng nhập",
+      "sources": {
+        "Menu": "Chọn từ menu",
+        "Typed": "Tự gõ"
+      },
+      "answers": {
+        "Script": "Kịch bản",
+        "Ai": "AI",
+        "Fallback": "Chưa trả lời được"
+      }
     }
   },
   "errors": {

@@ -21,9 +21,10 @@ public sealed class ChatbotLanguageTests
     {
         var validator = new AskChatbotValidator();
 
-        Assert.True(validator.Validate(new AskChatbotQuery("pricing", "ja")).IsValid);
+        Assert.True(validator.Validate(new AskChatbotQuery("pricing", null, "ja")).IsValid);
         Assert.True(validator.Validate(new AskChatbotQuery("pricing")).IsValid);
-        Assert.False(validator.Validate(new AskChatbotQuery("pricing", "xx")).IsValid);
+        Assert.True(validator.Validate(new AskChatbotQuery(null, "giá gửi xe", "en")).IsValid);
+        Assert.False(validator.Validate(new AskChatbotQuery("pricing", null, "xx")).IsValid);
     }
 
     [Fact]

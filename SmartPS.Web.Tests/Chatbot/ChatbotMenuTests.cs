@@ -17,12 +17,12 @@ public sealed class ChatbotMenuTests
     }
 
     [Fact]
-    public void EveryIntentHasExactlyOneQuestionAndEveryCategoryIsNotEmpty()
+    public void EveryCategoryHasQuestionsAndNoIntentIsListedTwice()
     {
-        var questions = ChatbotMenu.Categories.SelectMany(c => c.Questions).ToList();
+        var intents = ChatbotMenu.Categories.SelectMany(c => c.Questions).Select(q => q.Intent).ToList();
 
         Assert.All(ChatbotMenu.Categories, c => Assert.NotEmpty(c.Questions));
-        Assert.All(Enum.GetValues<ChatIntent>(), intent => Assert.Single(questions, q => q.Intent == intent));
+        Assert.Equal(intents.Count, intents.Distinct().Count());
     }
 
     [Fact]
@@ -49,6 +49,10 @@ public sealed class ChatbotMenuTests
 
         Assert.True(validator.Validate(new AskChatbotQuery("lost-day")).IsValid);
         Assert.False(validator.Validate(new AskChatbotQuery("tell me a joke")).IsValid);
-        Assert.False(validator.Validate(new AskChatbotQuery(string.Empty)).IsValid);
+        Assert.True(validator.Validate(new AskChatbotQuery(null, "z phí nhiêu") { History = [new ChatTurn("user", "mất thẻ")] }).IsValid);
+        Assert.False(validator.Validate(new AskChatbotQuery(null, "a") { History = [new ChatTurn("system", "x")] }).IsValid);
+        Assert.False(validator.Validate(new AskChatbotQuery(null, "a") { History = [.. Enumerable.Repeat(new ChatTurn("user", "x"), 7)] }).IsValid);
+        Assert.False(validator.Validate(new AskChatbotQuery()).IsValid);
+        Assert.False(validator.Validate(new AskChatbotQuery("pricing", "also typed")).IsValid);
     }
 }

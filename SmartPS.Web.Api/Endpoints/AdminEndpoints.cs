@@ -9,6 +9,7 @@ using SmartPS.Web.Api.Security;
 using SmartPS.Web.Application.Common.Paging;
 using SmartPS.Web.Application.Features.Admin.Audit;
 using SmartPS.Web.Application.Features.Admin.Blacklist;
+using SmartPS.Web.Application.Features.Admin.Chatbot;
 using SmartPS.Web.Application.Features.Admin.Customers;
 using SmartPS.Web.Application.Features.Admin.Operations;
 using SmartPS.Web.Application.Features.Admin.Reports;
@@ -47,6 +48,7 @@ internal static class AdminEndpoints
         MapParkingEndpoints(admin);
         MapReportEndpoints(admin);
         MapAuditEndpoints(admin);
+        MapChatbotLogEndpoints(admin);
 
         return api;
     }
@@ -157,6 +159,22 @@ internal static class AdminEndpoints
             .WithName("ExportReport")
             .RequireAuthorization(Policies.Permission(Permissions.ReportExport))
             .RequireRateLimiting(RateLimitPolicies.Export);
+    }
+
+    private static void MapChatbotLogEndpoints(RouteGroupBuilder admin)
+    {
+        admin.MapGet("/chatbot-questions", async Task<Results<Ok<PagedResult<ChatQuestionItem>>, ProblemHttpResult>> (
+                [AsParameters] ChatQuestionSearchQuery query, RequestValidator validator, ChatbotLogQueries q, CancellationToken ct) =>
+            {
+                if (await validator.ValidateAsync(query, ct) is { } invalid)
+                {
+                    return invalid;
+                }
+
+                return TypedResults.Ok(await q.SearchAsync(query, ct));
+            })
+            .WithName("SearchChatbotQuestions").RequireAuthorization(Policies.Permission(Permissions.AuditView))
+            .WithSummary("Questions customers asked the chatbot (menu picks and typed text).");
     }
 
     private static void MapAuditEndpoints(RouteGroupBuilder admin)

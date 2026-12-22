@@ -74,6 +74,7 @@ public static class WebApplicationServiceCollectionExtensions
         services.AddScoped<PortalQueries>();
         services.AddScoped<PublicQueries>();
         services.AddScoped<ChatbotService>();
+        services.AddScoped<SmartPS.Web.Application.Features.Admin.Chatbot.ChatbotLogQueries>();
 
         return services;
     }

@@ -1,7 +1,6 @@
 ﻿import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   ElementRef,
   DestroyRef,
   effect,
@@ -9,27 +8,55 @@
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { skip } from 'rxjs';
 import { Api } from '../../api/api';
 import { askChatbot, getChatbotMenu } from '../../api/functions';
 import { ChatAction, ChatCategory, ChatQuestion } from '../../api/models';
 import { SpsIcon } from '../../shared/ui/icon';
 
+/** Lựa chọn hiện dưới tin nhắn mới nhất của bot: các chủ đề, nút mở lại chủ đề, hoặc các câu hỏi của một chủ đề. */
+type ChatChoices = 'topics' | 'more' | { readonly category: string };
+
 interface ChatMessage {
   readonly from: 'bot' | 'user';
-  readonly text: string;
+  /** Chữ cố định (câu trả lời server, câu khách chọn/gõ). */
+  readonly text?: string;
+  /** Khoá i18n của câu hệ thống: dịch lúc hiển thị nên luôn đúng ngôn ngữ đang chọn. */
+  readonly key?: string;
   readonly actions: readonly ChatAction[];
+  readonly choices?: ChatChoices;
+  /** Câu trả lời chứa dữ liệu riêng của khách (vé, xe, lượt gửi): không gửi kèm làm ngữ cảnh cho AI. */
+  readonly personal?: boolean;
+}
+
+interface ChoiceChip {
+  readonly label: string;
+  readonly pick: () => void;
 }
 
 /** Thời gian tối thiểu hiện "đang nhập" trước khi bot trả lời (cảm giác trò chuyện tự nhiên). */
 const MIN_TYPING_MS = 1500;
 
+/** Khớp giới hạn của server (AskChatbotValidator.MaxLength). */
+const MAX_LENGTH = 300;
+
+/** Số tin gần nhất gửi kèm để bot hiểu câu hỏi nối tiếp (khớp AskChatbotValidator). */
+const HISTORY_TURNS = 6;
+const HISTORY_TEXT = 800;
+const PERSONAL_INTENTS: readonly string[] = ['MyTicketExpiry', 'MyQuota', 'MyYesterdaySessions'];
+
+/** Khách báo mất loại thẻ bãi không có: hiện ngay các lựa chọn mất thẻ để khách chọn đúng loại. */
+const LOST_CARD_CLARIFY = 'UnsupportedLostCard';
+const LOST_CARD_CATEGORY = 'lostcard';
+
 /** Khách không hỏi gì trong khoảng này thì phiên trò chuyện kết thúc. */
 const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
 
 /**
- * Chatbot theo kịch bản: khách chỉ chọn câu hỏi trong menu (không gõ chữ). Mọi con số (giá, hạn vé, chỗ trống) do server trả; bot chỉ hiển thị.
+ * Chatbot lai: khách chọn chủ đề/câu hỏi ngay trong cuộc trò chuyện hoặc tự gõ. Mọi con số (giá, hạn vé, chỗ trống) do server trả; bot chỉ hiển thị.
  * Nút trong câu trả lời chỉ điều hướng tới trang có sẵn – bot không tự thanh toán hay sửa dữ liệu.
  */
 @Component({
@@ -48,28 +75,52 @@ const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
                   {{ t('chat.endSession') }}
                 </button>
               }
-              <button type="button" class="icon-btn" [attr.aria-label]="t('chat.close')" (click)="close()">
+              <button
+                type="button"
+                class="icon-btn"
+                [attr.aria-label]="t('chat.close')"
+                (click)="close()"
+              >
                 <sps-icon name="close" [size]="18" />
               </button>
             </span>
           </header>
 
           <div class="log" #log aria-live="polite">
-            @for (m of messages(); track $index) {
+            @for (m of messages(); track $index; let last = $last) {
               <div class="row" [class.user]="m.from === 'user'">
-                <div class="bubble">{{ m.text }}</div>
+                <div class="bubble">{{ m.key ? t(m.key) : m.text }}</div>
                 @if (m.actions.length > 0) {
                   <div class="actions">
                     @for (a of m.actions; track a.url) {
-                      <button type="button" class="chip action" (click)="go(a)">{{ a.label }}</button>
+                      <button type="button" class="chip action" (click)="go(a)">
+                        {{ a.label }}
+                      </button>
+                    }
+                  </div>
+                }
+                @if (last && !busy() && !ended() && m.choices) {
+                  <div class="choices">
+                    @for (c of chipsOf(m.choices); track c.label) {
+                      <button type="button" class="chip" (click)="c.pick()">{{ c.label }}</button>
                     }
                   </div>
                 }
               </div>
             }
+            @if (menuFailed()) {
+              <div class="row">
+                <p class="menu-error" role="alert">{{ t('chat.menuError') }}</p>
+                <button type="button" class="chip" (click)="loadMenu()">
+                  {{ t('chat.retry') }}
+                </button>
+              </div>
+            }
             @if (busy()) {
               <div class="row" role="status" [attr.aria-label]="t('chat.typing')">
-                <div class="bubble typing" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="bubble typing" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
               </div>
             }
           </div>
@@ -81,48 +132,17 @@ const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
               </button>
             </div>
           } @else {
-            <div class="picker">
-              <button
-                type="button"
-                class="picker-head"
-                [attr.aria-expanded]="pickerOpen()"
-                (click)="pickerOpen.set(!pickerOpen())"
-              >
-                <span>{{ t('chat.pickTitle') }}</span>
-                <sps-icon name="chevron-down" [size]="16" [class.flip]="!pickerOpen()" />
-              </button>
-              @if (pickerOpen()) {
-                @if (menuFailed()) {
-                  <p class="picker-error" role="alert">{{ t('chat.menuError') }}</p>
-                  <button type="button" class="chip" (click)="loadMenu()">{{ t('chat.retry') }}</button>
-                } @else {
-                  <div class="cats" role="tablist" [attr.aria-label]="t('chat.pickTitle')">
-                    @for (c of menu(); track c.id) {
-                      <button
-                        type="button"
-                        role="tab"
-                        class="cat"
-                        [class.on]="c.id === category()?.id"
-                        [attr.aria-selected]="c.id === category()?.id"
-                        (click)="activeCategory.set(c.id)"
-                      >
-                        {{ categoryLabel(c) }}
-                      </button>
-                    }
-                  </div>
-                  <ul class="questions" role="list">
-                    @for (q of category()?.questions ?? []; track q.id) {
-                      <li>
-                        <button type="button" class="question" [disabled]="busy()" (click)="pick(q)">
-                          <span>{{ questionLabel(q) }}</span>
-                          <sps-icon name="arrow-right" [size]="14" />
-                        </button>
-                      </li>
-                    }
-                  </ul>
-                }
-              }
-            </div>
+            <form class="composer" (submit)="$event.preventDefault(); submit(draft)">
+              <input
+                #draft
+                type="text"
+                [maxLength]="maxLength"
+                [placeholder]="t('chat.placeholder')"
+                [attr.aria-label]="t('chat.placeholder')"
+                autocomplete="off"
+              />
+              <button type="submit" class="send" [disabled]="busy()">{{ t('chat.send') }}</button>
+            </form>
           }
           <p class="note">{{ t('chat.note') }}</p>
         </section>
@@ -332,95 +352,29 @@ const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
       padding: 12px 14px;
       border-top: 1px solid var(--sps-border);
     }
-    .picker {
-      border-top: 1px solid var(--sps-border);
-      padding: 8px 14px 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .picker-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 0;
-      background: transparent;
-      padding: 2px 0;
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--sps-ink);
-      cursor: pointer;
-    }
-    .picker-head sps-icon {
-      transition: transform 0.15s;
-    }
-    .picker-head sps-icon.flip {
-      transform: rotate(180deg);
-    }
-    .picker-error {
+    .menu-error {
       margin: 0;
       font-size: 0.85rem;
       color: var(--sps-danger);
     }
-    .cats {
+    .choices {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
     }
-    .cat {
-      flex: none;
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--sps-border);
+    }
+    .composer input {
+      flex: 1;
+      min-width: 0;
       border: 1px solid var(--sps-border-strong);
-      background: var(--sps-surface-elevated);
-      color: var(--sps-ink);
       border-radius: var(--sps-radius-pill);
-      padding: 6px 12px;
+      padding: 8px 14px;
       font: inherit;
-      font-size: 0.8rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .cat.on {
-      background: var(--sps-brand);
-      border-color: var(--sps-brand);
-      color: #fff;
-      font-weight: 600;
-    }
-    .questions {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 168px;
-      overflow-y: auto;
-    }
-    .question {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-align: left;
-      border: 1px solid var(--sps-border);
-      background: var(--sps-surface);
-      color: var(--sps-ink);
-      border-radius: var(--sps-radius);
-      padding: 9px 12px;
-      font: inherit;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .question:hover:not(:disabled) {
-      border-color: var(--sps-brand);
-      color: var(--sps-brand);
-    }
-    .question:disabled {
-      opacity: 0.5;
-      cursor: default;
     }
     .send.restart {
       padding: 10px 18px;
@@ -439,22 +393,31 @@ export class ChatWidget {
   private readonly transloco = inject(TranslocoService);
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   private idleTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Tăng mỗi khi cuộc trò chuyện bị xoá/bắt đầu lại: câu trả lời đến trễ của cuộc cũ sẽ bị bỏ. */
+  private conversation = 0;
+  /** Câu trong menu đã hỏi ở cuộc trò chuyện này: không gợi ý lại ngay sau câu trả lời. */
+  private readonly asked = new Set<string>();
+  /** Luân phiên cách nói để bot không lặp y một câu mỗi lần khách đổi chủ đề. */
+  private variant = 0;
 
+  protected readonly maxLength = MAX_LENGTH;
   protected readonly open = signal(false);
   protected readonly busy = signal(false);
   protected readonly messages = signal<readonly ChatMessage[]>([]);
   protected readonly ended = signal(false);
-  protected readonly pickerOpen = signal(true);
   protected readonly menu = signal<readonly ChatCategory[]>([]);
   protected readonly menuFailed = signal(false);
-  protected readonly activeCategory = signal<string | null>(null);
-  protected readonly category = computed(() => {
-    const all = this.menu();
-    return all.find((c) => c.id === this.activeCategory()) ?? all[0];
-  });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.idleTimer));
+    // Câu trả lời của server là chữ cố định theo ngôn ngữ lúc hỏi: đổi ngôn ngữ thì bắt đầu lại cuộc trò chuyện cho đồng nhất.
+    this.transloco.langChanges$.pipe(skip(1), takeUntilDestroyed()).subscribe(() => {
+      if (this.open()) {
+        this.startOver();
+      } else {
+        this.messages.set([]);
+      }
+    });
     // Luôn cuộn tới tin mới nhất
     effect(() => {
       this.messages();
@@ -467,6 +430,7 @@ export class ChatWidget {
 
   /** Đóng bằng nút X: kết thúc hẳn cuộc trò chuyện, lần mở sau là cuộc mới. */
   protected close(): void {
+    this.conversation++;
     clearTimeout(this.idleTimer);
     this.messages.set([]);
     this.ended.set(false);
@@ -480,9 +444,7 @@ export class ChatWidget {
     }
 
     this.open.set(true);
-    if (this.messages().length === 0) {
-      this.greet();
-    }
+    this.startOver();
     if (this.menu().length === 0) {
       void this.loadMenu();
     }
@@ -497,35 +459,58 @@ export class ChatWidget {
     }
   }
 
-  protected categoryLabel(c: ChatCategory): string {
-    return this.translated(`chat.cat.${c.id}`, c.title);
+  /** Các nút chọn dưới tin nhắn cuối: danh sách chủ đề, hoặc các câu hỏi của một chủ đề kèm nút quay lại chủ đề. */
+  protected chipsOf(choices: ChatChoices): readonly ChoiceChip[] {
+    if (choices === 'topics') {
+      return this.menu().map((c) => ({
+        label: this.translated(`chat.cat.${c.id}`, c.title),
+        pick: () => this.pickCategory(c),
+      }));
+    }
+
+    const more = {
+      label: this.transloco.translate('chat.otherTopics'),
+      pick: () => this.pickTopics(),
+    };
+    const category =
+      choices === 'more' ? undefined : this.menu().find((c) => c.id === choices.category);
+    if (!category) {
+      return [more];
+    }
+
+    return [
+      ...category.questions
+        .filter((q) => !this.asked.has(q.id))
+        .map((q) => ({
+          label: this.translated(`chat.q.${q.id}`, q.text),
+          pick: () => this.pickQuestion(q, category),
+        })),
+      more,
+    ];
   }
 
-  protected questionLabel(q: ChatQuestion): string {
-    return this.translated(`chat.q.${q.id}`, q.text);
-  }
-
-  /** Khách chọn một câu hỏi: hiện câu hỏi (đúng ngôn ngữ giao diện) rồi hỏi server theo mã câu hỏi. */
-  protected pick(question: ChatQuestion): void {
-    if (this.busy()) {
+  /** Tự gõ câu hỏi: khớp kịch bản thì trả câu mẫu, ngoài kịch bản thì server nhờ AI trả lời. */
+  protected submit(input: HTMLInputElement): void {
+    const message = input.value.trim().slice(0, MAX_LENGTH);
+    if (message.length === 0 || this.busy()) {
       return;
     }
 
-    void this.ask(question.id, this.questionLabel(question));
+    input.value = '';
+    void this.ask({ message }, message, 'more');
   }
 
   /** Khách chủ động kết thúc phiên (khác nút X chỉ thu nhỏ khung chat). */
   protected endSession(): void {
     clearTimeout(this.idleTimer);
-    this.push({ from: 'bot', text: this.transloco.translate('chat.endedByUser'), actions: [] });
+    this.push({ from: 'bot', key: 'chat.endedByUser', actions: [] });
     this.ended.set(true);
   }
 
   /** Bắt đầu lại sau khi phiên kết thúc: xoá hội thoại cũ và chào lại. */
   protected restart(): void {
-    this.messages.set([]);
     this.ended.set(false);
-    this.greet();
+    this.startOver();
   }
 
   protected go(action: ChatAction): void {
@@ -533,9 +518,57 @@ export class ChatWidget {
     this.open.set(false);
   }
 
-  private greet(): void {
-    this.push({ from: 'bot', text: this.transloco.translate('chat.greeting'), actions: [] });
+  /** Lời chào kèm danh sách chủ đề: hiện ngay lần đầu cuộc trò chuyện. */
+  private startOver(): void {
+    this.conversation++;
+    this.asked.clear();
+    this.variant = 0;
+    clearTimeout(this.idleTimer);
+    this.messages.set([{ from: 'bot', key: 'chat.greeting', actions: [], choices: 'topics' }]);
     this.startIdleTimer();
+  }
+
+  private pickCategory(category: ChatCategory): void {
+    this.push({
+      from: 'user',
+      text: this.translated(`chat.cat.${category.id}`, category.title),
+      actions: [],
+    });
+    // Khách chủ động mở lại chủ đề thì hiện đủ câu hỏi, kể cả câu đã hỏi
+    category.questions.forEach((q) => this.asked.delete(q.id));
+    this.push({
+      from: 'bot',
+      key: this.vary('chat.pickQuestion'),
+      actions: [],
+      choices: { category: category.id },
+    });
+    this.startIdleTimer();
+  }
+
+  private pickTopics(): void {
+    this.push({ from: 'user', key: 'chat.otherTopics', actions: [] });
+    this.push({ from: 'bot', key: this.vary('chat.pickTopic'), actions: [], choices: 'topics' });
+    this.startIdleTimer();
+  }
+
+  private pickQuestion(question: ChatQuestion, category: ChatCategory): void {
+    if (this.busy()) {
+      return;
+    }
+
+    this.asked.add(question.id);
+    void this.ask(
+      { questionId: question.id },
+      this.translated(`chat.q.${question.id}`, question.text),
+      {
+        category: category.id,
+      },
+    );
+  }
+
+  /** Mỗi câu dẫn có 3 cách nói (khoá .0, .1, .2), dùng lần lượt. */
+  private vary(key: string): string {
+    return `${key}.${this.variant++ % 3}`;
   }
 
   private translated(key: string, fallback: string): string {
@@ -543,39 +576,69 @@ export class ChatWidget {
     return value === key ? fallback : value;
   }
 
-  private async ask(questionId: string, display: string): Promise<void> {
+  /** Hỏi server; gợi ý hỏi tiếp gắn ngay dưới câu trả lời, không kèm lời dẫn để khỏi lặp. */
+  private async ask(
+    target: { questionId?: string; message?: string },
+    display: string,
+    next: ChatChoices,
+  ): Promise<void> {
+    const history = target.message ? this.history() : [];
     this.push({ from: 'user', text: display, actions: [] });
     clearTimeout(this.idleTimer);
+    const conversation = this.conversation;
     this.busy.set(true);
     const startedAt = Date.now();
     try {
-      const reply = await this.api.invoke(askChatbot, { body: { questionId, lang: this.transloco.getActiveLang() } });
+      const reply = await this.api.invoke(askChatbot, {
+        body: { ...target, lang: this.transloco.getActiveLang(), history },
+      });
       await this.waitTyping(startedAt);
-      this.push({ from: 'bot', text: reply.text, actions: reply.actions });
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      this.push({ from: 'bot', text: this.transloco.translate('chat.followUp'), actions: [] });
+      if (conversation !== this.conversation) {
+        return;
+      }
+
+      this.push({
+        from: 'bot',
+        text: reply.text,
+        actions: reply.actions,
+        choices: reply.intent === LOST_CARD_CLARIFY ? { category: LOST_CARD_CATEGORY } : next,
+        personal: PERSONAL_INTENTS.includes(reply.intent),
+      });
     } catch {
       // Lỗi mạng hoặc vượt giới hạn tần suất: báo chung, không lộ mã kỹ thuật
       await this.waitTyping(startedAt);
-      this.push({ from: 'bot', text: this.transloco.translate('chat.error'), actions: [] });
+      if (conversation === this.conversation) {
+        this.push({ from: 'bot', key: 'chat.error', actions: [], choices: next });
+      }
     } finally {
       this.busy.set(false);
-      this.startIdleTimer();
+      if (conversation === this.conversation) {
+        this.startIdleTimer();
+      }
     }
+  }
+
+  private history(): { from: string; text: string }[] {
+    return this.messages()
+      .filter((m) => m.text && !m.personal)
+      .slice(-HISTORY_TURNS)
+      .map((m) => ({ from: m.from, text: (m.text ?? '').slice(0, HISTORY_TEXT) }));
   }
 
   /** Đếm 5 phút từ lần tương tác cuối của bot; quá hạn thì kết thúc phiên. */
   private startIdleTimer(): void {
     clearTimeout(this.idleTimer);
     this.idleTimer = setTimeout(() => {
-      this.push({ from: 'bot', text: this.transloco.translate('chat.ended'), actions: [] });
+      this.push({ from: 'bot', key: 'chat.ended', actions: [] });
       this.ended.set(true);
     }, SESSION_TIMEOUT_MS);
   }
 
   private waitTyping(startedAt: number): Promise<void> {
     const remaining = MIN_TYPING_MS - (Date.now() - startedAt);
-    return remaining > 0 ? new Promise((resolve) => setTimeout(resolve, remaining)) : Promise.resolve();
+    return remaining > 0
+      ? new Promise((resolve) => setTimeout(resolve, remaining))
+      : Promise.resolve();
   }
 
   private push(message: ChatMessage): void {

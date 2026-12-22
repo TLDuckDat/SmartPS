@@ -139,6 +139,13 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./audit/audit.page').then((m) => m.AuditPage),
         title: 'nav.audit',
       },
+      {
+        path: 'chatbot-questions',
+        canActivate: [permissionGuard(PERMISSIONS.auditView)],
+        loadComponent: () =>
+          import('./chatbot/chatbot-questions.page').then((m) => m.ChatbotQuestionsPage),
+        title: 'nav.chatbotQuestions',
+      },
     ],
   },
 ];

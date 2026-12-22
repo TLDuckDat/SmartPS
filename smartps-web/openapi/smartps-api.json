@@ -1087,6 +1087,84 @@
         }
       }
     },
+    "/api/v1/admin/chatbot-questions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Questions customers asked the chatbot (menu picks and typed text).",
+        "operationId": "SearchChatbotQuestions",
+        "parameters": [
+          {
+            "name": "FromDate",
+            "in": "query",
+            "description": "Ngày theo giờ Việt Nam.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "description": "Ngày theo giờ Việt Nam (tính cả ngày này).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Source",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ChatQuestionSource"
+            }
+          },
+          {
+            "name": "AnsweredBy",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ChatAnsweredBy"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfChatQuestionItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/customer/register": {
       "post": {
         "tags": [
@@ -3651,22 +3729,34 @@
         }
       },
       "AskChatbotQuery": {
-        "required": [
-          "questionId"
-        ],
         "type": "object",
         "properties": {
           "questionId": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "lang": {
             "type": [
               "null",
               "string"
             ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            }
           }
         },
-        "description": "Khách chỉ chọn câu hỏi có sẵn trong menu; bot không nhận chữ tự gõ. `Lang`: vi/en/ja (rỗng = vi)."
+        "description": "Khách chọn câu hỏi trong menu (`QuestionId`) hoặc tự gõ (`Message`, tối đa int AskChatbotValidator.MaxLength ký tự),\r\nđúng một trong hai. `Lang`: vi/en/ja (rỗng = vi). `History`: vài tin gần nhất để hiểu câu hỏi nối tiếp, server không lưu."
       },
       "AttachmentItem": {
         "required": [
@@ -3913,6 +4003,13 @@
         },
         "description": "Nút đi tắt: chỉ điều hướng tới trang có sẵn của cổng, bot không tự thực hiện thao tác."
       },
+      "ChatAnsweredBy": {
+        "enum": [
+          "Script",
+          "Ai",
+          "Fallback"
+        ]
+      },
       "ChatCategory": {
         "required": [
           "id",
@@ -3937,11 +4034,15 @@
       },
       "ChatIntent": {
         "enum": [
+          "Unknown",
+          "Greeting",
           "Pricing",
           "Availability",
           "Contact",
           "CounterVisit",
+          "CounterLocation",
           "RegisterTicket",
+          "LostCard",
           "ProxyVisit",
           "OtpNotReceived",
           "ApprovalTime",
@@ -3950,9 +4051,13 @@
           "LostMonthlyCard",
           "MyTicketExpiry",
           "MyQuota",
-          "MyYesterdaySessions"
-        ],
-        "description": "Chủ đề mà một câu hỏi trong menu dẫn tới (mỗi câu hỏi có một câu trả lời kịch bản)."
+          "MyYesterdaySessions",
+          "Careers",
+          "Thanks",
+          "Goodbye",
+          "Identity",
+          "Acknowledge"
+        ]
       },
       "ChatQuestion": {
         "required": [
@@ -3979,6 +4084,53 @@
           }
         }
       },
+      "ChatQuestionItem": {
+        "required": [
+          "id",
+          "askedAtUtc",
+          "signedIn",
+          "language",
+          "source",
+          "question",
+          "intent",
+          "answeredBy"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "askedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "signedIn": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ChatQuestionSource"
+          },
+          "question": {
+            "type": "string"
+          },
+          "intent": {
+            "type": "string"
+          },
+          "answeredBy": {
+            "$ref": "#/components/schemas/ChatAnsweredBy"
+          }
+        }
+      },
+      "ChatQuestionSource": {
+        "enum": [
+          "Menu",
+          "Typed"
+        ]
+      },
       "ChatReply": {
         "required": [
           "intent",
@@ -4004,6 +4156,22 @@
           "needsLogin": {
             "type": "boolean",
             "description": "Câu hỏi cần đăng nhập nhưng khách chưa đăng nhập."
+          }
+        }
+      },
+      "ChatTurn": {
+        "required": [
+          "from",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "\"user\" hoặc \"bot\"."
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -5455,6 +5623,36 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BlacklistItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Trang dữ liệu trả cho client (API-CONTRACT.md §1)."
+      },
+      "PagedResultOfChatQuestionItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatQuestionItem"
             }
           },
           "page": {
