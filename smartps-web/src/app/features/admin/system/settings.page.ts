@@ -100,6 +100,9 @@ import { ListStatus } from '../../../shared/ui/list-status';
       display: grid;
       gap: 8px;
     }
+    mat-slide-toggle + mat-form-field {
+      margin-top: 10px;
+    }
     h2 {
       font-size: 1.05rem;
       margin: 0 0 4px;

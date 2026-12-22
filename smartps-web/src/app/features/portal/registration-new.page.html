@@ -8,6 +8,7 @@
     @if (linked()) {
       <mat-button-toggle-group
         formControlName="type"
+        hideSingleSelectionIndicator
         [attr.aria-label]="t('admin.registrations.type')"
       >
         @for (type of linkedTypes; track type) {

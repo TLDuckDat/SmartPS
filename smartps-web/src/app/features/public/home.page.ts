@@ -491,8 +491,9 @@ interface ShowcaseItem {
     .zone-id,
     .best-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 2px 10px;
     }
     .price-head h3 {
       margin: 0;
@@ -579,6 +580,7 @@ interface ShowcaseItem {
       margin: 14px 0;
     }
     .save-tag {
+      white-space: nowrap;
       padding: 2px 8px;
       border-radius: 9999px;
       font-size: 0.72rem;

@@ -60,7 +60,7 @@ import { CUSTOMER_PASSWORD_MIN, OTP_PATTERN } from './customer-rules';
             </mat-form-field>
             } @else {
             <p class="intro" role="status">{{ t('auth.customer.resetCodeOk') }}</p>
-            <mat-form-field appearance="outline" class="field">
+            <mat-form-field appearance="outline" class="field" subscriptSizing="dynamic">
               <mat-label>{{ t('auth.customer.newPassword') }}</mat-label>
               <input
                 #newPwd

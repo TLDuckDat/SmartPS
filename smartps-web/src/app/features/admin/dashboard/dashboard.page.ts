@@ -32,7 +32,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
     SpsIcon,
   ],
   template: `
-    <ng-container *transloco="let t">
+    <ng-container *transloco="let t; currentLang as lang">
       <header class="sps-page-header">
         <div>
           <h1>{{ t('admin.dashboard.title') }}</h1>
@@ -164,14 +164,14 @@ import { statusTone } from '../../../shared/ui/status-tone';
               <div class="rev-bars" role="img" [attr.aria-label]="t('admin.dashboard.revenue7Days')">
                 @for (r of d.revenueLast7Days; track r.dateVn) {
                   <div class="r-col" [title]="(r.dateVn | vnDate) + ': ' + (r.netRevenue | money)">
-                    <span class="r-val">{{ shortMoney(r.netRevenue) }}</span>
+                    <span class="r-val">{{ shortMoney(r.netRevenue, lang) }}</span>
                     <div class="r-track">
                       <span
                         class="bar rev"
                         [style.height.%]="barPct(r.netRevenue, maxRevenue(d.revenueLast7Days!))"
                       ></span>
                     </div>
-                    <span class="r-lbl">{{ shortDate(r.dateVn) }}</span>
+                    <span class="r-lbl">{{ shortDate(r.dateVn, lang) }}</span>
                   </div>
                 }
               </div>
@@ -604,13 +604,16 @@ export class DashboardPage {
     return Math.max(4, Math.round((value / max) * 100));
   }
 
-  protected shortDate(isoDate: string): string {
+  protected shortDate(isoDate: string, lang: string): string {
     const parts = isoDate.split('-');
-    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : isoDate;
+    if (parts.length !== 3) return isoDate;
+    return lang === 'ja' ? `${parts[1]}/${parts[2]}` : `${parts[2]}/${parts[1]}`;
   }
 
-  protected shortMoney(value: number): string {
-    if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}tr`;
+  protected shortMoney(value: number, lang: string): string {
+    if (lang === 'ja' && value >= 10_000) return `${Math.round(value / 10_000)}万`;
+    if (value >= 1_000_000)
+      return `${(value / 1_000_000).toFixed(1)}${lang === 'vi' ? 'tr' : 'M'}`;
     if (value >= 1_000) return `${Math.round(value / 1_000)}k`;
     return `${value}`;
   }

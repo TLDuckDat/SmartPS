@@ -197,6 +197,11 @@ h4 {
   letter-spacing: -0.03em;
 }
 
+// Tiếng Nhật không có dấu cách: ngắt tiêu đề theo cụm từ, tránh cắt giữa chữ
+:lang(ja) :is(h1, h2, h3) {
+  word-break: auto-phrase;
+}
+
 a {
   color: var(--sps-brand-strong);
 }
@@ -286,6 +291,10 @@ a {
     min-width: 200px;
     max-width: 320px;
     flex: 1.5 1 220px;
+  }
+
+  input[type='date'] {
+    letter-spacing: -0.03em;
   }
 
   button {
@@ -606,29 +615,6 @@ a {
   color: #ffffff;
   font-size: 0.8rem;
   font-weight: 600;
-}
-
-.sps-pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: #ff5811;
-  box-shadow: 0 0 0 0 rgb(255 88 17 / 60%);
-  animation: sps-pulse 2.2s infinite;
-}
-
-@keyframes sps-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(255 88 17 / 60%);
-  }
-
-  70% {
-    box-shadow: 0 0 0 8px rgb(255 88 17 / 0%);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgb(255 88 17 / 0%);
-  }
 }
 
 // Eyebrow chuẩn Smart Parking UK (chữ cam đậm đạt tương phản WCAG AA trên nền trắng)

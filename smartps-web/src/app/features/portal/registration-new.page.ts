@@ -95,6 +95,11 @@ function identityValidator(control: AbstractControl): ValidationErrors | null {
       display: grid;
       gap: 8px;
     }
+    @media (max-width: 400px) {
+      mat-button-toggle {
+        font-size: 0.84rem;
+      }
+    }
     .price {
       font-size: 1.1rem;
     }
