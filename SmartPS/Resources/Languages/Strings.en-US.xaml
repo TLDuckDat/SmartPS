@@ -746,7 +746,6 @@
     <sys:String x:Key="Str_GateUi_Subtitle">Automatic non-stop entry/exit control with AI plate recognition and automatic barrier reconciliation</sys:String>
     <sys:String x:Key="Str_GateUi_ParkedNow">Parked now: </sys:String>
     <sys:String x:Key="Str_GateUi_RefreshLot">Refresh lot</sys:String>
-    <sys:String x:Key="Str_GateUi_AutoExitVisitors">Auto check-out visitors when the fee is 0</sys:String>
     <sys:String x:Key="Str_GateUi_CameraWatchTip">Automatically picks up images saved by the lot cameras into Cameras/In or Cameras/Out</sys:String>
     <sys:String x:Key="Str_GateUi_RunDemo">Run Automatic Simulation (Auto Demo)</sys:String>
     <sys:String x:Key="Str_GateUi_InLaneTitle">ENTRY LANE (IN GATE 01)</sys:String>
@@ -1308,6 +1307,7 @@
     <sys:String x:Key="Msg_GateUi_OutRecognized">Exit recognized: {0} ({1} - {2:0.0}ms)</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAutoCompleting">[AUTO] Plate {0} matched -&gt; completing check-out &amp; opening the barrier...</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">[AWAITING PAYMENT] Plate {0} matched | Fee {1:N0} ₫. Collect the payment, then confirm the exit.</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutAwaitingConfirm">Vehicle {0} has no fee. Press confirm to let it out.</sys:String>
     <sys:String x:Key="Msg_GateUi_OutNotRecognized">Could not recognize the exit plate: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_OutOcrError">Exit lane OCR error: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedNamed">Plate matched: {0}</sys:String>

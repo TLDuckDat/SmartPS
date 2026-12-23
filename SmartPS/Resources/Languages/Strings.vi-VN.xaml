@@ -746,7 +746,6 @@
     <sys:String x:Key="Str_GateUi_Subtitle">Kiểm soát xe vào ra, tự đọc biển số và mở cổng tự động</sys:String>
     <sys:String x:Key="Str_GateUi_ParkedNow">Xe đang gửi: </sys:String>
     <sys:String x:Key="Str_GateUi_RefreshLot">Làm mới bãi</sys:String>
-    <sys:String x:Key="Str_GateUi_AutoExitVisitors">Tự động cho xe vãng lai ra khi phí 0 đ</sys:String>
     <sys:String x:Key="Str_GateUi_CameraWatchTip">Tự nhận ảnh từ camera ngoài bãi khi có xe đến</sys:String>
     <sys:String x:Key="Str_GateUi_RunDemo">Chạy thử tự động</sys:String>
     <sys:String x:Key="Str_GateUi_InLaneTitle">LÀN XE VÀO</sys:String>
@@ -1308,6 +1307,7 @@
     <sys:String x:Key="Msg_GateUi_OutRecognized">Đã đọc được biển số: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAutoCompleting">Biển số {0} khớp: đang hoàn tất và mở cổng...</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">Biển số {0} khớp · Tiền gửi xe {1:N0} đ. Thu tiền rồi bấm xác nhận cho xe ra.</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutAwaitingConfirm">Xe {0} không mất phí. Bấm xác nhận để cho xe ra.</sys:String>
     <sys:String x:Key="Msg_GateUi_OutNotRecognized">Không đọc được biển số xe ra. Vui lòng nhập tay hoặc chụp lại.</sys:String>
     <sys:String x:Key="Msg_GateUi_OutOcrError">Không đọc được biển số xe ra. Vui lòng nhập tay.</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedNamed">Khớp biển số: {0}</sys:String>

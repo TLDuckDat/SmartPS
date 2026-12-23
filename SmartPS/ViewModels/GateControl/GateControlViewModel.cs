@@ -84,13 +84,6 @@ public class GateControlViewModel : ViewModelBase
     public string AutoModeBadgeBorder => IsAutoModeEnabled ? "#9AE6C1" : "#1E4A80";
     public string AutoModeBadgeForeground => IsAutoModeEnabled ? "#168A5B" : "#B8C6D8";
 
-    private bool _isAutoCheckoutAllVehicles = true;
-    public bool IsAutoCheckoutAllVehicles
-    {
-        get => _isAutoCheckoutAllVehicles;
-        set => SetProperty(ref _isAutoCheckoutAllVehicles, value);
-    }
-
     private bool _isCameraWatcherActive;
     public bool IsCameraWatcherActive
     {
@@ -773,7 +766,6 @@ public class GateControlViewModel : ViewModelBase
 
         var saved = _preferences.Current;
         if (saved.GateAutoMode is { } autoMode) IsAutoModeEnabled = autoMode;
-        if (saved.GateAutoCheckoutAllVehicles is { } autoCheckoutAll) IsAutoCheckoutAllVehicles = autoCheckoutAll;
         if (saved.GateCameraWatcher is { } cameraWatcher) IsCameraWatcherActive = cameraWatcher;
 
         PropertyChanged += (_, e) =>
@@ -782,9 +774,6 @@ public class GateControlViewModel : ViewModelBase
             {
                 case nameof(IsAutoModeEnabled):
                     _preferences.Update(p => p.GateAutoMode = IsAutoModeEnabled);
-                    break;
-                case nameof(IsAutoCheckoutAllVehicles):
-                    _preferences.Update(p => p.GateAutoCheckoutAllVehicles = IsAutoCheckoutAllVehicles);
                     break;
                 case nameof(IsCameraWatcherActive):
                     _preferences.Update(p => p.GateCameraWatcher = IsCameraWatcherActive);
@@ -1310,7 +1299,7 @@ public class GateControlViewModel : ViewModelBase
 
                 // NẾU BẬT CHẾ ĐỘ TỰ ĐỘNG:
                 // 1. Có phí: luôn dừng chờ nhân viên thu tiền và bấm xác nhận, bất kể phương thức thanh toán.
-                // 2. Phí 0đ: vé tháng tự ra; khách vãng lai tự ra khi bật IsAutoCheckoutAllVehicles.
+                // 2. Phí 0đ: chỉ vé tháng tự ra; khách vãng lai luôn chờ nhân viên bấm xác nhận.
                 if ((isAutoTrigger || IsAutoModeEnabled) && MatchedSession != null)
                 {
                     if (CalculatedFee > 0)
@@ -1319,13 +1308,16 @@ public class GateControlViewModel : ViewModelBase
                         return false;
                     }
 
-                    if (IsMonthlyTicketOut || IsAutoCheckoutAllVehicles)
+                    if (!IsMonthlyTicketOut)
                     {
-                        OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAutoCompleting", OutPlateText);
-                        await Task.Delay(200); // Đệm mượt
-                        var checkOutSuccess = await PerformCheckOutAsync(silent: true);
-                        return checkOutSuccess;
+                        OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAwaitingConfirm", OutPlateText);
+                        return false;
                     }
+
+                    OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAutoCompleting", OutPlateText);
+                    await Task.Delay(200); // Đệm mượt
+                    var checkOutSuccess = await PerformCheckOutAsync(silent: true);
+                    return checkOutSuccess;
                 }
                 return true;
             }

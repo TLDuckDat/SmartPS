@@ -145,12 +145,6 @@
                                 </StackPanel>
                             </Border>
                         </Button>
-
-                        <!-- Tùy chọn: Tự động cho ra cả xe vãng lai -->
-                        <CheckBox Content="{DynamicResource Str_GateUi_AutoExitVisitors}"
-                                  IsChecked="{Binding IsAutoCheckoutAllVehicles}"
-                                  Foreground="#F2F7FD" FontSize="12"
-                                  VerticalAlignment="Center" Margin="16,0,0,0"/>
                     </StackPanel>
 
                     <!-- Nhóm 2: Các nút kích hoạt Giám sát & Mô phỏng tự động -->

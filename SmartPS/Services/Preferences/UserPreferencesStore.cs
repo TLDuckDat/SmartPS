@@ -20,7 +20,6 @@ public sealed class UserPreferences
     public string? Language { get; set; }
 
     public bool? GateAutoMode { get; set; }
-    public bool? GateAutoCheckoutAllVehicles { get; set; }
     public bool? GateCameraWatcher { get; set; }
 
     public WindowPlacement? MainWindow { get; set; }
@@ -29,7 +28,6 @@ public sealed class UserPreferences
     {
         Language = Language,
         GateAutoMode = GateAutoMode,
-        GateAutoCheckoutAllVehicles = GateAutoCheckoutAllVehicles,
         GateCameraWatcher = GateCameraWatcher,
         MainWindow = MainWindow is null ? null : new WindowPlacement
         {
