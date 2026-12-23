@@ -83,7 +83,7 @@ public class IssueTicketDialogViewModel : ViewModelBase
         }
     }
 
-    public string EstimatedFeeDisplay => $"{EstimatedFeePreview:N0} đ";
+    public string EstimatedFeeDisplay => Money.FormatWithVnd(EstimatedFeePreview);
 
     public string? ErrorMessage
     {

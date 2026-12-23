@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using System.Windows;
 using SmartPS.Services.Security;
 
@@ -33,8 +34,8 @@ internal static class DesktopCommands
             var hasPrivateKey = IdentityCardKeyPackage.Import(args[index + 1], password, FileIdentityCardKeyStore.DefaultPath);
             MessageBox.Show(
                 hasPrivateKey
-                    ? "Đã nhập khoá CCCD ĐẦY ĐỦ (có khoá giải mã). Máy trạm không nên giữ khoá này – hãy dùng gói --export-desktop-keys."
-                    : "Đã nhập khoá CCCD cho máy trạm. Máy này mã hoá và tìm kiếm được CCCD nhưng không giải mã được.",
+                    ? AppText.Get("Msg_App_KeysFull")
+                    : AppText.Get("Msg_App_KeysPublic"),
                 "SmartPS", MessageBoxButton.OK, hasPrivateKey ? MessageBoxImage.Warning : MessageBoxImage.Information);
         }
         catch (Exception ex) when (ex is ArgumentException or System.IO.IOException or System.Security.Cryptography.CryptographicException

@@ -270,7 +270,7 @@
     <sys:String x:Key="Str_Shifts_Column_Type">Type</sys:String>
     <sys:String x:Key="Str_Shifts_Confirm">Review shift</sys:String>
     <sys:String x:Key="Str_Shifts_CreateAdjustment">Create adjustment</sys:String>
-    <sys:String x:Key="Str_Shifts_CurrencyFormat">{0:N0} VND</sys:String>
+    <sys:String x:Key="Str_Shifts_CurrencyFormat">{0:M}</sys:String>
     <sys:String x:Key="Str_Shifts_CurrentTab">Current shift</sys:String>
     <sys:String x:Key="Str_Shifts_Description">Track payments, close shifts and reconcile</sys:String>
     <sys:String x:Key="Str_Shifts_DetailTitle">Shift details</sys:String>
@@ -1234,7 +1234,7 @@
     <sys:String x:Key="Msg_Customers_QrNotDoneNew">VietQR payment not completed. The monthly pass was not created!</sys:String>
     <sys:String x:Key="Str_Customers_ConfirmCardTitle">Confirm POS payment</sys:String>
     <sys:String x:Key="Msg_Customers_CardNotDoneNew">Card payment not completed. The monthly pass was not created!</sys:String>
-    <sys:String x:Key="Msg_Customers_PassRegistered">Monthly pass registered! Fee: {0:N0} VND ({1})</sys:String>
+    <sys:String x:Key="Msg_Customers_PassRegistered">Monthly pass registered! Fee: {0:MV} ({1})</sys:String>
     <sys:String x:Key="Msg_Customers_ConfirmDeleteHousehold">Delete household {0}?</sys:String>
     <sys:String x:Key="Str_Customers_DeleteHouseholdTitle">Delete household</sys:String>
     <sys:String x:Key="Msg_Customers_HouseholdDeleted">Household deleted!</sys:String>
@@ -1258,7 +1258,7 @@
     <sys:String x:Key="Msg_Customers_RenewCashNotCollected">Renewal cancelled: the payment was not collected!</sys:String>
     <sys:String x:Key="Msg_Customers_QrNotDoneRenew">VietQR payment not completed. The pass was not renewed!</sys:String>
     <sys:String x:Key="Msg_Customers_CardNotDoneRenew">Card payment not completed. The pass was not renewed!</sys:String>
-    <sys:String x:Key="Msg_Customers_PassRenewed">Monthly pass renewed for {0} more month(s)! (+{1:N0} VND - {2})</sys:String>
+    <sys:String x:Key="Msg_Customers_PassRenewed">Monthly pass renewed for {0} more month(s)! (+{1:MV} - {2})</sys:String>
     <sys:String x:Key="Msg_Customers_AlreadyBanned">Plate '{0}' is ALREADY on the blacklist!</sys:String>
     <sys:String x:Key="Msg_Customers_RebanActivated">Ban re-activated for vehicle '{0}'!</sys:String>
     <sys:String x:Key="Msg_Customers_BlacklistAdded">Plate '{0}' added to the blacklist!</sys:String>
@@ -1270,15 +1270,15 @@
     <sys:String x:Key="Str_Customers_SortByName">Customer name (A - Z)</sys:String>
     <sys:String x:Key="Str_Customers_SortByApartment">Apartment code</sys:String>
     <sys:String x:Key="Str_Customers_SortByExpiry">Expiry (soonest first)</sys:String>
-    <sys:String x:Key="Str_Customers_RevenuePerMonth">{0:N0} ₫/month</sys:String>
+    <sys:String x:Key="Str_Customers_RevenuePerMonth">{0:M}/month</sys:String>
     <sys:String x:Key="Str_Customers_NoPlate">Not registered</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmCashNew">CONFIRM CASH PAYMENT:&#10;&#10;- Customer: {0}&#10;- Plate: {1}&#10;- Amount to collect: {2:N0} VND&#10;&#10;Has the full cash amount been received from the customer?</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmQrNew">VIETQR TRANSFER:&#10;&#10;- Amount: {0:N0} VND&#10;- Transfer note: DANGKYVE {1}&#10;&#10;Has the customer scanned the code and has the money arrived?</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmCardNew">CARD / POS PAYMENT:&#10;&#10;- Amount: {0:N0} VND&#10;Has the POS card payment printed a receipt successfully?</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmCashNew">CONFIRM CASH PAYMENT:&#10;&#10;- Customer: {0}&#10;- Plate: {1}&#10;- Amount to collect: {2:MV}&#10;&#10;Has the full cash amount been received from the customer?</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmQrNew">VIETQR TRANSFER:&#10;&#10;- Amount: {0:MV}&#10;- Transfer note: DANGKYVE {1}&#10;&#10;Has the customer scanned the code and has the money arrived?</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmCardNew">CARD / POS PAYMENT:&#10;&#10;- Amount: {0:MV}&#10;Has the POS card payment printed a receipt successfully?</sys:String>
     <sys:String x:Key="Msg_Customers_CancelOrDeletePass">How do you want to handle pass '{0}' (vehicle: {1})?&#10;&#10;- 'Yes': CANCEL the pass (status Cancelled, revenue history kept for reconciliation).&#10;- 'No': DELETE PERMANENTLY (only for data entry mistakes, all history is lost).</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmCashRenew">CONFIRM RENEWAL PAYMENT (CASH):&#10;&#10;- Customer: {0}&#10;- Plate: {1}&#10;- Renewal amount: {2:N0} VND&#10;&#10;Has the full cash amount been received from the customer?</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmQrRenew">VIETQR TRANSFER (RENEWAL):&#10;&#10;- Amount: {0:N0} VND&#10;- Transfer note: GIAHAN {1}&#10;&#10;Has the customer scanned the code and has the money arrived?</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmCardRenew">CARD / POS PAYMENT (RENEWAL):&#10;&#10;- Amount: {0:N0} VND&#10;Has the POS card payment succeeded?</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmCashRenew">CONFIRM RENEWAL PAYMENT (CASH):&#10;&#10;- Customer: {0}&#10;- Plate: {1}&#10;- Renewal amount: {2:MV}&#10;&#10;Has the full cash amount been received from the customer?</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmQrRenew">VIETQR TRANSFER (RENEWAL):&#10;&#10;- Amount: {0:MV}&#10;- Transfer note: GIAHAN {1}&#10;&#10;Has the customer scanned the code and has the money arrived?</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmCardRenew">CARD / POS PAYMENT (RENEWAL):&#10;&#10;- Amount: {0:MV}&#10;Has the POS card payment succeeded?</sys:String>
     <sys:String x:Key="Msg_Customers_ConfirmLockPass">Suspend the card for pass {0}?</sys:String>
     <sys:String x:Key="Msg_Customers_ConfirmUnlockPass">Unlock the card for pass {0}?</sys:String>
     <sys:String x:Key="Str_Customers_LockPassTitle">Suspend monthly pass card</sys:String>
@@ -1313,7 +1313,7 @@
     <sys:String x:Key="Msg_GateUi_OutOcrRunning">Recognizing the leaving vehicle's plate...</sys:String>
     <sys:String x:Key="Msg_GateUi_OutRecognized">Exit recognized: {0} ({1} - {2:0.0}ms)</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAutoCompleting">[AUTO] Plate {0} matched -&gt; completing check-out &amp; opening the barrier...</sys:String>
-    <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">[AWAITING PAYMENT] Plate {0} matched | Fee {1:N0} ₫. Collect the payment, then confirm the exit.</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">[AWAITING PAYMENT] Plate {0} matched | Fee {1:MV}. Collect the payment, then confirm the exit.</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAwaitingConfirm">Vehicle {0} has no fee. Press confirm to let it out.</sys:String>
     <sys:String x:Key="Msg_GateUi_OutNotRecognized">Could not recognize the exit plate: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_OutOcrError">Exit lane OCR error: {0}</sys:String>
@@ -1330,9 +1330,9 @@
     <sys:String x:Key="Msg_GateUi_QrConnecting">Connecting to the payment gateway to create the QR code...</sys:String>
     <sys:String x:Key="Msg_GateUi_QrWaiting">Waiting for payment... Please scan the VietQR code.</sys:String>
     <sys:String x:Key="Msg_GateUi_QrPaidOpening">VietQR payment received! Opening the exit barrier...</sys:String>
-    <sys:String x:Key="Msg_GateUi_OutPaidQr">[EXIT OK] Plate: {0} | Paid by VietQR: {1:N0} ₫</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutPaidQr">[EXIT OK] Plate: {0} | Paid by VietQR: {1:MV}</sys:String>
     <sys:String x:Key="Msg_GateUi_QrConfirmed">Payment confirmed via VietQR!</sys:String>
-    <sys:String x:Key="Msg_GateUi_OutPaid">[EXIT OK] Plate: {0} | Paid: {1:N0} ₫</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutPaid">[EXIT OK] Plate: {0} | Paid: {1:MV}</sys:String>
     <sys:String x:Key="Msg_GateUi_QrChecking">Checking with the payment gateway...</sys:String>
     <sys:String x:Key="Msg_GateUi_QrGatewayPaid">The gateway confirmed the payment!</sys:String>
     <sys:String x:Key="Msg_GateUi_QrNotReceived">No payment received yet. Please try again after the transfer.</sys:String>
@@ -1428,7 +1428,7 @@
     <sys:String x:Key="Msg_Auth_HasHistory">Accounts with activity history (shifts, transactions...) cannot be deleted. Lock the account instead.</sys:String>
 
     <!-- Localization: Transactions + Settings + Shifts -->
-    <sys:String x:Key="Msg_Tx_ConfirmRefund">Confirm refund for transaction {0}&#10;&#10;Amount: {1:N0} ₫&#10;&#10;Note: this only records the transaction as refunded in SmartPS. The actual money transfer must follow the payment provider's refund process.</sys:String>
+    <sys:String x:Key="Msg_Tx_ConfirmRefund">Confirm refund for transaction {0}&#10;&#10;Amount: {1:MV}&#10;&#10;Note: this only records the transaction as refunded in SmartPS. The actual money transfer must follow the payment provider's refund process.</sys:String>
     <sys:String x:Key="Str_Tx_ConfirmRefundTitle">Confirm refund</sys:String>
     <sys:String x:Key="Msg_Tx_RefundRecorded">The transaction is now recorded as Refunded.</sys:String>
     <sys:String x:Key="Str_Tx_RefundTitle">Refund</sys:String>
@@ -1491,31 +1491,31 @@
     <sys:String x:Key="Str_Fee_Minutes">{0} min</sys:String>
     <sys:String x:Key="Msg_Fee_MonthlyFree">Monthly pass vehicles are exempt from per-visit fees.</sys:String>
     <sys:String x:Key="Str_Fee_MonthlyDetail">Parked for: {0}. No charge (monthly pass).</sys:String>
-    <sys:String x:Key="Str_Fee_DaysPart">{0} d ({1:N0} ₫/day)</sys:String>
-    <sys:String x:Key="Str_Fee_ExtraBlock"> + extra {0:F1}h ({1:N0} ₫)</sys:String>
-    <sys:String x:Key="Str_Fee_ExtraDay"> + extra {0:F1}h ({1:N0} ₫)</sys:String>
-    <sys:String x:Key="Str_Fee_Block4h">4-hour block ({0:N0} ₫)</sys:String>
-    <sys:String x:Key="Str_Fee_OneDay">1-day package ({0:N0} ₫)</sys:String>
+    <sys:String x:Key="Str_Fee_DaysPart">{0} d ({1:N0} VND/day)</sys:String>
+    <sys:String x:Key="Str_Fee_ExtraBlock"> + extra {0:F1}h ({1:N0} VND)</sys:String>
+    <sys:String x:Key="Str_Fee_ExtraDay"> + extra {0:F1}h ({1:N0} VND)</sys:String>
+    <sys:String x:Key="Str_Fee_Block4h">4-hour block ({0:N0} VND)</sys:String>
+    <sys:String x:Key="Str_Fee_OneDay">1-day package ({0:N0} VND)</sys:String>
     <sys:String x:Key="Msg_Fee_Calculated">Fee calculated.</sys:String>
     <sys:String x:Key="Str_Fee_Line_Grace">Free within the first {0} minutes (grace period).</sys:String>
     <sys:String x:Key="Str_Fee_Line_MonthlyFree">Valid monthly pass: free for {0}.</sys:String>
-    <sys:String x:Key="Str_Fee_Part_Days">{0} days × {1:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Part_DayCapped">{0:0.##} h (daily cap) × {1:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Part_Hours">{0:0.##} h × {1:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Part_HoursBlocks">{0:0.##} h × {1} blocks × {2:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Line_Cycle">24h cycle #{0} ({1}): {2} blocks x {3:N0} = {4:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Line_CycleCapped">24h cycle #{0} ({1}): {2} blocks x {3:N0}, daily cap applied = {4:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Line_OverQuota">24h cycle #{0} ({1}): over-quota vehicle = {2:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Line_Overnight">Overnight surcharge: {0} time(s) x {1:N0} = {2:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Detail">Parked for: {0}. Fee: {1} = {2:N0} ₫.</sys:String>
+    <sys:String x:Key="Str_Fee_Part_Days">{0} days × {1:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Part_DayCapped">{0:0.##} h (daily cap) × {1:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Part_Hours">{0:0.##} h × {1:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Part_HoursBlocks">{0:0.##} h × {1} blocks × {2:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Line_Cycle">24h cycle #{0} ({1}): {2} blocks x {3:N0} VND = {4:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Line_CycleCapped">24h cycle #{0} ({1}): {2} blocks x {3:N0} VND, daily cap applied = {4:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Line_OverQuota">24h cycle #{0} ({1}): over-quota vehicle = {2:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Line_Overnight">Overnight surcharge: {0} time(s) x {1:N0} VND = {2:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Detail">Parked for: {0}. Fee: {1} = {2:N0} VND.</sys:String>
     <sys:String x:Key="Str_Price_UnknownType">Unknown</sys:String>
     <sys:String x:Key="Msg_Price_LoadError">Error loading the price list: {0}</sys:String>
     <sys:String x:Key="Msg_Price_MaxVehiclesMin">The default maximum vehicles per household must be at least 1!</sys:String>
     <sys:String x:Key="Msg_Price_NegativeValue">Prices for '{0}' cannot be negative!</sys:String>
-    <sys:String x:Key="Msg_Price_MustBePositive">Per-visit and monthly prices for '{0}' must be greater than 0 ₫!</sys:String>
+    <sys:String x:Key="Msg_Price_MustBePositive">Per-visit and monthly prices for '{0}' must be greater than 0!</sys:String>
     <sys:String x:Key="Msg_Price_GraceRange">The grace period of '{0}' must be between 0 and {1} minutes!</sys:String>
     <sys:String x:Key="Msg_Price_NotANumber">The entered value must be a valid number!</sys:String>
-    <sys:String x:Key="Msg_Price_TooLarge">Pricing for '{0}' must not exceed {1:N0}!</sys:String>
+    <sys:String x:Key="Msg_Price_TooLarge">Pricing for '{0}' must not exceed {1:MV}!</sys:String>
     <sys:String x:Key="Msg_Price_Conflict">The pricing for '{0}' was changed by someone else after you loaded it. Please reload and edit again!</sys:String>
     <sys:String x:Key="Msg_Price_ConflictMaxVehicles">The maximum vehicles per household was changed by someone else after you loaded it. Please reload and edit again!</sys:String>
     <sys:String x:Key="Msg_Price_RuleNotFound">Pricing for '{0}' was not found. Please reload.</sys:String>
@@ -1911,4 +1911,150 @@
     <sys:String x:Key="Str_UI_MissingBackup">The backup file (.bak) does not exist.</sys:String>
     <sys:String x:Key="Str_UI_RestoreOk">Database {0} restored. Refresh or restart the app to see the restored data.</sys:String>
     <sys:String x:Key="Str_UI_RestoreError">Database restore failed. {0}</sys:String>
+
+    <!-- Câu trước đây viết cứng trong mã nguồn, dữ liệu tạo sẵn và tiền tệ -->
+    <sys:String x:Key="Str_Currency_Code">USD</sys:String>
+    <sys:String x:Key="Str_Currency_InputUnit">VND</sys:String>
+    <sys:String x:Key="Str_Rate_Status">1 {0} = {1:N2} VND · {2} {3:HH:mm dd/MM}</sys:String>
+    <sys:String x:Key="Str_Rate_None">No exchange rate yet, showing VND</sys:String>
+    <sys:String x:Key="Str_Seed_AdminName">System Administrator</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneA">Zone A - Motorbikes (Level B1)</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneB">Zone B - Cars (Level B2)</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneC">Zone C - Visitor motorbikes (Level B1)</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneD2">Zone D - Cars (Level B2)</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneD">Zone D - Cars (Level B3)</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneE">Zone E - Bicycles, e-bikes (Backyard)</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneR">Resident zone (B2)</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneAShort">Zone A - Motorbikes</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneBShort">Zone B - Cars</sys:String>
+    <sys:String x:Key="Str_Seed_Truck">Truck / bus</sys:String>
+    <sys:String x:Key="Str_Seed_MbBank">MBBank (Military Bank)</sys:String>
+    <sys:String x:Key="Str_Seed_RefundReason">Refund confirmed from the Transactions screen</sys:String>
+    <sys:String x:Key="Str_Seed_Overstay">Vehicle parked for more than {0} hours without leaving (ticket {1}, entered at {2}).</sys:String>
+    <sys:String x:Key="Str_TicketReason_Issue">New monthly pass issued</sys:String>
+    <sys:String x:Key="Str_TicketReason_Lock">Pass suspended</sys:String>
+    <sys:String x:Key="Str_TicketReason_Unlock">Pass reactivated</sys:String>
+    <sys:String x:Key="Str_TicketReason_Cancel">Monthly pass cancelled</sys:String>
+    <sys:String x:Key="Str_TicketReason_CancelRequested">Cancelled on request</sys:String>
+    <sys:String x:Key="Str_TicketReason_Renew">Renewed for {0} more month(s)</sys:String>
+    <sys:String x:Key="Msg_Auth_TemporarilyLocked">This account is temporarily locked after too many wrong passwords. Try again in about {0} minute(s).</sys:String>
+    <sys:String x:Key="Msg_Auth_LockedNow">You entered a wrong password {0} times in a row. The account is locked for {1} minute(s).</sys:String>
+    <sys:String x:Key="Msg_Auth_AttemptsLeft">{0} ({1} attempt(s) left before the account is temporarily locked.)</sys:String>
+    <sys:String x:Key="Str_ImportField_Apartment">Apartment code</sys:String>
+    <sys:String x:Key="Str_ImportField_FullName">Full name</sys:String>
+    <sys:String x:Key="Str_ImportField_Phone">Phone number</sys:String>
+    <sys:String x:Key="Str_ImportField_Plate">License plate</sys:String>
+    <sys:String x:Key="Str_ImportField_VehicleType">Vehicle type</sys:String>
+    <sys:String x:Key="Str_ImportField_Color">Vehicle color</sys:String>
+    <sys:String x:Key="Str_ImportField_Brand">Brand</sys:String>
+    <sys:String x:Key="Str_ImportField_Notes">Notes</sys:String>
+    <sys:String x:Key="Msg_Customer_HouseholdMissing">The selected household does not exist.</sys:String>
+    <sys:String x:Key="Msg_Customer_HasActivePass">This customer still has a valid monthly pass. Resolve the pass before deleting the customer.</sys:String>
+    <sys:String x:Key="Msg_Customer_DeleteDbError">Could not delete the customer because of a database error. Please try again later.</sys:String>
+    <sys:String x:Key="Msg_Vehicle_HasActivePass">This vehicle still has a valid monthly pass. Cancel the pass or change its plate before deleting the vehicle.</sys:String>
+    <sys:String x:Key="Msg_Vehicle_DeleteDbError">Could not delete the vehicle because of a database error. Please try again later.</sys:String>
+    <sys:String x:Key="Msg_Pass_DurationPositive">The pass duration must be greater than 0.</sys:String>
+    <sys:String x:Key="Msg_Pass_VehicleHasPass">This vehicle already has a valid monthly pass (active or suspended). Resolve the old pass before issuing a new one.</sys:String>
+    <sys:String x:Key="Msg_Pass_NoPrice">No monthly pass price is set for this vehicle type.</sys:String>
+    <sys:String x:Key="Msg_Pass_IssueDbError">Could not issue the monthly pass because of a database error. Please try again later.</sys:String>
+    <sys:String x:Key="Msg_Pass_MonthsPositive">The number of months must be greater than 0.</sys:String>
+    <sys:String x:Key="Msg_Pass_CancelledNoRenew">This pass is cancelled and cannot be renewed.</sys:String>
+    <sys:String x:Key="Msg_Pass_RenewDbError">Could not renew the pass because of a database error. Please try again later.</sys:String>
+    <sys:String x:Key="Msg_Pass_CancelledNoPlate">This pass is cancelled; its plate cannot be changed.</sys:String>
+    <sys:String x:Key="Msg_Pass_SameVehicle">The new vehicle is the same as the current one.</sys:String>
+    <sys:String x:Key="Msg_Pass_NewVehicleMissing">The new vehicle does not exist or is inactive.</sys:String>
+    <sys:String x:Key="Msg_Pass_DifferentType">A pass cannot be moved between different vehicle types (for example, motorbike to car). Cancel the old pass and issue a new one.</sys:String>
+    <sys:String x:Key="Msg_Pass_NewVehicleHasPass">The new vehicle is already registered on another valid monthly pass.</sys:String>
+    <sys:String x:Key="Msg_Pass_PlateDbError">Could not change the plate because of a database error. Please try again later.</sys:String>
+    <sys:String x:Key="Msg_Pass_CancelledNoLock">This pass is cancelled and cannot be suspended or reactivated.</sys:String>
+    <sys:String x:Key="Msg_Pass_OtherActive">This vehicle already has another active monthly pass. This pass cannot be reactivated.</sys:String>
+    <sys:String x:Key="Msg_Pass_StatusDbError">Could not change the pass status because of a database error. Please try again later.</sys:String>
+    <sys:String x:Key="Msg_Pass_AlreadyCancelled">This pass is already cancelled.</sys:String>
+    <sys:String x:Key="Msg_Pass_CancelDbError">Could not cancel the pass because of a database error. Please try again later.</sys:String>
+    <sys:String x:Key="Str_ExpX_Sheet">ExpiringPasses</sys:String>
+    <sys:String x:Key="Str_ExpX_Title">MONTHLY PASSES EXPIRING SOON - RENEWAL REMINDER</sys:String>
+    <sys:String x:Key="Str_ExpX_Sub">Exported: {0:dd/MM/yyyy HH:mm}  ·  Total passes: {1}</sys:String>
+    <sys:String x:Key="Str_ExpX_PdfTitle">MONTHLY PASSES EXPIRING SOON (RENEWAL REMINDER)</sys:String>
+    <sys:String x:Key="Str_ExpX_PdfSub">SmartPS · Exported: {0} · Passes to remind: {1}</sys:String>
+    <sys:String x:Key="Str_ExpX_Page" xml:space="preserve">Page </sys:String>
+    <sys:String x:Key="Str_ExpX_No">No.</sys:String>
+    <sys:String x:Key="Str_ExpX_Code">Pass code</sys:String>
+    <sys:String x:Key="Str_ExpX_FullName">Full name</sys:String>
+    <sys:String x:Key="Str_ExpX_Customer">Customer</sys:String>
+    <sys:String x:Key="Str_ExpX_Apartment">Apartment</sys:String>
+    <sys:String x:Key="Str_ExpX_PhoneNumber">Phone number</sys:String>
+    <sys:String x:Key="Str_ExpX_Phone">Phone</sys:String>
+    <sys:String x:Key="Str_ExpX_Plate">Plate</sys:String>
+    <sys:String x:Key="Str_ExpX_Type">Vehicle type</sys:String>
+    <sys:String x:Key="Str_ExpX_EndDate">Expiry date</sys:String>
+    <sys:String x:Key="Str_ExpX_End">Expires</sys:String>
+    <sys:String x:Key="Str_ExpX_DaysLeft">Days left</sys:String>
+    <sys:String x:Key="Str_ExpX_Days">Days left</sys:String>
+    <sys:String x:Key="Str_ExpX_FileName">ExpiringPasses_{0:yyyyMMdd_HHmm}.{1}</sys:String>
+    <sys:String x:Key="Msg_Input_PhoneRequired">Enter a phone number (9–11 digits, starting with 0).</sys:String>
+    <sys:String x:Key="Msg_Input_PhoneInvalid">The phone number must have 9–11 digits and start with 0.</sys:String>
+    <sys:String x:Key="Msg_Input_IdRequired">Enter the citizen ID number (9 or 12 digits).</sys:String>
+    <sys:String x:Key="Msg_Input_IdInvalid">The citizen ID must have exactly 9 or 12 digits.</sys:String>
+    <sys:String x:Key="Msg_Input_PlateRequired">Enter the license plate.</sys:String>
+    <sys:String x:Key="Msg_Input_PlateTooLong">The license plate must not exceed 20 characters.</sys:String>
+    <sys:String x:Key="Msg_Input_PlateInvalid">Invalid license plate (5–12 letters and digits, for example 59X1-23843 or 30A-123.45).</sys:String>
+    <sys:String x:Key="Msg_Input_HouseholdRequired">A resident customer must have a valid household.</sys:String>
+    <sys:String x:Key="Msg_Role_Missing">Role does not exist: {0}.</sys:String>
+    <sys:String x:Key="Msg_Role_AdminLocked">Admin is a system role; its permissions cannot be edited.</sys:String>
+    <sys:String x:Key="Msg_Role_PermissionMissing">Permission does not exist: {0}.</sys:String>
+    <sys:String x:Key="Msg_Audit_LockTimeout">Could not lock the audit log within the allowed time.</sys:String>
+    <sys:String x:Key="Msg_Db_NoConnectionString">The database connection string is not configured.</sys:String>
+    <sys:String x:Key="Msg_Db_SeedMissing">seed_data.sql was not found; default data cannot be created.</sys:String>
+    <sys:String x:Key="Msg_Pay_MockFailed">Simulated payment creation failed.</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoConfigFull">PayOS is not configured (ClientId/ApiKey/ChecksumKey).</sys:String>
+    <sys:String x:Key="Msg_PayOs_Rejected">PayOS rejected the payment request.</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoPaymentData">PayOS returned no payment data.</sys:String>
+    <sys:String x:Key="Msg_PayOs_Timeout">The connection to PayOS timed out. Try again or choose another payment method.</sys:String>
+    <sys:String x:Key="Msg_PayOs_CallFailed">Could not reach the PayOS payment gateway.</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoReference">The PayOS transaction code needed for checking is missing.</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoConfig">PayOS is not configured.</sys:String>
+    <sys:String x:Key="Msg_PayOs_QueryFailed">Could not query PayOS.</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoData">PayOS returned no data.</sys:String>
+    <sys:String x:Key="Msg_PayOs_VerifyTimeout">The connection to PayOS timed out while checking the payment.</sys:String>
+    <sys:String x:Key="Msg_PayOs_VerifyNetwork">Network error while checking the payment with PayOS.</sys:String>
+    <sys:String x:Key="Msg_PayOs_AmountMismatch">The amount returned by PayOS does not match. Expected={0} VND, Actual={1} VND.</sys:String>
+    <sys:String x:Key="Msg_Pay_GatewayUnreachable">Could not connect to the PayOS payment gateway.</sys:String>
+    <sys:String x:Key="Msg_Pay_SessionMissing">No parking session was found for this payment.</sys:String>
+    <sys:String x:Key="Msg_Pay_SessionClosed">This vehicle has already been checked out.</sys:String>
+    <sys:String x:Key="Msg_Pay_ShiftClosed">The shift of the user who created the VietQR payment is no longer open.</sys:String>
+    <sys:String x:Key="Msg_Pay_BadTransition">The payment status cannot change from {0} to {1}.</sys:String>
+    <sys:String x:Key="Str_RptX_Overview">Overview</sys:String>
+    <sys:String x:Key="Str_RptX_Daily">By day</sys:String>
+    <sys:String x:Key="Str_RptX_Hourly">By hour</sys:String>
+    <sys:String x:Key="Str_RptX_Shifts">By shift</sys:String>
+    <sys:String x:Key="Str_RptX_VehicleTypes">By vehicle type</sys:String>
+    <sys:String x:Key="Str_RptX_Sessions">Parking sessions</sys:String>
+    <sys:String x:Key="Str_RptX_Total">Total: {0:N0} sessions</sys:String>
+    <sys:String x:Key="Str_RptX_Footer">SmartPS smart parking management system</sys:String>
+    <sys:String x:Key="Str_RptX_Page" xml:space="preserve">Page </sys:String>
+    <sys:String x:Key="Str_RptX_Minutes">min</sys:String>
+    <sys:String x:Key="Str_RptX_MinutesShort">min</sys:String>
+    <sys:String x:Key="Str_RptX_Currency">VND</sys:String>
+    <sys:String x:Key="Msg_App_Unexpected">Something went wrong. You can keep using the app. If it happens again, contact technical support.</sys:String>
+    <sys:String x:Key="Msg_App_ConfigError">Could not read the app configuration file.&#10;&#10;{0}&#10;&#10;Check the JSON syntax and restart SmartPS.</sys:String>
+    <sys:String x:Key="Str_App_ConfigErrorTitle">SmartPS - Configuration error</sys:String>
+    <sys:String x:Key="Msg_App_DbUnreachable">Could not connect to the database. Check SQL Server and try again.</sys:String>
+    <sys:String x:Key="Msg_App_UnexpectedDetail">Something went wrong: {0}</sys:String>
+    <sys:String x:Key="Str_App_JsonLocation">line {0}, position {1}</sys:String>
+    <sys:String x:Key="Str_App_JsonLocationUnknown">unknown position</sys:String>
+    <sys:String x:Key="Msg_App_JsonInvalid">File "{0}" has invalid JSON at {1}.&#10;Details: {2}</sys:String>
+    <sys:String x:Key="Msg_App_DbStartError">Could not connect to or set up the SQL Server database.&#10;&#10;Details: {0}&#10;&#10;• Choose [Yes] to try again.&#10;• Choose [No] to open the sign-in screen anyway.&#10;• Choose [Cancel] to exit.&#10;&#10;(Details were written to {1})</sys:String>
+    <sys:String x:Key="Str_App_DbErrorTitle">SmartPS - Database connection error</sys:String>
+    <sys:String x:Key="Msg_App_KeysFull">The FULL citizen ID key was imported (including the decryption key). A workstation should not hold it – use the --export-desktop-keys package.</sys:String>
+    <sys:String x:Key="Msg_App_KeysPublic">The citizen ID key for this workstation was imported. It can encrypt and search IDs but cannot decrypt them.</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrConfirmFailed">Could not confirm the payment.</sys:String>
+    <sys:String x:Key="Msg_GateUi_ErrorDetail">Error: {0}</sys:String>
+    <sys:String x:Key="Msg_Ov_StaleData">Could not load new figures. Showing data from {0:HH:mm}.</sys:String>
+    <sys:String x:Key="Str_ShiftInput_BeginningCash">Beginning cash (VND)</sys:String>
+    <sys:String x:Key="Str_ShiftInput_ActualCash">Actual cash (VND)</sys:String>
+    <sys:String x:Key="Str_ShiftInput_Amount">Amount (VND)</sys:String>
+    <sys:String x:Key="Str_ShiftInput_AmountPlusMinus">Amount (+/-, VND)</sys:String>
+    <sys:String x:Key="Msg_Common_NotFound">The record was not found. Please reload.</sys:String>
+    <sys:String x:Key="Msg_Customers_VehicleExists">Plate {0} is already registered to another vehicle.</sys:String>
+    <sys:String x:Key="Msg_Op_ShiftRequired">Open a shift before doing this.</sys:String>
 </ResourceDictionary>

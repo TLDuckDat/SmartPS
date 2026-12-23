@@ -71,7 +71,7 @@ public class OverviewViewModel : ViewModelBase
         }
     }
     public string OccupancyRateFormatted => ReportFormat.Percent(OccupancyRate);
-    public string OccupancyRateValue => OccupancyRate.ToString("0.#", ReportFormat.VietnameseNumbers);
+    public string OccupancyRateValue => OccupancyRate.ToString("0.#", ReportFormat.DisplayNumbers);
 
     private int _todayCheckIns;
     public int TodayCheckIns
@@ -101,7 +101,9 @@ public class OverviewViewModel : ViewModelBase
         }
     }
     public string TodayRevenueFormatted => ReportFormat.Currency(TodayRevenue);
-    public string TodayRevenueAmount => TodayRevenue.ToString("#,##0", ReportFormat.VietnameseNumbers);
+    public string TodayRevenueAmount => ShowsVnd ? TodayRevenue.ToString("#,##0", ReportFormat.VietnameseNumbers) : Money.Format(TodayRevenue);
+    public string TodayRevenueUnit => ShowsVnd ? " ₫" : string.Empty;
+    private static bool ShowsVnd => Money.CurrentCode == "VND";
 
     private int _residentParkedCount;
     public int ResidentParkedCount
@@ -380,6 +382,11 @@ public class OverviewViewModel : ViewModelBase
             OnPropertyChanged(nameof(LastUpdatedText));
             ErrorMessage = null;
             StaleWarningMessage = null;
+            OnPropertyChanged(nameof(TodayRevenueFormatted));
+            OnPropertyChanged(nameof(TodayRevenueAmount));
+            OnPropertyChanged(nameof(TodayRevenueUnit));
+            OnPropertyChanged(nameof(OccupancyRateFormatted));
+            OnPropertyChanged(nameof(OccupancyRateValue));
         }
         catch (OperationCanceledException)
         {
@@ -391,7 +398,7 @@ public class OverviewViewModel : ViewModelBase
             if (_hasLoadedOnce && _lastUpdatedLocal is not null)
             {
                 ErrorMessage = null;
-                StaleWarningMessage = $"Không thể cập nhật số liệu mới. Đang hiển thị dữ liệu lúc {_lastUpdatedLocal.Value:HH:mm}.";
+                StaleWarningMessage = AppText.Get("Msg_Ov_StaleData", _lastUpdatedLocal.Value);
             }
             else
             {

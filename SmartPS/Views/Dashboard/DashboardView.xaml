@@ -468,6 +468,9 @@
             </StatusBarItem>
             <Separator DockPanel.Dock="Right" Background="{StaticResource DividerBrush}"/>
             <StatusBarItem DockPanel.Dock="Right">
+                <TextBlock Text="{Binding ExchangeRateText}" Foreground="{StaticResource TextMutedBrush}"/>
+            </StatusBarItem>
+            <StatusBarItem DockPanel.Dock="Right">
                 <TextBlock>
                     <Run Text="SmartPS v"/><Run Text="{Binding AppVersion, Mode=OneWay}"/>
                 </TextBlock>

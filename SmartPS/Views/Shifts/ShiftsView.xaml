@@ -126,9 +126,20 @@
                                                TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" Margin="0,8,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="{DynamicResource Str_Shifts_BeginningCash}" Style="{StaticResource ShiftLabelStyle}" Margin="0,0,0,6"/>
-                                    <TextBox Text="{Binding BeginningCashInput, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,20"/>
-                                    <Button Command="{Binding OpenShiftCommand}" Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Shifts_Open}" Margin="0,12,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_ShiftInput_BeginningCash}" Style="{StaticResource ShiftLabelStyle}" Margin="0,0,0,6"/>
+                                    <TextBox Text="{Binding BeginningCashInput, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}"/>
+                                    <TextBlock Text="{loc:MoneyHint BeginningCashInput}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" Margin="0,5,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <Trigger Property="Text" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button Command="{Binding OpenShiftCommand}" Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Shifts_Open}" Margin="0,32,0,0"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -205,8 +216,19 @@
                                                    TextWrapping="Wrap" Foreground="{StaticResource TextDimBrush}" FontSize="12" Margin="0,5,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Margin="0,0,14,0">
-                                        <TextBlock Text="{DynamicResource Str_Shifts_ActualCash}" Style="{StaticResource ShiftLabelStyle}" Margin="0,0,0,5"/>
+                                        <TextBlock Text="{DynamicResource Str_ShiftInput_ActualCash}" Style="{StaticResource ShiftLabelStyle}" Margin="0,0,0,5"/>
                                         <TextBox Text="{Binding ActualCashInput, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}"/>
+                                        <TextBlock Text="{loc:MoneyHint ActualCashInput}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" Margin="0,5,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <Trigger Property="Text" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                         <TextBlock FontSize="11.5" Foreground="{StaticResource TextDimBrush}" Margin="0,5,0,0"><Run Text="{DynamicResource Str_Shifts_DifferencePreview}"/><Run Text="{Binding DifferencePreviewFormatted, Mode=OneWay}"/></TextBlock>
                                     </StackPanel>
                                     <Button Grid.Column="2" Command="{Binding CloseShiftCommand}" Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Shifts_Close}" VerticalAlignment="Center"/>
@@ -396,8 +418,19 @@
                                             </ComboBox>
                                         </StackPanel>
                                         <StackPanel Grid.Column="4">
-                                            <TextBlock Text="{DynamicResource Str_Shifts_Amount}" Style="{StaticResource ShiftFormLabelStyle}"/>
+                                            <TextBlock Text="{DynamicResource Str_ShiftInput_Amount}" Style="{StaticResource ShiftFormLabelStyle}"/>
                                             <TextBox Text="{Binding ManualAmountInput, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}"/>
+                                            <TextBlock Text="{loc:MoneyHint ManualAmountInput}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" Margin="0,5,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <Trigger Property="Text" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </StackPanel>
                                         <StackPanel Grid.Column="6" Grid.ColumnSpan="3">
                                             <TextBlock Text="{DynamicResource Str_Shifts_ReferenceIncident}" Style="{StaticResource ShiftFormLabelStyle}"/>
@@ -445,8 +478,19 @@
                                     </ComboBox>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <TextBlock Text="{DynamicResource Str_Shifts_AmountPlusMinus}" Style="{StaticResource ShiftFormLabelStyle}"/>
+                                            <TextBlock Text="{DynamicResource Str_ShiftInput_AmountPlusMinus}" Style="{StaticResource ShiftFormLabelStyle}"/>
                                             <TextBox Text="{Binding AdjustmentAmountInput, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBoxStyle}"/>
+                                            <TextBlock Text="{loc:MoneyHint AdjustmentAmountInput}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" Margin="0,5,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <Trigger Property="Text" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                             <TextBlock Text="{DynamicResource Str_Shifts_AdjustmentAmountHint}" Style="{StaticResource ShiftFormHintStyle}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="4">

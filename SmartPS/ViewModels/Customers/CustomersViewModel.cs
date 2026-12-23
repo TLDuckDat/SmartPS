@@ -408,7 +408,7 @@ public class CustomersViewModel : ViewModelBase
             return;
         }
 
-        var defaultName = $"VeThangSapHetHan_{DateTime.Now:yyyyMMdd_HHmm}.{(isPdf ? "pdf" : "xlsx")}";
+        var defaultName = AppText.Get("Str_ExpX_FileName", DateTime.Now, isPdf ? "pdf" : "xlsx");
         var filter = isPdf ? "PDF (*.pdf)|*.pdf" : "Excel (*.xlsx)|*.xlsx";
         var title = isPdf ? AppText.Get("Str_UI_PdfTitle") : AppText.Get("Str_UI_ExcelTitle");
 

@@ -47,7 +47,7 @@ public class TransactionsViewModel : ViewModelBase
             }
         }
     }
-    public string TotalRevenueFormatted => $"{TotalRevenue:N0} đ";
+    public string TotalRevenueFormatted => Money.Format(TotalRevenue);
 
     private decimal _cashRevenue;
     public decimal CashRevenue
@@ -61,7 +61,7 @@ public class TransactionsViewModel : ViewModelBase
             }
         }
     }
-    public string CashRevenueFormatted => $"{CashRevenue:N0} đ";
+    public string CashRevenueFormatted => Money.Format(CashRevenue);
 
     private decimal _vietQrRevenue;
     public decimal VietQrRevenue
@@ -75,7 +75,7 @@ public class TransactionsViewModel : ViewModelBase
             }
         }
     }
-    public string VietQrRevenueFormatted => $"{VietQrRevenue:N0} đ";
+    public string VietQrRevenueFormatted => Money.Format(VietQrRevenue);
 
     private int _totalTransactions;
     public int TotalTransactions
@@ -397,7 +397,7 @@ public class TransactionsViewModel : ViewModelBase
                     .DistinctBy(u => u.UserId)
                     .OrderBy(u => u.FullName);
                 foreach (var u in staff)
-                    StaffOptions.Add(new LookupOption(u.UserId, u.FullName));
+                    StaffOptions.Add(new LookupOption(u.UserId, SeededLabels.Display(u.FullName)));
             }
             SelectedStaffOption = StaffOptions.FirstOrDefault(o => o.Id == currentStaffId) ?? StaffOptions.First();
 
@@ -405,7 +405,7 @@ public class TransactionsViewModel : ViewModelBase
             ShiftOptions.Clear();
             ShiftOptions.Add(new LookupOption(null, AppText.Get("Str_Common_All")));
             foreach (var sh in shifts)
-                ShiftOptions.Add(new LookupOption(sh.ShiftId, $"{sh.DisplayCode} ({sh.OpenedByUser?.FullName ?? "N/A"})"));
+                ShiftOptions.Add(new LookupOption(sh.ShiftId, $"{sh.DisplayCode} ({SeededLabels.Display(sh.OpenedByUser?.FullName ?? "N/A")})"));
             SelectedShiftOption = ShiftOptions.FirstOrDefault(o => o.Id == currentShiftId) ?? ShiftOptions.First();
 
         }
@@ -523,6 +523,9 @@ public class TransactionsViewModel : ViewModelBase
 
     public void RefreshLocalization()
     {
+        OnPropertyChanged(nameof(TotalRevenueFormatted));
+        OnPropertyChanged(nameof(CashRevenueFormatted));
+        OnPropertyChanged(nameof(VietQrRevenueFormatted));
         foreach (var options in new[] { StaffOptions, ShiftOptions })
         {
             if (options.Count == 0) continue;

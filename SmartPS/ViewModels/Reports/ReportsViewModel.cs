@@ -607,7 +607,7 @@ public class ReportsViewModel : ViewModelBase
             ZoneOptions.Add(new LookupOption(null, L(ReportTextKeys.FilterAll)));
             foreach (var item in options.Zones)
             {
-                ZoneOptions.Add(new LookupOption(item.Id, item.Name));
+                ZoneOptions.Add(new LookupOption(item.Id, SeededLabels.Display(item.Name)));
             }
             StaffOptions.Clear();
             StaffOptions.Add(new LookupOption(null, L(ReportTextKeys.FilterAll)));
@@ -615,7 +615,7 @@ public class ReportsViewModel : ViewModelBase
             {
                 foreach (var item in options.StaffUsers)
                 {
-                    StaffOptions.Add(new LookupOption(item.Id, item.Name));
+                    StaffOptions.Add(new LookupOption(item.Id, SeededLabels.Display(item.Name)));
                 }
             }
             ShiftOptions.Clear();
@@ -624,7 +624,7 @@ public class ReportsViewModel : ViewModelBase
             {
                 foreach (var item in options.Shifts)
                 {
-                    ShiftOptions.Add(new LookupOption(item.Id, item.Name));
+                    ShiftOptions.Add(new LookupOption(item.Id, SeededLabels.DisplayAfterCode(item.Name)));
                 }
             }
             SelectedVehicleType = VehicleTypeOptions.FirstOrDefault(o => o.Id == vehicleId) ?? VehicleTypeOptions[0];
@@ -794,6 +794,7 @@ public class ReportsViewModel : ViewModelBase
         {
             _suppressReload = previousSuppress;
         }
+        if (ErrorMessage != null) ErrorMessage = LiveText.Again(ErrorMessage);
         foreach (var tile in KpiTiles)
         {
             tile.Title = L(tile.TitleKey);

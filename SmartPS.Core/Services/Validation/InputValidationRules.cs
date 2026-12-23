@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using System.Text.RegularExpressions;
 using SmartPS.Services.GateControl;
 
@@ -27,13 +28,13 @@ public static class InputValidationRules
     {
         if (string.IsNullOrWhiteSpace(raw))
         {
-            return required ? "Vui lòng nhập số điện thoại (9–11 chữ số, bắt đầu bằng 0)." : null;
+            return required ? AppText.Get("Msg_Input_PhoneRequired") : null;
         }
 
         var normalized = NormalizePhone(raw);
         if (!PhoneDigitsRegex.IsMatch(normalized))
         {
-            return "Số điện thoại phải gồm 9–11 chữ số và bắt đầu bằng số 0.";
+            return AppText.Get("Msg_Input_PhoneInvalid");
         }
 
         return null;
@@ -47,7 +48,7 @@ public static class InputValidationRules
     {
         if (string.IsNullOrWhiteSpace(raw))
         {
-            return required ? "Vui lòng nhập số CCCD/CMND (9 hoặc 12 chữ số)." : null;
+            return required ? AppText.Get("Msg_Input_IdRequired") : null;
         }
 
         var trimmed = raw.Trim();
@@ -59,7 +60,7 @@ public static class InputValidationRules
         var compact = Regex.Replace(trimmed, @"\s+", string.Empty);
         if (!IdentityCardRegex.IsMatch(compact))
         {
-            return "CCCD/CMND phải gồm đúng 9 hoặc 12 chữ số.";
+            return AppText.Get("Msg_Input_IdInvalid");
         }
 
         return null;
@@ -72,18 +73,18 @@ public static class InputValidationRules
     {
         if (string.IsNullOrWhiteSpace(raw))
         {
-            return required ? "Vui lòng nhập biển số xe." : null;
+            return required ? AppText.Get("Msg_Input_PlateRequired") : null;
         }
 
         var trimmed = raw.Trim();
         if (trimmed.Length > 20)
         {
-            return "Biển số xe không được vượt quá 20 ký tự.";
+            return AppText.Get("Msg_Input_PlateTooLong");
         }
 
         if (!LicensePlateNormalizer.IsValid(trimmed))
         {
-            return "Biển số xe không hợp lệ (cần 5–12 ký tự chữ và số, ví dụ: 59X1-23843 hoặc 30A-123.45).";
+            return AppText.Get("Msg_Input_PlateInvalid");
         }
 
         return null;
@@ -96,7 +97,7 @@ public static class InputValidationRules
     {
         if (isResident && (!householdId.HasValue || householdId.Value <= 0))
         {
-            return "Khách hàng cư dân bắt buộc phải chọn hộ gia đình hợp lệ.";
+            return AppText.Get("Msg_Input_HouseholdRequired");
         }
 
         return null;

@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using System.IO;
 using ClosedXML.Excel;
 using QuestPDF.Fluent;
@@ -39,23 +40,23 @@ public sealed class ExpiringTicketsExportService : IExpiringTicketsExportService
             if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
 
             using var workbook = new XLWorkbook();
-            var ws = workbook.Worksheets.Add("VeSapHetHan");
+            var ws = workbook.Worksheets.Add(AppText.Get("Str_ExpX_Sheet"));
 
-            ws.Cell(1, 1).Value = "DANH SÁCH VÉ THÁNG SẮP HẾT HẠN - NHẮC GIA HẠN";
+            ws.Cell(1, 1).Value = AppText.Get("Str_ExpX_Title");
             ws.Range(1, 1, 1, 9).Merge();
             ws.Cell(1, 1).Style.Font.Bold = true;
             ws.Cell(1, 1).Style.Font.FontSize = 14;
             ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
-            ws.Cell(2, 1).Value = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm}  ·  Tổng số vé: {rows.Count}";
+            ws.Cell(2, 1).Value = AppText.Get("Str_ExpX_Sub", DateTime.Now, rows.Count);
             ws.Range(2, 1, 2, 9).Merge();
             ws.Cell(2, 1).Style.Font.Italic = true;
             ws.Cell(2, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
             var headers = new[]
             {
-                "STT", "Mã vé", "Họ và tên", "Căn hộ", "Số điện thoại",
-                "Biển số", "Loại xe", "Ngày hết hạn", "Còn lại (ngày)"
+                AppText.Get("Str_ExpX_No"), AppText.Get("Str_ExpX_Code"), AppText.Get("Str_ExpX_FullName"), AppText.Get("Str_ExpX_Apartment"), AppText.Get("Str_ExpX_PhoneNumber"),
+                AppText.Get("Str_ExpX_Plate"), AppText.Get("Str_ExpX_Type"), AppText.Get("Str_ExpX_EndDate"), AppText.Get("Str_ExpX_DaysLeft")
             };
 
             for (var c = 0; c < headers.Length; c++)
@@ -78,7 +79,7 @@ public sealed class ExpiringTicketsExportService : IExpiringTicketsExportService
                 ws.Cell(rowIdx, 4).Value = r.ApartmentCode;
                 ws.Cell(rowIdx, 5).Value = r.PhoneNumber;
                 ws.Cell(rowIdx, 6).Value = r.LicensePlate;
-                ws.Cell(rowIdx, 7).Value = r.VehicleTypeName;
+                ws.Cell(rowIdx, 7).Value = VehicleTypeLabels.Display(r.VehicleTypeName);
                 ws.Cell(rowIdx, 8).Value = r.EndDateLocal.ToString("dd/MM/yyyy");
                 ws.Cell(rowIdx, 9).Value = r.DaysRemaining;
 
@@ -130,9 +131,9 @@ public sealed class ExpiringTicketsExportService : IExpiringTicketsExportService
 
                     page.Header().Column(col =>
                     {
-                        col.Item().Text("DANH SÁCH VÉ THÁNG SẮP HẾT HẠN (NHẮC GIA HẠN)")
+                        col.Item().Text(AppText.Get("Str_ExpX_PdfTitle"))
                             .FontSize(15).Bold().FontColor("#3F2862");
-                        col.Item().PaddingTop(2).Text($"SmartPS · Ngày xuất: {generatedAt} · Tổng số vé cần nhắc: {rows.Count}")
+                        col.Item().PaddingTop(2).Text(AppText.Get("Str_ExpX_PdfSub", generatedAt, rows.Count))
                             .FontSize(9.5f).FontColor("#64748B");
                         col.Item().PaddingTop(8).LineHorizontal(1).LineColor("#E2E8F0");
                     });
@@ -152,7 +153,7 @@ public sealed class ExpiringTicketsExportService : IExpiringTicketsExportService
                             cols.ConstantColumn(68);
                         });
 
-                        var headers = new[] { "STT", "Mã vé", "Khách hàng", "Căn hộ", "Điện thoại", "Biển số", "Loại xe", "Hết hạn", "Còn (ngày)" };
+                        var headers = new[] { AppText.Get("Str_ExpX_No"), AppText.Get("Str_ExpX_Code"), AppText.Get("Str_ExpX_Customer"), AppText.Get("Str_ExpX_Apartment"), AppText.Get("Str_ExpX_Phone"), AppText.Get("Str_ExpX_Plate"), AppText.Get("Str_ExpX_Type"), AppText.Get("Str_ExpX_End"), AppText.Get("Str_ExpX_Days") };
                         table.Header(h =>
                         {
                             foreach (var text in headers)
@@ -178,7 +179,7 @@ public sealed class ExpiringTicketsExportService : IExpiringTicketsExportService
                             AddCell(r.ApartmentCode);
                             AddCell(r.PhoneNumber);
                             AddCell(r.LicensePlate, bold: true);
-                            AddCell(r.VehicleTypeName);
+                            AddCell(VehicleTypeLabels.Display(r.VehicleTypeName));
                             AddCell(r.EndDateLocal.ToString("dd/MM/yyyy"));
                             AddCell(r.DaysRemaining.ToString(), bold: true);
                         }
@@ -186,7 +187,7 @@ public sealed class ExpiringTicketsExportService : IExpiringTicketsExportService
 
                     page.Footer().AlignRight().Text(x =>
                     {
-                        x.Span("Trang ");
+                        x.Span(AppText.Get("Str_ExpX_Page"));
                         x.CurrentPageNumber();
                         x.Span(" / ");
                         x.TotalPages();

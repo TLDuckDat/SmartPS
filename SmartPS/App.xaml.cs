@@ -115,6 +115,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Nạp ngôn ngữ đã chọn trước tiên để cả lỗi khởi động cũng hiện đúng ngôn ngữ
+        var preferences = new SmartPS.Services.Preferences.UserPreferencesStore();
+        var localization = new LocalizationService(preferences);
+
         // Lệnh cài đặt một lần (vd --import-keys): chạy xong thì thoát, không mở giao diện chính
         if (DesktopCommands.TryRun(e.Args))
         {
@@ -130,7 +134,7 @@ public partial class App : Application
             try
             {
                 MessageBox.Show(
-                    "Đã xảy ra lỗi không mong muốn. Bạn có thể tiếp tục sử dụng. Nếu lỗi lặp lại, vui lòng liên hệ bộ phận kỹ thuật.",
+                    AppText.Get("Msg_App_Unexpected"),
                     "SmartPS",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -192,8 +196,8 @@ public partial class App : Application
         {
             ErrorLog.Error("Startup.Config", ex);
             MessageBox.Show(
-                $"Không thể đọc tệp cấu hình ứng dụng.\n\n{ex.Message}\n\nVui lòng kiểm tra lại cú pháp JSON và khởi động lại SmartPS.",
-                "SmartPS - Lỗi cấu hình",
+                AppText.Get("Msg_App_ConfigError", ex.Message),
+                AppText.Get("Str_App_ConfigErrorTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown(1);
@@ -216,8 +220,11 @@ public partial class App : Application
         services.AddSingleton<ICredentialStore, CredentialStore>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<SmartPS.Services.Dialog.IFileDialogService, SmartPS.Services.Dialog.FileDialogService>();
-        services.AddSingleton<SmartPS.Services.Preferences.IUserPreferencesStore, SmartPS.Services.Preferences.UserPreferencesStore>();
-        services.AddSingleton<ILocalizationService, LocalizationService>();
+        services.AddSingleton<SmartPS.Services.Preferences.IUserPreferencesStore>(preferences);
+        services.AddSingleton(localization);
+        services.AddSingleton<ILocalizationService>(localization);
+        services.AddHttpClient(SmartPS.Services.Currency.ExchangeRateService.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton(sp => new SmartPS.Services.Currency.ExchangeRateService(sp.GetRequiredService<System.Net.Http.IHttpClientFactory>(), localization));
         services.AddSingleton<SmartPS.Services.Audio.IAudioAlertService, SmartPS.Services.Audio.SystemAudioAlertService>();
         services.AddSingleton<SmartPS.Services.OcrLisencePlate.IOcrLicensePlateService, SmartPS.Services.OcrLisencePlate.LicensePlateOcrService>();
         services.AddSingleton<SmartPS.Services.OcrLisencePlate.IOcrFeedbackService, SmartPS.Services.OcrLisencePlate.OcrFeedbackService>();
@@ -263,8 +270,8 @@ public partial class App : Application
                 }
 
                 var msg = DbConnectionHelper.IsConnectionException(ex)
-                    ? "Không thể kết nối tới cơ sở dữ liệu. Vui lòng kiểm tra SQL Server rồi thử lại."
-                    : $"Đã xảy ra lỗi không mong muốn: {ex.Message}";
+                    ? AppText.Get("Msg_App_DbUnreachable")
+                    : AppText.Get("Msg_App_UnexpectedDetail", ex.Message);
 
                 if (dialog is not null)
                     dialog.ShowError(msg);
@@ -300,7 +307,10 @@ public partial class App : Application
         var ocrEngine = ServiceProvider.GetRequiredService<SmartPS.Services.OcrLisencePlate.IOcrLicensePlateService>();
         _ = Task.Run(() => ocrEngine.EnsureEngineStartedAsync());
 
-        // 6. Khởi tạo và hiển thị màn hình Đăng nhập
+        // 6. Tỷ giá để đổi đơn vị tiền theo ngôn ngữ
+        ServiceProvider.GetRequiredService<SmartPS.Services.Currency.ExchangeRateService>().Start();
+
+        // 7. Khởi tạo và hiển thị màn hình Đăng nhập
         var loginView = ServiceProvider.GetRequiredService<LoginView>();
         loginView.ViewModel.SetInitialDbStatus(dbConnected);
         loginView.Show();
@@ -324,8 +334,8 @@ public partial class App : Application
             var fileName = Path.GetFileName(filePath);
             var line = ex.LineNumber.HasValue ? ex.LineNumber.Value + 1 : 0;
             var pos = ex.BytePositionInLine.HasValue ? ex.BytePositionInLine.Value + 1 : 0;
-            var location = line > 0 ? $"dòng {line}, vị trí {pos}" : "không xác định vị trí";
-            throw new FormatException($"Tệp \"{fileName}\" sai cú pháp JSON tại {location}.\nChi tiết: {ex.Message}", ex);
+            var location = line > 0 ? AppText.Get("Str_App_JsonLocation", line, pos) : AppText.Get("Str_App_JsonLocationUnknown");
+            throw new FormatException(AppText.Get("Msg_App_JsonInvalid", fileName, location, ex.Message), ex);
         }
     }
 
@@ -357,12 +367,8 @@ public partial class App : Application
             {
                 ErrorLog.Error("Startup.Database", ex);
                 var choice = MessageBox.Show(
-                    $"Không thể kết nối hoặc khởi tạo cơ sở dữ liệu SQL Server.\n\nChi tiết: {ex.Message}\n\n" +
-                    "• Chọn [Yes / Có] để thử kết nối lại.\n" +
-                    "• Chọn [No / Không] để vẫn mở màn hình đăng nhập.\n" +
-                    "• Chọn [Cancel / Hủy] để thoát ứng dụng.\n\n" +
-                    $"(Chi tiết đã được ghi vào {ErrorLog.LogDirectory})",
-                    "SmartPS - Lỗi kết nối cơ sở dữ liệu",
+                    AppText.Get("Msg_App_DbStartError", ex.Message, ErrorLog.LogDirectory),
+                    AppText.Get("Str_App_DbErrorTitle"),
                     MessageBoxButton.YesNoCancel,
                     MessageBoxImage.Warning);
 

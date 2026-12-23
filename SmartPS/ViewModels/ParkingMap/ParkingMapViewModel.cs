@@ -329,6 +329,7 @@ public class ParkingMapViewModel : ViewModelBase
             BuildStaticOptions();
             OnPropertyChanged(nameof(ManageToggleText));
             OnPropertyChanged(nameof(MaintenanceActionText));
+            UpdateSlotPreview();
             _ = LoadDataAsync();
         };
 
@@ -359,7 +360,7 @@ public class ParkingMapViewModel : ViewModelBase
             // Mẫu số = ô đang dùng được (trừ ô bảo trì), khớp với màn Tổng quan
             var usableSlots = TotalSlots - MaintenanceSlots;
             OccupancyRate = usableSlots > 0 ? Math.Round((double)OccupiedSlots / usableSlots * 100, 1) : 0;
-            ZonesSummary = string.Join(" · ", _groups.Select(g => string.IsNullOrWhiteSpace(g.ZoneName) ? g.ZoneCode : g.ZoneName));
+            ZonesSummary = string.Join(" · ", _groups.Select(g => string.IsNullOrWhiteSpace(g.ZoneName) ? g.ZoneCode : SeededLabels.Display(g.ZoneName)));
 
             BuildDynamicOptions(vehicleTypes, zones);
 
@@ -412,7 +413,7 @@ public class ParkingMapViewModel : ViewModelBase
         {
             SlotId = slot.SlotId,
             SlotCode = slot.SlotCode,
-            ZoneName = group.ZoneName,
+            ZoneName = SeededLabels.Display(group.ZoneName),
             VehicleTypeId = slot.VehicleTypeId,
             VehicleTypeName = string.IsNullOrEmpty(slot.VehicleTypeName) ? (slot.VehicleTypeId == 1 ? "Xe máy" : "Ô tô con") : slot.VehicleTypeName,
             Status = slot.EffectiveStatus,
@@ -481,7 +482,7 @@ public class ParkingMapViewModel : ViewModelBase
         SlotZoneOptions.Clear();
         foreach (var zone in zones.OrderBy(z => z.ZoneCode, StringComparer.Ordinal))
         {
-            SlotZoneOptions.Add(new OptionItem<int>(zone.ZoneId, $"{zone.ZoneCode} - {zone.ZoneName}"));
+            SlotZoneOptions.Add(new OptionItem<int>(zone.ZoneId, $"{zone.ZoneCode} - {SeededLabels.Display(zone.ZoneName)}"));
         }
 
         _newZoneVehicleTypeId = -1;

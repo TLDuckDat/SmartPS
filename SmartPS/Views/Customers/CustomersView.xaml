@@ -487,7 +487,7 @@
                                     <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ColPhone}" Binding="{Binding Customer.PhoneNumber}" Width="1*" MinWidth="115"/>
                                     <DataGridTextColumn Header="{loc:LocalizedText Str_Common_PlateShort}" Binding="{Binding RegisteredLicensePlate}" Width="1*" MinWidth="110"/>
                                     <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ColMonths}" Binding="{Binding DurationMonths}" Width="0.55*" MinWidth="72"/>
-                                    <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ColFee}" Binding="{Binding MonthlyPrice, StringFormat={}{0:N0} đ}" Width="0.95*" MinWidth="115"/>
+                                    <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ColFee}" Binding="{loc:LocalizedValue MonthlyPrice}" SortMemberPath="MonthlyPrice" Width="0.95*" MinWidth="115"/>
                                     <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ColExpiry}" Binding="{Binding EndDate, StringFormat={}{0:dd/MM/yyyy}}" Width="0.9*" MinWidth="105"/>
                                     <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ColRegisteredAt}" Binding="{Binding CreatedAt, StringFormat={}{0:dd/MM/yyyy}}" Width="0.9*" MinWidth="105"/>
 
@@ -601,7 +601,7 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_AuditLog}" Width="15" Height="15" Stroke="#0B63B8" Margin="0,0,7,0"/>
                                             <TextBlock Text="{DynamicResource Str_UI_History}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding SelectedTicket.TicketCode, TargetNullValue='(Chưa chọn vé)'}" FontSize="13" FontWeight="Bold" Foreground="#0B63B8" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding SelectedTicket.TicketCode}" FontSize="13" FontWeight="Bold" Foreground="#0B63B8" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="{Binding SelectedTicket.RegisteredLicensePlate, StringFormat=' - {0}'}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <TextBlock Grid.Column="1" Text="{DynamicResource Str_Rpt_Loading}" Foreground="#64748B" FontSize="11.5" FontStyle="Italic" VerticalAlignment="Center">
@@ -634,9 +634,9 @@
                                             <DataGridTextColumn Header="{loc:LocalizedText Str_UI_HistoryPlate}" Binding="{Binding NewLicensePlate, TargetNullValue='--'}" Width="130"/>
                                             <DataGridTextColumn Header="{loc:LocalizedText Str_UI_NewExpiry}" Binding="{Binding NewEndDate, Converter={StaticResource UtcToVietnamTimeConverter}, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue='--'}" MinWidth="105" Width="110"/>
                                             <DataGridTextColumn Header="{loc:LocalizedText Str_UI_Months}" Binding="{Binding AddedMonths, TargetNullValue='--'}" MinWidth="90" Width="90"/>
-                                            <DataGridTextColumn Header="{loc:LocalizedText Str_Shifts_Column_Amount}" Binding="{Binding Amount, StringFormat='{}{0:N0} đ'}" MinWidth="100" Width="100"/>
+                                            <DataGridTextColumn Header="{loc:LocalizedText Str_Shifts_Column_Amount}" Binding="{loc:LocalizedValue Amount}" SortMemberPath="Amount" MinWidth="100" Width="100"/>
                                             <DataGridTextColumn Header="{loc:LocalizedText Str_Shifts_Column_Payment}" Binding="{loc:LocalizedValue PaymentMethod}" SortMemberPath="PaymentMethod" MinWidth="100" Width="100"/>
-                                            <DataGridTextColumn Header="{loc:LocalizedText Str_UI_Reason}" Binding="{Binding Reason}" MinWidth="200" Width="*"/>
+                                            <DataGridTextColumn Header="{loc:LocalizedText Str_UI_Reason}" Binding="{loc:LocalizedValue Reason}" SortMemberPath="Reason" MinWidth="200" Width="*"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>

@@ -127,7 +127,7 @@ public sealed class ReportCsvWriter
             writer.WriteLine(string.Join(",", new[]
             {
                 s.ShiftId.ToString(CultureInfo.InvariantCulture),
-                Escape(s.OpenedByName),
+                Escape(_labels.SeededName(s.OpenedByName)),
                 Escape(AuditTime.ToVietnamTime(s.OpenedAtUtc).ToString(DateTimeFormat, CultureInfo.InvariantCulture)),
                 Escape(s.ClosedAtUtc.HasValue ? AuditTime.ToVietnamTime(s.ClosedAtUtc.Value).ToString(DateTimeFormat, CultureInfo.InvariantCulture) : string.Empty),
                 s.BeginningCash.ToString("F0", CultureInfo.InvariantCulture),
@@ -140,7 +140,7 @@ public sealed class ReportCsvWriter
         writer.WriteLine();
 
         // 5. Session Details
-        writer.WriteLine($"# {Escape(ReportSheetNames.Sessions)}");
+        writer.WriteLine($"# {Escape(_labels.SheetName(ReportSheetNames.Sessions))}");
         writer.WriteLine(string.Join(",", new[]
         {
             Escape(_labels[ReportTextKeys.ColSessionId]),
@@ -173,7 +173,7 @@ public sealed class ReportCsvWriter
                 Escape(r.LicensePlate),
                 Escape(_labels.VehicleName(r.VehicleTypeName)),
                 Escape(groupLabels.TryGetValue(r.CustomerGroup, out var gl) ? gl : r.CustomerGroup.ToString()),
-                Escape(r.ZoneName ?? string.Empty),
+                Escape(_labels.SeededName(r.ZoneName)),
                 Escape(r.SlotCode ?? string.Empty),
                 Escape(AuditTime.ToVietnamTime(r.CheckInUtc).ToString(DateTimeFormat, CultureInfo.InvariantCulture)),
                 Escape(r.CheckOutUtc.HasValue ? AuditTime.ToVietnamTime(r.CheckOutUtc.Value).ToString(DateTimeFormat, CultureInfo.InvariantCulture) : string.Empty),
@@ -214,7 +214,7 @@ public sealed class ReportCsvWriter
             ? _labels.VehicleName(result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(CultureInfo.InvariantCulture))
             : all;
         var zone = filter.ZoneId is { } z
-            ? result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(CultureInfo.InvariantCulture)
+            ? _labels.SeededName(result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(CultureInfo.InvariantCulture))
             : all;
         var group = filter.CustomerGroup switch
         {

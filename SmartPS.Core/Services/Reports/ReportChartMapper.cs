@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using System.Globalization;
 using SmartPS.Models.Reports;
 
@@ -43,7 +44,7 @@ public static class ReportChartMapper
     });
 
     public static CartesianChartData ZoneOccupancy(ReportResult r) => new(
-        r.Zones.Select(z => z.ZoneName).ToList(),
+        r.Zones.Select(z => SeededLabels.Display(z.ZoneName)).ToList(),
         new[]
         {
             new ChartSeriesData(ReportTextKeys.SeriesOccupied, ChartSeriesKind.StackedRow, r.Zones.Select(z => (double)z.OccupiedSlots).ToList()),

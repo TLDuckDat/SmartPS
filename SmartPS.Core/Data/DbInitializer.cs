@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.IO;
@@ -14,7 +15,7 @@ public static class DbInitializer
         ArgumentNullException.ThrowIfNull(context);
 
         var connectionString = context.Database.GetConnectionString()
-            ?? throw new InvalidOperationException("Chưa cấu hình chuỗi kết nối cơ sở dữ liệu.");
+            ?? throw new InvalidOperationException(AppText.Get("Msg_Db_NoConnectionString"));
 
         // Đóng mọi kết nối đang mở trên context và xoá pool trước khi đổi Collation/RCSI
         await context.Database.CloseConnectionAsync().ConfigureAwait(false);
@@ -29,7 +30,7 @@ public static class DbInitializer
 
         var seedPath = Path.Combine(AppContext.BaseDirectory, "seed_data.sql");
         if (!File.Exists(seedPath))
-            throw new FileNotFoundException("Không tìm thấy seed_data.sql để khởi tạo dữ liệu mặc định.", seedPath);
+            throw new FileNotFoundException(AppText.Get("Msg_Db_SeedMissing"), seedPath);
 
         var seedSql = await File.ReadAllTextAsync(seedPath, cancellationToken).ConfigureAwait(false);
 

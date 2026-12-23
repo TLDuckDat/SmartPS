@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -43,7 +44,7 @@ public class MockPaymentGateway : IPaymentGateway
             {
                 Success = false,
                 ErrorCode = "MOCK_ERROR",
-                ErrorMessage = CreateErrorMessage ?? "Mô phỏng tạo giao dịch thất bại.",
+                ErrorMessage = CreateErrorMessage ?? AppText.Get("Msg_Pay_MockFailed"),
                 SanitizedRequestPayload = $"{{\"amount\":{request.Amount},\"orderCode\":{request.OrderCode}}}",
                 SanitizedResponsePayload = $"{{\"error\":\"{CreateErrorMessage}\"}}"
             });

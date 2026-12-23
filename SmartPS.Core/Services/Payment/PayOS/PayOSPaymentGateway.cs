@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using System.Globalization;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -35,7 +36,7 @@ public class PayOSPaymentGateway : IPaymentGateway
             {
                 Success = false,
                 ErrorCode = "CONFIG",
-                ErrorMessage = "Thiếu cấu hình PayOS (ClientId/ApiKey/ChecksumKey)."
+                ErrorMessage = AppText.Get("Msg_PayOs_NoConfigFull")
             };
         }
 
@@ -72,7 +73,7 @@ public class PayOSPaymentGateway : IPaymentGateway
                 {
                     Success = false,
                     ErrorCode = ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture),
-                    ErrorMessage = "PayOS từ chối tạo yêu cầu thanh toán.",
+                    ErrorMessage = AppText.Get("Msg_PayOs_Rejected"),
                     SanitizedRequestPayload = json,
                     SanitizedResponsePayload = PaymentPayloadSanitizer.Redact(responseText)
                 };
@@ -100,7 +101,7 @@ public class PayOSPaymentGateway : IPaymentGateway
                 {
                     Success = false,
                     ErrorCode = "PARSE",
-                    ErrorMessage = "PayOS không trả về dữ liệu thanh toán.",
+                    ErrorMessage = AppText.Get("Msg_PayOs_NoPaymentData"),
                     SanitizedRequestPayload = json,
                     SanitizedResponsePayload = PaymentPayloadSanitizer.Redact(responseText)
                 };
@@ -128,7 +129,7 @@ public class PayOSPaymentGateway : IPaymentGateway
             {
                 Success = false,
                 ErrorCode = "TIMEOUT",
-                ErrorMessage = "Kết nối đến cổng thanh toán PayOS quá thời gian chờ (Timeout). Vui lòng thử lại hoặc chọn hình thức thanh toán khác.",
+                ErrorMessage = AppText.Get("Msg_PayOs_Timeout"),
                 SanitizedRequestPayload = json
             };
         }
@@ -139,7 +140,7 @@ public class PayOSPaymentGateway : IPaymentGateway
             {
                 Success = false,
                 ErrorCode = "NETWORK",
-                ErrorMessage = "Không gọi được cổng thanh toán PayOS.",
+                ErrorMessage = AppText.Get("Msg_PayOs_CallFailed"),
                 SanitizedRequestPayload = json
             };
         }
@@ -157,12 +158,12 @@ public class PayOSPaymentGateway : IPaymentGateway
 
         if (string.IsNullOrWhiteSpace(id))
         {
-            return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = "Thiếu mã giao dịch PayOS để đối soát." };
+            return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = AppText.Get("Msg_PayOs_NoReference") };
         }
 
         if (string.IsNullOrWhiteSpace(_options.ClientId) || string.IsNullOrWhiteSpace(_options.ApiKey))
         {
-            return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = "Thiếu cấu hình PayOS." };
+            return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = AppText.Get("Msg_PayOs_NoConfig") };
         }
 
         var httpRequest = new HttpRequestMessage(HttpMethod.Get, CombineUrl(_options.ApiBaseUrl, $"/v2/payment-requests/{id}"));
@@ -175,14 +176,14 @@ public class PayOSPaymentGateway : IPaymentGateway
             var responseText = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = "Không truy vấn được PayOS." };
+                return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = AppText.Get("Msg_PayOs_QueryFailed") };
             }
 
             using var doc = JsonDocument.Parse(responseText);
             var root = doc.RootElement;
             if (!root.TryGetProperty("data", out var data))
             {
-                return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = "PayOS không trả về dữ liệu." };
+                return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = AppText.Get("Msg_PayOs_NoData") };
             }
 
             var status = ReadString(data, "status");
@@ -199,7 +200,7 @@ public class PayOSPaymentGateway : IPaymentGateway
                 Currency = "VND",
                 GatewayTransactionId = ReadString(data, "id") ?? id,
                 ErrorMessage = paid && !amountMatches
-                    ? $"Số tiền PayOS trả về không khớp. Expected={request.ExpectedAmount}, Actual={amount}."
+                    ? AppText.Get("Msg_PayOs_AmountMismatch", $"{request.ExpectedAmount}", $"{amount}")
                     : null
             };
         }
@@ -207,11 +208,11 @@ public class PayOSPaymentGateway : IPaymentGateway
                                   (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested) ||
                                   ex.InnerException is TimeoutException)
         {
-            return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = "Kết nối đến cổng thanh toán PayOS quá thời gian chờ (Timeout) khi đối soát." };
+            return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = AppText.Get("Msg_PayOs_VerifyTimeout") };
         }
         catch (Exception)
         {
-            return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = "Lỗi mạng khi đối soát PayOS." };
+            return new PaymentGatewayVerifyResult { Success = false, ErrorMessage = AppText.Get("Msg_PayOs_VerifyNetwork") };
         }
     }
 

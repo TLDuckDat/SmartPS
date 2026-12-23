@@ -204,7 +204,7 @@ public class VehiclesService : IVehiclesService
 
             if (hasActiveTicket)
             {
-                return OperationResult.Fail(OperationError.Validation, "Phương tiện này đang có vé tháng còn hiệu lực. Vui lòng hủy hoặc đổi biển số vé trước khi xóa phương tiện.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Vehicle_HasActivePass"));
             }
 
             // Kiểm tra xem xe đã từng có vé tháng cũ hoặc phiên gửi xe chưa
@@ -244,7 +244,7 @@ public class VehiclesService : IVehiclesService
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[VehiclesService.DeleteVehicleAsync Error]: {ex}");
-            return OperationResult.Fail(OperationError.DatabaseError, "Không thể xóa phương tiện do lỗi cơ sở dữ liệu. Vui lòng thử lại sau.");
+            return OperationResult.Fail(OperationError.DatabaseError, AppText.Get("Msg_Vehicle_DeleteDbError"));
         }
     }
 }

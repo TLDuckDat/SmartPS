@@ -321,7 +321,7 @@
                                             </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                         <!-- Số Tiền -->
-                                        <DataGridTextColumn Header="{loc:LocalizedText Str_Tx_ColAmount}" Binding="{Binding Amount, StringFormat={}{0:N0} đ}" MinWidth="105" Width="105">
+                                        <DataGridTextColumn Header="{loc:LocalizedText Str_Tx_ColAmount}" Binding="{loc:LocalizedValue Amount}" SortMemberPath="Amount" MinWidth="105" Width="105">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -578,7 +578,7 @@
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                         <!-- Số tiền thu -->
-                                        <DataGridTextColumn Header="{loc:LocalizedText Str_Tx_ColFee}" Binding="{Binding TotalFee, StringFormat={}{0:N0} đ}" MinWidth="105" Width="105">
+                                        <DataGridTextColumn Header="{loc:LocalizedText Str_Tx_ColFee}" Binding="{loc:LocalizedValue TotalFee}" SortMemberPath="TotalFee" MinWidth="105" Width="105">
                                             <DataGridTextColumn.ElementStyle>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -717,7 +717,7 @@
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
                                             <TextBlock Text="{DynamicResource Str_Tx_PaymentAmount}" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
-                                            <TextBlock Text="{Binding SelectedPaymentDetails.Payment.Amount, StringFormat={}{0:N0} đ}" FontSize="16" FontWeight="Bold" Foreground="#1B4F8F"/>
+                                            <TextBlock Text="{loc:LocalizedValue SelectedPaymentDetails.Payment.Amount}" FontSize="16" FontWeight="Bold" Foreground="#1B4F8F"/>
                                         </StackPanel>
                                         <!-- Hàng 2 -->
                                         <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,12,10">

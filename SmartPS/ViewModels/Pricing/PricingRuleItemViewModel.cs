@@ -287,8 +287,29 @@ public class PricingRuleItemViewModel : ValidatableViewModelBase
     internal static bool TryParseInt(string text, out int value)
         => int.TryParse(text.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+    /// <summary>Ngăn cách hàng nghìn theo ngôn ngữ: 5.000 (Việt), 5,000 (Anh, Nhật). Cả hai cách đều đọc lại được.</summary>
     internal static string FormatMoney(decimal value)
-        => value == 0 ? "0" : value.ToString("N0", CultureInfo.InvariantCulture).Replace(",", ".");
+    {
+        var text = value.ToString("N0", CultureInfo.InvariantCulture);
+        return Money.CurrentCode == "VND" ? text.Replace(",", ".") : text;
+    }
+
+    /// <summary>Đổi ngôn ngữ: hiện lại các ô theo cách viết số mới và viết lại câu báo lỗi; chữ đang gõ dở giữ nguyên.</summary>
+    public void RefreshLanguage()
+    {
+        foreach (var textProperty in _rawText.Keys.Where(k => !_parseErrors.Contains(k)).ToList())
+        {
+            _rawText.Remove(textProperty);
+        }
+
+        foreach (var textProperty in _parseErrors)
+        {
+            SetErrors(textProperty, new[] { AppText.Get("Msg_Price_NotANumber") });
+        }
+
+        ValidateAll();
+        OnPropertyChanged(string.Empty);
+    }
 
     public string Description { get; set; } = string.Empty;
 

@@ -57,7 +57,7 @@ public class StandardParkingFeeCalculator : IParkingFeeCalculator
         var details = result.IsMonthlyTicket
             ? AppText.Get("Str_Fee_MonthlyDetail", durationText)
             : AppText.Get("Str_Fee_Detail", durationText,
-                string.Join("; ", result.Lines.Select(l => l.Description)), result.RawFee);
+                LiveText.Join("; ", result.Lines.Select(l => l.Description)), result.RawFee);
 
         return new ParkingFeeCalculationResult
         {

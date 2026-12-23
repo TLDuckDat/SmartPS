@@ -198,7 +198,7 @@
                         <Run Text="·"/>
                         <Run Text="{Binding ResolvingIncident.LicensePlate, Mode=OneWay}"/>
                         <Run Text="·"/>
-                        <Run Text="{Binding ResolvingIncident.Notes, Mode=OneWay}"/>
+                        <Run Text="{Binding ResolvingIncident.NotesText, Mode=OneWay}"/>
                     </TextBlock>
                     <TextBlock Text="{DynamicResource Str_Inc_ResolutionLabel}" Style="{StaticResource IncidentFieldLabelStyle}"/>
                     <TextBox Style="{StaticResource IncidentMultilineTextBoxStyle}"
@@ -299,7 +299,7 @@
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource IncidentCellTextStyle}">
                                         <Setter Property="FontWeight" Value="Bold"/>
                                         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-                                        <Setter Property="ToolTip" Value="{Binding Notes}"/>
+                                        <Setter Property="ToolTip" Value="{Binding NotesText}"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
@@ -319,7 +319,7 @@
                                                 ElementStyle="{StaticResource IncidentCellTextStyle}"/>
 
                             <!-- Người báo cáo -->
-                            <DataGridTextColumn Header="{loc:LocalizedText Str_Inc_ColReporter}" Binding="{Binding ReportedBy}" MinWidth="130" Width="1*"
+                            <DataGridTextColumn Header="{loc:LocalizedText Str_Inc_ColReporter}" Binding="{loc:LocalizedValue ReportedBy}" SortMemberPath="ReportedBy" MinWidth="130" Width="1*"
                                                 ElementStyle="{StaticResource IncidentCellTextStyle}"/>
 
                             <!-- Trạng thái -->
@@ -425,7 +425,7 @@
                                     <Run Text="{DynamicResource Str_Inc_ReportDesc}"/>
                                     <Run Text="{Binding SelectedIncident.IncidentCode, Mode=OneWay}" Foreground="{StaticResource PrimaryButtonBrush}"/>
                                 </TextBlock>
-                                <TextBlock Text="{Binding SelectedIncident.Notes}" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedIncident.NotesText}" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Style="{StaticResource IncidentFieldLabelStyle}">

@@ -49,6 +49,13 @@ public class LocalizationService : ILocalizationService
         LanguageChanged?.Invoke();
     }
 
+    /// <summary>Hiển thị lại các màn hình khi tỷ giá thay đổi mà ngôn ngữ giữ nguyên (gọi trên luồng giao diện).</summary>
+    public void RefreshDisplay()
+    {
+        AppText.NotifyChanged();
+        LanguageChanged?.Invoke();
+    }
+
     private void ApplyLanguage(string cultureCode)
     {
         var culture = new CultureInfo(cultureCode);
@@ -136,7 +143,8 @@ public class LocalizationService : ILocalizationService
         {
             try
             {
-                return string.Format(CurrentCulture, resourceText, args);
+                return LiveText.Track(string.Format(CurrentCulture, resourceText, Money.WrapArgs(args)),
+                    () => GetString(key, LiveText.AgainArgs(args)!));
             }
             catch
             {
@@ -144,7 +152,7 @@ public class LocalizationService : ILocalizationService
             }
         }
 
-        return resourceText;
+        return LiveText.Track(resourceText, () => GetString(key));
     }
 
     public string this[string key] => GetString(key);

@@ -72,9 +72,9 @@ public sealed class ReportPdfWriter
                     col.Item().Row(row =>
                     {
                         row.Spacing(8);
-                        row.RelativeItem().Element(e => ComposeKpiCard(e, _labels[ReportTextKeys.KpiNetRevenue], $"{result.Kpis.NetRevenue.Current:N0} đ"));
-                        row.RelativeItem().Element(e => ComposeKpiCard(e, _labels[ReportTextKeys.KpiCash], $"{result.Kpis.CashRevenue.Current:N0} đ"));
-                        row.RelativeItem().Element(e => ComposeKpiCard(e, _labels[ReportTextKeys.KpiVietQr], $"{result.Kpis.VietQrRevenue.Current:N0} đ"));
+                        row.RelativeItem().Element(e => ComposeKpiCard(e, _labels[ReportTextKeys.KpiNetRevenue], $"{result.Kpis.NetRevenue.Current:N0} {_labels.Text("Str_RptX_Currency", "đ")}"));
+                        row.RelativeItem().Element(e => ComposeKpiCard(e, _labels[ReportTextKeys.KpiCash], $"{result.Kpis.CashRevenue.Current:N0} {_labels.Text("Str_RptX_Currency", "đ")}"));
+                        row.RelativeItem().Element(e => ComposeKpiCard(e, _labels[ReportTextKeys.KpiVietQr], $"{result.Kpis.VietQrRevenue.Current:N0} {_labels.Text("Str_RptX_Currency", "đ")}"));
                         row.RelativeItem().Element(e => ComposeKpiCard(e, $"{_labels[ReportTextKeys.KpiCheckIns]} / {_labels[ReportTextKeys.KpiCheckOuts]}", $"{result.Kpis.CheckIns.Current:N0} / {result.Kpis.CheckOuts.Current:N0}"));
                     });
 
@@ -97,9 +97,9 @@ public sealed class ReportPdfWriter
                     {
                         col.Item().PaddingTop(10).Row(r =>
                         {
-                            r.RelativeItem().Text($"{_labels[ReportTextKeys.XlsxTitle]} - {_labels[ReportSheetNames.Sessions]}")
+                            r.RelativeItem().Text($"{_labels[ReportTextKeys.XlsxTitle]} - {_labels.SheetName(ReportSheetNames.Sessions)}")
                                 .FontSize(10f).Bold().FontColor("#3F2862");
-                            r.AutoItem().Text($"Tổng cộng: {sessions.Rows.Count:N0} lượt").FontSize(8.5f).FontColor(Colors.Grey.Darken1);
+                            r.AutoItem().Text(string.Format(CultureInfo.CurrentCulture, _labels.Text("Str_RptX_Total", "Tổng cộng: {0:N0} lượt"), sessions.Rows.Count)).FontSize(8.5f).FontColor(Colors.Grey.Darken1);
                         });
                         col.Item().PaddingTop(3).Element(e => ComposeSessionsTable(e, sessions.Rows));
                     }
@@ -110,10 +110,10 @@ public sealed class ReportPdfWriter
                     col.Item().PaddingTop(6).LineHorizontal(1).LineColor("#EFE0D6");
                     col.Item().PaddingTop(3).Row(row =>
                     {
-                        row.RelativeItem().Text("Hệ thống quản lý bãi đỗ xe thông minh SmartPS").FontSize(8).FontColor(Colors.Grey.Medium);
+                        row.RelativeItem().Text(_labels.Text("Str_RptX_Footer", "Hệ thống quản lý bãi đỗ xe thông minh SmartPS")).FontSize(8).FontColor(Colors.Grey.Medium);
                         row.RelativeItem().AlignRight().Text(x =>
                         {
-                            x.Span("Trang ").FontSize(8).FontColor(Colors.Grey.Medium);
+                            x.Span(_labels.Text("Str_RptX_Page", "Trang ")).FontSize(8).FontColor(Colors.Grey.Medium);
                             x.CurrentPageNumber().FontSize(8).FontColor(Colors.Grey.Medium);
                             x.Span(" / ").FontSize(8).FontColor(Colors.Grey.Medium);
                             x.TotalPages().FontSize(8).FontColor(Colors.Grey.Medium);
@@ -187,11 +187,11 @@ public sealed class ReportPdfWriter
                 table.Cell().Element(c => DataCellStyle(c, bg)).Text(d.DayVn.ToString(DateFormat, CultureInfo.InvariantCulture));
                 table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(d.CheckIns.ToString("N0", CultureInfo.InvariantCulture));
                 table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(d.CheckOuts.ToString("N0", CultureInfo.InvariantCulture));
-                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.CashRevenue:N0} đ");
-                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.VietQrRevenue:N0} đ");
-                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.CardRevenue:N0} đ");
-                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.RefundTotal:N0} đ");
-                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.NetRevenue:N0} đ");
+                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.CashRevenue:N0} {_labels.Text("Str_RptX_Currency", "đ")}");
+                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.VietQrRevenue:N0} {_labels.Text("Str_RptX_Currency", "đ")}");
+                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.CardRevenue:N0} {_labels.Text("Str_RptX_Currency", "đ")}");
+                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.RefundTotal:N0} {_labels.Text("Str_RptX_Currency", "đ")}");
+                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{d.NetRevenue:N0} {_labels.Text("Str_RptX_Currency", "đ")}");
                 table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(d.AverageDurationMinutes.HasValue ? $"{d.AverageDurationMinutes.Value:F1} p" : "-");
             }
         });
@@ -226,8 +226,8 @@ public sealed class ReportPdfWriter
                 table.Cell().Element(c => DataCellStyle(c, bg)).Text(_labels.VehicleName(v.VehicleTypeName));
                 table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(v.CheckIns.ToString("N0", CultureInfo.InvariantCulture));
                 table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(v.CheckOuts.ToString("N0", CultureInfo.InvariantCulture));
-                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{v.NetRevenue:N0} đ");
-                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(v.AverageDurationMinutes.HasValue ? $"{v.AverageDurationMinutes.Value:F1} phút" : "-");
+                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{v.NetRevenue:N0} {_labels.Text("Str_RptX_Currency", "đ")}");
+                table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(v.AverageDurationMinutes.HasValue ? $"{v.AverageDurationMinutes.Value:F1} {_labels.Text("Str_RptX_Minutes", "phút")}" : "-");
             }
         });
     }
@@ -281,8 +281,8 @@ public sealed class ReportPdfWriter
                 var grp = groupLabels.TryGetValue(r.CustomerGroup, out var gl) ? gl : r.CustomerGroup.ToString();
                 var checkIn = AuditTime.ToVietnamTime(r.CheckInUtc).ToString(DateTimeFormat, CultureInfo.InvariantCulture);
                 var checkOut = r.CheckOutUtc.HasValue ? AuditTime.ToVietnamTime(r.CheckOutUtc.Value).ToString(DateTimeFormat, CultureInfo.InvariantCulture) : "-";
-                var dur = r.DurationMinutes.HasValue ? $"{r.DurationMinutes.Value:F0} p" : "-";
-                var fee = $"{r.TotalFee:N0} đ";
+                var dur = r.DurationMinutes.HasValue ? $"{r.DurationMinutes.Value:F0} {_labels.Text("Str_RptX_MinutesShort", "p")}" : "-";
+                var fee = $"{r.TotalFee:N0} {_labels.Text("Str_RptX_Currency", "đ")}";
                 var method = PaymentLabel(r.PaymentMethod);
                 var status = SessionStatusLabel(r.Status);
 
@@ -329,7 +329,7 @@ public sealed class ReportPdfWriter
             ? _labels.VehicleName(result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(CultureInfo.InvariantCulture))
             : all;
         var zone = filter.ZoneId is { } z
-            ? result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(CultureInfo.InvariantCulture)
+            ? _labels.SeededName(result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(CultureInfo.InvariantCulture))
             : all;
         var group = filter.CustomerGroup switch
         {

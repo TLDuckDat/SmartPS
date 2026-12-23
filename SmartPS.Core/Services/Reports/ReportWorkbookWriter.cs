@@ -42,22 +42,22 @@ public sealed class ReportWorkbookWriter
         using var workbook = new XLWorkbook();
         progress?.Report(new ReportExportProgress(50, ReportExportPhase.WritingWorkbook));
         cancellationToken.ThrowIfCancellationRequested();
-        WriteOverview(workbook.AddWorksheet(ReportSheetNames.Overview), result, sessions);
+        WriteOverview(workbook.AddWorksheet(_labels.SheetName(ReportSheetNames.Overview)), result, sessions);
         progress?.Report(new ReportExportProgress(58, ReportExportPhase.WritingWorkbook));
         cancellationToken.ThrowIfCancellationRequested();
-        WriteDaily(workbook.AddWorksheet(ReportSheetNames.Daily), result);
+        WriteDaily(workbook.AddWorksheet(_labels.SheetName(ReportSheetNames.Daily)), result);
         progress?.Report(new ReportExportProgress(66, ReportExportPhase.WritingWorkbook));
         cancellationToken.ThrowIfCancellationRequested();
-        WriteHourly(workbook.AddWorksheet(ReportSheetNames.Hourly), result);
+        WriteHourly(workbook.AddWorksheet(_labels.SheetName(ReportSheetNames.Hourly)), result);
         progress?.Report(new ReportExportProgress(73, ReportExportPhase.WritingWorkbook));
         cancellationToken.ThrowIfCancellationRequested();
-        WriteShifts(workbook.AddWorksheet(ReportSheetNames.Shifts), result);
+        WriteShifts(workbook.AddWorksheet(_labels.SheetName(ReportSheetNames.Shifts)), result);
         progress?.Report(new ReportExportProgress(80, ReportExportPhase.WritingWorkbook));
         cancellationToken.ThrowIfCancellationRequested();
-        WriteVehicleTypes(workbook.AddWorksheet(ReportSheetNames.VehicleTypes), result);
+        WriteVehicleTypes(workbook.AddWorksheet(_labels.SheetName(ReportSheetNames.VehicleTypes)), result);
         progress?.Report(new ReportExportProgress(87, ReportExportPhase.WritingWorkbook));
         cancellationToken.ThrowIfCancellationRequested();
-        WriteSessions(workbook.AddWorksheet(ReportSheetNames.Sessions), sessions);
+        WriteSessions(workbook.AddWorksheet(_labels.SheetName(ReportSheetNames.Sessions)), sessions);
         progress?.Report(new ReportExportProgress(92, ReportExportPhase.WritingWorkbook));
         cancellationToken.ThrowIfCancellationRequested();
         workbook.SaveAs(output);
@@ -201,7 +201,7 @@ public sealed class ReportWorkbookWriter
             ReportTextKeys.ColExpectedCash, ReportTextKeys.ColActualCash, ReportTextKeys.ColDifference, ReportTextKeys.ColStatus);
         Insert(ws, result.Shifts.Select(s => new object?[]
         {
-            s.OpenedByName, ToVn(s.OpenedAtUtc), s.ClosedAtUtc is null ? null : ToVn(s.ClosedAtUtc.Value), s.BeginningCash,
+            _labels.SeededName(s.OpenedByName), ToVn(s.OpenedAtUtc), s.ClosedAtUtc is null ? null : ToVn(s.ClosedAtUtc.Value), s.BeginningCash,
             s.ExpectedCash, s.ActualCash, s.Difference, ShiftStatusLabel(s.Status)
         }).ToList());
 
@@ -244,7 +244,7 @@ public sealed class ReportWorkbookWriter
 
         Insert(ws, sessions.Rows.Select(r => new object?[]
         {
-            r.SessionId, r.TicketCode, r.LicensePlate, _labels.VehicleName(r.VehicleTypeName), groupLabels[r.CustomerGroup], r.ZoneName, r.SlotCode,
+            r.SessionId, r.TicketCode, r.LicensePlate, _labels.VehicleName(r.VehicleTypeName), groupLabels[r.CustomerGroup], _labels.SeededName(r.ZoneName), r.SlotCode,
             ToVn(r.CheckInUtc), r.CheckOutUtc is null ? null : ToVn(r.CheckOutUtc.Value), r.DurationMinutes.HasValue ? Math.Round(r.DurationMinutes.Value, 1) : null,
             SessionStatusLabel(r.Status), r.TotalFee, PaymentLabel(r.PaymentMethod)
         }));
@@ -327,7 +327,7 @@ public sealed class ReportWorkbookWriter
             ? _labels.VehicleName(result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(System.Globalization.CultureInfo.InvariantCulture))
             : all;
         var zone = filter.ZoneId is { } z
-            ? result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            ? _labels.SeededName(result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(System.Globalization.CultureInfo.InvariantCulture))
             : all;
         var group = filter.CustomerGroup switch
         {

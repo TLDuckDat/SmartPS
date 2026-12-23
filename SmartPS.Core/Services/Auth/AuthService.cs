@@ -87,7 +87,7 @@ namespace SmartPS.Services.Auth
                 var remainingMinutes = Math.Max(1, (int)Math.Ceiling((authRow.LockoutEndUtc.Value - nowUtc).TotalMinutes));
                 await LogLoginFailedAsync(authRow, userName, "TemporarilyLocked").ConfigureAwait(false);
                 throw new InvalidOperationException(
-                    $"Tài khoản đang bị tạm khoá do nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau khoảng {remainingMinutes} phút.");
+                    AppText.Get("Msg_Auth_TemporarilyLocked", remainingMinutes));
             }
 
             // Đẩy BCrypt sang thread nền để không chặn UI; chỉ fallback legacy khi hash chưa từng nâng cấp
@@ -123,14 +123,14 @@ namespace SmartPS.Services.Auth
                         AuditActor.FromUser(authRow))).ConfigureAwait(false);
 
                     throw new InvalidOperationException(
-                        $"Bạn đã nhập sai mật khẩu {_maxFailedAttempts} lần liên tiếp. Tài khoản bị tạm khoá trong {lockMinutes} phút.");
+                        AppText.Get("Msg_Auth_LockedNow", _maxFailedAttempts, lockMinutes));
                 }
 
                 await db.SaveChangesAsync().ConfigureAwait(false);
                 await LogLoginFailedAsync(authRow, userName, "InvalidPassword").ConfigureAwait(false);
                 var remainingAttempts = _maxFailedAttempts - authRow.FailedLoginCount;
                 throw new UnauthorizedAccessException(
-                    $"{AppText.Get("Msg_Auth_InvalidCredentials")} (Còn {remainingAttempts} lần thử trước khi tài khoản bị tạm khoá).");
+                    AppText.Get("Msg_Auth_AttemptsLeft", AppText.Get("Msg_Auth_InvalidCredentials"), remainingAttempts));
             }
 
             // Đăng nhập đúng: xoá bộ đếm sai, nâng cấp hash nếu cần

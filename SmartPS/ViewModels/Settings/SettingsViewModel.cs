@@ -202,6 +202,8 @@ public class SettingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(VehiclesRangeHint));
         OnPropertyChanged(nameof(PaymentSummary));
         OnPropertyChanged(nameof(PaymentDetail));
+        OcrTestResult = LiveText.Again(OcrTestResult);
+        BackupStatusMessage = LiveText.Again(BackupStatusMessage);
         ApplyStatusTexts();
     }
 

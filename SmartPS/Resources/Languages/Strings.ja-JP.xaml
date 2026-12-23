@@ -270,7 +270,7 @@
     <sys:String x:Key="Str_Shifts_Column_Type">種類</sys:String>
     <sys:String x:Key="Str_Shifts_Confirm">シフトを承認</sys:String>
     <sys:String x:Key="Str_Shifts_CreateAdjustment">調整を作成</sys:String>
-    <sys:String x:Key="Str_Shifts_CurrencyFormat">{0:N0} VND</sys:String>
+    <sys:String x:Key="Str_Shifts_CurrencyFormat">{0:M}</sys:String>
     <sys:String x:Key="Str_Shifts_CurrentTab">現在のシフト</sys:String>
     <sys:String x:Key="Str_Shifts_Description">入金・終了・精算を管理</sys:String>
     <sys:String x:Key="Str_Shifts_DetailTitle">シフト詳細</sys:String>
@@ -1234,7 +1234,7 @@
     <sys:String x:Key="Msg_Customers_QrNotDoneNew">VietQR の支払いが完了していません。定期券は作成されていません！</sys:String>
     <sys:String x:Key="Str_Customers_ConfirmCardTitle">POS 決済の確認</sys:String>
     <sys:String x:Key="Msg_Customers_CardNotDoneNew">カード決済が完了していません。定期券は作成されていません！</sys:String>
-    <sys:String x:Key="Msg_Customers_PassRegistered">定期券を登録しました！ 料金: {0:N0} VND（{1}）</sys:String>
+    <sys:String x:Key="Msg_Customers_PassRegistered">定期券を登録しました！ 料金: {0:MV}（{1}）</sys:String>
     <sys:String x:Key="Msg_Customers_ConfirmDeleteHousehold">世帯 {0} を削除しますか？</sys:String>
     <sys:String x:Key="Str_Customers_DeleteHouseholdTitle">世帯の削除</sys:String>
     <sys:String x:Key="Msg_Customers_HouseholdDeleted">世帯を削除しました！</sys:String>
@@ -1258,7 +1258,7 @@
     <sys:String x:Key="Msg_Customers_RenewCashNotCollected">料金を受領していないため更新を取り消しました！</sys:String>
     <sys:String x:Key="Msg_Customers_QrNotDoneRenew">VietQR の支払いが完了していません。更新されていません！</sys:String>
     <sys:String x:Key="Msg_Customers_CardNotDoneRenew">カード決済が完了していません。更新されていません！</sys:String>
-    <sys:String x:Key="Msg_Customers_PassRenewed">定期券を {0} か月更新しました！（+{1:N0} VND - {2}）</sys:String>
+    <sys:String x:Key="Msg_Customers_PassRenewed">定期券を {0} か月更新しました！（+{1:MV} - {2}）</sys:String>
     <sys:String x:Key="Msg_Customers_AlreadyBanned">ナンバー「{0}」は既に入場禁止リストにあります！</sys:String>
     <sys:String x:Key="Msg_Customers_RebanActivated">車両「{0}」の入場禁止を再設定しました！</sys:String>
     <sys:String x:Key="Msg_Customers_BlacklistAdded">ナンバー「{0}」を入場禁止リストに追加しました！</sys:String>
@@ -1270,15 +1270,15 @@
     <sys:String x:Key="Str_Customers_SortByName">顧客名（A - Z）</sys:String>
     <sys:String x:Key="Str_Customers_SortByApartment">部屋番号</sys:String>
     <sys:String x:Key="Str_Customers_SortByExpiry">期限（近い順）</sys:String>
-    <sys:String x:Key="Str_Customers_RevenuePerMonth">{0:N0} ₫/月</sys:String>
+    <sys:String x:Key="Str_Customers_RevenuePerMonth">{0:M}/月</sys:String>
     <sys:String x:Key="Str_Customers_NoPlate">未登録</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmCashNew">現金受領の確認:&#10;&#10;- 顧客: {0}&#10;- ナンバー: {1}&#10;- 受領額: {2:N0} VND&#10;&#10;お客様からこの金額を全額受け取りましたか？</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmQrNew">VietQR 振込:&#10;&#10;- 金額: {0:N0} VND&#10;- 振込メモ: DANGKYVE {1}&#10;&#10;お客様がコードを読み取り、入金を確認できましたか？</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmCardNew">カード / POS 決済:&#10;&#10;- 金額: {0:N0} VND&#10;POS 端末でのカード決済のレシートは正常に印刷されましたか？</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmCashNew">現金受領の確認:&#10;&#10;- 顧客: {0}&#10;- ナンバー: {1}&#10;- 受領額: {2:MV}&#10;&#10;お客様からこの金額を全額受け取りましたか？</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmQrNew">VietQR 振込:&#10;&#10;- 金額: {0:MV}&#10;- 振込メモ: DANGKYVE {1}&#10;&#10;お客様がコードを読み取り、入金を確認できましたか？</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmCardNew">カード / POS 決済:&#10;&#10;- 金額: {0:MV}&#10;POS 端末でのカード決済のレシートは正常に印刷されましたか？</sys:String>
     <sys:String x:Key="Msg_Customers_CancelOrDeletePass">定期券「{0}」（車両: {1}）をどう処理しますか？&#10;&#10;- 「はい」: 取消（状態を取消済みにし、照合用の売上履歴を保持）。&#10;- 「いいえ」: 完全削除（入力ミスの場合のみ。履歴はすべて失われます）。</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmCashRenew">更新料金の受領確認（現金）:&#10;&#10;- 顧客: {0}&#10;- ナンバー: {1}&#10;- 更新料金: {2:N0} VND&#10;&#10;お客様からこの金額を全額受け取りましたか？</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmQrRenew">VietQR 振込（更新）:&#10;&#10;- 金額: {0:N0} VND&#10;- 振込メモ: GIAHAN {1}&#10;&#10;お客様がコードを読み取り、入金を確認できましたか？</sys:String>
-    <sys:String x:Key="Msg_Customers_ConfirmCardRenew">カード / POS 決済（更新）:&#10;&#10;- 金額: {0:N0} VND&#10;POS 端末でのカード決済は完了しましたか？</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmCashRenew">更新料金の受領確認（現金）:&#10;&#10;- 顧客: {0}&#10;- ナンバー: {1}&#10;- 更新料金: {2:MV}&#10;&#10;お客様からこの金額を全額受け取りましたか？</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmQrRenew">VietQR 振込（更新）:&#10;&#10;- 金額: {0:MV}&#10;- 振込メモ: GIAHAN {1}&#10;&#10;お客様がコードを読み取り、入金を確認できましたか？</sys:String>
+    <sys:String x:Key="Msg_Customers_ConfirmCardRenew">カード / POS 決済（更新）:&#10;&#10;- 金額: {0:MV}&#10;POS 端末でのカード決済は完了しましたか？</sys:String>
     <sys:String x:Key="Msg_Customers_ConfirmLockPass">定期券 {0} のカードを一時停止しますか？</sys:String>
     <sys:String x:Key="Msg_Customers_ConfirmUnlockPass">定期券 {0} のカードを再開しますか？</sys:String>
     <sys:String x:Key="Str_Customers_LockPassTitle">定期券カードの一時停止</sys:String>
@@ -1313,7 +1313,7 @@
     <sys:String x:Key="Msg_GateUi_OutOcrRunning">出庫車両のナンバーを認識中...</sys:String>
     <sys:String x:Key="Msg_GateUi_OutRecognized">出場を認識しました: {0}（{1} - {2:0.0}ms）</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAutoCompleting">[自動] ナンバー {0} が一致 -&gt; 出庫を完了しゲートを開いています...</sys:String>
-    <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">[支払待ち] ナンバー {0} が一致 | 料金 {1:N0} ₫。料金を受け取ってから出庫を確認してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">[支払待ち] ナンバー {0} が一致 | 料金 {1:MV}。料金を受け取ってから出庫を確認してください。</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAwaitingConfirm">車両 {0} は無料です。確認を押すと出庫できます。</sys:String>
     <sys:String x:Key="Msg_GateUi_OutNotRecognized">出場ナンバーを認識できませんでした: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_OutOcrError">出場レーン OCR エラー: {0}</sys:String>
@@ -1330,9 +1330,9 @@
     <sys:String x:Key="Msg_GateUi_QrConnecting">QR コード作成のため決済ゲートウェイに接続中...</sys:String>
     <sys:String x:Key="Msg_GateUi_QrWaiting">支払いを待っています... VietQR コードを読み取ってください。</sys:String>
     <sys:String x:Key="Msg_GateUi_QrPaidOpening">VietQR の支払いを確認しました！ 出口ゲートを開いています...</sys:String>
-    <sys:String x:Key="Msg_GateUi_OutPaidQr">[出場完了] ナンバー: {0} | VietQR 支払済み: {1:N0} ₫</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutPaidQr">[出場完了] ナンバー: {0} | VietQR 支払済み: {1:MV}</sys:String>
     <sys:String x:Key="Msg_GateUi_QrConfirmed">VietQR で支払いを確認しました！</sys:String>
-    <sys:String x:Key="Msg_GateUi_OutPaid">[出場完了] ナンバー: {0} | 支払済み: {1:N0} ₫</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutPaid">[出場完了] ナンバー: {0} | 支払済み: {1:MV}</sys:String>
     <sys:String x:Key="Msg_GateUi_QrChecking">決済ゲートウェイと照合中...</sys:String>
     <sys:String x:Key="Msg_GateUi_QrGatewayPaid">ゲートウェイが支払いを確認しました！</sys:String>
     <sys:String x:Key="Msg_GateUi_QrNotReceived">まだ入金がありません。振込後にもう一度お試しください。</sys:String>
@@ -1428,7 +1428,7 @@
     <sys:String x:Key="Msg_Auth_HasHistory">活動履歴（シフト・取引など）があるアカウントは削除できません。代わりにロックしてください。</sys:String>
 
     <!-- Localization: Transactions + Settings + Shifts -->
-    <sys:String x:Key="Msg_Tx_ConfirmRefund">取引 {0} の返金を確認します&#10;&#10;金額: {1:N0} ₫&#10;&#10;注意: この操作は SmartPS 上で返金済みとして記録するだけです。実際の送金は決済事業者の返金手続きに従って行ってください。</sys:String>
+    <sys:String x:Key="Msg_Tx_ConfirmRefund">取引 {0} の返金を確認します&#10;&#10;金額: {1:MV}&#10;&#10;注意: この操作は SmartPS 上で返金済みとして記録するだけです。実際の送金は決済事業者の返金手続きに従って行ってください。</sys:String>
     <sys:String x:Key="Str_Tx_ConfirmRefundTitle">返金の確認</sys:String>
     <sys:String x:Key="Msg_Tx_RefundRecorded">取引を返金済み（Refunded）として記録しました。</sys:String>
     <sys:String x:Key="Str_Tx_RefundTitle">返金</sys:String>
@@ -1491,31 +1491,31 @@
     <sys:String x:Key="Str_Fee_Minutes">{0}分</sys:String>
     <sys:String x:Key="Msg_Fee_MonthlyFree">定期券車両は都度料金が免除されます。</sys:String>
     <sys:String x:Key="Str_Fee_MonthlyDetail">駐車時間: {0}。料金免除（定期券）。</sys:String>
-    <sys:String x:Key="Str_Fee_DaysPart">{0}日（{1:N0} ₫/日）</sys:String>
-    <sys:String x:Key="Str_Fee_ExtraBlock"> + 超過 {0:F1}h（{1:N0} ₫）</sys:String>
-    <sys:String x:Key="Str_Fee_ExtraDay"> + 超過 {0:F1}h（{1:N0} ₫）</sys:String>
-    <sys:String x:Key="Str_Fee_Block4h">4時間枠（{0:N0} ₫）</sys:String>
-    <sys:String x:Key="Str_Fee_OneDay">1日パック（{0:N0} ₫）</sys:String>
+    <sys:String x:Key="Str_Fee_DaysPart">{0}日（{1:N0} VND/日）</sys:String>
+    <sys:String x:Key="Str_Fee_ExtraBlock"> + 超過 {0:F1}h（{1:N0} VND）</sys:String>
+    <sys:String x:Key="Str_Fee_ExtraDay"> + 超過 {0:F1}h（{1:N0} VND）</sys:String>
+    <sys:String x:Key="Str_Fee_Block4h">4時間枠（{0:N0} VND）</sys:String>
+    <sys:String x:Key="Str_Fee_OneDay">1日パック（{0:N0} VND）</sys:String>
     <sys:String x:Key="Msg_Fee_Calculated">料金を計算しました。</sys:String>
     <sys:String x:Key="Str_Fee_Line_Grace">最初の{0}分は無料（猶予時間）。</sys:String>
     <sys:String x:Key="Str_Fee_Line_MonthlyFree">有効な月極券：{0}は無料。</sys:String>
-    <sys:String x:Key="Str_Fee_Part_Days">{0}日 × {1:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Part_DayCapped">{0:0.##}時間（1日上限）× {1:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Part_Hours">{0:0.##}時間 × {1:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Part_HoursBlocks">{0:0.##}時間 × {1}枠 × {2:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Line_Cycle">24時間サイクル #{0}（{1}）：{2}枠 x {3:N0} = {4:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Line_CycleCapped">24時間サイクル #{0}（{1}）：{2}枠 x {3:N0}、1日上限適用 = {4:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Line_OverQuota">24時間サイクル #{0}（{1}）：台数超過車両 = {2:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Line_Overnight">夜間加算：{0}回 x {1:N0} = {2:N0}</sys:String>
-    <sys:String x:Key="Str_Fee_Detail">駐車時間: {0}。料金: {1} = {2:N0} ₫。</sys:String>
+    <sys:String x:Key="Str_Fee_Part_Days">{0}日 × {1:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Part_DayCapped">{0:0.##}時間（1日上限）× {1:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Part_Hours">{0:0.##}時間 × {1:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Part_HoursBlocks">{0:0.##}時間 × {1}枠 × {2:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Line_Cycle">24時間サイクル #{0}（{1}）：{2}枠 x {3:N0} VND = {4:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Line_CycleCapped">24時間サイクル #{0}（{1}）：{2}枠 x {3:N0} VND、1日上限適用 = {4:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Line_OverQuota">24時間サイクル #{0}（{1}）：台数超過車両 = {2:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Line_Overnight">夜間加算：{0}回 x {1:N0} VND = {2:N0} VND</sys:String>
+    <sys:String x:Key="Str_Fee_Detail">駐車時間: {0}。料金: {1} = {2:N0} VND。</sys:String>
     <sys:String x:Key="Str_Price_UnknownType">不明</sys:String>
     <sys:String x:Key="Msg_Price_LoadError">料金表の読み込みエラー: {0}</sys:String>
     <sys:String x:Key="Msg_Price_MaxVehiclesMin">世帯あたりの既定の最大台数は 1 台以上にしてください！</sys:String>
     <sys:String x:Key="Msg_Price_NegativeValue">「{0}」の料金に負の値は設定できません！</sys:String>
-    <sys:String x:Key="Msg_Price_MustBePositive">「{0}」の都度料金と定期料金は 0 ₫ より大きくしてください！</sys:String>
+    <sys:String x:Key="Msg_Price_MustBePositive">「{0}」の都度料金と定期料金は 0 より大きくしてください！</sys:String>
     <sys:String x:Key="Msg_Price_GraceRange">「{0}」の猶予時間は0〜{1}分で指定してください。</sys:String>
     <sys:String x:Key="Msg_Price_NotANumber">入力値は有効な数値にしてください！</sys:String>
-    <sys:String x:Key="Msg_Price_TooLarge">「{0}」の料金は {1:N0} を超えないようにしてください！</sys:String>
+    <sys:String x:Key="Msg_Price_TooLarge">「{0}」の料金は {1:MV} を超えないようにしてください！</sys:String>
     <sys:String x:Key="Msg_Price_Conflict">「{0}」の料金は、読み込み後に他のユーザーが変更しました。再読み込みしてからやり直してください！</sys:String>
     <sys:String x:Key="Msg_Price_ConflictMaxVehicles">世帯あたりの最大台数は、読み込み後に他のユーザーが変更しました。再読み込みしてからやり直してください！</sys:String>
     <sys:String x:Key="Msg_Price_RuleNotFound">「{0}」の料金設定が見つかりません。再読み込みしてください。</sys:String>
@@ -1911,4 +1911,150 @@
     <sys:String x:Key="Str_UI_MissingBackup">バックアップファイル（.bak）が見つかりません。</sys:String>
     <sys:String x:Key="Str_UI_RestoreOk">データベース {0} を復元しました。表示を更新するか、アプリを再起動してください。</sys:String>
     <sys:String x:Key="Str_UI_RestoreError">復元に失敗しました。{0}</sys:String>
+
+    <!-- Câu trước đây viết cứng trong mã nguồn, dữ liệu tạo sẵn và tiền tệ -->
+    <sys:String x:Key="Str_Currency_Code">JPY</sys:String>
+    <sys:String x:Key="Str_Currency_InputUnit">VND</sys:String>
+    <sys:String x:Key="Str_Rate_Status">1 {0} = {1:N2} VND · {2} {3:HH:mm dd/MM}</sys:String>
+    <sys:String x:Key="Str_Rate_None">為替レート未取得のため VND で表示中</sys:String>
+    <sys:String x:Key="Str_Seed_AdminName">システム管理者</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneA">Aゾーン - バイク（地下1階）</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneB">Bゾーン - 自動車（地下2階）</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneC">Cゾーン - 来客用バイク（地下1階）</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneD2">Dゾーン - 自動車（地下2階）</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneD">Dゾーン - 自動車（地下3階）</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneE">Eゾーン - 自転車・電動自転車（裏庭）</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneR">居住者ゾーン（地下2階）</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneAShort">Aゾーン - バイク</sys:String>
+    <sys:String x:Key="Str_Seed_ZoneBShort">Bゾーン - 自動車</sys:String>
+    <sys:String x:Key="Str_Seed_Truck">トラック・バス</sys:String>
+    <sys:String x:Key="Str_Seed_MbBank">MBBank（軍隊銀行）</sys:String>
+    <sys:String x:Key="Str_Seed_RefundReason">取引台帳画面から返金を確認</sys:String>
+    <sys:String x:Key="Str_Seed_Overstay">{0}時間を超えて出庫していません（チケット {1}、入庫 {2}）。</sys:String>
+    <sys:String x:Key="Str_TicketReason_Issue">定期券の新規発行</sys:String>
+    <sys:String x:Key="Str_TicketReason_Lock">定期券の一時停止</sys:String>
+    <sys:String x:Key="Str_TicketReason_Unlock">定期券の再開</sys:String>
+    <sys:String x:Key="Str_TicketReason_Cancel">定期券の解約</sys:String>
+    <sys:String x:Key="Str_TicketReason_CancelRequested">依頼による解約</sys:String>
+    <sys:String x:Key="Str_TicketReason_Renew">{0}か月更新</sys:String>
+    <sys:String x:Key="Msg_Auth_TemporarilyLocked">パスワードの誤入力が続いたため、アカウントは一時的にロックされています。約{0}分後にもう一度お試しください。</sys:String>
+    <sys:String x:Key="Msg_Auth_LockedNow">パスワードを{0}回続けて間違えました。アカウントを{1}分間ロックします。</sys:String>
+    <sys:String x:Key="Msg_Auth_AttemptsLeft">{0}（あと{1}回間違えるとアカウントが一時ロックされます）</sys:String>
+    <sys:String x:Key="Str_ImportField_Apartment">部屋番号</sys:String>
+    <sys:String x:Key="Str_ImportField_FullName">氏名</sys:String>
+    <sys:String x:Key="Str_ImportField_Phone">電話番号</sys:String>
+    <sys:String x:Key="Str_ImportField_Plate">ナンバー</sys:String>
+    <sys:String x:Key="Str_ImportField_VehicleType">車種</sys:String>
+    <sys:String x:Key="Str_ImportField_Color">車体色</sys:String>
+    <sys:String x:Key="Str_ImportField_Brand">メーカー</sys:String>
+    <sys:String x:Key="Str_ImportField_Notes">備考</sys:String>
+    <sys:String x:Key="Msg_Customer_HouseholdMissing">選択した世帯は存在しません。</sys:String>
+    <sys:String x:Key="Msg_Customer_HasActivePass">この顧客には有効な定期券があります。顧客を削除する前に定期券を処理してください。</sys:String>
+    <sys:String x:Key="Msg_Customer_DeleteDbError">データベースエラーのため顧客を削除できませんでした。後でもう一度お試しください。</sys:String>
+    <sys:String x:Key="Msg_Vehicle_HasActivePass">この車両には有効な定期券があります。車両を削除する前に定期券を解約するかナンバーを変更してください。</sys:String>
+    <sys:String x:Key="Msg_Vehicle_DeleteDbError">データベースエラーのため車両を削除できませんでした。後でもう一度お試しください。</sys:String>
+    <sys:String x:Key="Msg_Pass_DurationPositive">定期券の期間は0より大きくしてください。</sys:String>
+    <sys:String x:Key="Msg_Pass_VehicleHasPass">この車両には有効な定期券（利用中または一時停止中）があります。新しい定期券を発行する前に古い定期券を処理してください。</sys:String>
+    <sys:String x:Key="Msg_Pass_NoPrice">この車種の定期料金が設定されていません。</sys:String>
+    <sys:String x:Key="Msg_Pass_IssueDbError">データベースエラーのため定期券を発行できませんでした。後でもう一度お試しください。</sys:String>
+    <sys:String x:Key="Msg_Pass_MonthsPositive">更新月数は0より大きくしてください。</sys:String>
+    <sys:String x:Key="Msg_Pass_CancelledNoRenew">この定期券は解約済みのため更新できません。</sys:String>
+    <sys:String x:Key="Msg_Pass_RenewDbError">データベースエラーのため定期券を更新できませんでした。後でもう一度お試しください。</sys:String>
+    <sys:String x:Key="Msg_Pass_CancelledNoPlate">この定期券は解約済みのためナンバーを変更できません。</sys:String>
+    <sys:String x:Key="Msg_Pass_SameVehicle">新しい車両が現在の車両と同じです。</sys:String>
+    <sys:String x:Key="Msg_Pass_NewVehicleMissing">新しい車両が存在しないか、無効になっています。</sys:String>
+    <sys:String x:Key="Msg_Pass_DifferentType">車種の異なる車両間で定期券を移すことはできません（例: バイクから自動車）。古い定期券を解約して新しく発行してください。</sys:String>
+    <sys:String x:Key="Msg_Pass_NewVehicleHasPass">新しい車両は別の有効な定期券に登録されています。</sys:String>
+    <sys:String x:Key="Msg_Pass_PlateDbError">データベースエラーのためナンバーを変更できませんでした。後でもう一度お試しください。</sys:String>
+    <sys:String x:Key="Msg_Pass_CancelledNoLock">この定期券は解約済みのため、停止も再開もできません。</sys:String>
+    <sys:String x:Key="Msg_Pass_OtherActive">この車両には別の有効な定期券があります。この定期券は再開できません。</sys:String>
+    <sys:String x:Key="Msg_Pass_StatusDbError">データベースエラーのため定期券の状態を変更できませんでした。後でもう一度お試しください。</sys:String>
+    <sys:String x:Key="Msg_Pass_AlreadyCancelled">この定期券はすでに解約されています。</sys:String>
+    <sys:String x:Key="Msg_Pass_CancelDbError">データベースエラーのため定期券を解約できませんでした。後でもう一度お試しください。</sys:String>
+    <sys:String x:Key="Str_ExpX_Sheet">期限間近の定期券</sys:String>
+    <sys:String x:Key="Str_ExpX_Title">期限間近の定期券一覧 - 更新のお知らせ</sys:String>
+    <sys:String x:Key="Str_ExpX_Sub">出力日時: {0:dd/MM/yyyy HH:mm}  ·  定期券数: {1}</sys:String>
+    <sys:String x:Key="Str_ExpX_PdfTitle">期限間近の定期券一覧（更新のお知らせ）</sys:String>
+    <sys:String x:Key="Str_ExpX_PdfSub">SmartPS · 出力日時: {0} · 対象の定期券数: {1}</sys:String>
+    <sys:String x:Key="Str_ExpX_Page" xml:space="preserve">ページ </sys:String>
+    <sys:String x:Key="Str_ExpX_No">No.</sys:String>
+    <sys:String x:Key="Str_ExpX_Code">定期券番号</sys:String>
+    <sys:String x:Key="Str_ExpX_FullName">氏名</sys:String>
+    <sys:String x:Key="Str_ExpX_Customer">顧客</sys:String>
+    <sys:String x:Key="Str_ExpX_Apartment">部屋</sys:String>
+    <sys:String x:Key="Str_ExpX_PhoneNumber">電話番号</sys:String>
+    <sys:String x:Key="Str_ExpX_Phone">電話</sys:String>
+    <sys:String x:Key="Str_ExpX_Plate">ナンバー</sys:String>
+    <sys:String x:Key="Str_ExpX_Type">車種</sys:String>
+    <sys:String x:Key="Str_ExpX_EndDate">有効期限</sys:String>
+    <sys:String x:Key="Str_ExpX_End">期限</sys:String>
+    <sys:String x:Key="Str_ExpX_DaysLeft">残り日数</sys:String>
+    <sys:String x:Key="Str_ExpX_Days">残り日数</sys:String>
+    <sys:String x:Key="Str_ExpX_FileName">ExpiringPasses_{0:yyyyMMdd_HHmm}.{1}</sys:String>
+    <sys:String x:Key="Msg_Input_PhoneRequired">電話番号を入力してください（0で始まる9〜11桁）。</sys:String>
+    <sys:String x:Key="Msg_Input_PhoneInvalid">電話番号は0で始まる9〜11桁の数字にしてください。</sys:String>
+    <sys:String x:Key="Msg_Input_IdRequired">身分証番号を入力してください（9桁または12桁）。</sys:String>
+    <sys:String x:Key="Msg_Input_IdInvalid">身分証番号は9桁または12桁の数字にしてください。</sys:String>
+    <sys:String x:Key="Msg_Input_PlateRequired">ナンバーを入力してください。</sys:String>
+    <sys:String x:Key="Msg_Input_PlateTooLong">ナンバーは20文字以内にしてください。</sys:String>
+    <sys:String x:Key="Msg_Input_PlateInvalid">ナンバーが正しくありません（英数字5〜12文字、例: 59X1-23843、30A-123.45）。</sys:String>
+    <sys:String x:Key="Msg_Input_HouseholdRequired">居住者の顧客には有効な世帯を選択してください。</sys:String>
+    <sys:String x:Key="Msg_Role_Missing">役割が存在しません: {0}。</sys:String>
+    <sys:String x:Key="Msg_Role_AdminLocked">Admin はシステムの役割のため、権限を編集できません。</sys:String>
+    <sys:String x:Key="Msg_Role_PermissionMissing">権限が存在しません: {0}。</sys:String>
+    <sys:String x:Key="Msg_Audit_LockTimeout">制限時間内に監査ログのロックを取得できませんでした。</sys:String>
+    <sys:String x:Key="Msg_Db_NoConnectionString">データベースの接続文字列が設定されていません。</sys:String>
+    <sys:String x:Key="Msg_Db_SeedMissing">既定データを作成するための seed_data.sql が見つかりません。</sys:String>
+    <sys:String x:Key="Msg_Pay_MockFailed">決済作成の失敗をシミュレートしました。</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoConfigFull">PayOS の設定がありません（ClientId/ApiKey/ChecksumKey）。</sys:String>
+    <sys:String x:Key="Msg_PayOs_Rejected">PayOS が決済リクエストを拒否しました。</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoPaymentData">PayOS から決済データが返されませんでした。</sys:String>
+    <sys:String x:Key="Msg_PayOs_Timeout">PayOS への接続がタイムアウトしました。もう一度試すか、別の支払方法を選んでください。</sys:String>
+    <sys:String x:Key="Msg_PayOs_CallFailed">PayOS に接続できませんでした。</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoReference">照合に必要な PayOS の取引番号がありません。</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoConfig">PayOS の設定がありません。</sys:String>
+    <sys:String x:Key="Msg_PayOs_QueryFailed">PayOS に照会できませんでした。</sys:String>
+    <sys:String x:Key="Msg_PayOs_NoData">PayOS からデータが返されませんでした。</sys:String>
+    <sys:String x:Key="Msg_PayOs_VerifyTimeout">決済の照合中に PayOS への接続がタイムアウトしました。</sys:String>
+    <sys:String x:Key="Msg_PayOs_VerifyNetwork">PayOS との照合中にネットワークエラーが発生しました。</sys:String>
+    <sys:String x:Key="Msg_PayOs_AmountMismatch">PayOS から返された金額が一致しません。Expected={0} VND、Actual={1} VND。</sys:String>
+    <sys:String x:Key="Msg_Pay_GatewayUnreachable">PayOS に接続できませんでした。</sys:String>
+    <sys:String x:Key="Msg_Pay_SessionMissing">この決済に対応する駐車記録が見つかりません。</sys:String>
+    <sys:String x:Key="Msg_Pay_SessionClosed">この車両はすでに出庫済みです。</sys:String>
+    <sys:String x:Key="Msg_Pay_ShiftClosed">VietQR を作成した担当者のシフトは終了しています。</sys:String>
+    <sys:String x:Key="Msg_Pay_BadTransition">決済状態を {0} から {1} に変更できません。</sys:String>
+    <sys:String x:Key="Str_RptX_Overview">概要</sys:String>
+    <sys:String x:Key="Str_RptX_Daily">日別</sys:String>
+    <sys:String x:Key="Str_RptX_Hourly">時間別</sys:String>
+    <sys:String x:Key="Str_RptX_Shifts">シフト別</sys:String>
+    <sys:String x:Key="Str_RptX_VehicleTypes">車種別</sys:String>
+    <sys:String x:Key="Str_RptX_Sessions">駐車記録の詳細</sys:String>
+    <sys:String x:Key="Str_RptX_Total">合計: {0:N0} 件</sys:String>
+    <sys:String x:Key="Str_RptX_Footer">スマート駐車場管理システム SmartPS</sys:String>
+    <sys:String x:Key="Str_RptX_Page" xml:space="preserve">ページ </sys:String>
+    <sys:String x:Key="Str_RptX_Minutes">分</sys:String>
+    <sys:String x:Key="Str_RptX_MinutesShort">分</sys:String>
+    <sys:String x:Key="Str_RptX_Currency">VND</sys:String>
+    <sys:String x:Key="Msg_App_Unexpected">予期しないエラーが発生しました。このまま使用できます。繰り返し発生する場合は技術担当に連絡してください。</sys:String>
+    <sys:String x:Key="Msg_App_ConfigError">アプリの設定ファイルを読み込めませんでした。&#10;&#10;{0}&#10;&#10;JSON の書式を確認して SmartPS を再起動してください。</sys:String>
+    <sys:String x:Key="Str_App_ConfigErrorTitle">SmartPS - 設定エラー</sys:String>
+    <sys:String x:Key="Msg_App_DbUnreachable">データベースに接続できません。SQL Server を確認してもう一度お試しください。</sys:String>
+    <sys:String x:Key="Msg_App_UnexpectedDetail">予期しないエラーが発生しました: {0}</sys:String>
+    <sys:String x:Key="Str_App_JsonLocation">{0}行目、{1}文字目</sys:String>
+    <sys:String x:Key="Str_App_JsonLocationUnknown">位置不明</sys:String>
+    <sys:String x:Key="Msg_App_JsonInvalid">ファイル「{0}」の JSON が正しくありません（{1}）。&#10;詳細: {2}</sys:String>
+    <sys:String x:Key="Msg_App_DbStartError">SQL Server データベースに接続または初期化できませんでした。&#10;&#10;詳細: {0}&#10;&#10;• [はい] を選ぶと再接続します。&#10;• [いいえ] を選ぶとログイン画面を開きます。&#10;• [キャンセル] を選ぶと終了します。&#10;&#10;（詳細は {1} に記録されました）</sys:String>
+    <sys:String x:Key="Str_App_DbErrorTitle">SmartPS - データベース接続エラー</sys:String>
+    <sys:String x:Key="Msg_App_KeysFull">身分証の完全な鍵（復号鍵を含む）を取り込みました。端末には保管せず、--export-desktop-keys のパッケージを使用してください。</sys:String>
+    <sys:String x:Key="Msg_App_KeysPublic">端末用の身分証の鍵を取り込みました。この端末では暗号化と検索はできますが、復号はできません。</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrConfirmFailed">決済を確認できませんでした。</sys:String>
+    <sys:String x:Key="Msg_GateUi_ErrorDetail">エラー: {0}</sys:String>
+    <sys:String x:Key="Msg_Ov_StaleData">最新の数値を取得できません。{0:HH:mm} 時点のデータを表示しています。</sys:String>
+    <sys:String x:Key="Str_ShiftInput_BeginningCash">開始時の現金（VND）</sys:String>
+    <sys:String x:Key="Str_ShiftInput_ActualCash">実際の現金（VND）</sys:String>
+    <sys:String x:Key="Str_ShiftInput_Amount">金額（VND）</sys:String>
+    <sys:String x:Key="Str_ShiftInput_AmountPlusMinus">金額（+/-、VND）</sys:String>
+    <sys:String x:Key="Msg_Common_NotFound">対象のデータが見つかりません。再読み込みしてください。</sys:String>
+    <sys:String x:Key="Msg_Customers_VehicleExists">ナンバー {0} は別の車両に登録されています。</sys:String>
+    <sys:String x:Key="Msg_Op_ShiftRequired">この操作の前にシフトを開始してください。</sys:String>
 </ResourceDictionary>

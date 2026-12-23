@@ -21,9 +21,18 @@ public static class AppText
             return string.Empty;
         }
 
-        var text = s_catalog.TryGetValue(key, out var value) ? value : key;
-        return args.Length == 0 ? text : string.Format(CultureInfo.CurrentCulture, text, args);
+        if (!s_catalog.TryGetValue(key, out var text))
+        {
+            text = key;
+            if (args.Length == 0) return text;
+        }
+
+        var result = args.Length == 0 ? text : string.Format(CultureInfo.CurrentCulture, text, Money.WrapArgs(args));
+        return LiveText.Track(result, () => Get(key, LiveText.AgainArgs(args)));
     }
+
+    /// <summary>Báo các chuỗi có số tiền cần hiển thị lại (tỷ giá vừa đổi, ngôn ngữ giữ nguyên).</summary>
+    public static void NotifyChanged() => Changed?.Invoke();
 
     /// <summary>
     /// Thay bộ chuỗi đang dùng rồi phát <see cref="Changed"/>. App desktop gọi qua <c>AppTextResources.Load</c> mỗi lần

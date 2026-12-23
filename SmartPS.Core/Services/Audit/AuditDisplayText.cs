@@ -140,7 +140,7 @@ public static class AuditDisplayText
                 return Lookup("Str_AuditValue_None") ?? "-";
             case JsonValueKind.Number:
                 if (name != null && MoneyFields.Contains(name) && value.TryGetDecimal(out var money))
-                    return string.Format(CultureInfo.GetCultureInfo("vi-VN"), "{0:N0} đ", money);
+                    return string.Format(CultureInfo.GetCultureInfo("vi-VN"), "{0:N0} {1}", money, Money.CurrentCode == "VND" ? "đ" : "VND");
                 return value.GetRawText();
             case JsonValueKind.String:
                 var text = value.GetString() ?? string.Empty;
@@ -151,7 +151,7 @@ public static class AuditDisplayText
                     return AuditTime.ToVietnamTime(DateTime.SpecifyKind(utc, DateTimeKind.Utc)).ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
                 }
 
-                return Lookup($"Str_AuditValue_{text}") ?? text;
+                return Lookup($"Str_AuditValue_{text}") ?? SeededLabels.Display(text);
             default:
                 return value.GetRawText();
         }

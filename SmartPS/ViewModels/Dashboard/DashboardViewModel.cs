@@ -60,7 +60,13 @@ public class DashboardViewModel : ViewModelBase
     public bool IsLanguageJa => CurrentLanguage == "ja-JP";
 
     // Thông tin người đăng nhập
-    public string CurrentUserFullName => _authService.CurrentUser?.FullName ?? string.Empty;
+    public string CurrentUserFullName => SeededLabels.Display(_authService.CurrentUser?.FullName);
+
+    /// <summary>Tỷ giá đang dùng ở thanh trạng thái; rỗng khi hiển thị VND.</summary>
+    public string ExchangeRateText => Money.CurrentCode is var code && code == "VND" ? string.Empty
+        : CurrencyRates.Current is { } rate && CurrencyRates.VndPer(code) is { } vnd
+            ? AppText.Get("Str_Rate_Status", code, vnd, rate.Source, rate.PublishedAt.ToLocalTime())
+            : AppText.Get("Str_Rate_None");
     public string CurrentUserRole => (string)new SmartPS.Resources.Converters.RoleLocalizedConverter()
         .Convert(_authService.CurrentUser?.Role?.RoleName, typeof(string), null, System.Globalization.CultureInfo.CurrentCulture);
 
@@ -196,6 +202,7 @@ public class DashboardViewModel : ViewModelBase
                 OnPropertyChanged(nameof(IsLanguageJa));
                 OnPropertyChanged(nameof(CurrentUserFullName));
                 OnPropertyChanged(nameof(CurrentUserRole));
+                OnPropertyChanged(nameof(ExchangeRateText));
             }
 
             if (System.Windows.Application.Current?.Dispatcher.CheckAccess() == false)

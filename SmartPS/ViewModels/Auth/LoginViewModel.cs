@@ -111,7 +111,11 @@ public class LoginViewModel : ViewModelBase
             RememberPassword = true;
         }
 
-        _localizationService.LanguageChanged += () => OnPropertyChanged(nameof(CurrentLanguage));
+        _localizationService.LanguageChanged += () =>
+        {
+            OnPropertyChanged(nameof(CurrentLanguage));
+            if (ErrorMessage != null) ErrorMessage = LiveText.Again(ErrorMessage);
+        };
 
         LoginCommand = new AsyncRelayCommand(ExecuteLoginAsync, _ => !IsLoading && !IsCheckingConnection);
         RetryConnectionCommand = new AsyncRelayCommand(ExecuteRetryConnectionAsync, () => !IsCheckingConnection && !IsLoading);

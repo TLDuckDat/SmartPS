@@ -1,23 +1,28 @@
+using SmartPS.Services.Localization;
 using System.Globalization;
 using SmartPS.Models.Reports;
 
 namespace SmartPS.Services.Reports;
 
-/// <summary>Vietnamese number formats (1.250.000 ₫, 45,3%) independent of the thread culture.</summary>
+/// <summary>Định dạng số trên màn hình theo ngôn ngữ đang chọn, không phụ thuộc culture của luồng (tiếng Việt: 1.250.000 ₫, 45,3%).</summary>
 public static class ReportFormat
 {
     public const string Dash = "—";
 
+    /// <summary>Dấu phân cách theo ngôn ngữ đang chọn: 45,3 (Việt) hoặc 45.3 (Anh, Nhật).</summary>
+    public static NumberFormatInfo DisplayNumbers => Money.CurrentCode == "VND" ? VietnameseNumbers : NumberFormatInfo.InvariantInfo;
+
     public static NumberFormatInfo VietnameseNumbers { get; } = CreateNumberFormat();
 
+    /// <summary>Tiền trên màn hình: tiếng Việt là đồng, ngôn ngữ khác đổi theo tỷ giá.</summary>
     public static string Currency(decimal amount)
-        => amount.ToString("#,##0", VietnameseNumbers) + " ₫";
+        => Money.CurrentCode == "VND" ? amount.ToString("#,##0", VietnameseNumbers) + " ₫" : Money.Format(amount);
 
     public static string Number(double value, int decimals = 0)
-        => value.ToString("N" + Math.Max(decimals, 0).ToString(CultureInfo.InvariantCulture), VietnameseNumbers);
+        => value.ToString("N" + Math.Max(decimals, 0).ToString(CultureInfo.InvariantCulture), DisplayNumbers);
 
     public static string Percent(double? value)
-        => value is null ? Dash : value.Value.ToString("0.#", VietnameseNumbers) + "%";
+        => value is null ? Dash : value.Value.ToString("0.#", DisplayNumbers) + "%";
 
     /// <summary>"▲20%" | "▼12,5%" | "0%" | "—".</summary>
     public static string Change(KpiComparison? comparison)
@@ -27,7 +32,7 @@ public static class ReportFormat
             return Dash;
         }
 
-        var magnitude = Math.Abs(change).ToString("0.#", VietnameseNumbers);
+        var magnitude = Math.Abs(change).ToString("0.#", DisplayNumbers);
         return comparison.Trend switch
         {
             KpiTrend.Up => "▲" + magnitude + "%",

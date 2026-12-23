@@ -446,7 +446,7 @@ public class GateControlViewModel : ViewModelBase
             }
         }
     }
-    public string CalculatedFeeFormatted => $"{CalculatedFee:N0} đ";
+    public string CalculatedFeeFormatted => Money.FormatWithVnd(CalculatedFee);
 
     private string _feeDetails = string.Empty;
     public string FeeDetails
@@ -482,14 +482,16 @@ public class GateControlViewModel : ViewModelBase
         AvailablePaymentMethods.Add(new PaymentMethodOption(PaymentMethod.Card, GetPaymentMethodDisplayName(PaymentMethod.Card)));
         AvailablePaymentMethods.Add(new PaymentMethodOption(PaymentMethod.Free, GetPaymentMethodDisplayName(PaymentMethod.Free)));
         SelectedPaymentMethod = current;
+        // Làm lại danh sách khiến ô chọn mất dòng đang chọn dù giá trị không đổi: báo để ô hiện lại
+        OnPropertyChanged(nameof(SelectedPaymentMethod));
     }
 
     private string GetPaymentMethodDisplayName(PaymentMethod method) => method switch
     {
-        PaymentMethod.Cash => _localizationService.GetString("Str_Shifts_PaymentCash") is { Length: > 0 } cash && cash != "Str_Shifts_PaymentCash" ? cash : "Tiền mặt",
+        PaymentMethod.Cash => _localizationService.GetString("Str_Shifts_PaymentCash"),
         PaymentMethod.VietQR => "VietQR",
-        PaymentMethod.Card => _localizationService.GetString("Str_Shifts_PaymentCard") is { Length: > 0 } card && card != "Str_Shifts_PaymentCard" ? card : "Thẻ",
-        PaymentMethod.Free => _localizationService.GetString("Str_Shifts_PaymentFree") is { Length: > 0 } free && free != "Str_Shifts_PaymentFree" ? free : "Miễn phí",
+        PaymentMethod.Card => _localizationService.GetString("Str_Shifts_PaymentCard"),
+        PaymentMethod.Free => _localizationService.GetString("Str_Shifts_PaymentFree"),
         _ => method.ToString()
     };
 
@@ -577,7 +579,7 @@ public class GateControlViewModel : ViewModelBase
             }
         }
     }
-    public string VietQrAmountFormatted => $"{VietQrAmount:N0} đ";
+    public string VietQrAmountFormatted => Money.FormatWithVnd(VietQrAmount);
 
     private string _vietQrStatusText = string.Empty;
     public string VietQrStatusText
@@ -1028,7 +1030,7 @@ public class GateControlViewModel : ViewModelBase
         var name = owner?.OwnerName ?? string.Empty;
         var ticketUntil = ticket == null
             ? string.Empty
-            : " · " + _localizationService.GetString("Str_Gate_Badge_TicketUntil", ticket.EndDateUtc.ToLocalTime().ToString("dd/MM/yyyy"));
+            : LiveText.Compose($" · {_localizationService.GetString("Str_Gate_Badge_TicketUntil", ticket.EndDateUtc.ToLocalTime().ToString("dd/MM/yyyy"))}");
 
         switch (classification.Category)
         {
@@ -1036,7 +1038,7 @@ public class GateControlViewModel : ViewModelBase
                 InCustomerBadge = _localizationService.GetString("Str_Gate_Badge_Blacklisted", classification.Blacklist?.Reason ?? string.Empty);
                 return;
             case VehicleCategory.Resident:
-                InCustomerBadge = _localizationService.GetString("Str_Gate_Badge_Resident", name, owner?.ApartmentCode ?? string.Empty) + ticketUntil;
+                InCustomerBadge = LiveText.Compose($"{_localizationService.GetString("Str_Gate_Badge_Resident", name, owner?.ApartmentCode ?? string.Empty)}{ticketUntil}");
                 break;
             case VehicleCategory.MonthlyPass:
                 InCustomerBadge = _localizationService.GetString("Str_Gate_Badge_MonthlyPass", name, ticket!.EndDateUtc.ToLocalTime().ToString("dd/MM/yyyy"));
@@ -1048,11 +1050,11 @@ public class GateControlViewModel : ViewModelBase
 
         if (classification.Warning == ClassificationWarning.CustomerLocked)
         {
-            InCustomerBadge += " (" + _localizationService.GetString("Str_Gate_Badge_CustomerLocked") + ")";
+            InCustomerBadge = LiveText.Compose($"{InCustomerBadge} ({_localizationService.GetString("Str_Gate_Badge_CustomerLocked")})");
         }
         else if (classification.Warning == ClassificationWarning.TicketVehicleTypeMismatch)
         {
-            InCustomerBadge += " (" + _localizationService.GetString("Str_Gate_Badge_TicketVehicleTypeMismatch") + ")";
+            InCustomerBadge = LiveText.Compose($"{InCustomerBadge} ({_localizationService.GetString("Str_Gate_Badge_TicketVehicleTypeMismatch")})");
         }
 
         var typeId = ticket?.VehicleTypeId ?? owner?.VehicleTypeId ?? 0;
@@ -1114,7 +1116,7 @@ public class GateControlViewModel : ViewModelBase
             parts.Add(_localizationService.GetString("Str_Gate_Badge_CustomerLocked"));
         }
 
-        return string.Join("; ", parts);
+        return LiveText.Join("; ", parts);
     }
 
     private string LocalizeCheckInSuccess(GateCheckInResult result) => _localizationService.GetString(result.Category switch
@@ -1166,7 +1168,7 @@ public class GateControlViewModel : ViewModelBase
             var warning = BuildCheckInWarning(result);
             if (warning.Length > 0)
             {
-                InStatusMessage += $" | ⚠ {warning}";
+                InStatusMessage = LiveText.Compose($"{InStatusMessage} | ⚠ {warning}");
             }
 
             // Mở barrier làn vào 3 giây
@@ -1204,7 +1206,7 @@ public class GateControlViewModel : ViewModelBase
         else
         {
             var denyMessage = LocalizeCheckInFailure(result);
-            InStatusMessage = $"🔴 [{_localizationService.GetString("Str_GateUi_TagInDenied")}] {denyMessage}";
+            InStatusMessage = LiveText.Compose($"🔴 [{_localizationService.GetString("Str_GateUi_TagInDenied")}] {denyMessage}");
             if (!silent) _dialogService.ShowError(denyMessage);
             return false;
         }
@@ -1475,7 +1477,7 @@ public class GateControlViewModel : ViewModelBase
         if (!string.IsNullOrWhiteSpace(OutPlateText) && IsPlateMatched != true)
         {
             var message = _localizationService.GetString("Msg_GateUi_PlateMismatchBlock", sessionSnapshot.LicensePlate, OutPlateText);
-            OutStatusMessage = $"🔴 [{_localizationService.GetString("Str_GateUi_TagOutDenied")}] {message}";
+            OutStatusMessage = LiveText.Compose($"🔴 [{_localizationService.GetString("Str_GateUi_TagOutDenied")}] {message}");
             if (!silent) _dialogService.ShowWarning(message);
             return false;
         }
@@ -1504,7 +1506,7 @@ public class GateControlViewModel : ViewModelBase
             var completed = result.CompletedSession;
             var completedPlate = completed?.LicensePlate ?? sessionSnapshot.LicensePlate;
             var completedFee = completed?.TotalFee ?? request.TotalFee;
-            var completedFeeStr = $"{completedFee:N0} đ";
+            var completedFeeStr = LiveText.Of(() => Money.FormatWithVnd(completedFee));
             var completedMethod = completed?.PaymentMethod ?? (completedFee <= 0 ? PaymentMethod.Free : request.PaymentMethod);
             var completedMethodStr = GetPaymentMethodDisplayName(completedMethod);
             var outTimeStr = (completed?.CheckOutTimeLocal ?? DateTime.Now).ToString("dd/MM/yyyy HH:mm:ss");
@@ -1564,7 +1566,7 @@ public class GateControlViewModel : ViewModelBase
         else
         {
             var denyMessage = result.IsPermissionDenied ? _localizationService.GetString("Msg_Auth_PermissionDenied") : result.Message;
-            OutStatusMessage = $"🔴 [{_localizationService.GetString("Str_GateUi_TagOutDenied")}] {denyMessage}";
+            OutStatusMessage = LiveText.Compose($"🔴 [{_localizationService.GetString("Str_GateUi_TagOutDenied")}] {denyMessage}");
             if (!silent) _dialogService.ShowError(denyMessage);
             return false;
         }
@@ -1601,7 +1603,7 @@ public class GateControlViewModel : ViewModelBase
                 IsVietQrModalOpen = false;
                 IsVietQrLoading = false;
                 var denyMessage = result.IsPermissionDenied ? _localizationService.GetString("Msg_Auth_PermissionDenied") : result.Message;
-                OutStatusMessage = $"🔴 [{_localizationService.GetString("Str_GateUi_TagQrCreateError")}] {denyMessage}";
+                OutStatusMessage = LiveText.Compose($"🔴 [{_localizationService.GetString("Str_GateUi_TagQrCreateError")}] {denyMessage}");
                 if (!silent) _dialogService.ShowError(denyMessage);
                 return false;
             }
@@ -1630,15 +1632,14 @@ public class GateControlViewModel : ViewModelBase
         {
             IsVietQrModalOpen = false;
             IsVietQrLoading = false;
-            OutStatusMessage = $"🔴 [{_localizationService.GetString("Str_GateUi_TagPaymentError")}] {ex.Message}";
+            OutStatusMessage = LiveText.Compose($"🔴 [{_localizationService.GetString("Str_GateUi_TagPaymentError")}] {ex.Message}");
             if (!silent) _dialogService.ShowError(ex.Message);
             return false;
         }
     }
 
     /// <summary>
-    /// Đổi ngôn ngữ: làm mới các chuỗi tự ghép; dòng trạng thái còn là câu mặc định của ngôn ngữ cũ thì đổi sang ngôn ngữ mới
-    /// (thông báo của các thao tác đã xảy ra giữ nguyên như lúc ghi).
+    /// Đổi ngôn ngữ hoặc tỷ giá: mọi câu đang hiện ở hai làn (trạng thái, nhóm khách, chi tiết phí, QR) đổi theo.
     /// </summary>
     private void OnLanguageChanged()
     {
@@ -1654,10 +1655,20 @@ public class GateControlViewModel : ViewModelBase
         OutStatusMessage = Swap(OutStatusMessage, "Str_GateUi_OutReady", ref _outReadyDefault);
         InCustomerBadge = Swap(InCustomerBadge ?? string.Empty, "Str_Gate_Badge_Visitor", ref _visitorBadgeDefault);
 
+        // Câu của thao tác đã xảy ra: dựng lại chữ theo ngôn ngữ mới, không tính lại phí hay đổi trạng thái thanh toán
+        InStatusMessage = LiveText.Again(InStatusMessage);
+        OutStatusMessage = LiveText.Again(OutStatusMessage);
+        InCustomerBadge = LiveText.Again(InCustomerBadge);
+        FeeDetails = LiveText.Again(FeeDetails);
+        VietQrStatusText = LiveText.Again(VietQrStatusText);
+        if (LastInSlotCode != null) LastInSlotCode = LiveText.Again(LastInSlotCode);
+
         OnPropertyChanged(nameof(AutoModeStatusText));
         OnPropertyChanged(nameof(CameraWatcherStatusText));
         OnPropertyChanged(nameof(OcrEngineStatusText));
         OnPropertyChanged(nameof(PlateMatchStatusText));
+        OnPropertyChanged(nameof(CalculatedFeeFormatted));
+        OnPropertyChanged(nameof(VietQrAmountFormatted));
         RefreshPaymentMethodOptions();
     }
 
@@ -1706,7 +1717,7 @@ public class GateControlViewModel : ViewModelBase
         // Cho khách hàng khoảng 3-4 giây để hướng camera quét mã VietQR trên màn hình
         if (_vietQrPollCount < 2)
         {
-            VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrWaiting") ?? "Đang chờ quét mã thanh toán...";
+            VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrWaiting");
             return;
         }
 
@@ -1772,12 +1783,12 @@ public class GateControlViewModel : ViewModelBase
             }
             else
             {
-                VietQrStatusText = status.Message ?? "Không thể xác nhận giao dịch.";
+                VietQrStatusText = status.Message ?? AppText.Get("Msg_GateUi_QrConfirmFailed");
             }
         }
         catch (Exception ex)
         {
-            VietQrStatusText = $"Lỗi: {ex.Message}";
+            VietQrStatusText = AppText.Get("Msg_GateUi_ErrorDetail", ex.Message);
         }
         finally
         {

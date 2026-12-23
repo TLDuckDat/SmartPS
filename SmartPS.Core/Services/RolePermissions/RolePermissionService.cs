@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using Microsoft.EntityFrameworkCore;
 using SmartPS.Constants;
 using SmartPS.Data;
@@ -97,18 +98,18 @@ public sealed class RolePermissionService : IRolePermissionService
         {
             if (!roles.TryGetValue(roleId, out var role))
             {
-                throw new ArgumentException($"Vai trò không tồn tại: {roleId}.", nameof(desiredGrantsByRoleId));
+                throw new ArgumentException(AppText.Get("Msg_Role_Missing", roleId), nameof(desiredGrantsByRoleId));
             }
 
             if (SystemRoles.IsSystemAdmin(role.RoleName))
             {
-                throw new InvalidOperationException("Vai trò Admin là vai trò hệ thống và không thể chỉnh sửa quyền.");
+                throw new InvalidOperationException(AppText.Get("Msg_Role_AdminLocked"));
             }
 
             var unknown = desired.FirstOrDefault(p => !permissionIds.ContainsKey(p));
             if (unknown is not null)
             {
-                throw new ArgumentException($"Quyền không tồn tại: {unknown}.", nameof(desiredGrantsByRoleId));
+                throw new ArgumentException(AppText.Get("Msg_Role_PermissionMissing", unknown), nameof(desiredGrantsByRoleId));
             }
         }
 

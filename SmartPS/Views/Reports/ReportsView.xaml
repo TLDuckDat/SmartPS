@@ -1,6 +1,7 @@
 <UserControl x:Class="SmartPS.Views.Reports.ReportsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:SmartPS.Services.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
@@ -331,7 +332,7 @@
                                       BorderThickness="1" BorderBrush="{StaticResource DividerBrush}" RowHeaderWidth="0"
                                       HeadersVisibility="Column" SelectionMode="Single" Margin="0,10,0,0">
                                 <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding OpenedByName}" MinWidth="150" Width="*">
+                            <DataGridTextColumn Binding="{loc:LocalizedValue OpenedByName}" SortMemberPath="OpenedByName" MinWidth="150" Width="*">
                                 <DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{DynamicResource Str_Rpt_Col_OpenedBy}"/></DataTemplate></DataGridTextColumn.HeaderTemplate>
                             </DataGridTextColumn>
                             <DataGridTextColumn Binding="{Binding OpenedAtUtc, Converter={StaticResource UtcToVietnamTimeConverter}}" MinWidth="140" Width="140">

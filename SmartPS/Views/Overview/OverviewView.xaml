@@ -260,7 +260,7 @@
                             <TextBlock Text="{DynamicResource Str_Ov_KpiRevenue}" Style="{StaticResource OvKpiTitleStyle}" Margin="0,0,0,8"/>
                             <TextBlock Style="{StaticResource OvKpiValueStyle}">
                                 <Run Text="{Binding TodayRevenueAmount, Mode=OneWay}" Foreground="#1B4F8F"/>
-                                <Run Text=" ₫" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
+                                <Run Text="{Binding TodayRevenueUnit, Mode=OneWay}" FontSize="{DynamicResource UiFontSm}" FontWeight="Medium" Foreground="{StaticResource TextDimBrush}"/>
                             </TextBlock>
                             <TextBlock Text="{DynamicResource Str_Ov_KpiRevenueSub}" Style="{StaticResource OvKpiSubStyle}"/>
                         </StackPanel>

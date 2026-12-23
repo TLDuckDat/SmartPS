@@ -11,7 +11,7 @@ public class ShiftHistoryItemViewModel : ViewModelBase
 
     public int ShiftId => Shift.ShiftId;
     public string ShiftCode => Shift.DisplayCode;
-    public string EmployeeName => Shift.OpenedByUser?.FullName ?? $"User #{Shift.OpenedByUserId}";
+    public string EmployeeName => SeededLabels.Display(Shift.OpenedByUser?.FullName ?? $"User #{Shift.OpenedByUserId}");
     public DateTime OpenedAtLocal => Shift.OpenedAt.Kind == DateTimeKind.Utc ? Shift.OpenedAt.ToLocalTime() : Shift.OpenedAt;
     public DateTime? ClosedAtLocal => Shift.ClosedAt.HasValue
         ? (Shift.ClosedAt.Value.Kind == DateTimeKind.Utc ? Shift.ClosedAt.Value.ToLocalTime() : Shift.ClosedAt.Value)
@@ -36,6 +36,7 @@ public class ShiftHistoryItemViewModel : ViewModelBase
 
     public void RefreshLocalization()
     {
+        OnPropertyChanged(nameof(EmployeeName));
         OnPropertyChanged(nameof(BeginningCashFormatted));
         OnPropertyChanged(nameof(ExpectedCashFormatted));
         OnPropertyChanged(nameof(ActualCashFormatted));

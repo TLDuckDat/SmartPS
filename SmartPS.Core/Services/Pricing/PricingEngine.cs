@@ -104,7 +104,7 @@ public sealed class PricingEngine : IPricingEngine
                 return (FeeLineCodes.Cycle, string.Empty, amount);
             });
             FlushDays();
-            lines.Add(new FeeLine(FeeLineCodes.Cycle, string.Join(" + ", parts), cycleTotal));
+            lines.Add(new FeeLine(FeeLineCodes.Cycle, LiveText.Join(" + ", parts), cycleTotal));
         }
 
         var nights = CountMidnights(chargeStart, exit);
@@ -186,7 +186,7 @@ public sealed class PricingEngine : IPricingEngine
 
     private static string FormatHours(TimeSpan length) => $"{length.TotalHours:0.##}h";
 
-    internal static string FormatDuration(TimeSpan duration)
+    internal static string FormatDuration(TimeSpan duration) => LiveText.Of(() =>
     {
         var days = (int)Math.Floor(duration.TotalDays);
         var text = string.Empty;
@@ -194,5 +194,5 @@ public sealed class PricingEngine : IPricingEngine
         if (duration.Hours > 0) text += AppText.Get("Str_Fee_Hours", duration.Hours);
         if (duration.Minutes > 0 || text == string.Empty) text += AppText.Get("Str_Fee_Minutes", duration.Minutes);
         return text.Trim();
-    }
+    });
 }

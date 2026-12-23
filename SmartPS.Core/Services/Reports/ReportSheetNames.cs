@@ -1,6 +1,6 @@
 namespace SmartPS.Services.Reports;
 
-/// <summary>Worksheet names are fixed Vietnamese names from the spec; only headers follow the UI language.</summary>
+/// <summary>Tên trang tính gốc (tiếng Việt); tệp xuất ra dùng <see cref="ReportWorkbookLabels.SheetName"/> theo ngôn ngữ đang chọn.</summary>
 public static class ReportSheetNames
 {
     public const string Overview = "Tổng quan";

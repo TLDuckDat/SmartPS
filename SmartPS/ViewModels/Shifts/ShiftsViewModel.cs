@@ -494,7 +494,7 @@ public class ShiftsViewModel : ValidatableViewModelBase
                 UserFilterOptions.Add(new ShiftUserFilterOption
                 {
                     UserId = user.UserId,
-                    DisplayName = $"{user.FullName} ({user.Username})"
+                    DisplayName = $"{SeededLabels.Display(user.FullName)} ({user.Username})"
                 });
             }
         }
@@ -503,7 +503,7 @@ public class ShiftsViewModel : ValidatableViewModelBase
             UserFilterOptions.Add(new ShiftUserFilterOption
             {
                 UserId = currentUser.UserId,
-                DisplayName = currentUser.FullName
+                DisplayName = SeededLabels.Display(currentUser.FullName)
             });
         }
 
@@ -825,12 +825,15 @@ public class ShiftsViewModel : ValidatableViewModelBase
         foreach (var p in properties) ClearErrors(p);
     }
 
-    private static bool TryParseMoney(string? text, out decimal value)
+    internal static bool TryParseMoney(string? text, out decimal value)
     {
         value = 0;
         if (string.IsNullOrWhiteSpace(text)) return false;
 
-        var clean = text.Trim().Replace("đ", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+        var clean = text.Trim().Replace("đ", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("VND", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+        // "5.000" hay "5,000" đều là năm nghìn đồng dù đang chọn ngôn ngữ nào (tiếng Anh mặc định hiểu "5.000" là 5)
+        if (SmartPS.ViewModels.Pricing.PricingRuleItemViewModel.TryParseMoney(clean, out value)) return true;
         return decimal.TryParse(clean, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.CurrentCulture, out value)
                || decimal.TryParse(clean, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
     }

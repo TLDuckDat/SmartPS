@@ -55,7 +55,7 @@ public class RenewTicketDialogViewModel : ViewModelBase
         }
     }
 
-    public string EstimatedFeeDisplay => $"{EstimatedFee:N0} VNĐ";
+    public string EstimatedFeeDisplay => Money.FormatWithVnd(EstimatedFee);
 
     public DateTime NewEndDate
     {

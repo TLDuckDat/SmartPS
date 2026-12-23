@@ -41,7 +41,7 @@ public class ParkingZoneGroupViewModel : ViewModelBase
 
     public string ZoneCode => Data.ZoneCode;
 
-    public string ZoneName => string.IsNullOrWhiteSpace(Data.ZoneName) ? _localization.GetString("Str_Map_Unzoned") : Data.ZoneName;
+    public string ZoneName => string.IsNullOrWhiteSpace(Data.ZoneName) ? _localization.GetString("Str_Map_Unzoned") : SeededLabels.Display(Data.ZoneName);
 
     public ZoneAudience Audience => Data.Audience;
 

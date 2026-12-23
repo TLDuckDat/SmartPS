@@ -139,7 +139,7 @@ public class TicketsService : ITicketsService
         await DemandAsync(ct);
         if (request.DurationMonths <= 0)
         {
-            return OperationResult.Fail(OperationError.Validation, "Thời hạn vé phải lớn hơn 0.");
+            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_DurationPositive"));
         }
 
         try
@@ -169,7 +169,7 @@ public class TicketsService : ITicketsService
                 t.EndDate > now, ct);
             if (hasExistingValidTicket)
             {
-                return OperationResult.Fail(OperationError.Validation, "Phương tiện này hiện đang có vé tháng còn hiệu lực (đang sử dụng hoặc tạm khóa). Vui lòng xử lý vé cũ trước khi cấp vé mới.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_VehicleHasPass"));
             }
 
             // Kiểm tra xe có trong Blacklist không
@@ -187,7 +187,7 @@ public class TicketsService : ITicketsService
                 return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_InvalidPayment"));
             if (!fee.HasValue)
             {
-                return OperationResult.Fail(OperationError.Validation, "Loại phương tiện này chưa được cấu hình bảng giá vé tháng trong hệ thống.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_NoPrice"));
             }
 
             var ticket = new MonthlyTicket
@@ -249,7 +249,7 @@ public class TicketsService : ITicketsService
         catch (Exception ex)
         {
             Debug.WriteLine($"[TicketsService.IssueTicketAsync Error]: {ex}");
-            return OperationResult.Fail(OperationError.DatabaseError, "Không thể hoàn tất cấp vé tháng do lỗi cơ sở dữ liệu. Vui lòng thử lại sau.");
+            return OperationResult.Fail(OperationError.DatabaseError, AppText.Get("Msg_Pass_IssueDbError"));
         }
     }
 
@@ -258,7 +258,7 @@ public class TicketsService : ITicketsService
         await DemandAsync(ct, request.TicketId.ToString());
         if (request.AddedMonths <= 0)
         {
-            return OperationResult.Fail(OperationError.Validation, "Số tháng gia hạn phải lớn hơn 0.");
+            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_MonthsPositive"));
         }
 
         try
@@ -277,7 +277,7 @@ public class TicketsService : ITicketsService
 
             if (ticket.Status == MonthlyTicketStatus.Cancelled)
             {
-                return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể gia hạn.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_CancelledNoRenew"));
             }
 
             // Tự động tính cước từ PricingRules (không hardcode giá)
@@ -288,7 +288,7 @@ public class TicketsService : ITicketsService
                 return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_InvalidPayment"));
             if (!fee.HasValue)
             {
-                return OperationResult.Fail(OperationError.Validation, "Loại phương tiện này chưa được cấu hình bảng giá vé tháng trong hệ thống.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_NoPrice"));
             }
 
             var now = DateTime.UtcNow;
@@ -344,7 +344,7 @@ public class TicketsService : ITicketsService
         catch (Exception ex)
         {
             Debug.WriteLine($"[TicketsService.RenewTicketAsync Error]: {ex}");
-            return OperationResult.Fail(OperationError.DatabaseError, "Không thể hoàn tất gia hạn vé do lỗi cơ sở dữ liệu. Vui lòng thử lại sau.");
+            return OperationResult.Fail(OperationError.DatabaseError, AppText.Get("Msg_Pass_RenewDbError"));
         }
     }
 
@@ -367,23 +367,23 @@ public class TicketsService : ITicketsService
 
             if (ticket.Status == MonthlyTicketStatus.Cancelled)
             {
-                return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể đổi biển số.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_CancelledNoPlate"));
             }
 
             if (ticket.VehicleId == request.NewVehicleId)
             {
-                return OperationResult.Fail(OperationError.Validation, "Phương tiện mới trùng với phương tiện hiện tại của vé.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_SameVehicle"));
             }
 
             var newVehicle = await db.Vehicles.FirstOrDefaultAsync(v => v.VehicleId == request.NewVehicleId, ct);
             if (newVehicle == null || !newVehicle.IsActive)
             {
-                return OperationResult.Fail(OperationError.NotFound, "Phương tiện mới không tồn tại hoặc đã ngưng hoạt động.");
+                return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Pass_NewVehicleMissing"));
             }
 
             if (newVehicle.VehicleTypeId != ticket.VehicleTypeId)
             {
-                return OperationResult.Fail(OperationError.Validation, "Không thể chuyển vé giữa hai phương tiện khác loại (ví dụ: từ xe máy sang ô tô). Vui lòng hủy vé cũ và cấp vé mới.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_DifferentType"));
             }
 
             // Kiểm tra xe mới có đang có vé Active nào khác không
@@ -395,7 +395,7 @@ public class TicketsService : ITicketsService
                 t.EndDate > now, ct);
             if (hasActiveTicket)
             {
-                return OperationResult.Fail(OperationError.Validation, "Phương tiện mới đã được đăng ký cho một vé tháng còn hiệu lực khác.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_NewVehicleHasPass"));
             }
 
             // Kiểm tra xe mới có trong Blacklist không
@@ -445,7 +445,7 @@ public class TicketsService : ITicketsService
         catch (Exception ex)
         {
             Debug.WriteLine($"[TicketsService.ChangePlateAsync Error]: {ex}");
-            return OperationResult.Fail(OperationError.DatabaseError, "Không thể hoàn tất đổi biển số do lỗi cơ sở dữ liệu. Vui lòng thử lại sau.");
+            return OperationResult.Fail(OperationError.DatabaseError, AppText.Get("Msg_Pass_PlateDbError"));
         }
     }
 
@@ -468,7 +468,7 @@ public class TicketsService : ITicketsService
 
             if (ticket.Status == MonthlyTicketStatus.Cancelled)
             {
-                return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể khóa hoặc mở khóa.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_CancelledNoLock"));
             }
 
             var now = DateTime.UtcNow;
@@ -485,7 +485,7 @@ public class TicketsService : ITicketsService
 
                 if (hasOtherActiveTicket)
                 {
-                    return OperationResult.Fail(OperationError.Validation, "Phương tiện này hiện đã có một vé tháng khác đang hoạt động. Không thể mở khóa vé này.");
+                    return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_OtherActive"));
                 }
             }
 
@@ -522,7 +522,7 @@ public class TicketsService : ITicketsService
         catch (Exception ex)
         {
             Debug.WriteLine($"[TicketsService.ToggleLockTicketAsync Error]: {ex}");
-            return OperationResult.Fail(OperationError.DatabaseError, "Không thể thay đổi trạng thái vé do lỗi cơ sở dữ liệu. Vui lòng thử lại sau.");
+            return OperationResult.Fail(OperationError.DatabaseError, AppText.Get("Msg_Pass_StatusDbError"));
         }
     }
 
@@ -545,7 +545,7 @@ public class TicketsService : ITicketsService
 
             if (ticket.Status == MonthlyTicketStatus.Cancelled)
             {
-                return OperationResult.Fail(OperationError.Validation, "Vé này đã ở trạng thái bị hủy từ trước.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Pass_AlreadyCancelled"));
             }
 
             var now = DateTime.UtcNow;
@@ -581,7 +581,7 @@ public class TicketsService : ITicketsService
         catch (Exception ex)
         {
             Debug.WriteLine($"[TicketsService.CancelTicketAsync Error]: {ex}");
-            return OperationResult.Fail(OperationError.DatabaseError, "Không thể hủy vé do lỗi cơ sở dữ liệu. Vui lòng thử lại sau.");
+            return OperationResult.Fail(OperationError.DatabaseError, AppText.Get("Msg_Pass_CancelDbError"));
         }
     }
 }

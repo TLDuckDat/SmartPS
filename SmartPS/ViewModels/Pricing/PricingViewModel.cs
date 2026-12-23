@@ -120,6 +120,14 @@ public class PricingViewModel : ValidatableViewModelBase
             RefreshErrorState();
         };
 
+        AppText.Changed += () =>
+        {
+            foreach (var rule in PricingRules) rule.RefreshLanguage();
+            if (_maxParseError) SetErrors(nameof(DefaultMaxVehiclesText), new[] { AppText.Get("Msg_Price_NotANumber") });
+            ValidateMaxVehicles();
+            OnPropertyChanged(nameof(SaveToolTip));
+        };
+
         _ = LoadDataAsync();
     }
 

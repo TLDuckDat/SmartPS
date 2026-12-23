@@ -31,6 +31,7 @@ public class IncidentItemViewModel : ViewModelBase
         OnPropertyChanged(nameof(IncidentType));
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(ResolutionSummary));
+        OnPropertyChanged(nameof(NotesText));
     }
 
     public int IncidentId { get; set; }
@@ -41,6 +42,7 @@ public class IncidentItemViewModel : ViewModelBase
     public DateTime ReportedTime { get; set; }
     public string ReportedBy { get; set; } = string.Empty;
     public string Notes { get; set; } = string.Empty;
+    public string NotesText => SeededLabels.Display(Notes);
     public bool IsResolved { get; set; }
     public string Status => IsResolved ? ResolvedStatusText : OpenStatusText;
     public DateTime? ResolvedTime { get; set; }
@@ -48,7 +50,7 @@ public class IncidentItemViewModel : ViewModelBase
     public string? ResolutionNotes { get; set; }
 
     public string ResolutionSummary => IsResolved
-        ? $"{ResolvedBy} · {ResolvedTime:dd/MM/yyyy HH:mm}"
+        ? $"{SeededLabels.Display(ResolvedBy)} · {ResolvedTime:dd/MM/yyyy HH:mm}"
         : AppText.Get("Str_Inc_NotHandled");
 
     public static IncidentItemViewModel FromInfo(IncidentInfo info)

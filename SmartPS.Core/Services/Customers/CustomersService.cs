@@ -238,7 +238,7 @@ public class CustomersService : ICustomersService
 
         if (request.HouseholdId.HasValue && !await db.Households.AnyAsync(h => h.HouseholdId == request.HouseholdId.Value, ct))
         {
-            return OperationResult.Fail(OperationError.Validation, "Hộ gia đình đã chọn không tồn tại trong hệ thống.");
+            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customer_HouseholdMissing"));
         }
 
         var before = new { customer.FullName, customer.PhoneNumber, customer.HouseholdId, Type = customer.Type.ToString() };
@@ -345,7 +345,7 @@ public class CustomersService : ICustomersService
             var householdExists = await db.Households.AnyAsync(h => h.HouseholdId == request.HouseholdId.Value, ct);
             if (!householdExists)
             {
-                return OperationResult.Fail(OperationError.Validation, "Hộ gia đình đã chọn không tồn tại trong hệ thống.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customer_HouseholdMissing"));
             }
         }
 
@@ -451,7 +451,7 @@ public class CustomersService : ICustomersService
 
             if (hasActiveTicket)
             {
-                return OperationResult.Fail(OperationError.Validation, "Khách hàng này đang có vé tháng còn hiệu lực. Vui lòng xử lý vé tháng trước khi xóa khách hàng.");
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customer_HasActivePass"));
             }
 
             // Hủy liên kết phiên đỗ xe cũ
@@ -495,7 +495,7 @@ public class CustomersService : ICustomersService
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[CustomersService.DeleteCustomerAsync Error]: {ex}");
-            return OperationResult.Fail(OperationError.DatabaseError, "Không thể xóa khách hàng do lỗi cơ sở dữ liệu. Vui lòng thử lại sau.");
+            return OperationResult.Fail(OperationError.DatabaseError, AppText.Get("Msg_Customer_DeleteDbError"));
         }
     }
 

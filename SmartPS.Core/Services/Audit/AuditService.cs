@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using System.Data;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
@@ -166,13 +167,13 @@ public sealed class AuditService : IAuditService
             }
             catch (Exception) when (timeoutSource.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
             {
-                throw new AuditLockTimeoutException("Không lấy được khóa nhật ký kiểm toán trong thời gian cho phép.");
+                throw new AuditLockTimeoutException(AppText.Get("Msg_Audit_LockTimeout"));
             }
 
             // 0, 1: đã lấy được khoá; -1: hết thời gian chờ; -2, -3, -999: bị huỷ, deadlock hoặc lỗi tham số
             if (result < 0)
             {
-                throw new AuditLockTimeoutException("Không lấy được khóa nhật ký kiểm toán trong thời gian cho phép.");
+                throw new AuditLockTimeoutException(AppText.Get("Msg_Audit_LockTimeout"));
             }
 
             var transaction = await db.Database.BeginTransactionAsync(isolationLevel, cancellationToken);

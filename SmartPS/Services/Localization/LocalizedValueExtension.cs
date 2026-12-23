@@ -14,6 +14,7 @@ public sealed class LocalizedValueExtension(string path) : MarkupExtension, IMul
         var binding = new MultiBinding { Converter = this, Mode = BindingMode.OneWay };
         binding.Bindings.Add(new Binding(path));
         binding.Bindings.Add(new Binding("Language") { RelativeSource = RelativeSource.Self });
+        binding.Bindings.Add(LocalizedTextExtension.CreateVersionBinding());
         return binding.ProvideValue(serviceProvider);
     }
 
@@ -26,8 +27,9 @@ public sealed class LocalizedValueExtension(string path) : MarkupExtension, IMul
             "Bảng giá gửi xe đạp tiêu chuẩn" => AppText.Get("Str_Pricing_DefaultBicycle"),
             _ => description
         },
-        null when path == "Description" => string.Empty,
-        string name => VehicleTypeLabels.Display(name),
+        null when path is "Description" or "Reason" => string.Empty,
+        string name => SeededLabels.Display(name),
+        decimal amount => Money.Format(amount),
         TicketHistoryAction.Issue => AppText.Get("Str_Shifts_Issue"),
         TicketHistoryAction.Renew => AppText.Get("Str_Shifts_Renew"),
         TicketHistoryAction.ChangePlate => AppText.Get("Str_UI_Plate"),

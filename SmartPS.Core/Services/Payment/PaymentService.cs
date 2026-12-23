@@ -231,7 +231,7 @@ public class PaymentService : IPaymentService
             {
                 Success = false,
                 ErrorCode = "GATEWAY_EXCEPTION",
-                ErrorMessage = "Không thể kết nối cổng thanh toán PayOS.",
+                ErrorMessage = AppText.Get("Msg_Pay_GatewayUnreachable"),
                 SanitizedResponsePayload = PaymentPayloadSanitizer.Redact($"{{\"error\":\"{ex.Message}\"}}")
             };
             PaymentLog.Event("PaymentGatewayException", ex.Message);
@@ -1269,19 +1269,19 @@ public class PaymentService : IPaymentService
 
         if (session == null)
         {
-            throw new InvalidOperationException("Không tìm thấy phiên gửi xe cho payment.");
+            throw new InvalidOperationException(AppText.Get("Msg_Pay_SessionMissing"));
         }
 
         if (session.Status == SessionStatus.Completed)
         {
-            throw new InvalidOperationException("Phiên gửi xe đã được checkout trước đó.");
+            throw new InvalidOperationException(AppText.Get("Msg_Pay_SessionClosed"));
         }
 
         var shift = payment.ShiftId.HasValue && payment.CheckoutUserId.HasValue
             ? await ShiftAccounting.FindActiveShiftAsync(db, payment.CheckoutUserId.Value, cancellationToken)
             : null;
         if (shift == null || shift.ShiftId != payment.ShiftId)
-            throw new InvalidOperationException("Ca trực của người tạo VietQR không còn Active.");
+            throw new InvalidOperationException(AppText.Get("Msg_Pay_ShiftClosed"));
         var reference = await db.PaymentTransactions.AsNoTracking()
             .Where(t => t.PaymentId == payment.PaymentId)
             .OrderByDescending(t => t.PaymentTransactionId)
@@ -1379,7 +1379,7 @@ public class PaymentService : IPaymentService
         };
 
         if (!allowed)
-            throw new InvalidOperationException($"Không cho phép chuyển trạng thái thanh toán từ {from} sang {to}.");
+            throw new InvalidOperationException(AppText.Get("Msg_Pay_BadTransition", from, to));
     }
 
     private static PaymentCreationResult FailCreate(string message)

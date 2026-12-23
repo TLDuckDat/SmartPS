@@ -1,6 +1,7 @@
 <UserControl x:Class="SmartPS.Views.UserManagement.UserManagementView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:SmartPS.Services.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:common="clr-namespace:SmartPS.Views.Common"
@@ -349,7 +350,7 @@
 
                             <!-- Cột Họ Và Tên (Canh trái đệm 14px) -->
                             <DataGridTextColumn Header=""
-                                                Binding="{Binding FullName}"
+                                                Binding="{loc:LocalizedValue FullName}" SortMemberPath="FullName"
                                                 Width="*" MinWidth="170"
                                                 HeaderStyle="{StaticResource LeftHeaderStyle}"
                                                 ElementStyle="{StaticResource LeftTextStyle}">

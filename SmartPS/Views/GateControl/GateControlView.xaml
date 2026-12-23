@@ -142,7 +142,7 @@
                                     BorderThickness="1">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_Bolt}" Width="14" Height="14" Stroke="{Binding AutoModeBadgeForeground, FallbackValue=#7DD3FC}" Margin="0,0,6,0"/>
-                                    <TextBlock Text="{Binding AutoModeStatusText, FallbackValue='TỰ ĐỘNG HÓA: TẮT'}" FontSize="12" FontWeight="Bold" Foreground="{Binding AutoModeBadgeForeground, FallbackValue=#7DD3FC}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding AutoModeStatusText}" FontSize="12" FontWeight="Bold" Foreground="{Binding AutoModeBadgeForeground, FallbackValue=#7DD3FC}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                         </Button>
@@ -157,7 +157,7 @@
                                 ToolTip="{DynamicResource Str_GateUi_CameraWatchTip}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Path Style="{StaticResource CustomSvgIconStyle}" Data="{StaticResource Icon_VideoCamera}" Width="14" Height="14" Stroke="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0"/>
-                                <TextBlock Text="{Binding CameraWatcherStatusText, FallbackValue='Giám sát Camera: Đã dừng'}" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding CameraWatcherStatusText}" FontSize="12" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>
 
@@ -1006,7 +1006,7 @@
                                             <TextBlock Text="{Binding VietQrAmountFormatted}" FontSize="32" FontWeight="Bold" Foreground="#15803D"/>
                                         </StackPanel>
                                         <Border Background="#DCFCE7" CornerRadius="6" Padding="10,5" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <TextBlock Text="đ" FontSize="13" FontWeight="Bold" Foreground="#15803D"/>
+                                            <TextBlock Text="{DynamicResource Str_RptX_Currency}" FontSize="13" FontWeight="Bold" Foreground="#15803D"/>
                                         </Border>
                                     </Grid>
                                 </Border>
@@ -1017,7 +1017,7 @@
                                         <!-- Dòng 1: Ngân hàng -->
                                         <Grid Margin="0,0,0,10">
                                             <TextBlock Text="{DynamicResource Str_GateUi_QrBank}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding VietQrBankName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"/>
+                                            <TextBlock Text="{loc:LocalizedValue VietQrBankName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"/>
                                         </Grid>
 
                                         <!-- Dòng 2: Số tài khoản + Nút Copy -->

@@ -16,13 +16,13 @@ public class ShiftTransactionItemViewModel : ViewModelBase
         ? Transaction.CreatedAt.ToLocalTime()
         : Transaction.CreatedAt;
     public string LicensePlate => Transaction.ParkingSession?.LicensePlate ?? "--";
-    public string CreatedBy => Transaction.CreatedByUser?.FullName ?? $"User #{Transaction.CreatedByUserId}";
+    public string CreatedBy => SeededLabels.Display(Transaction.CreatedByUser?.FullName ?? $"User #{Transaction.CreatedByUserId}");
     public string ReferenceCode => string.IsNullOrWhiteSpace(Transaction.ReferenceCode) ? "--" : Transaction.ReferenceCode!;
     public string Note => Transaction.Type == FinancialTransactionType.MonthlyTicketFee
         ? AppText.Get(Transaction.Note == nameof(TicketHistoryAction.Renew) ? "Str_Shifts_Renew" : "Str_Shifts_Issue")
         : string.IsNullOrWhiteSpace(Transaction.Note) ? "--" : Transaction.Note!;
     public decimal Amount => Transaction.Amount;
-    public string AmountFormatted => $"{Transaction.Amount:N0} đ";
+    public string AmountFormatted => Money.Format(Transaction.Amount);
     public string LocalizedAmountFormatted => _localizationService?.GetString("Str_Shifts_CurrencyFormat", Transaction.Amount) ?? AmountFormatted;
 
     public string LocalizedTypeText => _localizationService?.GetString(Transaction.Type switch
@@ -71,6 +71,8 @@ public class ShiftTransactionItemViewModel : ViewModelBase
 
     public void RefreshLocalization()
     {
+        OnPropertyChanged(nameof(CreatedBy));
+        OnPropertyChanged(nameof(AmountFormatted));
         OnPropertyChanged(nameof(LocalizedAmountFormatted));
         OnPropertyChanged(nameof(LocalizedTypeText));
         OnPropertyChanged(nameof(LocalizedPaymentMethodText));

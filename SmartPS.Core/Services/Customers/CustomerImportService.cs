@@ -313,21 +313,21 @@ public sealed class CustomerImportService : ICustomerImportService
             var notes = CleanOptional(raw.Get("Notes"));
             var maxVehicles = ParseMaxVehicles(raw.Get("MaxVehicles"), errors);
 
-            AddRequiredError(errors, apartmentCode, "Mã căn hộ");
-            AddRequiredError(errors, fullName, "Họ tên");
-            AddRequiredError(errors, phoneNumber, "Số điện thoại");
-            AddRequiredError(errors, licensePlate, "Biển số");
-            AddRequiredError(errors, vehicleTypeName, "Loại phương tiện");
+            AddRequiredError(errors, apartmentCode, AppText.Get("Str_ImportField_Apartment"));
+            AddRequiredError(errors, fullName, AppText.Get("Str_ImportField_FullName"));
+            AddRequiredError(errors, phoneNumber, AppText.Get("Str_ImportField_Phone"));
+            AddRequiredError(errors, licensePlate, AppText.Get("Str_ImportField_Plate"));
+            AddRequiredError(errors, vehicleTypeName, AppText.Get("Str_ImportField_VehicleType"));
 
-            AddLengthError(errors, apartmentCode, 20, "Mã căn hộ");
-            AddLengthError(errors, fullName, 100, "Họ tên");
-            AddLengthError(errors, phoneNumber, 20, "Số điện thoại");
+            AddLengthError(errors, apartmentCode, 20, AppText.Get("Str_ImportField_Apartment"));
+            AddLengthError(errors, fullName, 100, AppText.Get("Str_ImportField_FullName"));
+            AddLengthError(errors, phoneNumber, 20, AppText.Get("Str_ImportField_Phone"));
             AddLengthError(errors, email, 100, "Email");
             AddLengthError(errors, identityCard, 30, "CCCD/CMND");
-            AddLengthError(errors, licensePlate, 20, "Biển số");
-            AddLengthError(errors, color, 50, "Màu xe");
-            AddLengthError(errors, brand, 50, "Hãng xe");
-            AddLengthError(errors, notes, 500, "Ghi chú");
+            AddLengthError(errors, licensePlate, 20, AppText.Get("Str_ImportField_Plate"));
+            AddLengthError(errors, color, 50, AppText.Get("Str_ImportField_Color"));
+            AddLengthError(errors, brand, 50, AppText.Get("Str_ImportField_Brand"));
+            AddLengthError(errors, notes, 500, AppText.Get("Str_ImportField_Notes"));
 
             if (!string.IsNullOrWhiteSpace(phoneNumber) && InputValidationRules.ValidatePhoneNumber(phoneNumber, required: true) is { } phoneErr)
             {
