@@ -967,6 +967,7 @@ public class GateControlViewModel : ViewModelBase
             }
             else
             {
+                InSelectedVehicleType = null;
                 InStatusMessage = _localizationService.GetString("Msg_GateUi_InNotRecognized", response.Error?.Message ?? _localizationService.GetString("Str_GateUi_NoPlateDetected"));
                 if (!isAutoTrigger) _dialogService.ShowWarning(InStatusMessage);
                 return false;
@@ -998,19 +999,17 @@ public class GateControlViewModel : ViewModelBase
         var registeredTypeId = classification.Ticket?.VehicleTypeId ?? classification.Owner?.VehicleTypeId ?? 0;
         if (registeredTypeId > 0 && VehicleTypes.Any(v => v.VehicleTypeId == registeredTypeId)) return true;
 
-        if (plate.VehicleConfidence < VehicleTypeConfidenceThreshold) return false;
-
-        var detectedTypeId = plate.VehicleType switch
+        var detectedTypeId = plate.VehicleConfidence < VehicleTypeConfidenceThreshold ? 0 : plate.VehicleType switch
         {
             "motorcycle" => MotorcycleTypeId,
             "car" => CarTypeId,
             _ => 0
         };
         var detectedType = VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == detectedTypeId);
-        if (detectedType == null) return false;
 
+        // Không rõ loại xe thì để trống, không giữ loại của xe trước, để nhân viên bắt buộc chọn
         InSelectedVehicleType = detectedType;
-        return true;
+        return detectedType != null;
     }
 
     private VehicleCategory _inCategory = VehicleCategory.Visitor;
@@ -1076,7 +1075,12 @@ public class GateControlViewModel : ViewModelBase
 
     private async Task SuggestSlotInAsync()
     {
-        if (InSelectedVehicleType == null) return;
+        if (InSelectedVehicleType == null)
+        {
+            InSuggestedSlotCode = null;
+            return;
+        }
+
         var slot = await _gateControlService.SuggestAvailableSlotAsync(InSelectedVehicleType.VehicleTypeId, _inCategory);
         InSuggestedSlotCode = slot?.SlotCode ?? _localizationService.GetString("Str_GateUi_FreeSlot");
     }
@@ -1144,12 +1148,18 @@ public class GateControlViewModel : ViewModelBase
             return false;
         }
 
+        if (InSelectedVehicleType == null)
+        {
+            if (!silent) _dialogService.ShowWarning(_localizationService.GetString("Msg_GateUi_PickVehicleType"));
+            return false;
+        }
+
         var request = new GateCheckInRequest
         {
             LicensePlate = InPlateText.Trim(),
             ImagePath = InAnnotatedImagePath ?? InImagePath,
             CropImagePath = InCropImagePath,
-            VehicleTypeId = InSelectedVehicleType?.VehicleTypeId ?? 1,
+            VehicleTypeId = InSelectedVehicleType.VehicleTypeId,
             CreatedByUserId = _authService.CurrentUser?.UserId
         };
 
