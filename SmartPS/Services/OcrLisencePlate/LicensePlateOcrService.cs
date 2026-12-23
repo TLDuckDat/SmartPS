@@ -3,6 +3,9 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using SmartPS.Models.Ocr;
 using SmartPS.Services.Localization;
 
@@ -209,7 +212,7 @@ public class LicensePlateOcrService : IOcrLicensePlateService
                 RequestTimeout,
                 cancellationToken);
             stopwatch.Stop();
-            return ParseEngineReply(reply, stopwatch.Elapsed.TotalMilliseconds);
+            return ParseEngineReply(reply, imagePath, stopwatch.Elapsed.TotalMilliseconds);
         }
         catch (OperationCanceledException)
         {
@@ -261,7 +264,7 @@ public class LicensePlateOcrService : IOcrLicensePlateService
     private static string? ReadString(JsonObject message, string name)
         => message[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 
-    private OcrPlateResponse ParseEngineReply(JsonObject reply, double elapsedMs)
+    private OcrPlateResponse ParseEngineReply(JsonObject reply, string imagePath, double elapsedMs)
     {
         if (!string.Equals(ReadString(reply, "status"), "success", StringComparison.OrdinalIgnoreCase))
         {
@@ -275,11 +278,21 @@ public class LicensePlateOcrService : IOcrLicensePlateService
         var detailJson = ReadDetailJson(jsonPath);
         if (!string.IsNullOrEmpty(jsonPath) && File.Exists(jsonPath))
         {
-            (_, annotatedPath) = MoveResultFolder(jsonPath, annotatedPath);
+            (jsonPath, annotatedPath) = MoveResultFolder(jsonPath, annotatedPath);
         }
 
         var response = ParseEngineResult(reply, annotatedPath, elapsedMs);
-        if (detailJson != null) ApplyVehicleTypes(response.Plates, detailJson);
+        if (detailJson != null)
+        {
+            ApplyVehicleTypes(response.Plates, detailJson);
+
+            var primary = response.Plates.FirstOrDefault();
+            if (primary is { PlateBox: not null } && string.IsNullOrEmpty(primary.CropPath))
+            {
+                primary.CropPath = SavePlateCrop(imagePath, primary.PlateBox, Path.GetDirectoryName(jsonPath)!);
+            }
+        }
+
         return response;
     }
 
@@ -316,6 +329,7 @@ public class LicensePlateOcrService : IOcrLicensePlateService
 
                     plate.VehicleType = ReadString(vehicle, "class_name");
                     plate.VehicleConfidence = confidence;
+                    plate.PlateBox = ReadBox(detail["best_bbox_xyxy"]);
                 }
             }
         }
@@ -429,6 +443,77 @@ public class LicensePlateOcrService : IOcrLicensePlateService
         {
             Debug.WriteLine($"[LicensePlateOcrService Delete Warning]: {ex.Message}");
         }
+    }
+
+    private static int[]? ReadBox(JsonNode? node)
+    {
+        if (node is not JsonArray { Count: 4 } values) return null;
+
+        var box = new int[4];
+        for (var i = 0; i < 4; i++)
+        {
+            if (values[i] is not JsonValue value || !value.TryGetValue<double>(out var number)) return null;
+            box[i] = (int)Math.Round(number);
+        }
+
+        return box;
+    }
+
+    /// <summary>Cắt vùng biển số từ ảnh gốc theo khung engine trả về; trả về null nếu không cắt được.</summary>
+    private static string? SavePlateCrop(string imagePath, int[] box, string outputFolder)
+    {
+        try
+        {
+            BitmapSource image;
+            using (var input = File.OpenRead(imagePath))
+            {
+                var frame = BitmapFrame.Create(input, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+                image = ApplyExifRotation(frame);
+            }
+
+            // Chừa lề nhỏ để không cắt sát mép ký tự
+            var padX = Math.Max(2, (box[2] - box[0]) / 20);
+            var padY = Math.Max(2, (box[3] - box[1]) / 20);
+            var left = Math.Clamp(box[0] - padX, 0, image.PixelWidth);
+            var top = Math.Clamp(box[1] - padY, 0, image.PixelHeight);
+            var right = Math.Clamp(box[2] + padX, 0, image.PixelWidth);
+            var bottom = Math.Clamp(box[3] + padY, 0, image.PixelHeight);
+            if (right <= left || bottom <= top) return null;
+
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(new CroppedBitmap(image, new Int32Rect(left, top, right - left, bottom - top))));
+
+            var cropPath = Path.Combine(outputFolder, "plate_crop.png");
+            using var output = File.Create(cropPath);
+            encoder.Save(output);
+            return cropPath;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LicensePlateOcrService Crop Warning]: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>Engine tự xoay ảnh theo EXIF trước khi tính khung, còn WPF thì không; xoay theo cho khớp tọa độ.</summary>
+    private static BitmapSource ApplyExifRotation(BitmapFrame frame)
+    {
+        ushort orientation = 1;
+        try
+        {
+            if (frame.Metadata is BitmapMetadata metadata
+                && metadata.GetQuery("System.Photo.Orientation") is ushort value)
+            {
+                orientation = value;
+            }
+        }
+        catch (Exception ex) when (ex is NotSupportedException or ArgumentException or InvalidOperationException)
+        {
+            // Định dạng không có EXIF
+        }
+
+        var angle = orientation switch { 3 => 180, 6 => 90, 8 => 270, _ => 0 };
+        return angle == 0 ? frame : new TransformedBitmap(frame, new RotateTransform(angle));
     }
 
     private static bool IsAlive(Process? process)

@@ -22,4 +22,8 @@ public class OcrPlateItem
 
     [JsonPropertyName("vehicle_confidence")]
     public double VehicleConfidence { get; set; }
+
+    /// <summary>Khung biển số [x1, y1, x2, y2] theo điểm ảnh của ảnh gốc; null nếu engine không trả về.</summary>
+    [JsonIgnore]
+    public int[]? PlateBox { get; set; }
 }
