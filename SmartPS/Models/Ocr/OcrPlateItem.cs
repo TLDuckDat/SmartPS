@@ -15,4 +15,11 @@ public class OcrPlateItem
 
     [JsonPropertyName("crop_path")]
     public string? CropPath { get; set; }
+
+    /// <summary>Loại xe engine nhận ra (car, motorcycle, bus, truck, unknown); null nếu không có dữ liệu.</summary>
+    [JsonPropertyName("vehicle_type")]
+    public string? VehicleType { get; set; }
+
+    [JsonPropertyName("vehicle_confidence")]
+    public double VehicleConfidence { get; set; }
 }

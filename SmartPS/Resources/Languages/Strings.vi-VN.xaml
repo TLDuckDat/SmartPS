@@ -746,7 +746,7 @@
     <sys:String x:Key="Str_GateUi_Subtitle">Kiểm soát xe vào ra, tự đọc biển số và mở cổng tự động</sys:String>
     <sys:String x:Key="Str_GateUi_ParkedNow">Xe đang gửi: </sys:String>
     <sys:String x:Key="Str_GateUi_RefreshLot">Làm mới bãi</sys:String>
-    <sys:String x:Key="Str_GateUi_AutoExitVisitors">Tự động cho xe vãng lai ra mà không cần dừng thu tiền</sys:String>
+    <sys:String x:Key="Str_GateUi_AutoExitVisitors">Tự động cho xe vãng lai ra khi phí 0 đ</sys:String>
     <sys:String x:Key="Str_GateUi_CameraWatchTip">Tự nhận ảnh từ camera ngoài bãi khi có xe đến</sys:String>
     <sys:String x:Key="Str_GateUi_RunDemo">Chạy thử tự động</sys:String>
     <sys:String x:Key="Str_GateUi_InLaneTitle">LÀN XE VÀO</sys:String>
@@ -1293,6 +1293,7 @@
     <sys:String x:Key="Msg_GateUi_InOcrRunning">Đang đọc biển số xe vào...</sys:String>
     <sys:String x:Key="Msg_GateUi_InRecognized">Đã đọc được biển số: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_InLowConfidence">⚠ Độ tin cậy OCR thấp ({1}) với biển {0} – vui lòng kiểm tra, sửa biển số trước khi xác nhận mở cổng.</sys:String>
+    <sys:String x:Key="Msg_GateUi_InNeedVehicleType">⚠ Chưa rõ loại xe của biển {0} – vui lòng chọn loại phương tiện rồi bấm xác nhận vào.</sys:String>
     <sys:String x:Key="Msg_GateUi_OutLowConfidence">⚠ Độ tin cậy OCR thấp ({1}) với biển {0} – vui lòng kiểm tra, đối chiếu biển số trước khi mở cổng ra.</sys:String>
     <sys:String x:Key="Str_GateUi_LowConfTag">⚠ CẦN KIỂM TRA</sys:String>
     <sys:String x:Key="Msg_GateUi_InAutoSaving">Biển số {0}: đang ghi nhận và mở cổng...</sys:String>
@@ -1305,7 +1306,7 @@
     <sys:String x:Key="Msg_GateUi_OutOcrRunning">Đang đọc biển số xe ra...</sys:String>
     <sys:String x:Key="Msg_GateUi_OutRecognized">Đã đọc được biển số: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAutoCompleting">Biển số {0} khớp: đang hoàn tất và mở cổng...</sys:String>
-    <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">Biển số {0} khớp · Tiền gửi xe {1:N0} đ. Chờ khách chuyển khoản.</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">Biển số {0} khớp · Tiền gửi xe {1:N0} đ. Thu tiền rồi bấm xác nhận cho xe ra.</sys:String>
     <sys:String x:Key="Msg_GateUi_OutNotRecognized">Không đọc được biển số xe ra. Vui lòng nhập tay hoặc chụp lại.</sys:String>
     <sys:String x:Key="Msg_GateUi_OutOcrError">Không đọc được biển số xe ra. Vui lòng nhập tay.</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedNamed">Khớp biển số: {0}</sys:String>

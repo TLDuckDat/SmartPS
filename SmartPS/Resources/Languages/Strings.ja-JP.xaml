@@ -746,7 +746,7 @@
     <sys:String x:Key="Str_GateUi_Subtitle">AI ナンバー認識とゲート自動照合によるノンストップ入出庫管理</sys:String>
     <sys:String x:Key="Str_GateUi_ParkedNow">駐車中: </sys:String>
     <sys:String x:Key="Str_GateUi_RefreshLot">駐車場を更新</sys:String>
-    <sys:String x:Key="Str_GateUi_AutoExitVisitors">一般車を自動出庫（料金徴収で停止しない）</sys:String>
+    <sys:String x:Key="Str_GateUi_AutoExitVisitors">料金が 0 の一般車を自動出庫</sys:String>
     <sys:String x:Key="Str_GateUi_CameraWatchTip">駐車場カメラが Cameras/In または Cameras/Out に保存した画像を自動で取り込みます</sys:String>
     <sys:String x:Key="Str_GateUi_RunDemo">自動シミュレーションを実行（デモ）</sys:String>
     <sys:String x:Key="Str_GateUi_InLaneTitle">入場レーン（IN GATE 01）</sys:String>
@@ -1293,6 +1293,7 @@
     <sys:String x:Key="Msg_GateUi_InOcrRunning">入場車両のナンバーを AI OCR で認識中...</sys:String>
     <sys:String x:Key="Msg_GateUi_InRecognized">認識しました: {0}（{1} - {2:0.0}ms）</sys:String>
     <sys:String x:Key="Msg_GateUi_InLowConfidence">⚠ OCR信頼度が低いです（{1}）: {0} ― ゲートを開く前にナンバーを確認・修正してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_InNeedVehicleType">⚠ {0} の車種を判別できません ― 車種を選択してから入庫を確認してください。</sys:String>
     <sys:String x:Key="Msg_GateUi_OutLowConfidence">⚠ OCR信頼度が低いです（{1}）: {0} ― 出場ゲートを開く前にナンバーを確認してください。</sys:String>
     <sys:String x:Key="Str_GateUi_LowConfTag">⚠ 要確認</sys:String>
     <sys:String x:Key="Msg_GateUi_InAutoSaving">[自動] ナンバー: {0} -&gt; セッションを保存しゲートを開いています...</sys:String>
@@ -1305,7 +1306,7 @@
     <sys:String x:Key="Msg_GateUi_OutOcrRunning">出庫車両のナンバーを認識中...</sys:String>
     <sys:String x:Key="Msg_GateUi_OutRecognized">出場を認識しました: {0}（{1} - {2:0.0}ms）</sys:String>
     <sys:String x:Key="Msg_GateUi_OutAutoCompleting">[自動] ナンバー {0} が一致 -&gt; 出庫を完了しゲートを開いています...</sys:String>
-    <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">[支払待ち] ナンバー {0} が一致 | 料金 {1:N0} ₫。VietQR の支払いを確認してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_OutAwaitingPayment">[支払待ち] ナンバー {0} が一致 | 料金 {1:N0} ₫。料金を受け取ってから出庫を確認してください。</sys:String>
     <sys:String x:Key="Msg_GateUi_OutNotRecognized">出場ナンバーを認識できませんでした: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_OutOcrError">出場レーン OCR エラー: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedNamed">ナンバー一致: {0}</sys:String>

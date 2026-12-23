@@ -38,6 +38,12 @@ public class GateControlViewModel : ViewModelBase
     /// <summary>Ngưỡng độ tin cậy OCR tối thiểu để cho phép tự động xác nhận/mở cổng (80%).</summary>
     public const double LowConfidenceThreshold = 0.80;
 
+    /// <summary>Ngưỡng tin cậy tối thiểu để dùng loại xe do bộ nhận dạng trả về.</summary>
+    public const double VehicleTypeConfidenceThreshold = 0.50;
+
+    private const int MotorcycleTypeId = 1;
+    private const int CarTypeId = 2;
+
     private string? _lastInOcrPlate;
     private double _lastInOcrConfidence;
     private string? _lastInOcrImagePath;
@@ -161,9 +167,20 @@ public class GateControlViewModel : ViewModelBase
         {
             if (SetProperty(ref _inPlateText, value))
             {
+                SetInRecorded(false);
                 _ = DebounceCheckMonthlyPassInAsync(value);
             }
         }
+    }
+
+    // Xe trên màn hình đã được ghi nhận vào bãi: khóa nút xác nhận để không gửi lần hai
+    private bool _isInRecorded;
+
+    private void SetInRecorded(bool value)
+    {
+        if (_isInRecorded == value) return;
+        _isInRecorded = value;
+        ConfirmCheckInCommand?.RaiseCanExecuteChanged();
     }
 
     private async Task DebounceCheckMonthlyPassInAsync(string plate)
@@ -724,7 +741,7 @@ public class GateControlViewModel : ViewModelBase
         SelectInImageCommand = new RelayCommand(ExecuteSelectInImage);
         QuickTestInCommand = new AsyncRelayCommand(ExecuteQuickTestInAsync);
         RunInOcrCommand = new AsyncRelayCommand(ExecuteRunInOcrAsync);
-        ConfirmCheckInCommand = new AsyncRelayCommand(ExecuteConfirmCheckInAsync, () => _permissionService.HasPermission(Permissions.ParkingCheckIn));
+        ConfirmCheckInCommand = new AsyncRelayCommand(ExecuteConfirmCheckInAsync, () => !_isInRecorded && _permissionService.HasPermission(Permissions.ParkingCheckIn));
         ToggleBarrierInCommand = new RelayCommand(() => IsBarrierInOpen = !IsBarrierInOpen);
 
         // Commands Làn Ra
@@ -896,6 +913,7 @@ public class GateControlViewModel : ViewModelBase
         try
         {
             IsInOcrBusy = true;
+            SetInRecorded(false);
             InStatusMessage = _localizationService.GetString("Msg_GateUi_InOcrRunning");
 
             var response = await _ocrService.RecognizePlateAsync(InImagePath);
@@ -918,6 +936,8 @@ public class GateControlViewModel : ViewModelBase
                     ? plate.CropPath
                     : null;
 
+                var isVehicleTypeKnown = await ResolveInVehicleTypeAsync(plate);
+
                 if (IsInLowConfidence)
                 {
                     InStatusMessage = _localizationService.GetString("Msg_GateUi_InLowConfidence", InPlateText, InConfidenceFormatted);
@@ -930,6 +950,14 @@ public class GateControlViewModel : ViewModelBase
                 // NẾU BẬT CHẾ ĐỘ TỰ ĐỘNG -> TỰ ĐỘNG XÁC NHẬN XE VÀO & MỞ BARRIER!
                 if (isAutoTrigger || IsAutoModeEnabled)
                 {
+                    // Không rõ loại xe thì không tự cho vào, tránh ghi sai loại và tính sai phí
+                    if (!isVehicleTypeKnown)
+                    {
+                        InStatusMessage = _localizationService.GetString("Msg_GateUi_InNeedVehicleType", InPlateText);
+                        _audioAlertService.PlayWarningAlert();
+                        return false;
+                    }
+
                     InStatusMessage = _localizationService.GetString("Msg_GateUi_InAutoSaving", InPlateText);
                     await Task.Delay(200); // Đệm mượt hiệu ứng
                     var checkInSuccess = await PerformCheckInAsync(silent: true);
@@ -954,6 +982,35 @@ public class GateControlViewModel : ViewModelBase
         {
             IsInOcrBusy = false;
         }
+    }
+
+    /// <summary>
+    /// Chọn loại xe cho lượt vào: ưu tiên loại đã đăng ký (cư dân, vé tháng), sau đó tới loại do bộ nhận dạng trả về.
+    /// Trả về false khi chưa xác định được và cần nhân viên chọn.
+    /// </summary>
+    private async Task<bool> ResolveInVehicleTypeAsync(OcrPlateItem plate)
+    {
+        var classification = await _gateControlService.ClassifyVehicleAsync(plate.PlateText);
+        ApplyInClassification(classification);
+
+        if (classification.Category == VehicleCategory.Blacklisted) return true;
+
+        var registeredTypeId = classification.Ticket?.VehicleTypeId ?? classification.Owner?.VehicleTypeId ?? 0;
+        if (registeredTypeId > 0 && VehicleTypes.Any(v => v.VehicleTypeId == registeredTypeId)) return true;
+
+        if (plate.VehicleConfidence < VehicleTypeConfidenceThreshold) return false;
+
+        var detectedTypeId = plate.VehicleType switch
+        {
+            "motorcycle" => MotorcycleTypeId,
+            "car" => CarTypeId,
+            _ => 0
+        };
+        var detectedType = VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == detectedTypeId);
+        if (detectedType == null) return false;
+
+        InSelectedVehicleType = detectedType;
+        return true;
     }
 
     private VehicleCategory _inCategory = VehicleCategory.Visitor;
@@ -1099,6 +1156,7 @@ public class GateControlViewModel : ViewModelBase
         var result = await _gateControlService.ProcessCheckInAsync(request);
         if (result.Success)
         {
+            SetInRecorded(true);
             var checkInLocalTime = result.Session?.CheckInTimeLocal ?? DateTime.Now;
             LastInTimeFormatted = checkInLocalTime.ToString("dd/MM/yyyy HH:mm:ss");
             LastInTicketCode = result.Session?.TicketCode ?? string.Empty;
@@ -1241,25 +1299,22 @@ public class GateControlViewModel : ViewModelBase
                 OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutRecognized", OutPlateText, OutConfidenceFormatted, OutProcessingTimeMs);
 
                 // NẾU BẬT CHẾ ĐỘ TỰ ĐỘNG:
-                // 1. Nếu là Vé Tháng (Cước = 0đ): TỰ ĐỘNG CHO RA KHÔNG DỪNG!
-                // 2. Hoặc nếu IsAutoCheckoutAllVehicles == true: TỰ ĐỘNG CHO RA TOÀN BỘ!
+                // 1. Có phí: luôn dừng chờ nhân viên thu tiền và bấm xác nhận, bất kể phương thức thanh toán.
+                // 2. Phí 0đ: vé tháng tự ra; khách vãng lai tự ra khi bật IsAutoCheckoutAllVehicles.
                 if ((isAutoTrigger || IsAutoModeEnabled) && MatchedSession != null)
                 {
-                    var requiresPayment = SelectedPaymentMethod == PaymentMethod.VietQR &&
-                                          CalculatedFee > 0 &&
-                                          !IsMonthlyTicketOut;
+                    if (CalculatedFee > 0)
+                    {
+                        OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAwaitingPayment", OutPlateText, CalculatedFee);
+                        return false;
+                    }
 
-                    if ((IsMonthlyTicketOut || IsAutoCheckoutAllVehicles) && !requiresPayment)
+                    if (IsMonthlyTicketOut || IsAutoCheckoutAllVehicles)
                     {
                         OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAutoCompleting", OutPlateText);
                         await Task.Delay(200); // Đệm mượt
                         var checkOutSuccess = await PerformCheckOutAsync(silent: true);
                         return checkOutSuccess;
-                    }
-
-                    if (requiresPayment)
-                    {
-                        OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAwaitingPayment", OutPlateText, CalculatedFee);
                     }
                 }
                 return true;

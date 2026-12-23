@@ -272,12 +272,57 @@ public class LicensePlateOcrService : IOcrLicensePlateService
 
         var annotatedPath = ReadString(reply, "output_image");
         var jsonPath = ReadString(reply, "output_json");
+        var detailJson = ReadDetailJson(jsonPath);
         if (!string.IsNullOrEmpty(jsonPath) && File.Exists(jsonPath))
         {
             (_, annotatedPath) = MoveResultFolder(jsonPath, annotatedPath);
         }
 
-        return ParseEngineResult(reply, annotatedPath, elapsedMs);
+        var response = ParseEngineResult(reply, annotatedPath, elapsedMs);
+        if (detailJson != null) ApplyVehicleTypes(response.Plates, detailJson);
+        return response;
+    }
+
+    private static string? ReadDetailJson(string? jsonPath)
+    {
+        try
+        {
+            return !string.IsNullOrEmpty(jsonPath) && File.Exists(jsonPath) ? File.ReadAllText(jsonPath) : null;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LicensePlateOcrService Detail Warning]: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>Phản hồi qua stdout không kèm loại xe, nên lấy từ tệp JSON chi tiết và ghép theo biển số.</summary>
+    internal static void ApplyVehicleTypes(IEnumerable<OcrPlateItem> plates, string detailJson)
+    {
+        try
+        {
+            if (JsonNode.Parse(detailJson)?["vehicles"] is not JsonArray vehicles) return;
+
+            foreach (var plate in plates)
+            {
+                foreach (var item in vehicles.OfType<JsonObject>())
+                {
+                    if (item["plate"] is not JsonObject detail || item["vehicle"] is not JsonObject vehicle) continue;
+                    if (ReadString(detail, "status") != "ok") continue;
+                    if (ReadString(detail, "formatted") != plate.PlateText && ReadString(detail, "text") != plate.PlateText) continue;
+
+                    var confidence = vehicle["confidence"] is JsonValue value && value.TryGetValue<double>(out var score) ? score : 0;
+                    if (plate.VehicleType != null && confidence <= plate.VehicleConfidence) continue;
+
+                    plate.VehicleType = ReadString(vehicle, "class_name");
+                    plate.VehicleConfidence = confidence;
+                }
+            }
+        }
+        catch (JsonException ex)
+        {
+            Debug.WriteLine($"[LicensePlateOcrService Detail Warning]: {ex.Message}");
+        }
     }
 
     /// <summary>
