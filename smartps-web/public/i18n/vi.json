@@ -535,6 +535,11 @@
       "counterPaymentIntro": "Khách thanh toán {{amount}} tại quầy. Chọn hình thức thu rồi xác nhận để cấp/gia hạn vé ngay.",
       "counterMethod": "Hình thức thu tiền",
       "methodCash": "Tiền mặt tại quầy",
+      "demoQr": "Mã thử nghiệm. Không chuyển tiền thật.",
+      "transferNote": "Nội dung chuyển khoản",
+      "verifyTransfer": "Chỉ xác nhận sau khi đã kiểm tra tiền vào tài khoản.",
+      "received": "Đã nhận tiền",
+      "showQr": "Hiện mã VietQR",
       "methodTransfer": "Chuyển khoản / quét QR tại quầy",
       "confirmPayment": "Đã thu tiền – cấp vé",
       "pending": "{{count}} đơn chờ duyệt"
@@ -649,6 +654,7 @@
     }
   },
   "errors": {
+    "TicketQr": {"Invalid": "Kiểm tra xe, vé và giá trước khi thu tiền.", "Unconfigured": "Chưa cấu hình tài khoản nhận tiền VietQR."},
     "Shift": { "Required": "Bạn cần mở ca trực trên ứng dụng desktop trước khi thực hiện thao tác này." },
     "Auth": {
       "InvalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng.",
@@ -873,6 +879,7 @@
       "ChangePlate": "Đổi biển số"
     },
     "PaymentPreference": {
+      "Deferred": "Chờ hướng dẫn thanh toán",
       "AtCounter": "Tại quầy",
       "Online": "Trực tuyến"
     },
@@ -1249,6 +1256,8 @@
         "Expired": "Đơn đã quá hạn thanh toán. Bạn có thể gửi đơn mới."
       },
       "receipt": "Tải biên nhận (PDF)",
+      "payDeferred": "Bạn có thể gửi đơn để nhân viên xem xét. Vui lòng liên hệ nhân viên để thanh toán sau khi duyệt. Vé chỉ được cấp sau khi xác nhận đã thu tiền.",
+      "reloadPayment": "Tải lại phương thức thanh toán",
       "payOnline": "Sau khi đơn được duyệt, bạn có thể thanh toán bằng VietQR ngay trên trang đơn (giữ chỗ 24 giờ)."
     },
     "payment": {

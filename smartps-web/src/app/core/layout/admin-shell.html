@@ -19,7 +19,7 @@
             <span class="nav-row">
               <sps-icon [name]="iconFor(item.path)" [size]="18" class="nav-icon" />
               <span class="nav-label">{{ t(item.labelKey) }}</span>
-              @if (item.path === 'registrations' && (pendingRegistrations.value()?.count ?? 0) > 0) {
+              @if (item.path === 'registrations' && pendingRegistrations.hasValue() && (pendingRegistrations.value()?.count ?? 0) > 0) {
                 <span
                   class="badge sps-tabular"
                   [attr.aria-label]="

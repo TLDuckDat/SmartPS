@@ -104,6 +104,9 @@ import { AttachmentList } from '../../shared/ui/attachment-list';
           "
         />
 
+        @if (r.paymentPreference === 'Deferred' && (r.status === 'Submitted' || r.status === 'UnderReview' || r.status === 'AwaitingPayment')) {
+          <p class="sps-muted">{{ t('portal.registrations.payDeferred') }}</p>
+        }
         @if (r.status === 'AwaitingPayment' && config.onlinePaymentsEnabled()) {
           <sps-online-payment
             [requestCode]="requestCode()"

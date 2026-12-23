@@ -1,3 +1,4 @@
+import { confirmTransfer } from '../ticket-qr.dialog';
 import { ticketShiftError } from '../ticket-shift';
 import {
   ChangeDetectionStrategy,
@@ -26,6 +27,7 @@ import {
   viewCustomerIdentityCard,
   getPublicPricing,
   issueMonthlyTicket,
+  quoteTicketQr,
   renewMonthlyTicket,
   toggleMonthlyTicketLock,
 } from '../../../api/functions';
@@ -401,6 +403,20 @@ export class CustomerDetailPage {
     return !error;
   }
 
+  private async collectTicketPayment(
+    paymentMethod: PaymentMethod,
+    durationMonths: number,
+    vehicleId: number | null,
+    ticketId: number | null,
+  ) {
+    if (paymentMethod !== 'VietQR') return { paymentMethod };
+    const quote = await this.api.invoke(quoteTicketQr, {
+      body: { customerId: this.customerId(), durationMonths, vehicleId, ticketId },
+    });
+    if (!(await confirmTransfer(this.dialog, quote))) return null;
+    return { paymentMethod, confirmedAmount: quote.amount };
+  }
+
   protected async issueTicket(vehicles: readonly CustomerVehicle[]): Promise<void> {
     if (!(await this.checkTicketShift())) return;
     const values = await openActionDialog(this.dialog, {
@@ -433,16 +449,20 @@ export class CustomerDetailPage {
       ],
     });
     if (values) {
-      await this.run(() =>
-        this.api.invoke(issueMonthlyTicket, {
+      await this.run(async () => {
+        const paymentMethod = values['payment'] as PaymentMethod;
+        const months = Number(values['months']);
+        const payment = await this.collectTicketPayment(paymentMethod, months, Number(values['vehicle']), null);
+        if (!payment) return;
+        await this.api.invoke(issueMonthlyTicket, {
           body: {
             customerId: this.customerId(),
             vehicleId: Number(values['vehicle']),
-            durationMonths: Number(values['months']),
-            paymentMethod: values['payment'] as PaymentMethod,
+            durationMonths: months,
+            ...payment,
           },
-        }),
-      );
+        });
+      });
     }
   }
 
@@ -472,15 +492,19 @@ export class CustomerDetailPage {
       ],
     });
     if (values) {
-      await this.run(() =>
-        this.api.invoke(renewMonthlyTicket, {
+      await this.run(async () => {
+        const paymentMethod = values['payment'] as PaymentMethod;
+        const months = Number(values['months']);
+        const payment = await this.collectTicketPayment(paymentMethod, months, null, ticket.ticketId);
+        if (!payment) return;
+        await this.api.invoke(renewMonthlyTicket, {
           ticketId: ticket.ticketId,
           body: {
-            addedMonths: Number(values['months']),
-            paymentMethod: values['payment'] as PaymentMethod,
+            addedMonths: months,
+            ...payment,
           },
-        }),
-      );
+        });
+      });
     }
   }
 

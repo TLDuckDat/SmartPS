@@ -181,6 +181,8 @@ public class TicketsService : ITicketsService
 
             // Tự động tính cước từ PricingRules (không hardcode giá)
             var fee = await CalculateTicketFeeCoreAsync(db, vehicle.VehicleTypeId, request.DurationMonths, ct);
+            if (request.ConfirmedAmount.HasValue && request.ConfirmedAmount != fee)
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_PriceChanged"));
             if (fee is > 0 && request.PaymentMethod is not (PaymentMethod.Cash or PaymentMethod.VietQR or PaymentMethod.Card))
                 return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_InvalidPayment"));
             if (!fee.HasValue)
@@ -280,6 +282,8 @@ public class TicketsService : ITicketsService
 
             // Tự động tính cước từ PricingRules (không hardcode giá)
             var fee = await CalculateTicketFeeCoreAsync(db, ticket.VehicleTypeId, request.AddedMonths, ct);
+            if (request.ConfirmedAmount.HasValue && request.ConfirmedAmount != fee)
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_PriceChanged"));
             if (fee is > 0 && request.PaymentMethod is not (PaymentMethod.Cash or PaymentMethod.VietQR or PaymentMethod.Card))
                 return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_InvalidPayment"));
             if (!fee.HasValue)

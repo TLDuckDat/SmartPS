@@ -185,7 +185,7 @@
           <p class="sps-error" role="alert">{{ errorText.message(error()) }}</p>
           <div class="buttons">
             <button mat-flat-button type="button" (click)="confirmPayment()" [disabled]="busy()">
-              {{ t('admin.registrations.confirmPayment') }}
+              {{ counterMethod() === 'VietQR' ? t('admin.registrations.showQr') : t('admin.registrations.confirmPayment') }}
             </button>
           </div>
         </section>

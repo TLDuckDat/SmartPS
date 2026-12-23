@@ -48,6 +48,16 @@ public sealed record RegistrationCheck(string Code, RegistrationCheckLevel Level
 /// <summary>Báo giá + kiểm tra nghiệp vụ dùng chung cho cổng khách, khu duyệt đơn và lúc cấp vé.</summary>
 public static class RegistrationRules
 {
+    // A preference never authorizes a charge. Reconcile stale forms with the current settings.
+    public static PaymentPreference ResolvePayment(PaymentPreference requested, bool counter, bool online)
+        => (counter, online) switch
+        {
+            (false, false) => PaymentPreference.Deferred,
+            (false, true) => PaymentPreference.Online,
+            (true, false) => PaymentPreference.AtCounter,
+            _ => requested == PaymentPreference.Online ? PaymentPreference.Online : PaymentPreference.AtCounter
+        };
+
     public static readonly IReadOnlyList<int> AllowedDurations = [1, 3, 6];
 
     public static async Task<ParkingSettings> SettingsAsync(SmartPsDbContext db, CancellationToken ct)

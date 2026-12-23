@@ -312,6 +312,7 @@
     <sys:String x:Key="Str_Shifts_TypeAdjustment">Adjustment</sys:String>
     <sys:String x:Key="Str_Shifts_TypeIncident">Incident</sys:String>
     <sys:String x:Key="Msg_Ticket_OpenShift">Open your shift before performing this action.</sys:String>
+    <sys:String x:Key="Msg_Ticket_PriceChanged">The fare changed. Reconcile the payment before continuing.</sys:String>
     <sys:String x:Key="Msg_Ticket_InvalidPayment">Invalid payment method.</sys:String>
     <sys:String x:Key="Str_Shifts_MonthlyFee">Monthly ticket fee</sys:String>
     <sys:String x:Key="Str_Shifts_Issue">Issue monthly ticket</sys:String>

@@ -32,9 +32,9 @@ public static class OperationResults
     }
 }
 
-public sealed record IssueTicketCommand(int CustomerId, int VehicleId, int DurationMonths, PaymentMethod PaymentMethod);
+public sealed record IssueTicketCommand(int CustomerId, int VehicleId, int DurationMonths, PaymentMethod PaymentMethod, decimal? ConfirmedAmount = null);
 
-public sealed record RenewTicketCommand(int AddedMonths, PaymentMethod PaymentMethod);
+public sealed record RenewTicketCommand(int AddedMonths, PaymentMethod PaymentMethod, decimal? ConfirmedAmount = null);
 
 public sealed record ChangeTicketPlateCommand(int NewVehicleId, string Reason);
 
@@ -56,6 +56,7 @@ public sealed class IssueTicketValidator : AbstractValidator<IssueTicketCommand>
         RuleFor(x => x.VehicleId).GreaterThan(0);
         RuleFor(x => x.DurationMonths).InclusiveBetween(1, 24);
         RuleFor(x => x.PaymentMethod).IsInEnum();
+        RuleFor(x => x.ConfirmedAmount).NotNull().GreaterThan(0).When(x => x.PaymentMethod == PaymentMethod.VietQR);
     }
 }
 
@@ -65,6 +66,7 @@ public sealed class RenewTicketValidator : AbstractValidator<RenewTicketCommand>
     {
         RuleFor(x => x.AddedMonths).InclusiveBetween(1, 24);
         RuleFor(x => x.PaymentMethod).IsInEnum();
+        RuleFor(x => x.ConfirmedAmount).NotNull().GreaterThan(0).When(x => x.PaymentMethod == PaymentMethod.VietQR);
     }
 }
 
@@ -136,10 +138,10 @@ public sealed class AddBlacklistValidator : AbstractValidator<AddBlacklistComman
 public sealed class AdminCommands(ITicketsService tickets, ICustomersService customers, IVehiclesService vehicles)
 {
     public async Task<Result> IssueTicketAsync(IssueTicketCommand c, CancellationToken ct)
-        => (await tickets.IssueTicketAsync(new IssueTicketRequest(c.CustomerId, c.VehicleId, c.DurationMonths, c.PaymentMethod), ct)).ToResult();
+        => (await tickets.IssueTicketAsync(new IssueTicketRequest(c.CustomerId, c.VehicleId, c.DurationMonths, c.PaymentMethod, c.ConfirmedAmount), ct)).ToResult();
 
     public async Task<Result> RenewTicketAsync(int ticketId, RenewTicketCommand c, CancellationToken ct)
-        => (await tickets.RenewTicketAsync(new RenewTicketRequest(ticketId, c.AddedMonths, c.PaymentMethod), ct)).ToResult();
+        => (await tickets.RenewTicketAsync(new RenewTicketRequest(ticketId, c.AddedMonths, c.PaymentMethod, c.ConfirmedAmount), ct)).ToResult();
 
     public async Task<Result> ChangePlateAsync(int ticketId, ChangeTicketPlateCommand c, CancellationToken ct)
         => (await tickets.ChangePlateAsync(new ChangePlateRequest(ticketId, c.NewVehicleId, c.Reason.Trim()), ct)).ToResult();

@@ -1,3 +1,5 @@
+import { MatDialog } from '@angular/material/dialog';
+import { confirmTransfer } from '../ticket-qr.dialog';
 import { ticketShiftError } from '../ticket-shift';
 import {
   ChangeDetectionStrategy,
@@ -19,6 +21,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import {
   confirmRegistrationPayment,
+  quoteRegistrationQr,
   getRegistration,
   reviewRegistration,
 } from '../../../api/functions';
@@ -119,6 +122,7 @@ const REJECT_REASONS = [
   `,
 })
 export class RegistrationDetailPage {
+  private readonly dialog = inject(MatDialog);
   private readonly api = inject(Api);
   private readonly session = inject(SessionStore);
   protected readonly errorText = inject(ErrorText);
@@ -176,9 +180,14 @@ export class RegistrationDetailPage {
         this.error.set(error);
         return;
       }
+      const method = this.counterMethod();
+      if (method === 'VietQR') {
+        const quote = await this.api.invoke(quoteRegistrationQr, { requestCode: this.requestCode() });
+        if (!(await confirmTransfer(this.dialog, quote))) return;
+      }
       const result = await this.api.invoke(confirmRegistrationPayment, {
         requestCode: this.requestCode(),
-        body: { rowVersion, method: this.counterMethod() },
+        body: { rowVersion, method },
       });
       this.issuedTicket.set(result.ticketCode);
     });

@@ -6,8 +6,8 @@ using SmartPS.Services.Common;
 
 namespace SmartPS.Services.Customers;
 
-public record IssueTicketRequest(int CustomerId, int VehicleId, int DurationMonths, PaymentMethod PaymentMethod);
-public record RenewTicketRequest(int TicketId, int AddedMonths, PaymentMethod PaymentMethod);
+public record IssueTicketRequest(int CustomerId, int VehicleId, int DurationMonths, PaymentMethod PaymentMethod, decimal? ConfirmedAmount = null);
+public record RenewTicketRequest(int TicketId, int AddedMonths, PaymentMethod PaymentMethod, decimal? ConfirmedAmount = null);
 public record ChangePlateRequest(int TicketId, int NewVehicleId, string Reason);
 
 public interface ITicketsService

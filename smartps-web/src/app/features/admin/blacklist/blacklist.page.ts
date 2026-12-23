@@ -58,8 +58,8 @@ import { ListStatus } from '../../../shared/ui/list-status';
           />
         </mat-form-field>
         <mat-checkbox
-          [checked]="activeOnly() === 'true'"
-          (change)="query.update({ activeOnly: $event.checked })"
+          [checked]="activeOnly() !== 'false'"
+          (change)="query.update({ activeOnly: $event.checked ? null : 'false' })"
         >
           {{ t('common.activeOnly') }}
         </mat-checkbox>
@@ -143,7 +143,7 @@ export class BlacklistPage {
   protected readonly data = resource({
     params: () => ({
       Search: this.search() || undefined,
-      ActiveOnly: this.activeOnly() === 'true' ? true : undefined,
+      ActiveOnly: this.activeOnly() !== 'false',
       Page: toNumber(this.page()),
       PageSize: toNumber(this.pageSize()),
     }),

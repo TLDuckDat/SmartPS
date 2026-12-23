@@ -2481,6 +2481,36 @@
         }
       }
     },
+    "/api/v1/admin/registrations/{requestCode}/qr": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "QuoteRegistrationQr",
+        "parameters": [
+          {
+            "name": "requestCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketQr"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/registrations/{requestCode}/confirm-payment": {
       "post": {
         "tags": [
@@ -2515,6 +2545,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RegistrationActionResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monthly-tickets/qr": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "QuoteTicketQr",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketQrRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketQr"
                 }
               }
             }
@@ -4900,6 +4960,13 @@
           },
           "paymentMethod": {
             "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "confirmedAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -5911,7 +5978,8 @@
       "PaymentPreference": {
         "enum": [
           "AtCounter",
-          "Online"
+          "Online",
+          "Deferred"
         ]
       },
       "PaymentStatus": {
@@ -6195,7 +6263,8 @@
         "required": [
           "captchaSiteKey",
           "privacyPolicyVersion",
-          "onlinePaymentsEnabled"
+          "onlinePaymentsEnabled",
+          "allowPayAtCounter"
         ],
         "type": "object",
         "properties": {
@@ -6209,6 +6278,9 @@
             "type": "string"
           },
           "onlinePaymentsEnabled": {
+            "type": "boolean"
+          },
+          "allowPayAtCounter": {
             "type": "boolean"
           }
         }
@@ -6576,6 +6648,13 @@
           },
           "paymentMethod": {
             "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "confirmedAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -8041,6 +8120,75 @@
           }
         },
         "description": "Vé tháng; MonthlyTicketStatus TicketListItem.Status là trạng thái hiệu lực (vé Active đã quá hạn hiển thị Expired)."
+      },
+      "TicketQr": {
+        "required": [
+          "amount",
+          "reference",
+          "accountNumber",
+          "accountName",
+          "bankBin",
+          "qrCodeDataUri",
+          "demo"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "accountNumber": {
+            "type": "string"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "bankBin": {
+            "type": "string"
+          },
+          "qrCodeDataUri": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TicketQrRequest": {
+        "required": [
+          "durationMonths",
+          "customerId",
+          "vehicleId",
+          "ticketId"
+        ],
+        "type": "object",
+        "properties": {
+          "durationMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicleId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "ticketId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
       },
       "TopPlateRow": {
         "required": [

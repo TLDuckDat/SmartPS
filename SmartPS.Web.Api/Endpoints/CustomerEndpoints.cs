@@ -23,7 +23,7 @@ internal static class CustomerEndpoints
 
     public sealed record LinkProfileRequest(LinkProofType ProofType, string Value);
 
-    public sealed record PublicConfig(string? CaptchaSiteKey, string PrivacyPolicyVersion, bool OnlinePaymentsEnabled);
+    public sealed record PublicConfig(string? CaptchaSiteKey, string PrivacyPolicyVersion, bool OnlinePaymentsEnabled, bool AllowPayAtCounter);
 
     public sealed record ChangeEmailRequest(string NewEmail, string CurrentPassword);
 
@@ -289,8 +289,8 @@ internal static class CustomerEndpoints
 
     private static void MapPublic(RouteGroupBuilder publicApi)
     {
-        publicApi.MapGet("/config", (IOptions<CaptchaOptions> captcha, SmartPS.Web.Application.Abstractions.IPaymentAvailability payments)
-                => TypedResults.Ok(new PublicConfig(captcha.Value.Enabled ? captcha.Value.SiteKey : null, "2026-11", payments.OnlineEnabled)))
+        publicApi.MapGet("/config", async (IOptions<CaptchaOptions> captcha, SmartPS.Web.Application.Abstractions.IPaymentAvailability payments, PublicQueries q, CancellationToken ct)
+                => TypedResults.Ok(new PublicConfig(captcha.Value.Enabled ? captcha.Value.SiteKey : null, "2026-11", payments.OnlineEnabled, await q.AllowPayAtCounterAsync(ct))))
             .WithName("GetPublicConfig").RequireRateLimiting(RateLimitPolicies.PublicRead);
 
         publicApi.MapGet("/pricing", (PublicQueries q, CancellationToken ct) => q.GetPricingAsync(ct))

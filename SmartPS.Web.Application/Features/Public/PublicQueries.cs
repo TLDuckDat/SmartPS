@@ -72,6 +72,12 @@ public sealed class PublicQueries(
     IRequestContext request,
     TimeProvider clock)
 {
+    public async Task<bool> AllowPayAtCounterAsync(CancellationToken ct)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return (await Registrations.RegistrationRules.SettingsAsync(db, ct)).AllowPayAtCounter;
+    }
+
     public async Task<IReadOnlyList<PublicPrice>> GetPricingAsync(CancellationToken ct)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);

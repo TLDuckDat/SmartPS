@@ -265,6 +265,9 @@ internal static class RegistrationEndpoints
             })
             .WithName("ReviewRegistration").RequireAuthorization(review);
 
+        admin.MapPost("/{requestCode}/qr", TicketQrEndpoints.RegistrationAsync)
+            .WithName("QuoteRegistrationQr").RequireAuthorization(review);
+
         admin.MapPost("/{requestCode}/confirm-payment", async Task<Results<Ok<RegistrationActionResult>, ProblemHttpResult>> (
                 string requestCode, ConfirmPaymentRequest request, RequestValidator validator, AdminRegistrations q, CancellationToken ct) =>
             {

@@ -535,6 +535,11 @@
       "counterPaymentIntro": "The customer pays {{amount}} at the counter. Choose the payment method, then confirm to issue/renew the pass immediately.",
       "counterMethod": "Payment method",
       "methodCash": "Cash at the counter",
+      "demoQr": "Demo code. Do not transfer money.",
+      "transferNote": "Transfer reference",
+      "verifyTransfer": "Check the receiving account before confirming payment.",
+      "received": "Payment received",
+      "showQr": "Show VietQR",
       "methodTransfer": "Bank transfer / QR scan at the counter",
       "confirmPayment": "Payment received – issue pass",
       "pending": "{{count}} applications awaiting review"
@@ -649,6 +654,7 @@
     }
   },
   "errors": {
+    "TicketQr": {"Invalid": "Check the vehicle, pass and price before collecting payment.", "Unconfigured": "The VietQR receiving account is not configured."},
     "Shift": { "Required": "Open your shift in the desktop app before performing this action." },
     "Auth": {
       "InvalidCredentials": "The username or password is incorrect.",
@@ -873,6 +879,7 @@
       "ChangePlate": "Change plate"
     },
     "PaymentPreference": {
+      "Deferred": "Pending payment instructions",
       "AtCounter": "At the counter",
       "Online": "Online"
     },
@@ -1249,6 +1256,8 @@
         "Expired": "Payment expired. You can submit a new application."
       },
       "receipt": "Download receipt (PDF)",
+      "payDeferred": "Submit for review. Contact staff to arrange payment after approval. Your pass will be issued only after payment is confirmed.",
+      "reloadPayment": "Reload payment options",
       "payOnline": "Once approved, you can pay by VietQR right on the application page (held for 24 hours)."
     },
     "payment": {

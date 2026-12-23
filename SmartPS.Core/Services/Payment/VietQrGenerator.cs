@@ -42,7 +42,8 @@ public static class VietQrGenerator
         string accountNumber,
         decimal amount,
         string reference,
-        string serviceCode = "QRIBFTTA")
+        string serviceCode = "QRIBFTTA",
+        string accountName = DefaultAccountName)
     {
         var bin = string.IsNullOrWhiteSpace(bankBin) ? DefaultBankBin : bankBin;
         var acc = string.IsNullOrWhiteSpace(accountNumber) ? DefaultAccountNumber : accountNumber;
@@ -80,7 +81,7 @@ public static class VietQrGenerator
         sb.Append(FormatTlv("58", "VN"));
 
         // Tag 59: Merchant Name (Tên chủ tài khoản thụ hưởng)
-        var cleanName = SanitizeAscii(DefaultAccountName);
+        var cleanName = SanitizeAscii(accountName);
         if (!string.IsNullOrWhiteSpace(cleanName))
         {
             if (cleanName.Length > 25) cleanName = cleanName[..25];

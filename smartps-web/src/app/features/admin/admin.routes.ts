@@ -1,5 +1,6 @@
 import { MatPaginatorIntl } from '@angular/material/paginator';
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { PERMISSIONS, firstAllowedArea, permissionGuard } from '../../core/auth/permissions';
 import { TranslocoPaginatorIntl } from '../../core/i18n/paginator-intl';
 
@@ -10,9 +11,16 @@ export const ADMIN_ROUTES: Routes = [
     // Chỉ khu quản trị dùng bộ phân trang: provider đặt ở đây để không làm nặng gói tải ban đầu
     providers: [{ provide: MatPaginatorIntl, useClass: TranslocoPaginatorIntl }],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: () => firstAllowedArea() },
+      { path: '', pathMatch: 'full', redirectTo: 'welcome' },
       {
         path: 'welcome',
+        // Evaluate permissions after the parent staff guard, including restored return URLs.
+        canActivate: [
+          () => {
+            const target = firstAllowedArea();
+            return target === '/admin/welcome' || inject(Router).parseUrl(target);
+          },
+        ],
         loadComponent: () => import('./dashboard/welcome.page').then((m) => m.WelcomePage),
         title: 'app.name',
       },

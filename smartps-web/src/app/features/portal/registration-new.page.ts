@@ -28,10 +28,10 @@ import {
   getMyMonthlyTickets,
   getMyVehicles,
   getPublicPricing,
+  getPublicConfig,
   submitRegistration,
 } from '../../api/functions';
 import { PaymentPreference, RegistrationType } from '../../api/models';
-import { PublicConfigStore } from '../../core/public-config';
 import { SessionStore } from '../../core/auth/session.store';
 import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
@@ -121,7 +121,7 @@ export class PortalRegistrationNewPage implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly session = inject(SessionStore);
   protected readonly errorText = inject(ErrorText);
-  protected readonly config = inject(PublicConfigStore);
+  protected readonly paymentConfig = resource({ loader: () => this.api.invoke(getPublicConfig) });
 
   /** ?type=Renew&ticket=VT-... từ nút "Gia hạn" trên thẻ vé. */
   readonly type = input<string>();
@@ -191,6 +191,13 @@ export class PortalRegistrationNewPage implements OnInit {
         : t.status === 'Active',
     ),
   );
+
+  protected readonly payment = computed<PaymentPreference>(() => {
+    const options = this.paymentConfig.hasValue() ? this.paymentConfig.value() : null;
+    if (!options?.allowPayAtCounter) return options?.onlinePaymentsEnabled ? 'Online' : 'Deferred';
+    return options.onlinePaymentsEnabled && this.value().paymentPreference === 'Online'
+      ? 'Online' : 'AtCounter';
+  });
 
   protected readonly submitting = signal(false);
   protected readonly error = signal<AppError | null>(null);
@@ -280,6 +287,7 @@ export class PortalRegistrationNewPage implements OnInit {
   }
 
   protected async submit(): Promise<void> {
+    if (this.value().type !== 'ChangePlate' && !this.paymentConfig.hasValue()) return;
     this.applyRules();
     if (this.form.invalid || this.samePlate() || this.submitting()) {
       this.form.markAllAsTouched();
@@ -298,9 +306,7 @@ export class PortalRegistrationNewPage implements OnInit {
         body: {
           type: v.type,
           durationMonths: v.durationMonths,
-          paymentPreference: this.config.onlinePaymentsEnabled()
-            ? v.paymentPreference
-            : 'AtCounter',
+          paymentPreference: v.type === 'ChangePlate' ? 'AtCounter' : this.payment(),
           ticketCode: v.type === 'Renew' || v.type === 'ChangePlate' ? v.ticketCode : null,
           vehicleId: existingVehicle,
           licensePlate: needsVehicle && !existingVehicle ? v.licensePlate.trim() : null,

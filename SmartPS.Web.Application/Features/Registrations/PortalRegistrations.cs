@@ -110,12 +110,9 @@ public sealed class SubmitRegistrationHandler(
         }
 
         // Đổi biển số không thu phí nên không phụ thuộc hình thức thanh toán đang bật/tắt
-        if (command.Type != RegistrationType.ChangePlate
-            && (command.PaymentPreference == PaymentPreference.Online && !payments.OnlineEnabled
-                || command.PaymentPreference == PaymentPreference.AtCounter && !settings.AllowPayAtCounter))
-        {
-            return RegistrationErrors.Validation(RegistrationErrors.PayAtCounterDisabled, "This payment option is not available.");
-        }
+        var preference = command.Type == RegistrationType.ChangePlate
+            ? PaymentPreference.AtCounter
+            : RegistrationRules.ResolvePayment(command.PaymentPreference, settings.AllowPayAtCounter, payments.OnlineEnabled);
 
         var request = new RegistrationRequest
         {
@@ -123,7 +120,7 @@ public sealed class SubmitRegistrationHandler(
             CustomerId = account.CustomerId,
             Type = command.Type,
             DurationMonths = command.Type == RegistrationType.ChangePlate ? 0 : command.DurationMonths,
-            PaymentPreference = command.PaymentPreference,
+            PaymentPreference = preference,
             CustomerNote = Clean(command.Note),
             SubmittedAt = now,
             UpdatedAt = now,
@@ -160,7 +157,7 @@ public sealed class SubmitRegistrationHandler(
             await audit.AppendAsync(db, RegistrationAudit.Entry(AuditActions.RegistrationSubmitted, request,
                 CustomerAccounts.Actor(account, account.Email), new { request.Type, request.QuotedAmount, request.DurationMonths }), ct);
 
-            if (await CanAutoApproveAsync(db, request, settings, now, ct)
+            if (preference != PaymentPreference.Deferred && await CanAutoApproveAsync(db, request, settings, now, ct)
                 && request.AutoApprove(now, TimeSpan.FromHours(settings.PaymentHoldHours)) is null)
             {
                 autoApproved = true;

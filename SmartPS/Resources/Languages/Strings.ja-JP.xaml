@@ -312,6 +312,7 @@
     <sys:String x:Key="Str_Shifts_TypeAdjustment">調整</sys:String>
     <sys:String x:Key="Str_Shifts_TypeIncident">インシデント</sys:String>
     <sys:String x:Key="Msg_Ticket_OpenShift">この操作を行う前に、自分のシフトを開始してください。</sys:String>
+    <sys:String x:Key="Msg_Ticket_PriceChanged">料金が変更されました。入金額を確認してください。</sys:String>
     <sys:String x:Key="Msg_Ticket_InvalidPayment">無効な支払い方法です。</sys:String>
     <sys:String x:Key="Str_Shifts_MonthlyFee">定期券料金</sys:String>
     <sys:String x:Key="Str_Shifts_Issue">定期券の新規発行</sys:String>

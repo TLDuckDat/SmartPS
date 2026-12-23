@@ -312,6 +312,7 @@
     <sys:String x:Key="Str_Shifts_TypeAdjustment">Điều chỉnh</sys:String>
     <sys:String x:Key="Str_Shifts_TypeIncident">Sự cố</sys:String>
     <sys:String x:Key="Msg_Ticket_OpenShift">Bạn cần mở ca trực trước khi thực hiện thao tác này.</sys:String>
+    <sys:String x:Key="Msg_Ticket_PriceChanged">Giá vé đã thay đổi. Vui lòng đối soát khoản thu trước khi tiếp tục.</sys:String>
     <sys:String x:Key="Msg_Ticket_InvalidPayment">Phương thức thanh toán không hợp lệ.</sys:String>
     <sys:String x:Key="Str_Shifts_MonthlyFee">Phí vé tháng</sys:String>
     <sys:String x:Key="Str_Shifts_Issue">Cấp mới vé tháng</sys:String>

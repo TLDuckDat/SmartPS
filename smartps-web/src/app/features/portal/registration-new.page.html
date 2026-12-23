@@ -137,26 +137,27 @@
         {{ t('portal.registrations.estimate') }}: <strong>{{ amount | money }}</strong>
       </p>
     }
-    @if (config.onlinePaymentsEnabled()) {
-      <mat-button-toggle-group
-        formControlName="paymentPreference"
-        [attr.aria-label]="t('admin.registrations.payment')"
-      >
-        <mat-button-toggle value="AtCounter">{{
-          t('enums.PaymentPreference.AtCounter')
-        }}</mat-button-toggle>
-        <mat-button-toggle value="Online">{{
-          t('enums.PaymentPreference.Online')
-        }}</mat-button-toggle>
-      </mat-button-toggle-group>
+    @if (value().type !== 'ChangePlate') {
+      @if (paymentConfig.hasValue()) {
+        @if (paymentConfig.value().allowPayAtCounter && paymentConfig.value().onlinePaymentsEnabled) {
+          <mat-button-toggle-group formControlName="paymentPreference" [attr.aria-label]="t('admin.registrations.payment')">
+            <mat-button-toggle value="AtCounter">{{ t('enums.PaymentPreference.AtCounter') }}</mat-button-toggle>
+            <mat-button-toggle value="Online">{{ t('enums.PaymentPreference.Online') }}</mat-button-toggle>
+          </mat-button-toggle-group>
+        }
+        <p class="sps-muted">
+          @switch (payment()) {
+            @case ('Online') { {{ t('portal.registrations.payOnline') }} }
+            @case ('Deferred') { {{ t('portal.registrations.payDeferred') }} }
+            @default { {{ t('portal.registrations.payAtCounter') }} }
+          }
+        </p>
+      } @else if (paymentConfig.error()) {
+        <button mat-button type="button" (click)="paymentConfig.reload()">{{ t('portal.registrations.reloadPayment') }}</button>
+      } @else {
+        <p>{{ t('common.loading') }}</p>
+      }
     }
-    <p class="sps-muted">
-      {{
-        value().paymentPreference === 'Online' && config.onlinePaymentsEnabled()
-          ? t('portal.registrations.payOnline')
-          : t('portal.registrations.payAtCounter')
-      }}
-    </p>
     <p class="error" role="alert" aria-live="assertive">
       @if (invalidSubmit() && (form.invalid || samePlate())) {
         {{ t('portal.registrations.fixForm') }}
@@ -164,7 +165,7 @@
         {{ errorText.message(error()) }}
       }
     </p>
-    <button mat-flat-button type="submit" [disabled]="submitting()">
+    <button mat-flat-button type="submit" [disabled]="submitting() || (value().type !== 'ChangePlate' && !paymentConfig.hasValue())">
       {{ submitting() ? t('common.loading') : t('portal.registrations.submit') }}
     </button>
   </form>

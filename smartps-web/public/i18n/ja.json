@@ -535,6 +535,11 @@
       "counterPaymentIntro": "お客様が窓口で {{amount}} を支払います。支払方法を選んで確認すると、すぐに発券・更新されます。",
       "counterMethod": "支払方法",
       "methodCash": "窓口で現金",
+      "demoQr": "テスト用です。送金しないでください。",
+      "transferNote": "振込メモ",
+      "verifyTransfer": "口座への入金を確認してから確定してください。",
+      "received": "入金確認済み",
+      "showQr": "VietQRを表示",
       "methodTransfer": "窓口で振込・QRスキャン",
       "confirmPayment": "入金確認・発券",
       "pending": "審査待ち {{count}} 件"
@@ -649,6 +654,7 @@
     }
   },
   "errors": {
+    "TicketQr": {"Invalid": "支払い前に車両、定期券、料金を確認してください。", "Unconfigured": "VietQRの受取口座が設定されていません。"},
     "Shift": { "Required": "この操作を行う前に、デスクトップアプリで自分のシフトを開始してください。" },
     "Auth": {
       "InvalidCredentials": "ユーザー名またはパスワードが正しくありません。",
@@ -873,6 +879,7 @@
       "ChangePlate": "ナンバー変更"
     },
     "PaymentPreference": {
+      "Deferred": "支払い方法の案内待ち",
       "AtCounter": "窓口",
       "Online": "オンライン"
     },
@@ -1249,6 +1256,8 @@
         "Expired": "支払期限が切れました。新しく申し込めます。"
       },
       "receipt": "領収書をダウンロード（PDF）",
+      "payDeferred": "申請を送信できます。承認後、支払い方法をスタッフにお問い合わせください。入金確認後に定期券が発行されます。",
+      "reloadPayment": "支払い方法を再読み込み",
       "payOnline": "承認後、申込みページからVietQRでお支払いいただけます（24時間確保）。"
     },
     "payment": {

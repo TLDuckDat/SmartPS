@@ -20,6 +20,7 @@ internal static class AdminCommandEndpoints
             .RequireAuthorization(Policies.Permission(Permissions.ParkingConfigure))
             .WithTags("Admin");
 
+        admin.MapPost("/monthly-tickets/qr", TicketQrEndpoints.QuoteAsync).WithName("QuoteTicketQr");
         admin.MapPost("/monthly-tickets", (IssueTicketCommand c, RequestValidator v, AdminCommands q, CancellationToken ct)
             => Run(v, c, () => q.IssueTicketAsync(c, ct), ct)).WithName("IssueMonthlyTicket");
         admin.MapPost("/monthly-tickets/{ticketId:int}/renew", (int ticketId, RenewTicketCommand c, RequestValidator v, AdminCommands q, CancellationToken ct)

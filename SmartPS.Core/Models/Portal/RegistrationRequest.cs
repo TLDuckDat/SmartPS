@@ -30,6 +30,7 @@ public enum PaymentPreference : byte
 {
     AtCounter = 0,
     Online = 1,
+    Deferred = 2,
 }
 
 /// <summary>
