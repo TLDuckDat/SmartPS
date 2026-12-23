@@ -296,7 +296,11 @@ public partial class App : Application
             System.Diagnostics.Debug.WriteLine($"[SmartPS Webhook Server Warning]: {ex.Message}");
         }
 
-        // 5. Khởi tạo và hiển thị màn hình Đăng nhập
+        // 5. Bật bộ đọc biển số chạy nền để ảnh đầu tiên tại cổng không phải chờ nạp mô hình
+        var ocrEngine = ServiceProvider.GetRequiredService<SmartPS.Services.OcrLisencePlate.IOcrLicensePlateService>();
+        _ = Task.Run(() => ocrEngine.EnsureEngineStartedAsync());
+
+        // 6. Khởi tạo và hiển thị màn hình Đăng nhập
         var loginView = ServiceProvider.GetRequiredService<LoginView>();
         loginView.ViewModel.SetInitialDbStatus(dbConnected);
         loginView.Show();

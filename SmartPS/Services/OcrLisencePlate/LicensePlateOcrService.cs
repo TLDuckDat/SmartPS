@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using SmartPS.Models.Ocr;
 using SmartPS.Services.Localization;
@@ -8,24 +9,27 @@ using SmartPS.Services.Localization;
 namespace SmartPS.Services.OcrLisencePlate;
 
 /// <summary>
-/// Gọi LicensePlateEngine.exe (CLI ONNX ALPR) cho từng ảnh: <c>LicensePlateEngine.exe --input &lt;ảnh&gt;</c>.
-/// Engine ghi kết quả vào thư mục <c>&lt;tên ảnh&gt;_&lt;thời gian&gt;/</c> cạnh exe và in đường dẫn ra stdout
-/// (<c>JSON: ...</c>, <c>Annotated: ...</c>); service chuyển thư mục đó sang thư mục tạm của ứng dụng rồi đọc JSON.
+/// Giữ một tiến trình LicensePlateEngine.exe chạy nền suốt phiên làm việc (<c>LicensePlateEngine.exe --input</c>).
+/// Engine nạp mô hình ONNX một lần, in <c>{"event":"ready"}</c>, sau đó mỗi ảnh là một dòng JSON gửi qua stdin
+/// và một dòng JSON trả về qua stdout. Engine tự thoát khi stdin đóng, kể cả lúc ứng dụng bị tắt đột ngột.
 /// </summary>
 public class LicensePlateOcrService : IOcrLicensePlateService
 {
     private const string EngineFileName = "LicensePlateEngine.exe";
+    private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan ResultRetention = TimeSpan.FromDays(1);
 
-    // Engine nạp mô hình ONNX mỗi lần chạy và tốn nhiều CPU/RAM, nên mỗi lúc chỉ chạy một tiến trình
+    // Engine xử lý tuần tự: khởi động, gửi ảnh và đọc phản hồi đều nằm trong khóa này
     private readonly SemaphoreSlim _runLock = new(1, 1);
     private readonly string _resultsRoot;
 
     private Process? _process;
+    private long _requestCounter;
     private bool _isDisposed = false;
 
-    public bool IsRunning => _process != null;
+    public bool IsRunning => IsAlive(_process);
     public string? EngineExecutablePath { get; private set; }
 
     public LicensePlateOcrService()
@@ -65,25 +69,90 @@ public class LicensePlateOcrService : IOcrLicensePlateService
         return null;
     }
 
-    /// <summary>Engine dạng CLI không cần khởi động trước; chỉ kiểm tra exe tồn tại và dọn kết quả cũ.</summary>
-    public Task<bool> EnsureEngineStartedAsync(CancellationToken cancellationToken = default)
+    /// <summary>Khởi động engine nếu chưa chạy và chờ nạp xong mô hình; gọi lại nhiều lần vẫn an toàn.</summary>
+    public async Task<bool> EnsureEngineStartedAsync(CancellationToken cancellationToken = default)
     {
+        await _runLock.WaitAsync(cancellationToken);
+        try
+        {
+            return await StartEngineLockedAsync(cancellationToken);
+        }
+        finally
+        {
+            _runLock.Release();
+        }
+    }
+
+    private async Task<bool> StartEngineLockedAsync(CancellationToken cancellationToken)
+    {
+        if (_isDisposed) return false;
+        if (IsAlive(_process)) return true;
+
+        DiscardProcess();
+
         if (string.IsNullOrEmpty(EngineExecutablePath) || !File.Exists(EngineExecutablePath))
         {
             EngineExecutablePath = ResolveEnginePath();
         }
 
-        var available = !string.IsNullOrEmpty(EngineExecutablePath) && File.Exists(EngineExecutablePath);
-        if (!available)
+        if (string.IsNullOrEmpty(EngineExecutablePath) || !File.Exists(EngineExecutablePath))
         {
             Debug.WriteLine($"[LicensePlateOcrService Error]: Không tìm thấy {EngineFileName}");
-        }
-        else
-        {
-            PruneOldResults();
+            return false;
         }
 
-        return Task.FromResult(available);
+        PruneOldResults();
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = EngineExecutablePath,
+            WorkingDirectory = Path.GetDirectoryName(EngineExecutablePath) ?? string.Empty,
+            UseShellExecute = false,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+            CreateNoWindow = true
+        };
+        startInfo.ArgumentList.Add("--input");
+        startInfo.Environment["PYTHONUTF8"] = "1";
+
+        var process = new Process { StartInfo = startInfo };
+        process.ErrorDataReceived += (_, e) =>
+        {
+            if (!string.IsNullOrEmpty(e.Data)) Debug.WriteLine($"[LicensePlateEngine STDERR]: {e.Data}");
+        };
+
+        try
+        {
+            if (!process.Start())
+            {
+                process.Dispose();
+                return false;
+            }
+
+            _process = process;
+            process.BeginErrorReadLine();
+            await ReadMessageAsync(
+                process,
+                message => string.Equals(ReadString(message, "event"), "ready", StringComparison.OrdinalIgnoreCase),
+                StartTimeout,
+                cancellationToken);
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            DiscardProcess();
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LicensePlateOcrService Exception during startup]: {ex.Message}");
+            DiscardProcess();
+            return false;
+        }
     }
 
     public async Task<OcrPlateResponse> RecognizePlateAsync(string imagePath, CancellationToken cancellationToken = default)
@@ -99,15 +168,24 @@ public class LicensePlateOcrService : IOcrLicensePlateService
             return CreateErrorResponse("FILE_NOT_FOUND", AppText.Get("Msg_Ocr_FileNotFound", fullPath));
         }
 
-        if (!await EnsureEngineStartedAsync(cancellationToken))
-        {
-            return CreateErrorResponse("ENGINE_NOT_READY", AppText.Get("Msg_Ocr_EngineNotReady", EngineFileName));
-        }
-
         await _runLock.WaitAsync(cancellationToken);
         try
         {
-            return await RunEngineAsync(EngineExecutablePath!, fullPath, cancellationToken);
+            if (!await StartEngineLockedAsync(cancellationToken))
+            {
+                return CreateErrorResponse("ENGINE_NOT_READY", AppText.Get("Msg_Ocr_EngineNotReady", EngineFileName));
+            }
+
+            // Engine không đọc được đường dẫn có dấu: gửi bản sao tạm có tên không dấu
+            var tempCopy = Ascii.IsValid(fullPath) ? null : CopyToAsciiPath(fullPath);
+            try
+            {
+                return await SendImageAsync(_process!, tempCopy ?? fullPath, cancellationToken);
+            }
+            finally
+            {
+                if (tempCopy != null) DeleteQuietly(tempCopy);
+            }
         }
         finally
         {
@@ -115,138 +193,102 @@ public class LicensePlateOcrService : IOcrLicensePlateService
         }
     }
 
-    private async Task<OcrPlateResponse> RunEngineAsync(string enginePath, string imagePath, CancellationToken cancellationToken)
+    private async Task<OcrPlateResponse> SendImageAsync(Process process, string imagePath, CancellationToken cancellationToken)
     {
         var stopwatch = Stopwatch.StartNew();
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = enginePath,
-            WorkingDirectory = Path.GetDirectoryName(enginePath) ?? string.Empty,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-            CreateNoWindow = true
-        };
-        startInfo.ArgumentList.Add("--input");
-        startInfo.ArgumentList.Add(imagePath);
-
-        using var process = new Process { StartInfo = startInfo };
+        var requestId = (++_requestCounter).ToString();
         try
         {
-            if (!process.Start())
-            {
-                return CreateErrorResponse("ENGINE_START_FAILED", AppText.Get("Msg_Ocr_EngineStartFailed", EngineFileName));
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[LicensePlateOcrService Exception during startup]: {ex.Message}");
-            return CreateErrorResponse("ENGINE_START_FAILED", AppText.Get("Msg_Ocr_EngineStartFailedDetail", EngineFileName, ex.Message));
-        }
+            var request = JsonSerializer.Serialize(new { id = requestId, action = "process", type = "image", path = imagePath });
+            await process.StandardInput.WriteLineAsync(request.AsMemory(), cancellationToken);
+            await process.StandardInput.FlushAsync(cancellationToken);
 
-        _process = process;
-        try
-        {
-            var stdoutTask = process.StandardOutput.ReadToEndAsync();
-            var stderrTask = process.StandardError.ReadToEndAsync();
-
-            using var timeoutCts = new CancellationTokenSource(RequestTimeout);
-            using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(timeoutCts.Token, cancellationToken);
-            try
-            {
-                await process.WaitForExitAsync(linkedCts.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                KillQuietly(process);
-                cancellationToken.ThrowIfCancellationRequested();
-                return CreateErrorResponse("TIMEOUT", AppText.Get("Msg_Ocr_Timeout", RequestTimeout.TotalSeconds));
-            }
-
-            var stdout = await stdoutTask;
-            var stderr = await stderrTask;
+            var reply = await ReadMessageAsync(
+                process,
+                message => ReadString(message, "request_id") == requestId,
+                RequestTimeout,
+                cancellationToken);
             stopwatch.Stop();
-
-            var (jsonPath, annotatedPath) = ParseOutputPaths(stdout);
-            if (process.ExitCode != 0 || jsonPath == null || !File.Exists(jsonPath))
-            {
-                var reason = LastNonEmptyLine(stderr) ?? LastNonEmptyLine(stdout) ?? AppText.Get("Str_Ocr_ExitCode", process.ExitCode);
-                Debug.WriteLine($"[LicensePlateEngine STDERR]: {stderr}");
-                return CreateErrorResponse("ENGINE_FAILED", AppText.Get("Msg_Ocr_EngineFailed", reason));
-            }
-
-            (jsonPath, annotatedPath) = MoveResultFolder(jsonPath, annotatedPath);
-            var json = await File.ReadAllTextAsync(jsonPath, cancellationToken);
-            return ParseEngineResult(json, annotatedPath, stopwatch.Elapsed.TotalMilliseconds);
+            return ParseEngineReply(reply, stopwatch.Elapsed.TotalMilliseconds);
         }
         catch (OperationCanceledException)
         {
+            // Phản hồi dở dang còn nằm trong ống dẫn: bỏ tiến trình này, ảnh sau sẽ mở tiến trình mới
+            DiscardProcess();
             throw;
+        }
+        catch (TimeoutException)
+        {
+            DiscardProcess();
+            return CreateErrorResponse("TIMEOUT", AppText.Get("Msg_Ocr_Timeout", RequestTimeout.TotalSeconds));
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[LicensePlateOcrService Exception]: {ex.Message}");
+            DiscardProcess();
             return CreateErrorResponse("REQUEST_EXCEPTION", AppText.Get("Msg_Ocr_RequestError", ex.Message));
-        }
-        finally
-        {
-            _process = null;
         }
     }
 
-    /// <summary>Đọc đường dẫn JSON và ảnh annotated mà engine in ra stdout.</summary>
-    internal static (string? JsonPath, string? AnnotatedPath) ParseOutputPaths(string stdout)
+    /// <summary>Đọc stdout tới khi gặp thông điệp cần tìm; bỏ qua dòng không phải JSON.</summary>
+    private static async Task<JsonObject> ReadMessageAsync(
+        Process process, Func<JsonObject, bool> isMatch, TimeSpan timeout, CancellationToken cancellationToken)
     {
-        string? jsonPath = null;
-        string? annotatedPath = null;
-
-        foreach (var rawLine in stdout.Split('\n'))
+        var elapsed = Stopwatch.StartNew();
+        while (true)
         {
-            var line = rawLine.Trim();
-            if (line.StartsWith("JSON:", StringComparison.OrdinalIgnoreCase))
+            var remaining = timeout - elapsed.Elapsed;
+            if (remaining <= TimeSpan.Zero) throw new TimeoutException();
+
+            var line = await process.StandardOutput.ReadLineAsync(CancellationToken.None).AsTask()
+                .WaitAsync(remaining, cancellationToken);
+            if (line == null) throw new IOException("Engine đã đóng luồng kết quả.");
+
+            JsonObject? message = null;
+            try
             {
-                jsonPath = line["JSON:".Length..].Trim();
+                message = JsonNode.Parse(line) as JsonObject;
             }
-            else if (line.StartsWith("Annotated:", StringComparison.OrdinalIgnoreCase))
+            catch (JsonException)
             {
-                annotatedPath = line["Annotated:".Length..].Trim();
+                Debug.WriteLine($"[LicensePlateEngine STDOUT]: {line}");
             }
+
+            if (message != null && isMatch(message)) return message;
+        }
+    }
+
+    private static string? ReadString(JsonObject message, string name)
+        => message[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    private OcrPlateResponse ParseEngineReply(JsonObject reply, double elapsedMs)
+    {
+        if (!string.Equals(ReadString(reply, "status"), "success", StringComparison.OrdinalIgnoreCase))
+        {
+            var reason = reply["error"]?["message"]?.ToString() ?? string.Empty;
+            Debug.WriteLine($"[LicensePlateEngine Error]: {reason}");
+            return CreateErrorResponse("ENGINE_FAILED", AppText.Get("Msg_Ocr_EngineFailed", reason));
         }
 
-        return (string.IsNullOrEmpty(jsonPath) ? null : jsonPath, string.IsNullOrEmpty(annotatedPath) ? null : annotatedPath);
+        var annotatedPath = ReadString(reply, "output_image");
+        var jsonPath = ReadString(reply, "output_json");
+        if (!string.IsNullOrEmpty(jsonPath) && File.Exists(jsonPath))
+        {
+            (_, annotatedPath) = MoveResultFolder(jsonPath, annotatedPath);
+        }
+
+        return ParseEngineResult(reply, annotatedPath, elapsedMs);
     }
 
     /// <summary>
-    /// Chuyển JSON của engine (<c>{"status":"ok","vehicles":[{"license":"30K-555.55","confidence":0.82,"status":"ok"}]}</c>)
+    /// Chuyển phản hồi của engine (<c>{"status":"success","plates":[{"plate_text":"30K55555","ocr_confidence":0.82}]}</c>)
     /// sang <see cref="OcrPlateResponse"/>; biển số tin cậy nhất đứng đầu.
     /// </summary>
-    internal static OcrPlateResponse ParseEngineResult(string json, string? annotatedPath, double elapsedMs)
+    internal static OcrPlateResponse ParseEngineResult(JsonObject reply, string? annotatedPath, double elapsedMs)
     {
-        var root = JsonNode.Parse(json);
-        var plates = new List<OcrPlateItem>();
-
-        if (root?["vehicles"] is JsonArray vehicles)
-        {
-            foreach (var vehicle in vehicles)
-            {
-                var license = vehicle?["license"]?.GetValue<string>()?.Trim();
-                var status = vehicle?["status"]?.GetValue<string>();
-                if (string.IsNullOrEmpty(license) || !string.Equals(status, "ok", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                var confidence = vehicle?["confidence"]?.GetValue<double>() ?? 0;
-                plates.Add(new OcrPlateItem
-                {
-                    PlateText = license,
-                    OcrConfidence = confidence,
-                    DetectionConfidence = confidence
-                });
-            }
-        }
+        var plates = (reply["plates"].Deserialize<List<OcrPlateItem>>() ?? [])
+            .Where(p => !string.IsNullOrWhiteSpace(p.PlateText))
+            .ToList();
 
         if (plates.Count == 0)
         {
@@ -316,9 +358,53 @@ public class LicensePlateOcrService : IOcrLicensePlateService
         }
     }
 
-    private static string? LastNonEmptyLine(string text)
+    private string? CopyToAsciiPath(string imagePath)
     {
-        return text.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0);
+        try
+        {
+            Directory.CreateDirectory(_resultsRoot);
+            var copy = Path.Combine(_resultsRoot, $"input_{Guid.NewGuid():N}{Path.GetExtension(imagePath)}");
+            File.Copy(imagePath, copy);
+            return copy;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LicensePlateOcrService Copy Warning]: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static void DeleteQuietly(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LicensePlateOcrService Delete Warning]: {ex.Message}");
+        }
+    }
+
+    private static bool IsAlive(Process? process)
+    {
+        try
+        {
+            return process is { HasExited: false };
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private void DiscardProcess()
+    {
+        var process = _process;
+        _process = null;
+        if (process == null) return;
+        KillQuietly(process);
+        process.Dispose();
     }
 
     private static void KillQuietly(Process process)
@@ -348,11 +434,22 @@ public class LicensePlateOcrService : IOcrLicensePlateService
     public Task StopEngineAsync()
     {
         var process = _process;
-        if (process != null)
+        _process = null;
+        if (process == null) return Task.CompletedTask;
+
+        try
         {
-            KillQuietly(process);
+            // Đóng stdin để engine tự thoát và dọn thư mục giải nén tạm; quá hạn mới buộc dừng.
+            // Chờ đồng bộ vì OnExit của WPF không đợi tác vụ bất đồng bộ.
+            process.StandardInput.Close();
+            process.WaitForExit(ShutdownTimeout);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[LicensePlateOcrService Stop Warning]: {ex.Message}");
         }
 
+        KillQuietly(process);
         return Task.CompletedTask;
     }
 
@@ -362,7 +459,6 @@ public class LicensePlateOcrService : IOcrLicensePlateService
         _isDisposed = true;
 
         await StopEngineAsync();
-        _runLock.Dispose();
         GC.SuppressFinalize(this);
     }
 }
