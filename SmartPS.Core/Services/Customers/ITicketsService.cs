@@ -12,6 +12,7 @@ public record ChangePlateRequest(int TicketId, int NewVehicleId, string Reason);
 
 public interface ITicketsService
 {
+    Task<bool> HasActiveShiftAsync(CancellationToken ct = default);
     Task<IReadOnlyList<MonthlyTicket>> GetTicketsAsync(string? keyword = null, bool onlyExpiringSoon = false, CancellationToken ct = default);
     Task<IReadOnlyList<MonthlyTicketHistory>> GetTicketHistoriesAsync(int ticketId, CancellationToken ct = default);
     Task<IReadOnlyList<PricingRule>> GetPricingRulesAsync(CancellationToken ct = default);

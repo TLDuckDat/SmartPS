@@ -125,7 +125,6 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <!-- Tiêu đề thông báo -->
                 <TextBlock x:Name="TitleTextBlock"
-                           Text="Tiêu đề thông báo"
                            FontSize="14"
                            FontWeight="Bold"
                            Foreground="{StaticResource TextPrimaryBrush}"
@@ -134,7 +133,6 @@
 
                 <!-- Nội dung chi tiết -->
                 <TextBlock x:Name="MessageTextBlock"
-                           Text="Nội dung thông báo hiển thị tại đây."
                            FontSize="12.5"
                            Foreground="{StaticResource TextSecondaryBrush}"
                            TextWrapping="Wrap"

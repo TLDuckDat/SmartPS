@@ -649,6 +649,7 @@
     }
   },
   "errors": {
+    "Shift": { "Required": "Open your shift in the desktop app before performing this action." },
     "Auth": {
       "InvalidCredentials": "The username or password is incorrect.",
       "LockedOut": "Sign-in is temporarily locked after too many attempts. Try again later.",

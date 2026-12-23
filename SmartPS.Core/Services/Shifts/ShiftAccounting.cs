@@ -17,6 +17,31 @@ public static class ShiftAccounting
             s => s.OpenedByUserId == actorUserId && s.Status == ShiftStatus.Active, ct);
     }
 
+    public static async Task AddMonthlyTicketFeeAsync(
+        SmartPsDbContext db, Shift shift, MonthlyTicketHistory history, string ticketCode, CancellationToken ct)
+    {
+        if (history.Amount == 0) return;
+        if (shift.Status != ShiftStatus.Active || history.PerformedByUserId != shift.OpenedByUserId ||
+            history.HistoryId <= 0 || history.Amount < 0 ||
+            history.Action is not (TicketHistoryAction.Issue or TicketHistoryAction.Renew) ||
+            history.PaymentMethod is not (PaymentMethod.Cash or PaymentMethod.VietQR or PaymentMethod.Card))
+            throw new InvalidOperationException("Invalid monthly ticket charge.");
+
+        db.FinancialTransactions.Add(new FinancialTransaction
+        {
+            TransactionCode = await NewCodeAsync(db, history.CreatedAt, ct),
+            ShiftId = shift.ShiftId,
+            MonthlyTicketHistoryId = history.HistoryId,
+            CreatedByUserId = shift.OpenedByUserId,
+            Type = FinancialTransactionType.MonthlyTicketFee,
+            PaymentMethod = history.PaymentMethod.Value,
+            Amount = history.Amount,
+            ReferenceCode = ticketCode,
+            Note = history.Action.ToString(),
+            CreatedAt = history.CreatedAt
+        });
+    }
+
     public static async Task AddParkingFeeAsync(
         SmartPsDbContext db, Shift shift, int actorUserId, int sessionId,
         PaymentMethod method, decimal amount, string? reference, CancellationToken ct)

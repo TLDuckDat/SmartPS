@@ -1,5 +1,6 @@
 <UserControl x:Class="SmartPS.Views.Overview.OverviewView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:loc="clr-namespace:SmartPS.Services.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -94,7 +95,7 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Đang tải..." FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextMutedBrush}"
+                    <TextBlock Text="{DynamicResource Str_UI_Loading}" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextMutedBrush}"
                                VerticalAlignment="Center" Margin="0,0,10,0"
                                Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}"/>
                     <Button Command="{Binding RefreshCommand}" Height="34" Padding="14,0" VerticalAlignment="Center"
@@ -130,7 +131,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding ErrorMessage}" FontSize="{DynamicResource UiFontBody}" Foreground="{StaticResource ErrorTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
-                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Thử lại" Height="28" Padding="10,0" Margin="0,0,6,0" Command="{Binding RefreshCommand}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_UI_Retry}" Height="28" Padding="10,0" Margin="0,0,6,0" Command="{Binding RefreshCommand}"/>
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="×" Height="28" Width="28" Padding="0" Command="{Binding DismissBannerCommand}"/>
                     </StackPanel>
                 </Grid>
@@ -147,7 +148,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding StaleWarningMessage}" FontSize="{DynamicResource UiFontBody}" Foreground="#92400E" TextWrapping="Wrap" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
-                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Thử lại" Height="28" Padding="10,0" Margin="0,0,6,0" Command="{Binding RefreshCommand}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_UI_Retry}" Height="28" Padding="10,0" Margin="0,0,6,0" Command="{Binding RefreshCommand}"/>
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="×" Height="28" Width="28" Padding="0" Command="{Binding DismissBannerCommand}"/>
                     </StackPanel>
                 </Grid>
@@ -173,7 +174,7 @@
                             </TextBlock>
                             <TextBlock Style="{StaticResource OvKpiSubStyle}" Margin="0,2,0,0" Foreground="#B45309"
                                        Visibility="{Binding HasMaintenanceSlots, Converter={StaticResource BoolToVisConverter}, FallbackValue=Collapsed}">
-                                <Run Text="("/><Run Text="{Binding MaintenanceSlots, Mode=OneWay}"/><Run Text=" ô đang bảo trì)"/>
+                                <Run Text="("/><Run Text="{Binding MaintenanceSlots, Mode=OneWay}"/><Run Text="{DynamicResource Str_UI_Maintenance}"/>
                             </TextBlock>
                         </StackPanel>
                         <Border Grid.Column="1" Style="{StaticResource OvKpiIconBoxStyle}" Background="#E8F1FB" Padding="5">
@@ -273,23 +274,23 @@
             <!-- 3. Khối "Cần xử lý hôm nay" (gọn ngay trên biểu đồ & bảng lượt xe) -->
             <Border Style="{StaticResource OvCardStyle}" Margin="0,0,0,14" Padding="14,10">
                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Cần xử lý hôm nay:" FontSize="{DynamicResource UiFontBody}" FontWeight="SemiBold"
+                    <TextBlock Text="{DynamicResource Str_UI_Attention}" FontSize="{DynamicResource UiFontBody}" FontWeight="SemiBold"
                                Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,2,16,2"/>
                     <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="14" Padding="10,4" Margin="0,2,10,2">
                         <TextBlock FontSize="{DynamicResource UiFontSm}" Foreground="#92400E">
-                            <Run Text="Vé sắp hết hạn (15 ngày): "/>
+                            <Run Text="{DynamicResource Str_UI_Expiring}"/>
                             <Run Text="{Binding ExpiringTickets15Days, Mode=OneWay}" FontWeight="Bold"/>
                         </TextBlock>
                     </Border>
                     <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="14" Padding="10,4" Margin="0,2,10,2">
                         <TextBlock FontSize="{DynamicResource UiFontSm}" Foreground="#991B1B">
-                            <Run Text="Xe gửi quá hạn: "/>
+                            <Run Text="{DynamicResource Str_UI_Overdue}"/>
                             <Run Text="{Binding OverstayVehiclesCount, Mode=OneWay}" FontWeight="Bold"/>
                         </TextBlock>
                     </Border>
                     <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="14" Padding="10,4" Margin="0,2,0,2">
                         <TextBlock FontSize="{DynamicResource UiFontSm}" Foreground="#1E40AF">
-                            <Run Text="Sự cố đang xử lý: "/>
+                            <Run Text="{DynamicResource Str_UI_Incidents}"/>
                             <Run Text="{Binding ActiveIncidentsCount, Mode=OneWay}" FontWeight="Bold"/>
                         </TextBlock>
                     </Border>
@@ -385,7 +386,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Lưu lượng xe vào / ra theo giờ hôm nay" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{DynamicResource Str_UI_Traffic}" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
                         <lvc:CartesianChart Grid.Row="1" Series="{Binding HourlySeries}" XAxes="{Binding HourlyXAxes}" YAxes="{Binding HourlyYAxes}"
                                             LegendPosition="Top"/>
                     </Grid>
@@ -397,7 +398,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="{DynamicResource UiCompactChartHeight}"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Doanh thu 7 ngày gần nhất" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{DynamicResource Str_UI_Week}" Style="{StaticResource OvSectionTitleStyle}" Margin="0,0,0,8"/>
                         <lvc:CartesianChart Grid.Row="1" Series="{Binding Revenue7DaysSeries}" XAxes="{Binding Revenue7DaysXAxes}" YAxes="{Binding Revenue7DaysYAxes}"
                                             LegendPosition="Hidden"/>
                     </Grid>
@@ -426,7 +427,7 @@
                                   BorderBrush="{StaticResource DividerBrush}"
                                   BorderThickness="0,1,0,0">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColTicket}" Binding="{Binding TicketCode}" Width="1.1*" MinWidth="105">
+                                <DataGridTextColumn Header="{loc:LocalizedText Str_Ov_ColTicket}" Binding="{Binding TicketCode}" Width="1.1*" MinWidth="105">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource OvCellTextStyle}">
                                             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -435,7 +436,7 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColPlate}" Binding="{Binding LicensePlate}" Width="1.05*" MinWidth="98">
+                                <DataGridTextColumn Header="{loc:LocalizedText Str_Ov_ColPlate}" Binding="{Binding LicensePlate}" Width="1.05*" MinWidth="98">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource OvCellTextStyle}">
                                             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -444,10 +445,10 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColVehicleType}" Binding="{Binding VehicleType.TypeName}" Width="0.95*" MinWidth="85"
+                                <DataGridTextColumn Header="{loc:LocalizedText Str_Ov_ColVehicleType}" Binding="{loc:LocalizedValue VehicleType.TypeName}" SortMemberPath="VehicleType.TypeName" Width="0.95*" MinWidth="85"
                                                     ElementStyle="{StaticResource OvCellTextStyle}"/>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColSlot}" Binding="{Binding Slot.SlotCode, FallbackValue='—'}" Width="0.6*" MinWidth="58">
+                                <DataGridTextColumn Header="{loc:LocalizedText Str_Ov_ColSlot}" Binding="{Binding Slot.SlotCode, FallbackValue='—'}" Width="0.6*" MinWidth="58">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource OvCellTextStyle}">
                                             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -456,13 +457,13 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColCheckIn}" Binding="{Binding CheckInTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="1.25*" MinWidth="120"
+                                <DataGridTextColumn Header="{loc:LocalizedText Str_Ov_ColCheckIn}" Binding="{Binding CheckInTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="1.25*" MinWidth="120"
                                                     ElementStyle="{StaticResource OvCellTextStyle}"/>
 
-                                <DataGridTextColumn Header="{DynamicResource Str_Ov_ColCheckOut}" Binding="{Binding CheckOutTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm}, TargetNullValue='--:--'}" Width="1.25*" MinWidth="115"
+                                <DataGridTextColumn Header="{loc:LocalizedText Str_Ov_ColCheckOut}" Binding="{Binding CheckOutTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm}, TargetNullValue='--:--'}" Width="1.25*" MinWidth="115"
                                                     ElementStyle="{StaticResource OvCellTextStyle}"/>
 
-                                <DataGridTemplateColumn Header="{DynamicResource Str_Ov_ColFee}" Width="1.15*" MinWidth="110">
+                                <DataGridTemplateColumn Header="{loc:LocalizedText Str_Ov_ColFee}" Width="1.15*" MinWidth="110">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -489,7 +490,7 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <DataGridTemplateColumn Header="{DynamicResource Str_Ov_ColStatus}" Width="1.2*" MinWidth="125">
+                                <DataGridTemplateColumn Header="{loc:LocalizedText Str_Ov_ColStatus}" Width="1.2*" MinWidth="125">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">

@@ -1,3 +1,4 @@
+import { ticketShiftError } from '../ticket-shift';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -394,7 +395,14 @@ export class CustomerDetailPage {
     }
   }
 
+  private async checkTicketShift(): Promise<boolean> {
+    const error = await ticketShiftError(this.api);
+    this.error.set(error);
+    return !error;
+  }
+
   protected async issueTicket(vehicles: readonly CustomerVehicle[]): Promise<void> {
+    if (!(await this.checkTicketShift())) return;
     const values = await openActionDialog(this.dialog, {
       titleKey: 'admin.actions.issueTicket',
       confirmKey: 'admin.actions.issueTicket',
@@ -439,6 +447,7 @@ export class CustomerDetailPage {
   }
 
   protected async renew(ticket: TicketListItem): Promise<void> {
+    if (!(await this.checkTicketShift())) return;
     const values = await openActionDialog(this.dialog, {
       titleKey: 'admin.actions.renewTitle',
       titleParams: { code: ticket.ticketCode },
@@ -476,6 +485,7 @@ export class CustomerDetailPage {
   }
 
   protected async toggleLock(ticket: TicketListItem): Promise<void> {
+    if (!(await this.checkTicketShift())) return;
     const reason = await this.askReason(
       ticket.status === 'Suspended' ? 'admin.actions.unlock' : 'admin.actions.lock',
       ticket,
@@ -488,6 +498,7 @@ export class CustomerDetailPage {
   }
 
   protected async cancel(ticket: TicketListItem): Promise<void> {
+    if (!(await this.checkTicketShift())) return;
     const reason = await this.askReason('admin.actions.cancelTicket', ticket, true);
     if (reason) {
       await this.run(() =>
@@ -500,6 +511,7 @@ export class CustomerDetailPage {
     ticket: TicketListItem,
     vehicles: readonly CustomerVehicle[],
   ): Promise<void> {
+    if (!(await this.checkTicketShift())) return;
     const values = await openActionDialog(this.dialog, {
       titleKey: 'admin.actions.changePlateTitle',
       titleParams: { code: ticket.ticketCode },

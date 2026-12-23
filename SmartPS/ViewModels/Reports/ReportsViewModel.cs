@@ -601,7 +601,7 @@ public class ReportsViewModel : ViewModelBase
             VehicleTypeOptions.Add(new LookupOption(null, L(ReportTextKeys.FilterAll)));
             foreach (var item in options.VehicleTypes)
             {
-                VehicleTypeOptions.Add(new LookupOption(item.Id, item.Name));
+                VehicleTypeOptions.Add(new LookupOption(item.Id, VehicleTypeLabels.Display(item.Name)));
             }
             ZoneOptions.Clear();
             ZoneOptions.Add(new LookupOption(null, L(ReportTextKeys.FilterAll)));
@@ -641,6 +641,13 @@ public class ReportsViewModel : ViewModelBase
     private void ApplyResult(ReportResult result)
     {
         CurrentResult = result;
+        result = result with
+        {
+            VehicleTypes = result.VehicleTypes.Select(row => row with
+            {
+                VehicleTypeName = VehicleTypeLabels.Display(row.VehicleTypeName)
+            }).ToList()
+        };
         RangeDisplay = DisplayRange(result.Filter.Range);
         PreviousRangeDisplay = L(ReportTextKeys.ComparedTo) + ": " + DisplayRange(result.PreviousRange);
         ApplyTiles(result);
@@ -908,8 +915,8 @@ public class ReportsViewModel : ViewModelBase
                 var targetPath = export.FilePath ?? path;
                 var successMsg = Format(ReportTextKeys.MsgExportSuccess, targetPath);
                 var shouldOpen = _dialogService.ShowYesNo(
-                    $"{successMsg}\n\nBạn có muốn mở file vừa xuất lên luôn không?",
-                    "Xuất báo cáo thành công", "Mở file", "Đóng");
+                    $"{successMsg}\n\n{L("Str_UI_AskOpen")}",
+                    L("Str_UI_Saved"), L("Str_UI_OpenFile"), L("Str_Btn_Close"));
                 if (shouldOpen)
                 {
                     TryOpenFile(targetPath);

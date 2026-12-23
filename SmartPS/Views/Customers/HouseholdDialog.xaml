@@ -21,7 +21,7 @@
                      Text="{Binding MaxVehiclesText, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                      Validation.ErrorTemplate="{StaticResource ValidationErrorTemplate}"
                      Height="32" VerticalContentAlignment="Center" Padding="8,0"/>
-            <TextBlock Text="Để trống thì dùng số mặc định của hệ thống" IsHitTestVisible="False" Foreground="#94A3B8" Margin="10,7,0,0" FontSize="11">
+            <TextBlock Text="{DynamicResource Str_UI_DefaultLimit}" IsHitTestVisible="False" Foreground="#94A3B8" Margin="10,7,0,0" FontSize="11">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
                         <Setter Property="Visibility" Value="Collapsed"/>

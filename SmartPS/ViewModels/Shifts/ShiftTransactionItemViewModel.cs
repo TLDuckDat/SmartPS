@@ -18,13 +18,16 @@ public class ShiftTransactionItemViewModel : ViewModelBase
     public string LicensePlate => Transaction.ParkingSession?.LicensePlate ?? "--";
     public string CreatedBy => Transaction.CreatedByUser?.FullName ?? $"User #{Transaction.CreatedByUserId}";
     public string ReferenceCode => string.IsNullOrWhiteSpace(Transaction.ReferenceCode) ? "--" : Transaction.ReferenceCode!;
-    public string Note => string.IsNullOrWhiteSpace(Transaction.Note) ? "--" : Transaction.Note!;
+    public string Note => Transaction.Type == FinancialTransactionType.MonthlyTicketFee
+        ? AppText.Get(Transaction.Note == nameof(TicketHistoryAction.Renew) ? "Str_Shifts_Renew" : "Str_Shifts_Issue")
+        : string.IsNullOrWhiteSpace(Transaction.Note) ? "--" : Transaction.Note!;
     public decimal Amount => Transaction.Amount;
     public string AmountFormatted => $"{Transaction.Amount:N0} đ";
     public string LocalizedAmountFormatted => _localizationService?.GetString("Str_Shifts_CurrencyFormat", Transaction.Amount) ?? AmountFormatted;
 
     public string LocalizedTypeText => _localizationService?.GetString(Transaction.Type switch
     {
+        FinancialTransactionType.MonthlyTicketFee => "Str_Shifts_MonthlyFee",
         FinancialTransactionType.ParkingFee => "Str_Shifts_TypeParkingFee",
         FinancialTransactionType.Refund => "Str_Shifts_TypeRefund",
         FinancialTransactionType.Adjustment => "Str_Shifts_TypeAdjustment",
@@ -43,6 +46,7 @@ public class ShiftTransactionItemViewModel : ViewModelBase
 
     public string TypeText => Transaction.Type switch
     {
+        FinancialTransactionType.MonthlyTicketFee => AppText.Get("Str_Shifts_MonthlyFee"),
         FinancialTransactionType.ParkingFee => AppText.Get("Str_Shift_TxParkingFee"),
         FinancialTransactionType.Refund => AppText.Get("Str_Shift_TxRefund"),
         FinancialTransactionType.Adjustment => AppText.Get("Str_Shift_TxAdjustment"),

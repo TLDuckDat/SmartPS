@@ -108,6 +108,9 @@ internal static class AdminEndpoints
             })
             .WithName("GetParkingSession").RequireAuthorization(Policies.Permission(Permissions.ParkingView));
 
+        admin.MapGet("/shifts/mine/active", (SmartPS.Services.Customers.ITicketsService tickets, CancellationToken ct) =>
+            tickets.HasActiveShiftAsync(ct)).WithName("HasActiveShift");
+
         admin.MapGet("/shifts", ([AsParameters] SearchShiftsQuery query, ShiftQueries q, CancellationToken ct) => q.SearchAsync(query, ct))
             .WithName("SearchShifts").RequireAuthorization(Policies.Permission(Permissions.ShiftView));
     }

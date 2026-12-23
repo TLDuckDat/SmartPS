@@ -7,7 +7,8 @@ public enum OperationError
     PermissionDenied,
     Validation,
     NotFound,
-    DatabaseError
+    DatabaseError,
+    ShiftRequired
 }
 
 /// <summary>Kết quả của thao tác ghi: không ném ngoại lệ khi bị từ chối quyền hay vi phạm quy tắc nghiệp vụ.</summary>

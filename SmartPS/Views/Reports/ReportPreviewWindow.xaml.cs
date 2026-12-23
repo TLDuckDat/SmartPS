@@ -104,7 +104,7 @@ public partial class ReportPreviewWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Không thể tạo bản xem trước: {ex.Message}", "Lỗi xem trước", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, AppText.Get("Str_UI_PreviewFailure", ex.Message), AppText.Get("Str_UI_PreviewError"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -119,7 +119,7 @@ public partial class ReportPreviewWindow : Window
         var printDialog = new PrintDialog();
         if (printDialog.ShowDialog() == true)
         {
-            printDialog.PrintDocument(DocViewer.Document.DocumentPaginator, "Báo cáo SmartPS");
+            printDialog.PrintDocument(DocViewer.Document.DocumentPaginator, AppText.Get("Str_UI_PrintName"));
         }
     }
 
@@ -127,7 +127,7 @@ public partial class ReportPreviewWindow : Window
     {
         var filterText = _localization?.GetString(ReportTextKeys.SaveDialogFilter)
             ?? "Excel Workbook (*.xlsx)|*.xlsx|CSV UTF-8 (*.csv)|*.csv|PDF Document (*.pdf)|*.pdf|JSON (*.json)|*.json";
-        var title = _localization?.GetString(ReportTextKeys.SaveDialogTitle) ?? "Lưu báo cáo";
+        var title = _localization?.GetString(ReportTextKeys.SaveDialogTitle) ?? AppText.Get("Str_UI_Save");
 
         string? savePath = null;
         if (_fileDialogService != null)
@@ -165,20 +165,20 @@ public partial class ReportPreviewWindow : Window
                 if (exportResult.Status == ReportExportStatus.Success)
                 {
                     var targetPath = exportResult.FilePath ?? savePath;
-                    var promptMsg = $"Đã lưu báo cáo thành công tại:\n{targetPath}\n\nBạn có muốn mở file vừa xuất lên luôn không?";
+                    var promptMsg = AppText.Get("Str_UI_SavePrompt", targetPath);
 
                     bool shouldOpen;
                     if (_dialogService != null)
                     {
                         shouldOpen = _dialogService.ShowYesNo(
                             promptMsg,
-                            "Lưu báo cáo thành công",
-                            "Mở file",
-                            "Đóng");
+                            AppText.Get("Str_UI_Saved"),
+                            AppText.Get("Str_UI_OpenFile"),
+                            AppText.Get("Str_Btn_Close"));
                     }
                     else
                     {
-                        var res = MessageBox.Show(this, promptMsg, "Lưu báo cáo thành công", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                        var res = MessageBox.Show(this, promptMsg, AppText.Get("Str_UI_Saved"), MessageBoxButton.YesNo, MessageBoxImage.Information);
                         shouldOpen = res == MessageBoxResult.Yes;
                     }
 
@@ -204,8 +204,8 @@ public partial class ReportPreviewWindow : Window
                     _document.GeneratePdf(fs);
                 }
 
-                var promptMsg = $"Đã lưu báo cáo thành công tại:\n{savePath}\n\nBạn có muốn mở file vừa xuất lên luôn không?";
-                var res = MessageBox.Show(this, promptMsg, "Lưu báo cáo thành công", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                var promptMsg = AppText.Get("Str_UI_SavePrompt", savePath);
+                var res = MessageBox.Show(this, promptMsg, AppText.Get("Str_UI_Saved"), MessageBoxButton.YesNo, MessageBoxImage.Information);
                 if (res == MessageBoxResult.Yes)
                 {
                     TryOpenFile(savePath);
@@ -214,7 +214,7 @@ public partial class ReportPreviewWindow : Window
         }
         catch (Exception ex)
         {
-            ShowErrorDialog($"Lỗi khi lưu báo cáo: {ex.Message}");
+            ShowErrorDialog(AppText.Get("Str_UI_SaveError", ex.Message));
         }
         finally
         {
@@ -230,7 +230,7 @@ public partial class ReportPreviewWindow : Window
         }
         else
         {
-            MessageBox.Show(this, message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, message, AppText.Get("Str_Dialog_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

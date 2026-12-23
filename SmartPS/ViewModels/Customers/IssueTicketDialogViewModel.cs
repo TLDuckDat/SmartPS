@@ -175,7 +175,7 @@ public class IssueTicketDialogViewModel : ViewModelBase
     {
         if (SelectedCustomer == null)
         {
-            ErrorMessage = "Vui lòng chọn khách hàng.";
+            ErrorMessage = AppText.Get("Str_UI_SelectCustomer");
             return false;
         }
 
@@ -187,7 +187,7 @@ public class IssueTicketDialogViewModel : ViewModelBase
 
         if (DurationMonths <= 0)
         {
-            ErrorMessage = "Thời hạn vé không hợp lệ.";
+            ErrorMessage = AppText.Get("Str_UI_InvalidPeriod");
             return false;
         }
 

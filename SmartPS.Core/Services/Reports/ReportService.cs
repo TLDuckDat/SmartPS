@@ -117,7 +117,7 @@ public sealed class ReportService : IReportService
             var zoneSlots = await QueryAsync<ZoneSlotsRow>(db, ReportSql.SlotsPerZone, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
             var zoneActive = await QueryAsync<ZoneCountRow>(db, ReportSql.ActivePerZone, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
             var plates = await QueryAsync<TopPlateSqlRow>(db, ReportSql.TopPlates, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
-            var shifts = await LoadShiftsAsync(db, fromUtc, toUtc, filter.ShiftId, cancellationToken).ConfigureAwait(false);
+            var shifts = await LoadShiftsAsync(db, fromUtc, toUtc, filter, cancellationToken).ConfigureAwait(false);
             return (zoneSlots, zoneActive, plates, shifts);
         }, cancellationToken);
 
@@ -181,7 +181,9 @@ public sealed class ReportService : IReportService
 
         if (filter.StaffUserId is { } staffUserId)
         {
-            query = query.Where(s => s.CreatedByUserId == staffUserId);
+            query = query.Where(s => (db.FinancialTransactions
+                .Where(f => f.ParkingSessionId == s.SessionId && f.Type == FinancialTransactionType.ParkingFee)
+                .Select(f => (int?)f.CreatedByUserId).FirstOrDefault() ?? s.CreatedByUserId) == staffUserId);
         }
 
         if (filter.PaymentMethod is { } paymentMethod)
@@ -191,7 +193,9 @@ public sealed class ReportService : IReportService
 
         if (filter.ShiftId is { } shiftId)
         {
-            query = query.Where(s => s.Payments.Any(p => p.ShiftId == shiftId));
+            query = query.Where(s => s.Payments.Any(p => p.ShiftId == shiftId) ||
+                db.FinancialTransactions.Any(f => f.ParkingSessionId == s.SessionId &&
+                    f.Type == FinancialTransactionType.ParkingFee && f.ShiftId == shiftId));
         }
 
         query = ReportCustomerGroupRules.Apply(query, filter.CustomerGroup);
@@ -277,6 +281,7 @@ public sealed class ReportService : IReportService
             return await db.FinancialTransactions.AsNoTracking()
                 .Where(f => f.CreatedAt >= fromUtc && f.CreatedAt < toUtc
                             && (f.Type == FinancialTransactionType.ParkingFee
+                                || f.Type == FinancialTransactionType.MonthlyTicketFee
                                 || f.Type == FinancialTransactionType.Refund
                                 || f.Type == FinancialTransactionType.Adjustment))
                 .SumAsync(f => (decimal?)f.Amount, cancellationToken).ConfigureAwait(false) ?? 0m;
@@ -363,6 +368,7 @@ public sealed class ReportService : IReportService
             var rows = await db.FinancialTransactions.AsNoTracking()
                 .Where(f => f.CreatedAt >= revFromUtc && f.CreatedAt < revToUtc
                             && (f.Type == FinancialTransactionType.ParkingFee
+                                || f.Type == FinancialTransactionType.MonthlyTicketFee
                                 || f.Type == FinancialTransactionType.Refund
                                 || f.Type == FinancialTransactionType.Adjustment))
                 .Select(f => new { f.CreatedAt, f.Amount })
@@ -489,15 +495,15 @@ public sealed class ReportService : IReportService
             capacity);
     }
 
-    private static async Task<List<ShiftReportRow>> LoadShiftsAsync(SmartPsDbContext db, DateTime fromUtc, DateTime toUtc, int? shiftId, CancellationToken ct)
+    private static async Task<List<ShiftReportRow>> LoadShiftsAsync(SmartPsDbContext db, DateTime fromUtc, DateTime toUtc, ReportFilter filter, CancellationToken ct)
     {
         var query = db.Shifts.AsNoTracking()
-            .Where(s => s.OpenedAt >= fromUtc && s.OpenedAt < toUtc);
+            .Where(s => (s.ClosedAt == null || s.ClosedAt >= fromUtc) && s.OpenedAt < toUtc);
 
-        if (shiftId.HasValue)
-        {
-            query = query.Where(s => s.ShiftId == shiftId.Value);
-        }
+        if (filter.ShiftId.HasValue)
+            query = query.Where(s => s.ShiftId == filter.ShiftId.Value);
+        if (filter.StaffUserId.HasValue)
+            query = query.Where(s => s.OpenedByUserId == filter.StaffUserId.Value);
 
         var rows = await query
             .OrderBy(s => s.OpenedAt).ThenBy(s => s.ShiftId)

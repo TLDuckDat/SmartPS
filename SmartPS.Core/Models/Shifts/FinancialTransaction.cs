@@ -11,6 +11,7 @@ public class FinancialTransaction
     public int ShiftId { get; set; }
     public Shift? Shift { get; set; }
 
+    public int? MonthlyTicketHistoryId { get; set; }
     public int? ParkingSessionId { get; set; }
     public ParkingSession? ParkingSession { get; set; }
 

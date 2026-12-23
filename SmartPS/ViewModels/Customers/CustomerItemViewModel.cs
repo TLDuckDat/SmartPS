@@ -20,6 +20,12 @@ public class CustomerItemViewModel : ViewModelBase
     public string ApartmentCode { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public bool HasActiveTicket => TicketExpiry.HasValue && TicketExpiry.Value >= DateTime.UtcNow;
+    public void RefreshLocalization()
+    {
+        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(CustomerTypeDisplay));
+    }
+
     public string StatusText => HasActiveTicket ? AppText.Get("Str_Customers_ItemTicketActive") : (string.IsNullOrEmpty(MonthlyTicketCode) ? AppText.Get("Str_Customers_ItemNoTicket") : AppText.Get("Str_Customers_ItemTicketInactive"));
     public string CustomerTypeDisplay => Type == CustomerType.Resident && !string.IsNullOrEmpty(ApartmentCode)
         ? AppText.Get("Str_Customers_ItemResidentApt", ApartmentCode) 

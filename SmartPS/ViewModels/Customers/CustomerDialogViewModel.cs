@@ -343,12 +343,12 @@ public class CustomerDialogViewModel : ValidatableViewModelBase
             if (status.IsAtOrOverLimit)
             {
                 IsOverQuotaWarning = true;
-                QuotaStatusText = $"Hộ {status.ApartmentCode} đã đăng ký {status.CurrentActiveVehicles}/{status.MaxVehicles} xe (đạt hạn mức). Xe thêm mới sẽ bị chặn hoặc tính giá vượt định mức.";
+                QuotaStatusText = AppText.Get("Str_UI_QuotaFull", status.ApartmentCode, status.CurrentActiveVehicles, status.MaxVehicles);
             }
             else
             {
                 IsOverQuotaWarning = false;
-                QuotaStatusText = $"Hộ {status.ApartmentCode}: đang đăng ký {status.CurrentActiveVehicles}/{status.MaxVehicles} xe.";
+                QuotaStatusText = AppText.Get("Str_UI_Quota", status.ApartmentCode, status.CurrentActiveVehicles, status.MaxVehicles);
             }
         }
         catch (OperationCanceledException)

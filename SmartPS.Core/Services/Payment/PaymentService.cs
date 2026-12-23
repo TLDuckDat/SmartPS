@@ -1129,14 +1129,11 @@ public class PaymentService : IPaymentService
         CancellationToken cancellationToken = default)
     {
         filter ??= new PaymentHistoryFilterRequest();
-        await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
-        var query = db.Payments
-            .AsNoTracking()
-            .Include(p => p.Session)
-            .Include(p => p.Transactions)
-                .ThenInclude(t => t.Attempts)
-            .AsQueryable();
+        if (filter.CheckoutUserId == null || filter.CheckoutUserId != _guard.CurrentUserId)
+            await _guard.DemandAsync(Permissions.ShiftReview, "Payment", null, cancellationToken);
 
+        await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var query = db.Payments.AsNoTracking();
         if (filter.CheckoutUserId.HasValue)
             query = query.Where(p => p.CheckoutUserId == filter.CheckoutUserId.Value);
         if (filter.FromUtc.HasValue)
@@ -1146,12 +1143,28 @@ public class PaymentService : IPaymentService
         if (filter.Status.HasValue)
             query = query.Where(p => p.Status == filter.Status.Value);
 
-        var rows = await query
-            .OrderByDescending(p => p.CreatedAt)
-            .Take(Math.Clamp(filter.Limit, 1, 2000))
-            .ToListAsync(cancellationToken);
-
-        return rows.Select(ToHistoryItem).ToList();
+        // Load only the fields displayed in history. Gateway payloads belong to the detail view.
+        return await query.OrderByDescending(p => p.CreatedAt)
+            .Take(filter.LoadAllForReport ? int.MaxValue : Math.Clamp(filter.Limit, 1, 2000))
+            .Select(p => new PaymentHistoryItem
+            {
+                PaymentId = p.PaymentId,
+                ShiftId = p.ShiftId,
+                CheckoutUserId = p.CheckoutUserId,
+                SessionId = p.SessionId,
+                TransactionReference = p.Transactions.OrderByDescending(t => t.PaymentTransactionId)
+                    .Select(t => t.TransactionReference).FirstOrDefault() ?? string.Empty,
+                LicensePlate = p.Session == null ? string.Empty : p.Session.LicensePlate,
+                TicketCode = p.Session == null ? string.Empty : p.Session.TicketCode,
+                Amount = p.Amount,
+                PaymentMethod = p.PaymentMethod,
+                Status = p.Status,
+                CreatedAt = p.CreatedAt,
+                PaidAt = p.PaidAt,
+                Gateway = p.Transactions.OrderByDescending(t => t.PaymentTransactionId)
+                    .Select(t => t.Attempts.OrderByDescending(a => a.AttemptNumber).Select(a => a.Gateway).FirstOrDefault())
+                    .FirstOrDefault() ?? PayOSPaymentGateway.Provider
+            }).ToListAsync(cancellationToken);
     }
 
     public async Task<PaymentDetailsResult?> GetPaymentDetailsAsync(int paymentId, CancellationToken cancellationToken = default)
@@ -1170,6 +1183,9 @@ public class PaymentService : IPaymentService
         {
             return null;
         }
+
+        if (payment.CheckoutUserId == null || payment.CheckoutUserId != _guard.CurrentUserId)
+            await _guard.DemandAsync(Permissions.ShiftReview, "Payment", paymentId.ToString(), cancellationToken);
 
         var tx = payment.Transactions.OrderByDescending(t => t.PaymentTransactionId).FirstOrDefault();
         return new PaymentDetailsResult
@@ -1329,6 +1345,8 @@ public class PaymentService : IPaymentService
         return new PaymentHistoryItem
         {
             PaymentId = payment.PaymentId,
+            ShiftId = payment.ShiftId,
+            CheckoutUserId = payment.CheckoutUserId,
             SessionId = payment.SessionId,
             TransactionReference = tx?.TransactionReference ?? string.Empty,
             LicensePlate = payment.Session?.LicensePlate ?? string.Empty,

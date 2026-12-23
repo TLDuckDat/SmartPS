@@ -1,3 +1,4 @@
+using SmartPS.Services.Localization;
 using System.IO;
 using Microsoft.Data.SqlClient;
 using SmartPS.Constants;
@@ -61,7 +62,7 @@ public sealed class DatabaseBackupService : IDatabaseBackupService
 
         if (string.IsNullOrWhiteSpace(targetBakPath))
         {
-            return new DatabaseBackupResult(false, "Vui lòng chọn đường dẫn lưu tệp sao lưu (.bak).");
+            return new DatabaseBackupResult(false, AppText.Get("Str_UI_BackupPath"));
         }
 
         var fullPath = Path.GetFullPath(targetBakPath);
@@ -75,7 +76,7 @@ public sealed class DatabaseBackupService : IDatabaseBackupService
         var dbName = csBuilder.InitialCatalog;
         if (string.IsNullOrWhiteSpace(dbName))
         {
-            return new DatabaseBackupResult(false, "Không xác định được tên cơ sở dữ liệu trong chuỗi kết nối.");
+            return new DatabaseBackupResult(false, AppText.Get("Str_UI_DbName"));
         }
 
         var masterBuilder = new SqlConnectionStringBuilder(_connectionInfo.ConnectionString)
@@ -122,14 +123,14 @@ public sealed class DatabaseBackupService : IDatabaseBackupService
 
             return new DatabaseBackupResult(
                 true,
-                $"Sao lưu thành công cơ sở dữ liệu \"{dbName}\" ({size / 1024.0 / 1024.0:0.00} MB) và đã kiểm tra toàn vẹn tệp.",
+                AppText.Get("Str_UI_BackupOk", dbName, size / 1024.0 / 1024.0),
                 fullPath,
                 size,
                 useCompression);
         }
         catch (Exception ex)
         {
-            return new DatabaseBackupResult(false, $"Sao lưu cơ sở dữ liệu thất bại: {ex.Message}");
+            return new DatabaseBackupResult(false, AppText.Get("Str_UI_BackupError", ex.Message));
         }
     }
 
@@ -139,7 +140,7 @@ public sealed class DatabaseBackupService : IDatabaseBackupService
 
         if (string.IsNullOrWhiteSpace(sourceBakPath) || !File.Exists(sourceBakPath))
         {
-            return new DatabaseBackupResult(false, "Tệp sao lưu (.bak) không tồn tại.");
+            return new DatabaseBackupResult(false, AppText.Get("Str_UI_MissingBackup"));
         }
 
         var fullPath = Path.GetFullPath(sourceBakPath);
@@ -147,7 +148,7 @@ public sealed class DatabaseBackupService : IDatabaseBackupService
         var dbName = csBuilder.InitialCatalog;
         if (string.IsNullOrWhiteSpace(dbName))
         {
-            return new DatabaseBackupResult(false, "Không xác định được tên cơ sở dữ liệu trong chuỗi kết nối.");
+            return new DatabaseBackupResult(false, AppText.Get("Str_UI_DbName"));
         }
 
         var safeDb = dbName.Replace("]", "]]", StringComparison.Ordinal);
@@ -210,13 +211,13 @@ public sealed class DatabaseBackupService : IDatabaseBackupService
 
             return new DatabaseBackupResult(
                 true,
-                $"Khôi phục thành công cơ sở dữ liệu \"{dbName}\" từ tệp sao lưu. Khuyến nghị làm mới hoặc khởi động lại ứng dụng để đồng bộ dữ liệu.",
+                AppText.Get("Str_UI_RestoreOk", dbName),
                 fullPath);
         }
         catch (Exception ex)
         {
             SqlConnection.ClearAllPools();
-            return new DatabaseBackupResult(false, $"Khôi phục cơ sở dữ liệu thất bại: {ex.Message}");
+            return new DatabaseBackupResult(false, AppText.Get("Str_UI_RestoreError", ex.Message));
         }
     }
 }

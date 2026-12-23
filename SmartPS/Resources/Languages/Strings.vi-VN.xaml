@@ -274,7 +274,7 @@
     <sys:String x:Key="Str_Shifts_CurrentTab">Ca hiện tại</sys:String>
     <sys:String x:Key="Str_Shifts_Description">Theo dõi thu tiền, đóng ca và đối soát</sys:String>
     <sys:String x:Key="Str_Shifts_DetailTitle">Chi tiết ca</sys:String>
-    <sys:String x:Key="Str_Shifts_DifferencePreview">Chênh lệch dự kiến</sys:String>
+    <sys:String x:Key="Str_Shifts_DifferencePreview">Chênh lệch dự kiến : </sys:String>
     <sys:String x:Key="Str_Shifts_ExpectedCash">Tiền mặt dự kiến</sys:String>
     <sys:String x:Key="Str_Shifts_Filter">Lọc</sys:String>
     <sys:String x:Key="Str_Shifts_FromDate">Từ ngày</sys:String>
@@ -311,6 +311,11 @@
     <sys:String x:Key="Str_Shifts_TransactionsTitle">Sổ giao dịch ca</sys:String>
     <sys:String x:Key="Str_Shifts_TypeAdjustment">Điều chỉnh</sys:String>
     <sys:String x:Key="Str_Shifts_TypeIncident">Sự cố</sys:String>
+    <sys:String x:Key="Msg_Ticket_OpenShift">Bạn cần mở ca trực trước khi thực hiện thao tác này.</sys:String>
+    <sys:String x:Key="Msg_Ticket_InvalidPayment">Phương thức thanh toán không hợp lệ.</sys:String>
+    <sys:String x:Key="Str_Shifts_MonthlyFee">Phí vé tháng</sys:String>
+    <sys:String x:Key="Str_Shifts_Issue">Cấp mới vé tháng</sys:String>
+    <sys:String x:Key="Str_Shifts_Renew">Gia hạn vé tháng</sys:String>
     <sys:String x:Key="Str_Shifts_TypeParkingFee">Phí gửi xe</sys:String>
     <sys:String x:Key="Str_Shifts_TypeRefund">Hoàn tiền</sys:String>
 
@@ -989,6 +994,7 @@
     <sys:String x:Key="Str_Tx_ToDate">Đến ngày</sys:String>
     <sys:String x:Key="Str_Tx_ApplyDateFilter">Áp dụng ngày</sys:String>
     <sys:String x:Key="Str_Tx_KpiSessions">TỔNG LƯỢT GỬI</sys:String>
+    <sys:String x:Key="Str_Tx_RevenueSources">Vé lượt và vé tháng</sys:String>
     <sys:String x:Key="Str_Tx_KpiRevenue">TỔNG TIỀN THU</sys:String>
     <sys:String x:Key="Str_Tx_KpiCash">TIỀN MẶT</sys:String>
     <sys:String x:Key="Str_Tx_KpiCashSub">Nhân viên thu trực tiếp</sys:String>
@@ -1802,4 +1808,106 @@
     <sys:String x:Key="Str_AuditValue_Equipment">Thiết bị</sys:String>
     <sys:String x:Key="Str_AuditValue_Other">Khác</sys:String>
 
+    <sys:String x:Key="Str_UI_Maintenance" xml:space="preserve"> ô đang bảo trì)</sys:String>
+    <sys:String x:Key="Str_UI_Attention" xml:space="preserve">Cần xử lý hôm nay:</sys:String>
+    <sys:String x:Key="Str_UI_Expiring" xml:space="preserve">Vé sắp hết hạn (15 ngày): </sys:String>
+    <sys:String x:Key="Str_UI_Overdue" xml:space="preserve">Xe gửi quá hạn: </sys:String>
+    <sys:String x:Key="Str_UI_Incidents" xml:space="preserve">Sự cố đang xử lý: </sys:String>
+    <sys:String x:Key="Str_UI_Traffic" xml:space="preserve">Lưu lượng xe vào / ra theo giờ hôm nay</sys:String>
+    <sys:String x:Key="Str_UI_Week" xml:space="preserve">Doanh thu 7 ngày gần nhất</sys:String>
+    <sys:String x:Key="Str_UI_Retry" xml:space="preserve">Thử lại</sys:String>
+    <sys:String x:Key="Str_UI_Loading" xml:space="preserve">Đang tải...</sys:String>
+    <sys:String x:Key="Str_UI_Reminders" xml:space="preserve">Bấm để xem &amp; xuất danh sách nhắc gia hạn →</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryExcel" xml:space="preserve">Xuất Excel sắp hết hạn</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryPrint" xml:space="preserve">In / PDF nhắc gia hạn</sys:String>
+    <sys:String x:Key="Str_UI_Plate" xml:space="preserve">Đổi Biển Số</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryOnly" xml:space="preserve">Chỉ xem vé sắp hết hạn trong 15 ngày</sys:String>
+    <sys:String x:Key="Str_UI_ShortPlate" xml:space="preserve">Đổi biển</sys:String>
+    <sys:String x:Key="Str_UI_PlateTip" xml:space="preserve">Đổi biển số / xe cho vé</sys:String>
+    <sys:String x:Key="Str_UI_PlateAction" xml:space="preserve">Đổi phương tiện / biển số cho vé tháng đang chọn</sys:String>
+    <sys:String x:Key="Str_UI_History" xml:space="preserve">Lịch Sử Thay Đổi Của Vé:</sys:String>
+    <sys:String x:Key="Str_UI_HistoryAction" xml:space="preserve">Hành Động</sys:String>
+    <sys:String x:Key="Str_UI_HistoryPlate" xml:space="preserve">Biển Cũ -> Mới</sys:String>
+    <sys:String x:Key="Str_UI_NewExpiry" xml:space="preserve">Hạn Mới</sys:String>
+    <sys:String x:Key="Str_UI_Months" xml:space="preserve">Thêm Tháng</sys:String>
+    <sys:String x:Key="Str_UI_Reason" xml:space="preserve">Lý Do / Ghi Chú</sys:String>
+    <sys:String x:Key="Str_UI_PlateTitle" xml:space="preserve">Đổi Biển Số Vé Tháng</sys:String>
+    <sys:String x:Key="Str_UI_CurrentPlate" xml:space="preserve">Biển số hiện tại:</sys:String>
+    <sys:String x:Key="Str_UI_NewVehicle" xml:space="preserve">Phương tiện mới:</sys:String>
+    <sys:String x:Key="Str_UI_ChangeReason" xml:space="preserve">Lý do đổi:</sys:String>
+    <sys:String x:Key="Str_UI_ExportList" xml:space="preserve">Xuất danh sách vé sắp hết hạn (họ tên, căn hộ, SĐT, ngày hết hạn) ra Excel</sys:String>
+    <sys:String x:Key="Str_UI_PrintList" xml:space="preserve">Xuất PDF in danh sách vé sắp hết hạn để gọi nhắc</sys:String>
+    <sys:String x:Key="Str_UI_FirstTitle" xml:space="preserve">Yêu cầu đổi mật khẩu</sys:String>
+    <sys:String x:Key="Str_UI_FirstHelp" xml:space="preserve">Đây là lần đăng nhập đầu tiên (hoặc mật khẩu vừa được đặt lại). Vui lòng đổi sang mật khẩu mới để tiếp tục sử dụng hệ thống.</sys:String>
+    <sys:String x:Key="Str_UI_FirstRequired" xml:space="preserve">Bạn bắt buộc phải đổi mật khẩu lần đầu trước khi vào hệ thống.</sys:String>
+    <sys:String x:Key="Str_UI_AllScope" xml:space="preserve">Theo dõi giao dịch và thanh toán của tất cả nhân viên</sys:String>
+    <sys:String x:Key="Str_UI_ActiveHint" xml:space="preserve">Các khoản thu được ghi vào ca đang mở.</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultMotorbike">Bảng giá gửi xe máy tiêu chuẩn</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultCar">Bảng giá gửi xe ô tô tiêu chuẩn</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultBicycle">Bảng giá gửi xe đạp tiêu chuẩn</sys:String>
+    <sys:String x:Key="Str_UI_Motorbike">Xe máy</sys:String>
+    <sys:String x:Key="Str_UI_Car">Xe ô tô</sys:String>
+    <sys:String x:Key="Str_UI_Bicycle">Xe đạp / Xe điện</sys:String>
+    <sys:String x:Key="Str_UI_GatePlate">Biển số xe:</sys:String>
+    <sys:String x:Key="Str_UI_Collected">Số tiền đã thu:</sys:String>
+    <sys:String x:Key="Str_UI_Reference">Mã tham chiếu:</sys:String>
+    <sys:String x:Key="Str_UI_IdNumber">CCCD / CMND (9 hoặc 12 số, không bắt buộc):</sys:String>
+    <sys:String x:Key="Str_UI_CustomerKind">Loại khách hàng:</sys:String>
+    <sys:String x:Key="Str_UI_Resident">Cư dân (thuộc hộ gia đình)</sys:String>
+    <sys:String x:Key="Str_UI_DefaultLimit">Để trống thì dùng số mặc định của hệ thống</sys:String>
+    <sys:String x:Key="Str_UI_PreviewWindow">Xem trước báo cáo - SmartPS</sys:String>
+    <sys:String x:Key="Str_UI_Preview">Xem trước báo cáo thống kê</sys:String>
+    <sys:String x:Key="Str_UI_PreviewHint">Báo cáo được tạo theo đúng thông tin dữ liệu bộ lọc hiện tại</sys:String>
+    <sys:String x:Key="Str_UI_SaveHint">Bấm Lưu báo cáo để chọn lưu dạng Excel, CSV hoặc PDF</sys:String>
+    <sys:String x:Key="Str_UI_Print">In báo cáo</sys:String>
+    <sys:String x:Key="Str_UI_Save">Lưu báo cáo</sys:String>
+    <sys:String x:Key="Str_UI_BackupTitle">Sao lưu &amp; Khôi phục cơ sở dữ liệu</sys:String>
+    <sys:String x:Key="Str_UI_BackupHelp">Tạo bản sao lưu định kỳ (.bak) có kiểm tra toàn vẹn (RESTORE VERIFYONLY) hoặc khôi phục lại dữ liệu khi xảy ra sự cố. Chỉ quản trị viên có quyền Cài đặt mới được thao tác.</sys:String>
+    <sys:String x:Key="Str_UI_Backup">Sao lưu cơ sở dữ liệu (.bak)</sys:String>
+    <sys:String x:Key="Str_UI_Restore">Khôi phục từ tệp sao lưu...</sys:String>
+    <sys:String x:Key="Str_UI_ChooseBackup">Chọn nơi lưu tệp sao lưu cơ sở dữ liệu</sys:String>
+    <sys:String x:Key="Str_UI_BackingUp">Đang sao lưu và kiểm tra toàn vẹn cơ sở dữ liệu...</sys:String>
+    <sys:String x:Key="Str_UI_BackupDb">Sao lưu cơ sở dữ liệu</sys:String>
+    <sys:String x:Key="Str_UI_BackupFailed">Sao lưu thất bại</sys:String>
+    <sys:String x:Key="Str_UI_ChooseRestore">Chọn tệp sao lưu cơ sở dữ liệu để khôi phục</sys:String>
+    <sys:String x:Key="Str_UI_RestoreTitle">Xác nhận khôi phục cơ sở dữ liệu</sys:String>
+    <sys:String x:Key="Str_UI_RestoreNow">Khôi phục ngay</sys:String>
+    <sys:String x:Key="Str_UI_Restoring">Đang kiểm tra tệp sao lưu và tiến hành khôi phục cơ sở dữ liệu...</sys:String>
+    <sys:String x:Key="Str_UI_RestoreDb">Khôi phục cơ sở dữ liệu</sys:String>
+    <sys:String x:Key="Str_UI_RestoreFailed">Khôi phục thất bại</sys:String>
+    <sys:String x:Key="Str_UI_ConfirmRestore">Khôi phục toàn bộ cơ sở dữ liệu từ tệp {0}?&#10;&#10;Mọi thay đổi sau thời điểm sao lưu sẽ bị ghi đè. Hãy sao lưu dữ liệu hiện tại trước khi tiếp tục.</sys:String>
+    <sys:String x:Key="Str_UI_PreviewError">Lỗi xem trước</sys:String>
+    <sys:String x:Key="Str_UI_PreviewFailure">Không thể tạo bản xem trước: {0}</sys:String>
+    <sys:String x:Key="Str_UI_PrintName">Báo cáo SmartPS</sys:String>
+    <sys:String x:Key="Str_UI_Saved">Lưu báo cáo thành công</sys:String>
+    <sys:String x:Key="Str_UI_OpenFile">Mở file</sys:String>
+    <sys:String x:Key="Str_UI_SaveError">Lỗi khi lưu báo cáo: {0}</sys:String>
+    <sys:String x:Key="Str_UI_AskOpen">Bạn có muốn mở tệp vừa xuất không?</sys:String>
+    <sys:String x:Key="Str_UI_SavePrompt">Đã lưu báo cáo tại {0}.&#10;&#10;Bạn có muốn mở tệp vừa xuất không?</sys:String>
+    <sys:String x:Key="Str_UI_SelectVehicle">Vui lòng chọn phương tiện mới để gán cho vé.</sys:String>
+    <sys:String x:Key="Str_UI_SameVehicle">Phương tiện mới trùng với phương tiện hiện tại của vé.</sys:String>
+    <sys:String x:Key="Str_UI_SelectCustomer">Vui lòng chọn khách hàng.</sys:String>
+    <sys:String x:Key="Str_UI_InvalidPeriod">Thời hạn vé không hợp lệ.</sys:String>
+    <sys:String x:Key="Str_UI_InvalidMonths">Số tháng gia hạn không hợp lệ.</sys:String>
+    <sys:String x:Key="Str_UI_SelectType">Vui lòng chọn loại phương tiện.</sys:String>
+    <sys:String x:Key="Str_UI_Cancelled">Vé này đã bị hủy, không thể đổi biển số.</sys:String>
+    <sys:String x:Key="Str_UI_NoVehicle">Khách hàng này không có phương tiện khác cùng loại phương tiện để chuyển vé sang. Vui lòng thêm phương tiện mới trước khi đổi biển.</sys:String>
+    <sys:String x:Key="Str_UI_PlateChanged">Đổi biển số cho vé tháng thành công.</sys:String>
+    <sys:String x:Key="Str_UI_NoExpiry">Hiện không có vé tháng nào sắp hết hạn trong 15 ngày tới.</sys:String>
+    <sys:String x:Key="Str_UI_PdfTitle">Xuất danh sách vé sắp hết hạn (PDF / In)</sys:String>
+    <sys:String x:Key="Str_UI_ExcelTitle">Xuất danh sách vé sắp hết hạn (Excel)</sys:String>
+    <sys:String x:Key="Str_UI_ExpirySuccess">Đã xuất danh sách {0} vé sắp hết hạn tới {1}.</sys:String>
+    <sys:String x:Key="Str_UI_PlateReason">Đổi phương tiện / biển số</sys:String>
+    <sys:String x:Key="Str_UI_Ignored">Bỏ qua các cột không nhận ra trong tệp: {0}</sys:String>
+    <sys:String x:Key="Str_UI_Quota">Hộ {0} đã đăng ký {1}/{2} xe.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaFull">Hộ {0} đã đăng ký {1}/{2} xe. Xe thêm mới sẽ bị chặn hoặc tính giá vượt định mức.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaOver">Hộ {0} đã đăng ký {1}/{2} xe. Xe thêm mới sẽ vượt hạn mức.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaLeft">Hộ {0} đã đăng ký {1}/{2} xe, còn {3} suất.</sys:String>
+    <sys:String x:Key="Str_UI_BackupPath">Vui lòng chọn đường dẫn lưu tệp sao lưu (.bak).</sys:String>
+    <sys:String x:Key="Str_UI_DbName">Không xác định được tên cơ sở dữ liệu trong chuỗi kết nối.</sys:String>
+    <sys:String x:Key="Str_UI_BackupOk">Đã sao lưu và kiểm tra tệp của cơ sở dữ liệu {0} ({1:0.00} MB).</sys:String>
+    <sys:String x:Key="Str_UI_BackupError">Sao lưu cơ sở dữ liệu thất bại: {0}</sys:String>
+    <sys:String x:Key="Str_UI_MissingBackup">Tệp sao lưu (.bak) không tồn tại.</sys:String>
+    <sys:String x:Key="Str_UI_RestoreOk">Đã khôi phục cơ sở dữ liệu {0}. Hãy làm mới hoặc khởi động lại ứng dụng để đồng bộ dữ liệu.</sys:String>
+    <sys:String x:Key="Str_UI_RestoreError">Khôi phục cơ sở dữ liệu thất bại: {0}</sys:String>
 </ResourceDictionary>

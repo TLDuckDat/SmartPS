@@ -11,12 +11,12 @@ public static class ShiftFinancialCalculator
         ArgumentNullException.ThrowIfNull(shift);
         ArgumentNullException.ThrowIfNull(transactions);
 
-        var parkingFees = transactions.Where(x => x.Type == FinancialTransactionType.ParkingFee && x.Amount > 0).ToList();
+        var fees = transactions.Where(x => (x.Type is FinancialTransactionType.ParkingFee or FinancialTransactionType.MonthlyTicketFee) && x.Amount > 0).ToList();
 
-        var cashRevenue = parkingFees.Where(x => x.PaymentMethod == PaymentMethod.Cash).Sum(x => x.Amount);
-        var qrRevenue = parkingFees.Where(x => x.PaymentMethod == PaymentMethod.VietQR).Sum(x => x.Amount);
-        var cardRevenue = parkingFees.Where(x => x.PaymentMethod == PaymentMethod.Card).Sum(x => x.Amount);
-        var totalRevenue = parkingFees.Sum(x => x.Amount);
+        var cashRevenue = fees.Where(x => x.PaymentMethod == PaymentMethod.Cash).Sum(x => x.Amount);
+        var qrRevenue = fees.Where(x => x.PaymentMethod == PaymentMethod.VietQR).Sum(x => x.Amount);
+        var cardRevenue = fees.Where(x => x.PaymentMethod == PaymentMethod.Card).Sum(x => x.Amount);
+        var totalRevenue = fees.Sum(x => x.Amount);
 
         var refundTotal = Math.Abs(transactions
             .Where(x => x.Type == FinancialTransactionType.Refund)

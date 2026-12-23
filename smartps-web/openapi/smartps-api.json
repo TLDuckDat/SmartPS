@@ -819,6 +819,26 @@
         }
       }
     },
+    "/api/v1/admin/shifts/mine/active": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "HasActiveShift",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/shifts": {
       "get": {
         "tags": [

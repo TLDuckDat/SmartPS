@@ -55,8 +55,8 @@ public sealed class ReportQueries(
     TimeProvider clock)
 {
     /// <summary>
-    /// Doanh thu vé tháng (cấp mới + gia hạn) theo ngày trong kỳ đã chọn: lịch sử vé có người thực hiện là khách web
-    /// (đơn online) tính vào "online", còn lại là "quầy". Cần Report.View.
+    /// Doanh thu vé tháng (cấp mới + gia hạn) theo ngày trong kỳ đã chọn: đơn web đã ghi sổ ca được tính vào "quầy".
+    /// Giữ nguyên cách phân loại lịch sử trước khi liên kết sổ ca. Cần Report.View.
     /// </summary>
     public async Task<Result<MonthlyTicketRevenue>> GetMonthlyTicketRevenueAsync(ReportQuery query, CancellationToken ct)
     {
@@ -73,7 +73,8 @@ public sealed class ReportQueries(
         var rows = await db.MonthlyTicketHistories.AsNoTracking()
             .Where(h => h.CreatedAt >= startUtc && h.CreatedAt < endUtc && h.Amount > 0
                 && (h.Action == TicketHistoryAction.Issue || h.Action == TicketHistoryAction.Renew))
-            .Select(h => new { h.CreatedAt, h.Amount, Online = h.PerformedByCustomerAccountId != null })
+            .Select(h => new { h.CreatedAt, h.Amount, Online = h.PerformedByCustomerAccountId != null &&
+                !db.FinancialTransactions.Any(f => f.MonthlyTicketHistoryId == h.HistoryId) })
             .ToListAsync(ct);
 
         var byDay = rows.GroupBy(r => ReportPeriodCalculator.ToVietnamDate(r.CreatedAt)).ToDictionary(g => g.Key);

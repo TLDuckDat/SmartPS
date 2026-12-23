@@ -10,6 +10,7 @@ using SmartPS.Constants;
 using SmartPS.Data;
 using SmartPS.Models.Parking;
 using SmartPS.Services.Audit;
+using SmartPS.Services.Shifts;
 using SmartPS.Services.Authorization;
 using SmartPS.Services.Common;
 using SmartPS.Services.Localization;
@@ -35,6 +36,12 @@ public class TicketsService : ITicketsService
         _audit = audit;
     }
 
+    public async Task<bool> HasActiveShiftAsync(CancellationToken ct = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        return await ShiftAccounting.FindActiveShiftAsync(db, _currentUser.User?.UserId ?? 0, ct) != null;
+    }
+
     private Task DemandAsync(CancellationToken ct, string? entityId = null)
         => _guard.DemandAsync(Permissions.ParkingConfigure, "MonthlyTicket", entityId, ct);
 
@@ -54,14 +61,14 @@ public class TicketsService : ITicketsService
     public async Task<decimal?> CalculateTicketFeeAsync(int vehicleTypeId, int durationMonths, CancellationToken ct = default)
     {
         await DemandAsync(ct);
-        return await CalculateTicketFeeCoreAsync(vehicleTypeId, durationMonths, ct);
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        return await CalculateTicketFeeCoreAsync(db, vehicleTypeId, durationMonths, ct);
     }
 
-    private async Task<decimal?> CalculateTicketFeeCoreAsync(int vehicleTypeId, int durationMonths, CancellationToken ct)
+    private static async Task<decimal?> CalculateTicketFeeCoreAsync(SmartPsDbContext db, int vehicleTypeId, int durationMonths, CancellationToken ct)
     {
         if (durationMonths <= 0) return null;
 
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
         var rule = await db.PricingRules.FirstOrDefaultAsync(r => r.VehicleTypeId == vehicleTypeId, ct);
         if (rule == null)
         {
@@ -135,99 +142,103 @@ public class TicketsService : ITicketsService
             return OperationResult.Fail(OperationError.Validation, "Thời hạn vé phải lớn hơn 0.");
         }
 
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var now = DateTime.UtcNow;
-
-        var vehicle = await db.Vehicles.Include(v => v.OwnerCustomer).FirstOrDefaultAsync(v => v.VehicleId == request.VehicleId, ct);
-        if (vehicle == null || !vehicle.IsActive)
-        {
-            return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Customers_VehicleNotOwned"));
-        }
-        if (vehicle.OwnerCustomerId != request.CustomerId)
-        {
-            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_DlgVehicleNotOwned"));
-        }
-
-        // Kiểm tra xe có vé Active hoặc Suspended (tạm khóa) còn hạn không
-        var hasExistingValidTicket = await db.MonthlyTickets.AnyAsync(t => 
-            t.VehicleId == request.VehicleId && 
-            (t.Status == MonthlyTicketStatus.Active || t.Status == MonthlyTicketStatus.Suspended) && 
-            t.EndDate > now, ct);
-        if (hasExistingValidTicket)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Phương tiện này hiện đang có vé tháng còn hiệu lực (đang sử dụng hoặc tạm khóa). Vui lòng xử lý vé cũ trước khi cấp vé mới.");
-        }
-
-        // Kiểm tra xe có trong Blacklist không
-        var isBlacklisted = await db.BlacklistedVehicles.AnyAsync(b => b.LicensePlate == vehicle.LicensePlate && b.IsActive, ct);
-        if (isBlacklisted)
-        {
-            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_AlreadyBanned", vehicle.LicensePlate));
-        }
-
-        // Tự động tính cước từ PricingRules (không hardcode giá)
-        var fee = await CalculateTicketFeeCoreAsync(vehicle.VehicleTypeId, request.DurationMonths, ct);
-        if (!fee.HasValue)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Loại phương tiện này chưa được cấu hình bảng giá vé tháng trong hệ thống.");
-        }
-
         try
         {
-            string ticketCode;
-            await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+            await using var db = await _dbFactory.CreateDbContextAsync(ct);
+            await using var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct);
+            var shift = await ShiftAccounting.FindActiveShiftAsync(db, _currentUser.User?.UserId ?? 0, ct);
+            if (shift == null)
+                return OperationResult.Fail(OperationError.ShiftRequired, AppText.Get("Msg_Ticket_OpenShift"));
+
+            var now = DateTime.UtcNow;
+
+            var vehicle = await db.Vehicles.Include(v => v.OwnerCustomer).FirstOrDefaultAsync(v => v.VehicleId == request.VehicleId, ct);
+            if (vehicle == null || !vehicle.IsActive)
             {
-                var ticket = new MonthlyTicket
-                {
-                    CustomerId = request.CustomerId,
-                    VehicleId = request.VehicleId,
-                    RegisteredLicensePlate = vehicle.LicensePlate,
-                    VehicleTypeId = vehicle.VehicleTypeId,
-                    DurationMonths = request.DurationMonths,
-                    MonthlyPrice = fee.Value,
-                    StartDate = now,
-                    EndDate = now.AddMonths(request.DurationMonths),
-                    // VT-yyyy-0001: số thứ tự trong năm, cấp trong giao dịch có khoá nhật ký nên không trùng
-                    TicketCode = await DocumentCodes.NextAsync(
-                        db.MonthlyTickets.Select(t => t.TicketCode),
-                        DocumentCodes.YearlyPrefix(DocumentCodes.MonthlyTicket, now), 4, ct),
-                    Status = MonthlyTicketStatus.Active,
-                    CreatedAt = now
-                };
-
-                db.MonthlyTickets.Add(ticket);
-                ticketCode = ticket.TicketCode;
-                await db.SaveChangesAsync(ct);
-
-                // Ghi lịch sử cấp mới
-                var history = new MonthlyTicketHistory
-                {
-                    TicketId = ticket.TicketId,
-                    Action = TicketHistoryAction.Issue,
-                    NewVehicleId = vehicle.VehicleId,
-                    NewLicensePlate = vehicle.LicensePlate,
-                    NewEndDate = ticket.EndDate,
-                    AddedMonths = request.DurationMonths,
-                    Amount = fee.Value,
-                    PaymentMethod = request.PaymentMethod,
-                    Reason = "Cấp mới vé tháng",
-                    PerformedByUserId = _currentUser.User?.UserId,
-                    CreatedAt = now
-                };
-                db.MonthlyTicketHistories.Add(history);
-                await db.SaveChangesAsync(ct);
-
-                await _audit.AppendChangeAsync(db, AuditActions.TicketIssue, "MonthlyTicket", ticket.TicketId, null, TicketSnapshot(ticket), ct, new
-                {
-                    ticket.CustomerId,
-                    PaymentMethod = request.PaymentMethod.ToString(),
-                    Amount = fee.Value
-                });
-                await db.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
+                return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Customers_VehicleNotOwned"));
+            }
+            if (vehicle.OwnerCustomerId != request.CustomerId)
+            {
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_DlgVehicleNotOwned"));
             }
 
-            return OperationResult.Ok(ticketCode);
+            // Kiểm tra xe có vé Active hoặc Suspended (tạm khóa) còn hạn không
+            var hasExistingValidTicket = await db.MonthlyTickets.AnyAsync(t =>
+                t.VehicleId == request.VehicleId &&
+                (t.Status == MonthlyTicketStatus.Active || t.Status == MonthlyTicketStatus.Suspended) &&
+                t.EndDate > now, ct);
+            if (hasExistingValidTicket)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Phương tiện này hiện đang có vé tháng còn hiệu lực (đang sử dụng hoặc tạm khóa). Vui lòng xử lý vé cũ trước khi cấp vé mới.");
+            }
+
+            // Kiểm tra xe có trong Blacklist không
+            var isBlacklisted = await db.BlacklistedVehicles.AnyAsync(b => b.LicensePlate == vehicle.LicensePlate && b.IsActive, ct);
+            if (isBlacklisted)
+            {
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_AlreadyBanned", vehicle.LicensePlate));
+            }
+
+            // Tự động tính cước từ PricingRules (không hardcode giá)
+            var fee = await CalculateTicketFeeCoreAsync(db, vehicle.VehicleTypeId, request.DurationMonths, ct);
+            if (fee is > 0 && request.PaymentMethod is not (PaymentMethod.Cash or PaymentMethod.VietQR or PaymentMethod.Card))
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_InvalidPayment"));
+            if (!fee.HasValue)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Loại phương tiện này chưa được cấu hình bảng giá vé tháng trong hệ thống.");
+            }
+
+            var ticket = new MonthlyTicket
+            {
+                CustomerId = request.CustomerId,
+                VehicleId = request.VehicleId,
+                RegisteredLicensePlate = vehicle.LicensePlate,
+                VehicleTypeId = vehicle.VehicleTypeId,
+                DurationMonths = request.DurationMonths,
+                MonthlyPrice = fee.Value,
+                StartDate = now,
+                EndDate = now.AddMonths(request.DurationMonths),
+                // VT-yyyy-0001: số thứ tự trong năm, cấp trong giao dịch có khoá nhật ký nên không trùng
+                TicketCode = await DocumentCodes.NextAsync(
+                    db.MonthlyTickets.Select(t => t.TicketCode),
+                    DocumentCodes.YearlyPrefix(DocumentCodes.MonthlyTicket, now), 4, ct),
+                Status = MonthlyTicketStatus.Active,
+                CreatedAt = now
+            };
+
+            db.MonthlyTickets.Add(ticket);
+            await db.SaveChangesAsync(ct);
+
+            // Ghi lịch sử cấp mới
+            var history = new MonthlyTicketHistory
+            {
+                TicketId = ticket.TicketId,
+                Action = TicketHistoryAction.Issue,
+                NewVehicleId = vehicle.VehicleId,
+                NewLicensePlate = vehicle.LicensePlate,
+                NewEndDate = ticket.EndDate,
+                AddedMonths = request.DurationMonths,
+                Amount = fee.Value,
+                PaymentMethod = request.PaymentMethod,
+                Reason = "Cấp mới vé tháng",
+                PerformedByUserId = shift.OpenedByUserId,
+                CreatedAt = now
+            };
+            db.MonthlyTicketHistories.Add(history);
+            await db.SaveChangesAsync(ct);
+            await ShiftAccounting.AddMonthlyTicketFeeAsync(db, shift, history, ticket.TicketCode, ct);
+
+            await _audit.AppendChangeAsync(db, AuditActions.TicketIssue, "MonthlyTicket", ticket.TicketId, null, TicketSnapshot(ticket), ct, new
+            {
+                ticket.CustomerId,
+                shift.ShiftId,
+                PaymentMethod = request.PaymentMethod.ToString(),
+                Amount = fee.Value
+            });
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+
+            return OperationResult.Ok(ticket.TicketCode);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -248,71 +259,77 @@ public class TicketsService : ITicketsService
             return OperationResult.Fail(OperationError.Validation, "Số tháng gia hạn phải lớn hơn 0.");
         }
 
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var ticket = await db.MonthlyTickets.FirstOrDefaultAsync(t => t.TicketId == request.TicketId, ct);
-        if (ticket == null)
-        {
-            return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
-        }
-
-        if (ticket.Status == MonthlyTicketStatus.Cancelled)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể gia hạn.");
-        }
-
-        // Tự động tính cước từ PricingRules (không hardcode giá)
-        var fee = await CalculateTicketFeeCoreAsync(ticket.VehicleTypeId, request.AddedMonths, ct);
-        if (!fee.HasValue)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Loại phương tiện này chưa được cấu hình bảng giá vé tháng trong hệ thống.");
-        }
-
-        var now = DateTime.UtcNow;
-        DateTime baseDate = ticket.EndDate < now ? now : ticket.EndDate;
-        DateTime newEnd = baseDate.AddMonths(request.AddedMonths);
-
         try
         {
-            await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+            await using var db = await _dbFactory.CreateDbContextAsync(ct);
+            await using var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct);
+            var shift = await ShiftAccounting.FindActiveShiftAsync(db, _currentUser.User?.UserId ?? 0, ct);
+            if (shift == null)
+                return OperationResult.Fail(OperationError.ShiftRequired, AppText.Get("Msg_Ticket_OpenShift"));
+
+            var ticket = await db.MonthlyTickets.FirstOrDefaultAsync(t => t.TicketId == request.TicketId, ct);
+            if (ticket == null)
             {
-                var oldEndDate = ticket.EndDate;
-                var oldSnapshot = TicketSnapshot(ticket);
-
-                ticket.EndDate = newEnd;
-                // ADR-014: gia hạn không mở khoá vé đang tạm khoá; mở khoá phải qua ToggleLockTicketAsync (có lý do + nhật ký)
-                if (ticket.Status != MonthlyTicketStatus.Suspended)
-                {
-                    ticket.Status = MonthlyTicketStatus.Active;
-                }
-                ticket.DurationMonths += request.AddedMonths;
-                ticket.MonthlyPrice += fee.Value;
-
-                var history = new MonthlyTicketHistory
-                {
-                    TicketId = ticket.TicketId,
-                    Action = TicketHistoryAction.Renew,
-                    OldEndDate = oldEndDate,
-                    NewEndDate = newEnd,
-                    AddedMonths = request.AddedMonths,
-                    Amount = fee.Value,
-                    PaymentMethod = request.PaymentMethod,
-                    Reason = $"Gia hạn thêm {request.AddedMonths} tháng",
-                    PerformedByUserId = _currentUser.User?.UserId,
-                    CreatedAt = now
-                };
-
-                db.MonthlyTicketHistories.Add(history);
-                await db.SaveChangesAsync(ct);
-
-                await _audit.AppendChangeAsync(db, AuditActions.TicketRenew, "MonthlyTicket", ticket.TicketId, oldSnapshot, TicketSnapshot(ticket), ct, new
-                {
-                    request.AddedMonths,
-                    PaymentMethod = request.PaymentMethod.ToString(),
-                    Amount = fee.Value
-                });
-                await db.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
+                return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
             }
+
+            if (ticket.Status == MonthlyTicketStatus.Cancelled)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể gia hạn.");
+            }
+
+            // Tự động tính cước từ PricingRules (không hardcode giá)
+            var fee = await CalculateTicketFeeCoreAsync(db, ticket.VehicleTypeId, request.AddedMonths, ct);
+            if (fee is > 0 && request.PaymentMethod is not (PaymentMethod.Cash or PaymentMethod.VietQR or PaymentMethod.Card))
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_InvalidPayment"));
+            if (!fee.HasValue)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Loại phương tiện này chưa được cấu hình bảng giá vé tháng trong hệ thống.");
+            }
+
+            var now = DateTime.UtcNow;
+            DateTime baseDate = ticket.EndDate < now ? now : ticket.EndDate;
+            DateTime newEnd = baseDate.AddMonths(request.AddedMonths);
+
+            var oldEndDate = ticket.EndDate;
+            var oldSnapshot = TicketSnapshot(ticket);
+
+            ticket.EndDate = newEnd;
+            // ADR-014: gia hạn không mở khoá vé đang tạm khoá; mở khoá phải qua ToggleLockTicketAsync (có lý do + nhật ký)
+            if (ticket.Status != MonthlyTicketStatus.Suspended)
+            {
+                ticket.Status = MonthlyTicketStatus.Active;
+            }
+            ticket.DurationMonths += request.AddedMonths;
+            ticket.MonthlyPrice += fee.Value;
+
+            var history = new MonthlyTicketHistory
+            {
+                TicketId = ticket.TicketId,
+                Action = TicketHistoryAction.Renew,
+                OldEndDate = oldEndDate,
+                NewEndDate = newEnd,
+                AddedMonths = request.AddedMonths,
+                Amount = fee.Value,
+                PaymentMethod = request.PaymentMethod,
+                Reason = $"Gia hạn thêm {request.AddedMonths} tháng",
+                PerformedByUserId = shift.OpenedByUserId,
+                CreatedAt = now
+            };
+
+            db.MonthlyTicketHistories.Add(history);
+            await db.SaveChangesAsync(ct);
+            await ShiftAccounting.AddMonthlyTicketFeeAsync(db, shift, history, ticket.TicketCode, ct);
+
+            await _audit.AppendChangeAsync(db, AuditActions.TicketRenew, "MonthlyTicket", ticket.TicketId, oldSnapshot, TicketSnapshot(ticket), ct, new
+            {
+                request.AddedMonths,
+                shift.ShiftId,
+                PaymentMethod = request.PaymentMethod.ToString(),
+                Amount = fee.Value
+            });
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
 
             return OperationResult.Ok();
         }
@@ -330,88 +347,90 @@ public class TicketsService : ITicketsService
     public async Task<OperationResult> ChangePlateAsync(ChangePlateRequest request, CancellationToken ct = default)
     {
         await DemandAsync(ct, request.TicketId.ToString());
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var ticket = await db.MonthlyTickets.FirstOrDefaultAsync(t => t.TicketId == request.TicketId, ct);
-        if (ticket == null)
-        {
-            return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
-        }
-
-        if (ticket.Status == MonthlyTicketStatus.Cancelled)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể đổi biển số.");
-        }
-
-        if (ticket.VehicleId == request.NewVehicleId)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Phương tiện mới trùng với phương tiện hiện tại của vé.");
-        }
-
-        var newVehicle = await db.Vehicles.FirstOrDefaultAsync(v => v.VehicleId == request.NewVehicleId, ct);
-        if (newVehicle == null || !newVehicle.IsActive)
-        {
-            return OperationResult.Fail(OperationError.NotFound, "Phương tiện mới không tồn tại hoặc đã ngưng hoạt động.");
-        }
-
-        if (newVehicle.VehicleTypeId != ticket.VehicleTypeId)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Không thể chuyển vé giữa hai phương tiện khác loại (ví dụ: từ xe máy sang ô tô). Vui lòng hủy vé cũ và cấp vé mới.");
-        }
-
-        // Kiểm tra xe mới có đang có vé Active nào khác không
-        var now = DateTime.UtcNow;
-        var hasActiveTicket = await db.MonthlyTickets.AnyAsync(t => 
-            t.VehicleId == newVehicle.VehicleId && 
-            t.TicketId != ticket.TicketId && 
-            t.Status == MonthlyTicketStatus.Active && 
-            t.EndDate > now, ct);
-        if (hasActiveTicket)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Phương tiện mới đã được đăng ký cho một vé tháng còn hiệu lực khác.");
-        }
-
-        // Kiểm tra xe mới có trong Blacklist không
-        var isBlacklisted = await db.BlacklistedVehicles.AnyAsync(b => b.LicensePlate == newVehicle.LicensePlate && b.IsActive, ct);
-        if (isBlacklisted)
-        {
-            return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_AlreadyBanned", newVehicle.LicensePlate));
-        }
-
         try
         {
-            await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+            await using var db = await _dbFactory.CreateDbContextAsync(ct);
+            await using var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct);
+            var shift = await ShiftAccounting.FindActiveShiftAsync(db, _currentUser.User?.UserId ?? 0, ct);
+            if (shift == null)
+                return OperationResult.Fail(OperationError.ShiftRequired, AppText.Get("Msg_Ticket_OpenShift"));
+
+            var ticket = await db.MonthlyTickets.FirstOrDefaultAsync(t => t.TicketId == request.TicketId, ct);
+            if (ticket == null)
             {
-                var oldVehicleId = ticket.VehicleId;
-                var oldPlate = ticket.RegisteredLicensePlate;
-                var oldSnapshot = TicketSnapshot(ticket);
-
-                ticket.VehicleId = newVehicle.VehicleId;
-                ticket.RegisteredLicensePlate = newVehicle.LicensePlate;
-                ticket.VehicleTypeId = newVehicle.VehicleTypeId;
-
-                var history = new MonthlyTicketHistory
-                {
-                    TicketId = ticket.TicketId,
-                    Action = TicketHistoryAction.ChangePlate,
-                    OldVehicleId = oldVehicleId,
-                    NewVehicleId = newVehicle.VehicleId,
-                    OldLicensePlate = oldPlate,
-                    NewLicensePlate = newVehicle.LicensePlate,
-                    Reason = string.IsNullOrWhiteSpace(request.Reason) ? "Đổi phương tiện / biển số" : request.Reason.Trim(),
-                    PerformedByUserId = _currentUser.User?.UserId,
-                    CreatedAt = now
-                };
-
-                db.MonthlyTicketHistories.Add(history);
-                await db.SaveChangesAsync(ct);
-
-                await _audit.AppendChangeAsync(db, AuditActions.TicketChangePlate, "MonthlyTicket", ticket.TicketId, oldSnapshot, TicketSnapshot(ticket), ct, new
-                {
-                    history.Reason
-                });
-                await db.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
+                return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
             }
+
+            if (ticket.Status == MonthlyTicketStatus.Cancelled)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể đổi biển số.");
+            }
+
+            if (ticket.VehicleId == request.NewVehicleId)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Phương tiện mới trùng với phương tiện hiện tại của vé.");
+            }
+
+            var newVehicle = await db.Vehicles.FirstOrDefaultAsync(v => v.VehicleId == request.NewVehicleId, ct);
+            if (newVehicle == null || !newVehicle.IsActive)
+            {
+                return OperationResult.Fail(OperationError.NotFound, "Phương tiện mới không tồn tại hoặc đã ngưng hoạt động.");
+            }
+
+            if (newVehicle.VehicleTypeId != ticket.VehicleTypeId)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Không thể chuyển vé giữa hai phương tiện khác loại (ví dụ: từ xe máy sang ô tô). Vui lòng hủy vé cũ và cấp vé mới.");
+            }
+
+            // Kiểm tra xe mới có đang có vé Active nào khác không
+            var now = DateTime.UtcNow;
+            var hasActiveTicket = await db.MonthlyTickets.AnyAsync(t =>
+                t.VehicleId == newVehicle.VehicleId &&
+                t.TicketId != ticket.TicketId &&
+                t.Status == MonthlyTicketStatus.Active &&
+                t.EndDate > now, ct);
+            if (hasActiveTicket)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Phương tiện mới đã được đăng ký cho một vé tháng còn hiệu lực khác.");
+            }
+
+            // Kiểm tra xe mới có trong Blacklist không
+            var isBlacklisted = await db.BlacklistedVehicles.AnyAsync(b => b.LicensePlate == newVehicle.LicensePlate && b.IsActive, ct);
+            if (isBlacklisted)
+            {
+                return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_AlreadyBanned", newVehicle.LicensePlate));
+            }
+
+            var oldVehicleId = ticket.VehicleId;
+            var oldPlate = ticket.RegisteredLicensePlate;
+            var oldSnapshot = TicketSnapshot(ticket);
+
+            ticket.VehicleId = newVehicle.VehicleId;
+            ticket.RegisteredLicensePlate = newVehicle.LicensePlate;
+            ticket.VehicleTypeId = newVehicle.VehicleTypeId;
+
+            var history = new MonthlyTicketHistory
+            {
+                TicketId = ticket.TicketId,
+                Action = TicketHistoryAction.ChangePlate,
+                OldVehicleId = oldVehicleId,
+                NewVehicleId = newVehicle.VehicleId,
+                OldLicensePlate = oldPlate,
+                NewLicensePlate = newVehicle.LicensePlate,
+                Reason = string.IsNullOrWhiteSpace(request.Reason) ? "Đổi phương tiện / biển số" : request.Reason.Trim(),
+                PerformedByUserId = shift.OpenedByUserId,
+                CreatedAt = now
+            };
+
+            db.MonthlyTicketHistories.Add(history);
+            await db.SaveChangesAsync(ct);
+
+            await _audit.AppendChangeAsync(db, AuditActions.TicketChangePlate, "MonthlyTicket", ticket.TicketId, oldSnapshot, TicketSnapshot(ticket), ct, new
+            {
+                history.Reason
+            });
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
 
             return OperationResult.Ok();
         }
@@ -429,64 +448,66 @@ public class TicketsService : ITicketsService
     public async Task<OperationResult> ToggleLockTicketAsync(int ticketId, string reason, CancellationToken ct = default)
     {
         await DemandAsync(ct, ticketId.ToString());
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var ticket = await db.MonthlyTickets.FirstOrDefaultAsync(t => t.TicketId == ticketId, ct);
-        if (ticket == null)
-        {
-            return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
-        }
-
-        if (ticket.Status == MonthlyTicketStatus.Cancelled)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể khóa hoặc mở khóa.");
-        }
-
-        var now = DateTime.UtcNow;
-        var willLock = ticket.Status == MonthlyTicketStatus.Active;
-
-        // Nếu chuẩn bị mở khóa (Suspended -> Active), kiểm tra xem xe này có vé Active nào khác đang còn hạn không
-        if (!willLock)
-        {
-            var hasOtherActiveTicket = await db.MonthlyTickets.AnyAsync(t =>
-                t.VehicleId == ticket.VehicleId &&
-                t.TicketId != ticket.TicketId &&
-                t.Status == MonthlyTicketStatus.Active &&
-                t.EndDate > now, ct);
-
-            if (hasOtherActiveTicket)
-            {
-                return OperationResult.Fail(OperationError.Validation, "Phương tiện này hiện đã có một vé tháng khác đang hoạt động. Không thể mở khóa vé này.");
-            }
-        }
-
-        var action = willLock ? TicketHistoryAction.Lock : TicketHistoryAction.Unlock;
-
         try
         {
-            await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+            await using var db = await _dbFactory.CreateDbContextAsync(ct);
+            await using var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct);
+            var shift = await ShiftAccounting.FindActiveShiftAsync(db, _currentUser.User?.UserId ?? 0, ct);
+            if (shift == null)
+                return OperationResult.Fail(OperationError.ShiftRequired, AppText.Get("Msg_Ticket_OpenShift"));
+
+            var ticket = await db.MonthlyTickets.FirstOrDefaultAsync(t => t.TicketId == ticketId, ct);
+            if (ticket == null)
             {
-                var oldSnapshot = TicketSnapshot(ticket);
-                ticket.Status = willLock ? MonthlyTicketStatus.Suspended : MonthlyTicketStatus.Active;
-
-                var history = new MonthlyTicketHistory
-                {
-                    TicketId = ticket.TicketId,
-                    Action = action,
-                    Reason = string.IsNullOrWhiteSpace(reason) ? (willLock ? "Khóa vé tạm thời" : "Mở khóa vé hoạt động lại") : reason.Trim(),
-                    PerformedByUserId = _currentUser.User?.UserId,
-                    CreatedAt = now
-                };
-
-                db.MonthlyTicketHistories.Add(history);
-                await db.SaveChangesAsync(ct);
-
-                await _audit.AppendChangeAsync(db, AuditActions.TicketLockToggle, "MonthlyTicket", ticket.TicketId, oldSnapshot, TicketSnapshot(ticket), ct, new
-                {
-                    history.Reason
-                });
-                await db.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
+                return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
             }
+
+            if (ticket.Status == MonthlyTicketStatus.Cancelled)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Vé đã bị hủy, không thể khóa hoặc mở khóa.");
+            }
+
+            var now = DateTime.UtcNow;
+            var willLock = ticket.Status == MonthlyTicketStatus.Active;
+
+            // Nếu chuẩn bị mở khóa (Suspended -> Active), kiểm tra xem xe này có vé Active nào khác đang còn hạn không
+            if (!willLock)
+            {
+                var hasOtherActiveTicket = await db.MonthlyTickets.AnyAsync(t =>
+                    t.VehicleId == ticket.VehicleId &&
+                    t.TicketId != ticket.TicketId &&
+                    t.Status == MonthlyTicketStatus.Active &&
+                    t.EndDate > now, ct);
+
+                if (hasOtherActiveTicket)
+                {
+                    return OperationResult.Fail(OperationError.Validation, "Phương tiện này hiện đã có một vé tháng khác đang hoạt động. Không thể mở khóa vé này.");
+                }
+            }
+
+            var action = willLock ? TicketHistoryAction.Lock : TicketHistoryAction.Unlock;
+
+            var oldSnapshot = TicketSnapshot(ticket);
+            ticket.Status = willLock ? MonthlyTicketStatus.Suspended : MonthlyTicketStatus.Active;
+
+            var history = new MonthlyTicketHistory
+            {
+                TicketId = ticket.TicketId,
+                Action = action,
+                Reason = string.IsNullOrWhiteSpace(reason) ? (willLock ? "Khóa vé tạm thời" : "Mở khóa vé hoạt động lại") : reason.Trim(),
+                PerformedByUserId = shift.OpenedByUserId,
+                CreatedAt = now
+            };
+
+            db.MonthlyTicketHistories.Add(history);
+            await db.SaveChangesAsync(ct);
+
+            await _audit.AppendChangeAsync(db, AuditActions.TicketLockToggle, "MonthlyTicket", ticket.TicketId, oldSnapshot, TicketSnapshot(ticket), ct, new
+            {
+                history.Reason
+            });
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
 
             return OperationResult.Ok();
         }
@@ -504,46 +525,48 @@ public class TicketsService : ITicketsService
     public async Task<OperationResult> CancelTicketAsync(int ticketId, string reason, CancellationToken ct = default)
     {
         await DemandAsync(ct, ticketId.ToString());
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var ticket = await db.MonthlyTickets.FirstOrDefaultAsync(t => t.TicketId == ticketId, ct);
-        if (ticket == null)
-        {
-            return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
-        }
-
-        if (ticket.Status == MonthlyTicketStatus.Cancelled)
-        {
-            return OperationResult.Fail(OperationError.Validation, "Vé này đã ở trạng thái bị hủy từ trước.");
-        }
-
-        var now = DateTime.UtcNow;
-
         try
         {
-            await using (var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+            await using var db = await _dbFactory.CreateDbContextAsync(ct);
+            await using var tx = await _audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct);
+            var shift = await ShiftAccounting.FindActiveShiftAsync(db, _currentUser.User?.UserId ?? 0, ct);
+            if (shift == null)
+                return OperationResult.Fail(OperationError.ShiftRequired, AppText.Get("Msg_Ticket_OpenShift"));
+
+            var ticket = await db.MonthlyTickets.FirstOrDefaultAsync(t => t.TicketId == ticketId, ct);
+            if (ticket == null)
             {
-                var oldSnapshot = TicketSnapshot(ticket);
-                ticket.Status = MonthlyTicketStatus.Cancelled;
-
-                var history = new MonthlyTicketHistory
-                {
-                    TicketId = ticket.TicketId,
-                    Action = TicketHistoryAction.Cancel,
-                    Reason = string.IsNullOrWhiteSpace(reason) ? "Hủy vé tháng" : reason.Trim(),
-                    PerformedByUserId = _currentUser.User?.UserId,
-                    CreatedAt = now
-                };
-
-                db.MonthlyTicketHistories.Add(history);
-                await db.SaveChangesAsync(ct);
-
-                await _audit.AppendChangeAsync(db, AuditActions.TicketCancel, "MonthlyTicket", ticket.TicketId, oldSnapshot, TicketSnapshot(ticket), ct, new
-                {
-                    history.Reason
-                });
-                await db.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
+                return OperationResult.Fail(OperationError.NotFound, AppText.Get("Msg_Common_NotFound"));
             }
+
+            if (ticket.Status == MonthlyTicketStatus.Cancelled)
+            {
+                return OperationResult.Fail(OperationError.Validation, "Vé này đã ở trạng thái bị hủy từ trước.");
+            }
+
+            var now = DateTime.UtcNow;
+
+            var oldSnapshot = TicketSnapshot(ticket);
+            ticket.Status = MonthlyTicketStatus.Cancelled;
+
+            var history = new MonthlyTicketHistory
+            {
+                TicketId = ticket.TicketId,
+                Action = TicketHistoryAction.Cancel,
+                Reason = string.IsNullOrWhiteSpace(reason) ? "Hủy vé tháng" : reason.Trim(),
+                PerformedByUserId = shift.OpenedByUserId,
+                CreatedAt = now
+            };
+
+            db.MonthlyTicketHistories.Add(history);
+            await db.SaveChangesAsync(ct);
+
+            await _audit.AppendChangeAsync(db, AuditActions.TicketCancel, "MonthlyTicket", ticket.TicketId, oldSnapshot, TicketSnapshot(ticket), ct, new
+            {
+                history.Reason
+            });
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
 
             return OperationResult.Ok();
         }

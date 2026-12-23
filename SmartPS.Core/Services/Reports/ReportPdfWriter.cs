@@ -223,7 +223,7 @@ public sealed class ReportPdfWriter
             foreach (var v in vehicleTypes)
             {
                 var bg = idx++ % 2 == 1 ? "#FFF6EA" : "#FFFFFF";
-                table.Cell().Element(c => DataCellStyle(c, bg)).Text(v.VehicleTypeName);
+                table.Cell().Element(c => DataCellStyle(c, bg)).Text(_labels.VehicleName(v.VehicleTypeName));
                 table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(v.CheckIns.ToString("N0", CultureInfo.InvariantCulture));
                 table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text(v.CheckOuts.ToString("N0", CultureInfo.InvariantCulture));
                 table.Cell().Element(c => DataCellStyle(c, bg)).AlignRight().Text($"{v.NetRevenue:N0} đ");
@@ -289,7 +289,7 @@ public sealed class ReportPdfWriter
                 table.Cell().Element(c => DataCellStyle(c, bg)).Text(r.SessionId.ToString(CultureInfo.InvariantCulture));
                 table.Cell().Element(c => DataCellStyle(c, bg)).Text(r.TicketCode);
                 table.Cell().Element(c => DataCellStyle(c, bg)).Text(r.LicensePlate);
-                table.Cell().Element(c => DataCellStyle(c, bg)).Text(r.VehicleTypeName);
+                table.Cell().Element(c => DataCellStyle(c, bg)).Text(_labels.VehicleName(r.VehicleTypeName));
                 table.Cell().Element(c => DataCellStyle(c, bg)).Text(grp);
                 table.Cell().Element(c => DataCellStyle(c, bg)).Text(checkIn);
                 table.Cell().Element(c => DataCellStyle(c, bg)).Text(checkOut);
@@ -326,7 +326,7 @@ public sealed class ReportPdfWriter
         var filter = result.Filter;
         var all = _labels[ReportTextKeys.FilterAll];
         var vehicle = filter.VehicleTypeId is { } vt
-            ? result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(CultureInfo.InvariantCulture)
+            ? _labels.VehicleName(result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(CultureInfo.InvariantCulture))
             : all;
         var zone = filter.ZoneId is { } z
             ? result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(CultureInfo.InvariantCulture)

@@ -99,7 +99,7 @@ public sealed class ReportCsvWriter
         {
             writer.WriteLine(string.Join(",", new[]
             {
-                Escape(v.VehicleTypeName),
+                Escape(_labels.VehicleName(v.VehicleTypeName)),
                 v.CheckIns.ToString(CultureInfo.InvariantCulture),
                 v.CheckOuts.ToString(CultureInfo.InvariantCulture),
                 v.NetRevenue.ToString("F0", CultureInfo.InvariantCulture),
@@ -171,7 +171,7 @@ public sealed class ReportCsvWriter
                 r.SessionId.ToString(CultureInfo.InvariantCulture),
                 Escape(r.TicketCode),
                 Escape(r.LicensePlate),
-                Escape(r.VehicleTypeName),
+                Escape(_labels.VehicleName(r.VehicleTypeName)),
                 Escape(groupLabels.TryGetValue(r.CustomerGroup, out var gl) ? gl : r.CustomerGroup.ToString()),
                 Escape(r.ZoneName ?? string.Empty),
                 Escape(r.SlotCode ?? string.Empty),
@@ -211,7 +211,7 @@ public sealed class ReportCsvWriter
         var filter = result.Filter;
         var all = _labels[ReportTextKeys.FilterAll];
         var vehicle = filter.VehicleTypeId is { } vt
-            ? result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(CultureInfo.InvariantCulture)
+            ? _labels.VehicleName(result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(CultureInfo.InvariantCulture))
             : all;
         var zone = filter.ZoneId is { } z
             ? result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(CultureInfo.InvariantCulture)

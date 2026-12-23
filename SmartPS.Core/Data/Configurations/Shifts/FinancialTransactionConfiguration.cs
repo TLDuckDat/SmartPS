@@ -28,6 +28,13 @@ public class FinancialTransactionConfiguration : IEntityTypeConfiguration<Financ
         builder.HasIndex(x => x.TransactionCode)
                .IsUnique();
         builder.HasIndex(x => x.ShiftId);
+        builder.HasIndex(x => x.MonthlyTicketHistoryId)
+               .IsUnique()
+               .HasFilter("[MonthlyTicketHistoryId] IS NOT NULL");
+        builder.HasOne<SmartPS.Models.Parking.MonthlyTicketHistory>()
+               .WithMany()
+               .HasForeignKey(x => x.MonthlyTicketHistoryId)
+               .OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => x.ParkingSessionId);
         builder.HasIndex(x => new { x.ParkingSessionId, x.Type })
                .IsUnique()

@@ -178,6 +178,9 @@ public class ShiftService : IShiftService
     {
         ArgumentNullException.ThrowIfNull(filter);
 
+        if (filter.UserId == null || filter.UserId != _guard.CurrentUserId)
+            await _guard.DemandAsync(Permissions.ShiftReview, "Shift", null, cancellationToken);
+
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
         var query = db.Shifts
             .AsNoTracking()
@@ -188,13 +191,15 @@ public class ShiftService : IShiftService
         if (filter.UserId.HasValue)
             query = query.Where(x => x.OpenedByUserId == filter.UserId.Value);
         if (filter.OpenedFromUtc.HasValue)
-            query = query.Where(x => x.OpenedAt >= filter.OpenedFromUtc.Value);
+            query = filter.LoadAllForReport
+                ? query.Where(x => x.ClosedAt == null || x.ClosedAt >= filter.OpenedFromUtc.Value)
+                : query.Where(x => x.OpenedAt >= filter.OpenedFromUtc.Value);
         if (filter.OpenedToUtc.HasValue)
             query = query.Where(x => x.OpenedAt < filter.OpenedToUtc.Value);
         if (filter.Status.HasValue)
             query = query.Where(x => x.Status == filter.Status.Value);
 
-        var limit = Math.Clamp(filter.Limit, 1, 1000);
+        var limit = filter.LoadAllForReport ? int.MaxValue : Math.Clamp(filter.Limit, 1, 1000);
         return await query
             .OrderByDescending(x => x.OpenedAt)
             .Take(limit)
@@ -215,15 +220,17 @@ public class ShiftService : IShiftService
     {
         filter ??= new FinancialTransactionFilterRequest();
 
+        if (filter.CreatedByUserId == null || filter.CreatedByUserId != _guard.CurrentUserId)
+            await _guard.DemandAsync(Permissions.ShiftReview, "Shift", null, cancellationToken);
+
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
-        var query = db.FinancialTransactions
-            .AsNoTracking()
-            .Include(x => x.Shift)
-                .ThenInclude(x => x!.OpenedByUser)
-            .Include(x => x.ParkingSession)
-                .ThenInclude(x => x!.VehicleType)
+        var query = db.FinancialTransactions.AsNoTrackingWithIdentityResolution()
             .Include(x => x.CreatedByUser)
+            .Include(x => x.ParkingSession)
             .AsQueryable();
+        if (!filter.LoadAllForReport)
+            query = query.Include(x => x.Shift).ThenInclude(x => x!.OpenedByUser)
+                .Include(x => x.ParkingSession).ThenInclude(x => x!.VehicleType);
 
         if (filter.ShiftId.HasValue)
             query = query.Where(x => x.ShiftId == filter.ShiftId.Value);
@@ -238,7 +245,7 @@ public class ShiftService : IShiftService
         if (filter.ToUtc.HasValue)
             query = query.Where(x => x.CreatedAt < filter.ToUtc.Value);
 
-        var limit = Math.Clamp(filter.Limit, 1, 2000);
+        var limit = filter.LoadAllForReport ? int.MaxValue : Math.Clamp(filter.Limit, 1, 2000);
         return await query
             .OrderByDescending(x => x.CreatedAt)
             .Take(limit)
@@ -255,7 +262,7 @@ public class ShiftService : IShiftService
         string? note,
         CancellationToken cancellationToken = default)
     {
-        if (type == FinancialTransactionType.ParkingFee)
+        if (type is FinancialTransactionType.ParkingFee or FinancialTransactionType.MonthlyTicketFee)
             throw new InvalidOperationException(AppText.Get("Msg_Shift_ParkingFeeAuto"));
         if (createdByUserId <= 0)
             throw new ArgumentException(AppText.Get("Msg_Shift_InvalidCreator"), nameof(createdByUserId));

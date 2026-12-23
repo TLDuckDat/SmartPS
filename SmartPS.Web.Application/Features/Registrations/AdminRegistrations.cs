@@ -182,10 +182,13 @@ public sealed class AdminRegistrations(
 
         try
         {
-            await using var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct);
+            await using var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct);
             switch (command.Decision)
             {
                 case ReviewDecision.Approve:
+                    if (request.QuotedAmount == 0 && await ShiftAccounting.FindActiveShiftAsync(db, userId, ct) is null)
+                        return Error.Validation("Shift.Required", "Open your shift first.");
+
                     if ((await RegistrationRules.RunChecksAsync(db, request, now, ct)).Any(c => c.Level == RegistrationCheckLevel.Blocking))
                     {
                         return RegistrationErrors.Validation(RegistrationErrors.ChecksFailed, "Automatic checks block this application.");
@@ -273,13 +276,16 @@ public sealed class AdminRegistrations(
         MonthlyTicket? ticket;
         try
         {
-            await using var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct);
+            await using var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct);
+            var shift = await ShiftAccounting.FindActiveShiftAsync(db, userId, ct);
+            if (shift is null)
+                return Error.Validation("Shift.Required", "Open your shift first.");
+
             if (request.MarkPaid(now) is not null)
             {
                 return RegistrationErrors.Transition();
             }
 
-            var shift = await ShiftAccounting.FindActiveShiftAsync(db, userId, ct);
             db.TicketPayments.Add(new TicketPayment
             {
                 RequestId = request.RequestId,
@@ -288,14 +294,14 @@ public sealed class AdminRegistrations(
                 Status = PaymentStatus.Paid,
                 Method = method,
                 ConfirmedByUserId = userId,
-                ShiftId = shift?.ShiftId,
+                ShiftId = shift.ShiftId,
                 CreatedAt = now,
                 PaidAt = now,
                 UpdatedAt = now,
             });
             await db.SaveChangesAsync(ct);
             await audit.AppendAsync(db, RegistrationAudit.Entry(AuditActions.RegistrationPaid, request, null,
-                new { Method = method.ToString(), request.QuotedAmount, shift?.ShiftId }), ct);
+                new { Method = method.ToString(), request.QuotedAmount, shift.ShiftId }), ct);
 
             string? error;
             (ticket, error) = await CompleteAsync(db, request, userId, method, now, ct);
@@ -304,6 +310,10 @@ public sealed class AdminRegistrations(
                 return RegistrationErrors.Validation(error, "The ticket could not be issued.");
             }
 
+            // Fulfilment saves the new history in this same DbContext and transaction.
+            var history = db.MonthlyTicketHistories.Local.Single(h =>
+                h.TicketId == ticket!.TicketId && h.PerformedByUserId == userId && h.CreatedAt == now);
+            await ShiftAccounting.AddMonthlyTicketFeeAsync(db, shift, history, ticket!.TicketCode, ct);
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
         }

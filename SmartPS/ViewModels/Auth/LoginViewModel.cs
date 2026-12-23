@@ -211,15 +211,15 @@ public class LoginViewModel : ViewModelBase
                 if (user.PasswordChangedAt is null)
                 {
                     _dialogService.ShowInfo(
-                        "Đây là lần đăng nhập đầu tiên (hoặc mật khẩu vừa được đặt lại). Vui lòng đổi sang mật khẩu mới để tiếp tục sử dụng hệ thống.",
-                        "Yêu cầu đổi mật khẩu");
+                        _localizationService.GetString("Str_UI_FirstHelp"),
+                        _localizationService.GetString("Str_UI_FirstTitle"));
 
                     var changed = await _dialogService.ShowUserProfileDialogAsync();
                     var refreshed = _authService.CurrentUser;
                     if (!changed || refreshed?.PasswordChangedAt is null)
                     {
                         await _authService.LogoutAsync();
-                        SetError("Bạn bắt buộc phải đổi mật khẩu lần đầu trước khi vào hệ thống.");
+                        SetError(_localizationService.GetString("Str_UI_FirstRequired"));
                         return;
                     }
 

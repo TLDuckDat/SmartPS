@@ -1,11 +1,10 @@
-// @ts-check
 // Quy ước lint của cổng web (docs/web/CONVENTIONS.md §3, SECURITY.md SEC-33).
-const eslint = require('@eslint/js');
-const { defineConfig } = require('eslint/config');
-const tseslint = require('typescript-eslint');
-const angular = require('angular-eslint');
+import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
+import angular from 'angular-eslint';
 
-module.exports = defineConfig([
+export default defineConfig([
   {
     // Client sinh tự động từ OpenAPI – không sửa tay, không lint
     ignores: ['src/app/api/**'],

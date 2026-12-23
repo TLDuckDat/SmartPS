@@ -1895,6 +1895,9 @@ namespace SmartPS.Migrations
                     b.Property<int>("CreatedByUserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("MonthlyTicketHistoryId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Note")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -1925,6 +1928,10 @@ namespace SmartPS.Migrations
                     b.HasIndex("CreatedAt");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("MonthlyTicketHistoryId")
+                        .IsUnique()
+                        .HasFilter("[MonthlyTicketHistoryId] IS NOT NULL");
 
                     b.HasIndex("ParkingSessionId");
 
@@ -2436,6 +2443,11 @@ namespace SmartPS.Migrations
                         .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("SmartPS.Models.Parking.MonthlyTicketHistory", null)
+                        .WithMany()
+                        .HasForeignKey("MonthlyTicketHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("SmartPS.Models.Parking.ParkingSession", "ParkingSession")
                         .WithMany()

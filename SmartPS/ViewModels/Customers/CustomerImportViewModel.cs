@@ -105,7 +105,7 @@ public sealed class CustomerImportViewModel : ViewModelBase, IDisposable
     public bool CanSave => _preview?.CanSave == true && !IsBusy;
     public bool HasIgnoredColumns => _preview?.IgnoredColumns.Count > 0;
     public string IgnoredColumnsWarning => HasIgnoredColumns
-        ? $"Bỏ qua các cột không nhận ra trong tệp: {string.Join(", ", _preview!.IgnoredColumns)}"
+        ? AppText.Get("Str_UI_Ignored", string.Join(", ", _preview!.IgnoredColumns))
         : string.Empty;
 
     private void ChooseFile()

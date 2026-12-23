@@ -217,7 +217,7 @@ public sealed class ReportWorkbookWriter
             ReportTextKeys.ColAvgDuration);
         Insert(ws, result.VehicleTypes.Select(v => new object?[]
         {
-            v.VehicleTypeName, v.CheckIns, v.CheckOuts, v.NetRevenue, v.AverageDurationMinutes
+            _labels.VehicleName(v.VehicleTypeName), v.CheckIns, v.CheckOuts, v.NetRevenue, v.AverageDurationMinutes
         }).ToList());
 
         var last = result.VehicleTypes.Count + 1;
@@ -244,7 +244,7 @@ public sealed class ReportWorkbookWriter
 
         Insert(ws, sessions.Rows.Select(r => new object?[]
         {
-            r.SessionId, r.TicketCode, r.LicensePlate, r.VehicleTypeName, groupLabels[r.CustomerGroup], r.ZoneName, r.SlotCode,
+            r.SessionId, r.TicketCode, r.LicensePlate, _labels.VehicleName(r.VehicleTypeName), groupLabels[r.CustomerGroup], r.ZoneName, r.SlotCode,
             ToVn(r.CheckInUtc), r.CheckOutUtc is null ? null : ToVn(r.CheckOutUtc.Value), r.DurationMinutes.HasValue ? Math.Round(r.DurationMinutes.Value, 1) : null,
             SessionStatusLabel(r.Status), r.TotalFee, PaymentLabel(r.PaymentMethod)
         }));
@@ -324,7 +324,7 @@ public sealed class ReportWorkbookWriter
         var filter = result.Filter;
         var all = _labels[ReportTextKeys.FilterAll];
         var vehicle = filter.VehicleTypeId is { } vt
-            ? result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            ? _labels.VehicleName(result.VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vt)?.VehicleTypeName ?? vt.ToString(System.Globalization.CultureInfo.InvariantCulture))
             : all;
         var zone = filter.ZoneId is { } z
             ? result.Zones.FirstOrDefault(x => x.ZoneId == z)?.ZoneName ?? z.ToString(System.Globalization.CultureInfo.InvariantCulture)

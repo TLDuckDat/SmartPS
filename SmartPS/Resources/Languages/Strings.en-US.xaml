@@ -274,7 +274,7 @@
     <sys:String x:Key="Str_Shifts_CurrentTab">Current shift</sys:String>
     <sys:String x:Key="Str_Shifts_Description">Track payments, close shifts and reconcile</sys:String>
     <sys:String x:Key="Str_Shifts_DetailTitle">Shift details</sys:String>
-    <sys:String x:Key="Str_Shifts_DifferencePreview">Expected difference</sys:String>
+    <sys:String x:Key="Str_Shifts_DifferencePreview">Expected difference : </sys:String>
     <sys:String x:Key="Str_Shifts_ExpectedCash">Expected cash</sys:String>
     <sys:String x:Key="Str_Shifts_Filter">Filter</sys:String>
     <sys:String x:Key="Str_Shifts_FromDate">From date</sys:String>
@@ -311,6 +311,11 @@
     <sys:String x:Key="Str_Shifts_TransactionsTitle">Shift transactions</sys:String>
     <sys:String x:Key="Str_Shifts_TypeAdjustment">Adjustment</sys:String>
     <sys:String x:Key="Str_Shifts_TypeIncident">Incident</sys:String>
+    <sys:String x:Key="Msg_Ticket_OpenShift">Open your shift before performing this action.</sys:String>
+    <sys:String x:Key="Msg_Ticket_InvalidPayment">Invalid payment method.</sys:String>
+    <sys:String x:Key="Str_Shifts_MonthlyFee">Monthly ticket fee</sys:String>
+    <sys:String x:Key="Str_Shifts_Issue">Issue monthly ticket</sys:String>
+    <sys:String x:Key="Str_Shifts_Renew">Renew monthly ticket</sys:String>
     <sys:String x:Key="Str_Shifts_TypeParkingFee">Parking fee</sys:String>
     <sys:String x:Key="Str_Shifts_TypeRefund">Refund</sys:String>
 
@@ -989,6 +994,7 @@
     <sys:String x:Key="Str_Tx_ToDate">To date</sys:String>
     <sys:String x:Key="Str_Tx_ApplyDateFilter">Apply dates</sys:String>
     <sys:String x:Key="Str_Tx_KpiSessions">TOTAL SESSIONS</sys:String>
+    <sys:String x:Key="Str_Tx_RevenueSources">Parking and monthly tickets</sys:String>
     <sys:String x:Key="Str_Tx_KpiRevenue">TOTAL FEES</sys:String>
     <sys:String x:Key="Str_Tx_KpiCash">CASH</sys:String>
     <sys:String x:Key="Str_Tx_KpiCashSub">Collected at the booth</sys:String>
@@ -1802,4 +1808,106 @@
     <sys:String x:Key="Str_AuditValue_Equipment">Equipment</sys:String>
     <sys:String x:Key="Str_AuditValue_Other">Other</sys:String>
 
+    <sys:String x:Key="Str_UI_Maintenance" xml:space="preserve"> under maintenance)</sys:String>
+    <sys:String x:Key="Str_UI_Attention" xml:space="preserve">Needs attention today:</sys:String>
+    <sys:String x:Key="Str_UI_Expiring" xml:space="preserve">Passes expiring within 15 days: </sys:String>
+    <sys:String x:Key="Str_UI_Overdue" xml:space="preserve">Overdue vehicles: </sys:String>
+    <sys:String x:Key="Str_UI_Incidents" xml:space="preserve">Open incidents: </sys:String>
+    <sys:String x:Key="Str_UI_Traffic" xml:space="preserve">Hourly entries and exits today</sys:String>
+    <sys:String x:Key="Str_UI_Week" xml:space="preserve">Revenue over the last 7 days</sys:String>
+    <sys:String x:Key="Str_UI_Retry" xml:space="preserve">Retry</sys:String>
+    <sys:String x:Key="Str_UI_Loading" xml:space="preserve">Loading...</sys:String>
+    <sys:String x:Key="Str_UI_Reminders" xml:space="preserve">View and export renewal reminders →</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryExcel" xml:space="preserve">Export expiring passes</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryPrint" xml:space="preserve">Print reminders / PDF</sys:String>
+    <sys:String x:Key="Str_UI_Plate" xml:space="preserve">Change plate</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryOnly" xml:space="preserve">Expiring within 15 days only</sys:String>
+    <sys:String x:Key="Str_UI_ShortPlate" xml:space="preserve">Change plate</sys:String>
+    <sys:String x:Key="Str_UI_PlateTip" xml:space="preserve">Change the vehicle or plate for this pass</sys:String>
+    <sys:String x:Key="Str_UI_PlateAction" xml:space="preserve">Change vehicle or plate for the selected pass</sys:String>
+    <sys:String x:Key="Str_UI_History" xml:space="preserve">Pass history</sys:String>
+    <sys:String x:Key="Str_UI_HistoryAction" xml:space="preserve">Action</sys:String>
+    <sys:String x:Key="Str_UI_HistoryPlate" xml:space="preserve">New plate</sys:String>
+    <sys:String x:Key="Str_UI_NewExpiry" xml:space="preserve">New expiry</sys:String>
+    <sys:String x:Key="Str_UI_Months" xml:space="preserve">Months added</sys:String>
+    <sys:String x:Key="Str_UI_Reason" xml:space="preserve">Reason / Notes</sys:String>
+    <sys:String x:Key="Str_UI_PlateTitle" xml:space="preserve">Change monthly pass plate</sys:String>
+    <sys:String x:Key="Str_UI_CurrentPlate" xml:space="preserve">Current plate:</sys:String>
+    <sys:String x:Key="Str_UI_NewVehicle" xml:space="preserve">New vehicle:</sys:String>
+    <sys:String x:Key="Str_UI_ChangeReason" xml:space="preserve">Reason:</sys:String>
+    <sys:String x:Key="Str_UI_ExportList" xml:space="preserve">Export names, apartments, phone numbers and expiry dates to Excel</sys:String>
+    <sys:String x:Key="Str_UI_PrintList" xml:space="preserve">Export a PDF of renewal reminders</sys:String>
+    <sys:String x:Key="Str_UI_FirstTitle" xml:space="preserve">Password change required</sys:String>
+    <sys:String x:Key="Str_UI_FirstHelp" xml:space="preserve">This is your first sign-in or your password was reset. Change your password to continue.</sys:String>
+    <sys:String x:Key="Str_UI_FirstRequired" xml:space="preserve">Change your password before signing in.</sys:String>
+    <sys:String x:Key="Str_UI_AllScope" xml:space="preserve">Review shifts and payments for all staff</sys:String>
+    <sys:String x:Key="Str_UI_ActiveHint" xml:space="preserve">Payments are recorded in the active shift.</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultMotorbike">Standard motorbike parking rates</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultCar">Standard car parking rates</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultBicycle">Standard bicycle parking rates</sys:String>
+    <sys:String x:Key="Str_UI_Motorbike">Motorbike</sys:String>
+    <sys:String x:Key="Str_UI_Car">Car</sys:String>
+    <sys:String x:Key="Str_UI_Bicycle">Bicycle / e-bike</sys:String>
+    <sys:String x:Key="Str_UI_GatePlate">License plate:</sys:String>
+    <sys:String x:Key="Str_UI_Collected">Amount received:</sys:String>
+    <sys:String x:Key="Str_UI_Reference">Reference:</sys:String>
+    <sys:String x:Key="Str_UI_IdNumber">National ID (9 or 12 digits, optional):</sys:String>
+    <sys:String x:Key="Str_UI_CustomerKind">Customer type:</sys:String>
+    <sys:String x:Key="Str_UI_Resident">Resident (household member)</sys:String>
+    <sys:String x:Key="Str_UI_DefaultLimit">Leave blank for the default limit</sys:String>
+    <sys:String x:Key="Str_UI_PreviewWindow">Report preview - SmartPS</sys:String>
+    <sys:String x:Key="Str_UI_Preview">Report preview</sys:String>
+    <sys:String x:Key="Str_UI_PreviewHint">This report uses the current filters.</sys:String>
+    <sys:String x:Key="Str_UI_SaveHint">Select Save report to export as Excel, CSV or PDF.</sys:String>
+    <sys:String x:Key="Str_UI_Print">Print report</sys:String>
+    <sys:String x:Key="Str_UI_Save">Save report</sys:String>
+    <sys:String x:Key="Str_UI_BackupTitle">Database backup and restore</sys:String>
+    <sys:String x:Key="Str_UI_BackupHelp">Create and verify a backup (.bak) or restore data after an incident. Only administrators with Settings permission can perform these actions.</sys:String>
+    <sys:String x:Key="Str_UI_Backup">Back up database (.bak)</sys:String>
+    <sys:String x:Key="Str_UI_Restore">Restore from backup…</sys:String>
+    <sys:String x:Key="Str_UI_ChooseBackup">Choose a backup location</sys:String>
+    <sys:String x:Key="Str_UI_BackingUp">Creating and verifying backup…</sys:String>
+    <sys:String x:Key="Str_UI_BackupDb">Database backup</sys:String>
+    <sys:String x:Key="Str_UI_BackupFailed">Backup failed</sys:String>
+    <sys:String x:Key="Str_UI_ChooseRestore">Select a backup to restore</sys:String>
+    <sys:String x:Key="Str_UI_RestoreTitle">Confirm database restore</sys:String>
+    <sys:String x:Key="Str_UI_RestoreNow">Restore now</sys:String>
+    <sys:String x:Key="Str_UI_Restoring">Verifying backup and restoring database…</sys:String>
+    <sys:String x:Key="Str_UI_RestoreDb">Database restore</sys:String>
+    <sys:String x:Key="Str_UI_RestoreFailed">Restore failed</sys:String>
+    <sys:String x:Key="Str_UI_ConfirmRestore">Restore the entire database from {0}?&#10;&#10;All changes since this backup will be overwritten. Back up the current database before continuing.</sys:String>
+    <sys:String x:Key="Str_UI_PreviewError">Preview error</sys:String>
+    <sys:String x:Key="Str_UI_PreviewFailure">Could not create the preview. {0}</sys:String>
+    <sys:String x:Key="Str_UI_PrintName">SmartPS report</sys:String>
+    <sys:String x:Key="Str_UI_Saved">Report saved</sys:String>
+    <sys:String x:Key="Str_UI_OpenFile">Open file</sys:String>
+    <sys:String x:Key="Str_UI_SaveError">Could not save the report. {0}</sys:String>
+    <sys:String x:Key="Str_UI_AskOpen">Open the exported file now?</sys:String>
+    <sys:String x:Key="Str_UI_SavePrompt">Report saved to {0}.&#10;&#10;Open the exported file now?</sys:String>
+    <sys:String x:Key="Str_UI_SelectVehicle">Select a new vehicle for the pass.</sys:String>
+    <sys:String x:Key="Str_UI_SameVehicle">This vehicle is already assigned to the pass.</sys:String>
+    <sys:String x:Key="Str_UI_SelectCustomer">Select a customer.</sys:String>
+    <sys:String x:Key="Str_UI_InvalidPeriod">Invalid pass duration.</sys:String>
+    <sys:String x:Key="Str_UI_InvalidMonths">Invalid renewal period.</sys:String>
+    <sys:String x:Key="Str_UI_SelectType">Select a vehicle type.</sys:String>
+    <sys:String x:Key="Str_UI_Cancelled">You cannot change the plate on a cancelled pass.</sys:String>
+    <sys:String x:Key="Str_UI_NoVehicle">Add another vehicle of the same type for this customer before changing the plate.</sys:String>
+    <sys:String x:Key="Str_UI_PlateChanged">Monthly pass plate updated.</sys:String>
+    <sys:String x:Key="Str_UI_NoExpiry">No monthly passes expire in the next 15 days.</sys:String>
+    <sys:String x:Key="Str_UI_PdfTitle">Export expiring passes (PDF / print)</sys:String>
+    <sys:String x:Key="Str_UI_ExcelTitle">Export expiring passes (Excel)</sys:String>
+    <sys:String x:Key="Str_UI_ExpirySuccess">Exported {0} expiring passes to {1}.</sys:String>
+    <sys:String x:Key="Str_UI_PlateReason">Change vehicle or plate</sys:String>
+    <sys:String x:Key="Str_UI_Ignored">Unrecognized columns skipped: {0}</sys:String>
+    <sys:String x:Key="Str_UI_Quota">Household {0} has registered {1} of {2} vehicles.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaFull">Household {0} has registered {1} of {2} vehicles. Additional vehicles may be blocked or charged extra.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaOver">Household {0} has registered {1} of {2} vehicles. Another vehicle will exceed the limit.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaLeft">Household {0} has registered {1} of {2} vehicles. Remaining spaces: {3}.</sys:String>
+    <sys:String x:Key="Str_UI_BackupPath">Choose a location for the backup file (.bak).</sys:String>
+    <sys:String x:Key="Str_UI_DbName">The connection string does not specify a database name.</sys:String>
+    <sys:String x:Key="Str_UI_BackupOk">Database {0} backed up and verified ({1:0.00} MB).</sys:String>
+    <sys:String x:Key="Str_UI_BackupError">Database backup failed. {0}</sys:String>
+    <sys:String x:Key="Str_UI_MissingBackup">The backup file (.bak) does not exist.</sys:String>
+    <sys:String x:Key="Str_UI_RestoreOk">Database {0} restored. Refresh or restart the app to see the restored data.</sys:String>
+    <sys:String x:Key="Str_UI_RestoreError">Database restore failed. {0}</sys:String>
 </ResourceDictionary>

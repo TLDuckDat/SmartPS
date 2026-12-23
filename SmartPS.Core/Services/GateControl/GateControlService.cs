@@ -1116,6 +1116,8 @@ public class GateControlService : IGateControlService
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filter);
+        if (filter.UserId == null || filter.UserId != _guard.CurrentUserId)
+            await _guard.DemandAsync(Permissions.ShiftReview, "ParkingSession", null, cancellationToken);
         if (filter.UserId <= 0)
         {
             return new List<ParkingSession>();
@@ -1126,28 +1128,28 @@ public class GateControlService : IGateControlService
             try
             {
                 await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
-                var query = db.ParkingSessions
-                    .AsNoTracking()
+                var query = db.ParkingSessions.AsNoTrackingWithIdentityResolution()
                     .Include(s => s.VehicleType)
-                    .Include(s => s.Slot)
-                    .Include(s => s.Customer)
                     .Where(s =>
-                        (s.CreatedByUserId == filter.UserId &&
+                        ((filter.UserId == null || s.CreatedByUserId == filter.UserId) &&
                          (!filter.FromUtc.HasValue || s.CheckInTime >= filter.FromUtc.Value) &&
                          (!filter.ToUtc.HasValue || s.CheckInTime < filter.ToUtc.Value)) ||
                         db.FinancialTransactions.Any(t =>
                             t.ParkingSessionId == s.SessionId &&
-                            t.CreatedByUserId == filter.UserId &&
+                            (filter.UserId == null || t.CreatedByUserId == filter.UserId) &&
                             t.Type == FinancialTransactionType.ParkingFee &&
                             (!filter.FromUtc.HasValue || t.CreatedAt >= filter.FromUtc.Value) &&
                             (!filter.ToUtc.HasValue || t.CreatedAt < filter.ToUtc.Value)));
+
+                if (!filter.LoadAllForReport)
+                    query = query.Include(s => s.Slot).Include(s => s.Customer);
 
                 if (filter.Status.HasValue)
                 {
                     query = query.Where(s => s.Status == filter.Status.Value);
                 }
 
-                var limit = Math.Clamp(filter.Limit, 1, 2000);
+                var limit = filter.LoadAllForReport ? int.MaxValue : Math.Clamp(filter.Limit, 1, 2000);
                 return await query
                     .OrderByDescending(s => s.CheckInTime)
                     .Take(limit)
@@ -1157,7 +1159,7 @@ public class GateControlService : IGateControlService
             {
                 throw;
             }
-            catch
+            catch when (!filter.LoadAllForReport)
             {
                 // Fallback to the in-memory sessions when the database is unavailable.
             }
@@ -1166,7 +1168,7 @@ public class GateControlService : IGateControlService
         lock (_syncLock)
         {
             var sessions = _memorySessions
-                .Where(s => s.CreatedByUserId == filter.UserId)
+                .Where(s => filter.UserId == null || s.CreatedByUserId == filter.UserId)
                 .Where(s => !filter.FromUtc.HasValue || s.CheckInTime >= filter.FromUtc.Value)
                 .Where(s => !filter.ToUtc.HasValue || s.CheckInTime < filter.ToUtc.Value)
                 .Where(s => !filter.Status.HasValue || s.Status == filter.Status.Value)

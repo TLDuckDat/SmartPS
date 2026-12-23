@@ -157,7 +157,7 @@ public class VehicleDialogViewModel : ValidatableViewModelBase
 
     private string? ValidateVehicleType()
     {
-        var err = SelectedVehicleType == null ? "Vui lòng chọn loại phương tiện." : null;
+        var err = SelectedVehicleType == null ? AppText.Get("Str_UI_SelectType") : null;
         ValidateProperty(nameof(SelectedVehicleType), err);
         return err;
     }
@@ -199,12 +199,12 @@ public class VehicleDialogViewModel : ValidatableViewModelBase
             if (status.IsAtOrOverLimit)
             {
                 IsOverQuotaWarning = true;
-                QuotaStatusText = $"Cảnh báo vượt hạn mức: Hộ {status.ApartmentCode} đã có {status.CurrentActiveVehicles}/{status.MaxVehicles} xe. Xe đăng ký thêm sẽ vượt định mức của hộ.";
+                QuotaStatusText = AppText.Get("Str_UI_QuotaOver", status.ApartmentCode, status.CurrentActiveVehicles, status.MaxVehicles);
             }
             else
             {
                 IsOverQuotaWarning = false;
-                QuotaStatusText = $"Hộ {status.ApartmentCode}: đang đăng ký {status.CurrentActiveVehicles}/{status.MaxVehicles} xe (còn {status.MaxVehicles - status.CurrentActiveVehicles} suất).";
+                QuotaStatusText = AppText.Get("Str_UI_QuotaLeft", status.ApartmentCode, status.CurrentActiveVehicles, status.MaxVehicles, status.MaxVehicles - status.CurrentActiveVehicles);
             }
         }
         catch (OperationCanceledException)

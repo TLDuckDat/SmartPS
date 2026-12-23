@@ -1,6 +1,7 @@
 <Window x:Class="SmartPS.Views.Customers.CustomerImportDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:SmartPS.Services.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource Str_Customers_ImportTitle}"
         Height="650"
         Width="1050"
@@ -121,13 +122,13 @@
                   BorderThickness="1"
                   Margin="0,0,0,12">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_ImportRow}" Binding="{Binding RowNumber, Mode=OneWay}" MinWidth="60" Width="60"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_DlgApartment}" Binding="{Binding ApartmentCode, Mode=OneWay}" MinWidth="120" Width="120"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_ColFullName}" Binding="{Binding OwnerName, Mode=OneWay}" MinWidth="180" Width="180"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Common_Plate}" Binding="{Binding LicensePlate, Mode=OneWay}" MinWidth="130" Width="130"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Common_VehicleType}" Binding="{Binding VehicleTypeName, Mode=OneWay}" MinWidth="150" Width="150"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_ImportStatus}" Binding="{Binding StatusText, Mode=OneWay}" MinWidth="100" Width="100"/>
-                <DataGridTextColumn Header="{DynamicResource Str_Customers_ImportMessage}" Binding="{Binding Message, Mode=OneWay}" Width="*"/>
+                <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ImportRow}" Binding="{Binding RowNumber, Mode=OneWay}" MinWidth="60" Width="60"/>
+                <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_DlgApartment}" Binding="{Binding ApartmentCode, Mode=OneWay}" MinWidth="120" Width="120"/>
+                <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ColFullName}" Binding="{Binding OwnerName, Mode=OneWay}" MinWidth="180" Width="180"/>
+                <DataGridTextColumn Header="{loc:LocalizedText Str_Common_Plate}" Binding="{Binding LicensePlate, Mode=OneWay}" MinWidth="130" Width="130"/>
+                <DataGridTextColumn Header="{loc:LocalizedText Str_Common_VehicleType}" Binding="{loc:LocalizedValue VehicleTypeName}" MinWidth="150" Width="150"/>
+                <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ImportStatus}" Binding="{Binding StatusText, Mode=OneWay}" MinWidth="100" Width="100"/>
+                <DataGridTextColumn Header="{loc:LocalizedText Str_Customers_ImportMessage}" Binding="{Binding Message, Mode=OneWay}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
 

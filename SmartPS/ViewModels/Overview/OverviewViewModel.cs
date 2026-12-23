@@ -351,7 +351,7 @@ public class OverviewViewModel : ViewModelBase
             }
             OnPropertyChanged(nameof(HasParkedByVehicleType));
 
-            var parkedItems = ParkedByVehicleType.ToList();
+            var parkedItems = ParkedByVehicleType.Select(t => t with { Name = VehicleTypeLabels.Display(t.Name) }).ToList();
             var maxCount = parkedItems.Count > 0 ? parkedItems.Max(x => x.Count) : 0;
             ParkedSeries = LiveChartsSeriesFactory.CreateParkedByVehicleType(
                 parkedItems, _localization.GetString("Str_Ov_ParkedByVehicleType"));

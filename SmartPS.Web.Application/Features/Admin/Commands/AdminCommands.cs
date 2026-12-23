@@ -23,6 +23,7 @@ public static class OperationResults
             ? Result.Success()
             : result.Error switch
             {
+                OperationError.ShiftRequired => Error.Validation("Shift.Required", "Open your shift first."),
                 OperationError.PermissionDenied => Error.Forbidden("Security.Forbidden", "You do not have permission to perform this action."),
                 OperationError.NotFound => Error.NotFound("Operation.NotFound", "The record does not exist.") with { Detail = result.Message },
                 OperationError.Validation => Error.Validation("Operation.Rejected", "The request was rejected by a business rule.") with { Detail = result.Message },

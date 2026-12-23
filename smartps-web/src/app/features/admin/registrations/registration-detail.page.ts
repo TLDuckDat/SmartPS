@@ -1,3 +1,4 @@
+import { ticketShiftError } from '../ticket-shift';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -147,6 +148,13 @@ export class RegistrationDetailPage {
 
   protected review(decision: ReviewDecision): Promise<void> {
     return this.act(async (rowVersion) => {
+      if (decision === 'Approve' && this.data.value()?.request.quotedAmount === 0) {
+        const error = await ticketShiftError(this.api);
+        if (error) {
+          this.error.set(error);
+          return;
+        }
+      }
       await this.api.invoke(reviewRegistration, {
         requestCode: this.requestCode(),
         body: {
@@ -163,6 +171,11 @@ export class RegistrationDetailPage {
 
   protected confirmPayment(): Promise<void> {
     return this.act(async (rowVersion) => {
+      const error = await ticketShiftError(this.api);
+      if (error) {
+        this.error.set(error);
+        return;
+      }
       const result = await this.api.invoke(confirmRegistrationPayment, {
         requestCode: this.requestCode(),
         body: { rowVersion, method: this.counterMethod() },

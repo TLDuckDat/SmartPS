@@ -11,5 +11,6 @@ public class FinancialTransactionFilterRequest
     public FinancialTransactionType? Type { get; set; }
     public DateTime? FromUtc { get; set; }
     public DateTime? ToUtc { get; set; }
+    internal bool LoadAllForReport { get; init; }
     public int Limit { get; set; } = 500;
 }

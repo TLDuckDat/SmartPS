@@ -274,7 +274,7 @@
     <sys:String x:Key="Str_Shifts_CurrentTab">現在のシフト</sys:String>
     <sys:String x:Key="Str_Shifts_Description">入金・終了・精算を管理</sys:String>
     <sys:String x:Key="Str_Shifts_DetailTitle">シフト詳細</sys:String>
-    <sys:String x:Key="Str_Shifts_DifferencePreview">予定差額</sys:String>
+    <sys:String x:Key="Str_Shifts_DifferencePreview">予定差額 : </sys:String>
     <sys:String x:Key="Str_Shifts_ExpectedCash">予定現金額</sys:String>
     <sys:String x:Key="Str_Shifts_Filter">絞り込み</sys:String>
     <sys:String x:Key="Str_Shifts_FromDate">開始日</sys:String>
@@ -311,6 +311,11 @@
     <sys:String x:Key="Str_Shifts_TransactionsTitle">シフト取引</sys:String>
     <sys:String x:Key="Str_Shifts_TypeAdjustment">調整</sys:String>
     <sys:String x:Key="Str_Shifts_TypeIncident">インシデント</sys:String>
+    <sys:String x:Key="Msg_Ticket_OpenShift">この操作を行う前に、自分のシフトを開始してください。</sys:String>
+    <sys:String x:Key="Msg_Ticket_InvalidPayment">無効な支払い方法です。</sys:String>
+    <sys:String x:Key="Str_Shifts_MonthlyFee">定期券料金</sys:String>
+    <sys:String x:Key="Str_Shifts_Issue">定期券の新規発行</sys:String>
+    <sys:String x:Key="Str_Shifts_Renew">定期券の更新</sys:String>
     <sys:String x:Key="Str_Shifts_TypeParkingFee">駐車料金</sys:String>
     <sys:String x:Key="Str_Shifts_TypeRefund">返金</sys:String>
 
@@ -820,27 +825,27 @@
     <sys:String x:Key="Str_GateUi_QrWaitingScanDetail">(スマートフォンで確認すると自動でゲートが開きます)</sys:String>
     <sys:String x:Key="Str_Unit_VehicleSuffix"> 台</sys:String>
     <!-- Localization: Customers -->
-    <sys:String x:Key="Str_Customers_Import">???????</sys:String>
-    <sys:String x:Key="Str_Customers_ImportTitle">??�???????????</sys:String>
-    <sys:String x:Key="Str_Customers_ImportChooseFile">?????</sys:String>
-    <sys:String x:Key="Str_Customers_ImportPreview">?????</sys:String>
-    <sys:String x:Key="Str_Customers_ImportCancel">???????</sys:String>
-    <sys:String x:Key="Str_Customers_ImportSave">??????</sys:String>
-    <sys:String x:Key="Str_Customers_ImportTotal">?:</sys:String>
-    <sys:String x:Key="Str_Customers_ImportValid">?:</sys:String>
-    <sys:String x:Key="Str_Customers_ImportWarnings">?:</sys:String>
-    <sys:String x:Key="Str_Customers_ImportErrors">?:</sys:String>
-    <sys:String x:Key="Str_Customers_ImportRow">?</sys:String>
-    <sys:String x:Key="Str_Customers_ImportStatus">?</sys:String>
-    <sys:String x:Key="Str_Customers_ImportStatusValid">?</sys:String>
-    <sys:String x:Key="Str_Customers_ImportStatusWarning">?</sys:String>
-    <sys:String x:Key="Str_Customers_ImportStatusError">?</sys:String>
-    <sys:String x:Key="Str_Customers_ImportMessage">?</sys:String>
-    <sys:String x:Key="Str_Customers_ImportStarting">?... </sys:String>
-    <sys:String x:Key="Str_Customers_ImportReading">????...</sys:String>
-    <sys:String x:Key="Str_Customers_ImportValidating">????...</sys:String>
-    <sys:String x:Key="Str_Customers_ImportSaving">????...</sys:String>
-    <sys:String x:Key="Str_Customers_ImportCompleted">?</sys:String>
+    <sys:String x:Key="Str_Customers_Import">入居者を取り込む</sys:String>
+    <sys:String x:Key="Str_Customers_ImportTitle">入居者と車両の取り込み</sys:String>
+    <sys:String x:Key="Str_Customers_ImportChooseFile">ファイルを選択</sys:String>
+    <sys:String x:Key="Str_Customers_ImportPreview">プレビュー</sys:String>
+    <sys:String x:Key="Str_Customers_ImportCancel">処理を中止</sys:String>
+    <sys:String x:Key="Str_Customers_ImportSave">保存</sys:String>
+    <sys:String x:Key="Str_Customers_ImportTotal">合計：</sys:String>
+    <sys:String x:Key="Str_Customers_ImportValid">有効：</sys:String>
+    <sys:String x:Key="Str_Customers_ImportWarnings">警告：</sys:String>
+    <sys:String x:Key="Str_Customers_ImportErrors">エラー：</sys:String>
+    <sys:String x:Key="Str_Customers_ImportRow">行</sys:String>
+    <sys:String x:Key="Str_Customers_ImportStatus">状態</sys:String>
+    <sys:String x:Key="Str_Customers_ImportStatusValid">有効</sys:String>
+    <sys:String x:Key="Str_Customers_ImportStatusWarning">警告</sys:String>
+    <sys:String x:Key="Str_Customers_ImportStatusError">エラー</sys:String>
+    <sys:String x:Key="Str_Customers_ImportMessage">詳細</sys:String>
+    <sys:String x:Key="Str_Customers_ImportStarting">準備中…</sys:String>
+    <sys:String x:Key="Str_Customers_ImportReading">ファイルを読み込み中…</sys:String>
+    <sys:String x:Key="Str_Customers_ImportValidating">データを検証中…</sys:String>
+    <sys:String x:Key="Str_Customers_ImportSaving">データを保存中…</sys:String>
+    <sys:String x:Key="Str_Customers_ImportCompleted">完了</sys:String>
     <sys:String x:Key="Str_Common_Cancel">キャンセル</sys:String>
     <sys:String x:Key="Str_Common_Save">保存</sys:String>
     <sys:String x:Key="Str_Common_Delete">削除</sys:String>
@@ -989,6 +994,7 @@
     <sys:String x:Key="Str_Tx_ToDate">終了日</sys:String>
     <sys:String x:Key="Str_Tx_ApplyDateFilter">日付を適用</sys:String>
     <sys:String x:Key="Str_Tx_KpiSessions">総セッション数</sys:String>
+    <sys:String x:Key="Str_Tx_RevenueSources">駐車料金と定期券料金</sys:String>
     <sys:String x:Key="Str_Tx_KpiRevenue">料金合計</sys:String>
     <sys:String x:Key="Str_Tx_KpiCash">現金</sys:String>
     <sys:String x:Key="Str_Tx_KpiCashSub">窓口で現金徴収</sys:String>
@@ -1182,31 +1188,31 @@
     <sys:String x:Key="Str_Ov_ShowingSuffix"> 件を表示</sys:String>
 
     <!-- Localization: CustomersViewModel -->
-    <sys:String x:Key="Msg_Customers_ImportFileNotFound">??????????????</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportFileNotFound">取り込みファイルが見つかりません。</sys:String>
     <sys:String x:Key="Msg_Customers_ImportUnsupportedFile">CSV、XLSX、または JSON ファイルのみ対応しています。</sys:String>
     <sys:String x:Key="Msg_Customers_ImportInvalidJson">JSON ファイルはオブジェクトの配列で、1 行のデータにつき 1 つのオブジェクトにしてください（例: {&quot;apartmentCode&quot;: &quot;A-1305&quot;, &quot;fullName&quot;: &quot;...&quot;, ...}）。</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportNoSheet">Excel ??????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportEmptyFile">????????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportMissingHeaders">???????: {0}</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportRequired">{0} ?????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportTooLong">{0} ? {1} ???????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportMaxInvalid">???????? 1?20 ?????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportVehicleTypeMissing">{0} ?: ????? '{1}' ?????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportDuplicatePlate">{0} ?????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportCustomerConflict">{0} ?????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportMaxConflict">{0} ?????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportExistingMaxConflict">???????? {0} ?????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportExistingCustomerConflict">?????????????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportVehicleExists">??????????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportPlateOwned">????????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportHouseholdLimit">??????? ({0} ?)?????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportHasErrors">???????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportConcurrentPlate">{0} ?: ??? '{1}' ???????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportConcurrentCustomer">{0} ?: ???????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportLimitChanged">{0} ?: '{1}' ????????? {2} ?????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportCanceled">??????????????</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportFailed">?????: {0}</sys:String>
-    <sys:String x:Key="Msg_Customers_ImportSuccess">?? {0} ????????? {1} ????????? {2} ????????? {3} ???????????</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportNoSheet">Excel ファイルにシートがありません。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportEmptyFile">ファイルにデータがありません。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportMissingHeaders">必須列がありません：{0}</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportRequired">{0} は必須です。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportTooLong">{0} は {1} 文字以内で入力してください。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportMaxInvalid">車両台数の上限は 1～20 の整数で指定してください。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportVehicleTypeMissing">{0} 行目：車種「{1}」が見つかりません。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportDuplicatePlate">{0} 行目とナンバーが重複しています。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportCustomerConflict">{0} 行目と所有者情報が一致しません。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportMaxConflict">{0} 行目と車両台数の上限が一致しません。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportExistingMaxConflict">この世帯の登録上限はすでに {0} 台です。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportExistingCustomerConflict">登録済みの所有者情報と一致しません。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportVehicleExists">登録済みの車両をスキップします。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportPlateOwned">別の所有者に登録されたナンバーです。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportHouseholdLimit">世帯の車両台数の上限（{0} 台）を超えています。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportHasErrors">保存する前にエラーのある行を修正してください。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportConcurrentPlate">{0} 行目：別の操作でナンバー「{1}」が登録されました。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportConcurrentCustomer">{0} 行目：所有者はすでに別の世帯に登録されています。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportLimitChanged">{0} 行目：世帯「{1}」の登録上限が {2} 台に変更されました。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportCanceled">取り込みを中止しました。</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportFailed">取り込みに失敗しました：{0}</sys:String>
+    <sys:String x:Key="Msg_Customers_ImportSuccess">世帯 {0} 件、所有者 {1} 人、車両 {2} 台を登録しました。登録済みの車両 {3} 台をスキップしました。</sys:String>
     <sys:String x:Key="Msg_Common_ErrorDetail">エラー: {0}</sys:String>
     <sys:String x:Key="Msg_Common_LoadError">データを読み込めませんでした: {0}</sys:String>
     <sys:String x:Key="Msg_Common_SaveError">保存できませんでした: {0}</sys:String>
@@ -1802,4 +1808,106 @@
     <sys:String x:Key="Str_AuditValue_Equipment">設備</sys:String>
     <sys:String x:Key="Str_AuditValue_Other">その他</sys:String>
 
+    <sys:String x:Key="Str_UI_Maintenance" xml:space="preserve"> 台分はメンテナンス中)</sys:String>
+    <sys:String x:Key="Str_UI_Attention" xml:space="preserve">本日の対応事項：</sys:String>
+    <sys:String x:Key="Str_UI_Expiring" xml:space="preserve">15日以内に期限切れの定期券：</sys:String>
+    <sys:String x:Key="Str_UI_Overdue" xml:space="preserve">時間超過車両：</sys:String>
+    <sys:String x:Key="Str_UI_Incidents" xml:space="preserve">対応中の問題：</sys:String>
+    <sys:String x:Key="Str_UI_Traffic" xml:space="preserve">本日の時間別入退場数</sys:String>
+    <sys:String x:Key="Str_UI_Week" xml:space="preserve">過去7日間の売上</sys:String>
+    <sys:String x:Key="Str_UI_Retry" xml:space="preserve">再試行</sys:String>
+    <sys:String x:Key="Str_UI_Loading" xml:space="preserve">読み込み中…</sys:String>
+    <sys:String x:Key="Str_UI_Reminders" xml:space="preserve">更新案内リストの表示・出力 →</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryExcel" xml:space="preserve">期限間近の定期券を出力</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryPrint" xml:space="preserve">更新案内を印刷・PDF出力</sys:String>
+    <sys:String x:Key="Str_UI_Plate" xml:space="preserve">ナンバー変更</sys:String>
+    <sys:String x:Key="Str_UI_ExpiryOnly" xml:space="preserve">15日以内に期限切れの定期券のみ</sys:String>
+    <sys:String x:Key="Str_UI_ShortPlate" xml:space="preserve">変更</sys:String>
+    <sys:String x:Key="Str_UI_PlateTip" xml:space="preserve">定期券の車両・ナンバーを変更</sys:String>
+    <sys:String x:Key="Str_UI_PlateAction" xml:space="preserve">選択した定期券の車両・ナンバーを変更</sys:String>
+    <sys:String x:Key="Str_UI_History" xml:space="preserve">定期券の変更履歴</sys:String>
+    <sys:String x:Key="Str_UI_HistoryAction" xml:space="preserve">操作</sys:String>
+    <sys:String x:Key="Str_UI_HistoryPlate" xml:space="preserve">新しいナンバー</sys:String>
+    <sys:String x:Key="Str_UI_NewExpiry" xml:space="preserve">新しい有効期限</sys:String>
+    <sys:String x:Key="Str_UI_Months" xml:space="preserve">追加月数</sys:String>
+    <sys:String x:Key="Str_UI_Reason" xml:space="preserve">理由・備考</sys:String>
+    <sys:String x:Key="Str_UI_PlateTitle" xml:space="preserve">定期券のナンバー変更</sys:String>
+    <sys:String x:Key="Str_UI_CurrentPlate" xml:space="preserve">現在のナンバー：</sys:String>
+    <sys:String x:Key="Str_UI_NewVehicle" xml:space="preserve">新しい車両：</sys:String>
+    <sys:String x:Key="Str_UI_ChangeReason" xml:space="preserve">変更理由：</sys:String>
+    <sys:String x:Key="Str_UI_ExportList" xml:space="preserve">氏名、部屋番号、電話番号、有効期限を Excel に出力</sys:String>
+    <sys:String x:Key="Str_UI_PrintList" xml:space="preserve">更新案内のリストを PDF に出力</sys:String>
+    <sys:String x:Key="Str_UI_FirstTitle" xml:space="preserve">パスワードの変更が必要です</sys:String>
+    <sys:String x:Key="Str_UI_FirstHelp" xml:space="preserve">初回ログイン時またはパスワードの再設定後は、新しいパスワードを設定してください。</sys:String>
+    <sys:String x:Key="Str_UI_FirstRequired" xml:space="preserve">ログインする前にパスワードを変更してください。</sys:String>
+    <sys:String x:Key="Str_UI_AllScope" xml:space="preserve">全従業員のシフトと支払いを確認</sys:String>
+    <sys:String x:Key="Str_UI_ActiveHint" xml:space="preserve">入金は現在のシフトに記録されます。</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultMotorbike">バイクの標準駐車料金</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultCar">自動車の標準駐車料金</sys:String>
+    <sys:String x:Key="Str_Pricing_DefaultBicycle">自転車の標準駐輪料金</sys:String>
+    <sys:String x:Key="Str_UI_Motorbike">バイク</sys:String>
+    <sys:String x:Key="Str_UI_Car">自動車</sys:String>
+    <sys:String x:Key="Str_UI_Bicycle">自転車・電動自転車</sys:String>
+    <sys:String x:Key="Str_UI_GatePlate">ナンバー：</sys:String>
+    <sys:String x:Key="Str_UI_Collected">受取金額：</sys:String>
+    <sys:String x:Key="Str_UI_Reference">参照番号：</sys:String>
+    <sys:String x:Key="Str_UI_IdNumber">身分証番号（9桁または12桁、任意）：</sys:String>
+    <sys:String x:Key="Str_UI_CustomerKind">顧客区分：</sys:String>
+    <sys:String x:Key="Str_UI_Resident">居住者（世帯員）</sys:String>
+    <sys:String x:Key="Str_UI_DefaultLimit">空欄の場合は既定値を使用</sys:String>
+    <sys:String x:Key="Str_UI_PreviewWindow">レポートのプレビュー - SmartPS</sys:String>
+    <sys:String x:Key="Str_UI_Preview">レポートのプレビュー</sys:String>
+    <sys:String x:Key="Str_UI_PreviewHint">現在の絞り込み条件を適用しています。</sys:String>
+    <sys:String x:Key="Str_UI_SaveHint">「レポートを保存」で Excel、CSV、PDF 形式を選択できます。</sys:String>
+    <sys:String x:Key="Str_UI_Print">レポートを印刷</sys:String>
+    <sys:String x:Key="Str_UI_Save">レポートを保存</sys:String>
+    <sys:String x:Key="Str_UI_BackupTitle">データベースのバックアップと復元</sys:String>
+    <sys:String x:Key="Str_UI_BackupHelp">バックアップ（.bak）の作成と検証、または障害発生時の復元を行います。設定権限のある管理者のみが操作できます。</sys:String>
+    <sys:String x:Key="Str_UI_Backup">バックアップを作成（.bak）</sys:String>
+    <sys:String x:Key="Str_UI_Restore">バックアップから復元…</sys:String>
+    <sys:String x:Key="Str_UI_ChooseBackup">バックアップの保存先を選択</sys:String>
+    <sys:String x:Key="Str_UI_BackingUp">バックアップを作成・検証中…</sys:String>
+    <sys:String x:Key="Str_UI_BackupDb">データベースのバックアップ</sys:String>
+    <sys:String x:Key="Str_UI_BackupFailed">バックアップに失敗しました</sys:String>
+    <sys:String x:Key="Str_UI_ChooseRestore">復元するファイルを選択</sys:String>
+    <sys:String x:Key="Str_UI_RestoreTitle">データベースの復元を確認</sys:String>
+    <sys:String x:Key="Str_UI_RestoreNow">今すぐ復元</sys:String>
+    <sys:String x:Key="Str_UI_Restoring">バックアップを検証し、データベースを復元中…</sys:String>
+    <sys:String x:Key="Str_UI_RestoreDb">データベースの復元</sys:String>
+    <sys:String x:Key="Str_UI_RestoreFailed">復元に失敗しました</sys:String>
+    <sys:String x:Key="Str_UI_ConfirmRestore">{0} からデータベース全体を復元しますか？&#10;&#10;バックアップ以降の変更はすべて上書きされます。続行する前に現在のデータをバックアップしてください。</sys:String>
+    <sys:String x:Key="Str_UI_PreviewError">プレビューエラー</sys:String>
+    <sys:String x:Key="Str_UI_PreviewFailure">プレビューを作成できません。{0}</sys:String>
+    <sys:String x:Key="Str_UI_PrintName">SmartPS レポート</sys:String>
+    <sys:String x:Key="Str_UI_Saved">レポートを保存しました</sys:String>
+    <sys:String x:Key="Str_UI_OpenFile">ファイルを開く</sys:String>
+    <sys:String x:Key="Str_UI_SaveError">レポートを保存できません。{0}</sys:String>
+    <sys:String x:Key="Str_UI_AskOpen">出力したファイルを開きますか？</sys:String>
+    <sys:String x:Key="Str_UI_SavePrompt">レポートを {0} に保存しました。&#10;&#10;ファイルを開きますか？</sys:String>
+    <sys:String x:Key="Str_UI_SelectVehicle">新しい車両を選択してください。</sys:String>
+    <sys:String x:Key="Str_UI_SameVehicle">現在と異なる車両を選択してください。</sys:String>
+    <sys:String x:Key="Str_UI_SelectCustomer">顧客を選択してください。</sys:String>
+    <sys:String x:Key="Str_UI_InvalidPeriod">定期券の有効期間が無効です。</sys:String>
+    <sys:String x:Key="Str_UI_InvalidMonths">更新月数が無効です。</sys:String>
+    <sys:String x:Key="Str_UI_SelectType">車種を選択してください。</sys:String>
+    <sys:String x:Key="Str_UI_Cancelled">解約済みの定期券のナンバーは変更できません。</sys:String>
+    <sys:String x:Key="Str_UI_NoVehicle">ナンバーを変更する前に、この顧客に同じ車種の別の車両を追加してください。</sys:String>
+    <sys:String x:Key="Str_UI_PlateChanged">定期券のナンバーを変更しました。</sys:String>
+    <sys:String x:Key="Str_UI_NoExpiry">15日以内に期限切れとなる定期券はありません。</sys:String>
+    <sys:String x:Key="Str_UI_PdfTitle">期限間近の定期券を出力（PDF・印刷）</sys:String>
+    <sys:String x:Key="Str_UI_ExcelTitle">期限間近の定期券を出力（Excel）</sys:String>
+    <sys:String x:Key="Str_UI_ExpirySuccess">期限間近の定期券 {0} 件を {1} に出力しました。</sys:String>
+    <sys:String x:Key="Str_UI_PlateReason">車両・ナンバーの変更</sys:String>
+    <sys:String x:Key="Str_UI_Ignored">認識できない列をスキップしました：{0}</sys:String>
+    <sys:String x:Key="Str_UI_Quota">世帯 {0} の登録台数は {1}/{2} 台です。</sys:String>
+    <sys:String x:Key="Str_UI_QuotaFull">世帯 {0} の登録台数は {1}/{2} 台です。追加車両は登録できないか、超過料金がかかります。</sys:String>
+    <sys:String x:Key="Str_UI_QuotaOver">世帯 {0} の登録台数は {1}/{2} 台です。追加すると上限を超えます。</sys:String>
+    <sys:String x:Key="Str_UI_QuotaLeft">世帯 {0} の登録台数は {1}/{2} 台です。残り {3} 台です。</sys:String>
+    <sys:String x:Key="Str_UI_BackupPath">バックアップファイル（.bak）の保存先を選択してください。</sys:String>
+    <sys:String x:Key="Str_UI_DbName">接続文字列にデータベース名がありません。</sys:String>
+    <sys:String x:Key="Str_UI_BackupOk">データベース {0} のバックアップ（{1:0.00} MB）を作成し、検証しました。</sys:String>
+    <sys:String x:Key="Str_UI_BackupError">バックアップに失敗しました。{0}</sys:String>
+    <sys:String x:Key="Str_UI_MissingBackup">バックアップファイル（.bak）が見つかりません。</sys:String>
+    <sys:String x:Key="Str_UI_RestoreOk">データベース {0} を復元しました。表示を更新するか、アプリを再起動してください。</sys:String>
+    <sys:String x:Key="Str_UI_RestoreError">復元に失敗しました。{0}</sys:String>
 </ResourceDictionary>

@@ -12,7 +12,8 @@ public enum FinancialTransactionType
     ParkingFee = 0,
     Refund = 1,
     Adjustment = 2,
-    Incident = 3
+    Incident = 3,
+    MonthlyTicketFee = 4
 }
 
 public enum AdjustmentDirection

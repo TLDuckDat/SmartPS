@@ -22,6 +22,9 @@ public sealed class ReportWorkbookLabels
             values[key] = localization.GetString(key);
         }
 
+        foreach (var key in new[] { "Str_UI_Motorbike", "Str_UI_Car", "Str_UI_Bicycle" })
+            values[key] = localization.GetString(key);
+
         return new ReportWorkbookLabels(values);
     }
 
@@ -33,6 +36,8 @@ public sealed class ReportWorkbookLabels
 
     /// <summary>The label for <paramref name="key"/>, or the key itself when it is unknown.</summary>
     public string this[string key] => _values.TryGetValue(key, out var value) ? value : key;
+
+    public string VehicleName(string name) => VehicleTypeLabels.Display(name, key => this[key]);
 
     public string Format(string key, params object[] args)
     {

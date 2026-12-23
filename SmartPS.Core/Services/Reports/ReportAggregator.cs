@@ -172,6 +172,7 @@ public static class ReportAggregator
         {
             switch (bucket.Type)
             {
+                case FinancialTransactionType.MonthlyTicketFee:
                 case FinancialTransactionType.ParkingFee:
                     net += bucket.Amount;
                     switch (bucket.Method)

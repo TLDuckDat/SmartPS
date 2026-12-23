@@ -91,6 +91,8 @@ public class DashboardViewModel : ViewModelBase
             {
                 SelectedNavItem = value?.Item;
                 CurrentViewModel = value?.Content;
+                if (value?.Content is ShiftsViewModel or TransactionsViewModel)
+                    _ = LoadContentAsync(value.Content, isRefresh: true);
             }
         }
     }
@@ -183,6 +185,11 @@ public class DashboardViewModel : ViewModelBase
             void UpdateUiLanguage()
             {
                 UpdateTitles();
+                foreach (var tab in OpenTabs)
+                {
+                    if (tab.Content is OverviewViewModel overview) _ = overview.LoadDataAsync();
+                    if (tab.Content is TransactionsViewModel transactions) transactions.RefreshLocalization();
+                }
                 OnPropertyChanged(nameof(CurrentLanguage));
                 OnPropertyChanged(nameof(IsLanguageVi));
                 OnPropertyChanged(nameof(IsLanguageEn));
@@ -388,7 +395,9 @@ public class DashboardViewModel : ViewModelBase
             OpenTabs.Add(tab);
         }
 
+        var alreadySelected = SelectedTab == tab;
         SelectedTab = tab;
+        if (!alreadySelected && tab?.Content is ShiftsViewModel or TransactionsViewModel) return;
         if (isNewTab)
         {
             _ = LoadContentAsync(tab!.Content, isRefresh: false);

@@ -14,17 +14,21 @@ internal static class ReportSql
     private static readonly string VietnamOffset = VietnamOffsetHours.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Session predicate; needs aliases <c>s</c> (ParkingSessions) and <c>sl</c> (ParkingSlots, LEFT JOIN).</summary>
-    public const string SessionFilter =
+    private const string SessionDimensions =
         "s.\"Status\" <> @cancelled " +
         "AND (@vt IS NULL OR s.\"VehicleTypeId\" = @vt) " +
         "AND (@zone IS NULL OR sl.\"ZoneId\" = @zone) " +
-        "AND (@staff IS NULL OR s.\"CreatedByUserId\" = @staff) " +
-        "AND (@method IS NULL OR s.\"PaymentMethod\" = @method) " +
-        "AND (@shift IS NULL OR EXISTS (SELECT 1 FROM \"Payments\" p_sh WHERE p_sh.\"SessionId\" = s.\"SessionId\" AND p_sh.\"ShiftId\" = @shift)) " +
         "AND (@grp = 0 " +
         "OR (@grp = 1 AND s.\"CustomerType\" = @res) " +
         "OR (@grp = 2 AND s.\"IsMonthlyPass\" = 1 AND s.\"CustomerType\" <> @res) " +
         "OR (@grp = 3 AND s.\"IsMonthlyPass\" = 0 AND s.\"CustomerType\" <> @res))";
+
+    public const string SessionFilter = SessionDimensions +
+        " AND (@staff IS NULL OR COALESCE((SELECT fee.\"CreatedByUserId\" FROM \"FinancialTransactions\" fee " +
+        "WHERE fee.\"ParkingSessionId\" = s.\"SessionId\" AND fee.\"Type\" = @fee), s.\"CreatedByUserId\") = @staff) " +
+        "AND (@method IS NULL OR s.\"PaymentMethod\" = @method) " +
+        "AND (@shift IS NULL OR EXISTS (SELECT 1 FROM \"FinancialTransactions\" fee WHERE fee.\"ParkingSessionId\" = s.\"SessionId\" AND fee.\"Type\" = @fee AND fee.\"ShiftId\" = @shift) " +
+        "OR EXISTS (SELECT 1 FROM \"Payments\" p_sh WHERE p_sh.\"SessionId\" = s.\"SessionId\" AND p_sh.\"ShiftId\" = @shift))";
 
     private const string SessionFrom =
         "FROM \"ParkingSessions\" s LEFT JOIN \"ParkingSlots\" sl ON sl.\"SlotId\" = s.\"SlotId\" ";
@@ -72,11 +76,11 @@ internal static class ReportSql
         "LEFT JOIN \"ParkingSessions\" s ON s.\"SessionId\" = f.\"ParkingSessionId\" " +
         "LEFT JOIN \"ParkingSlots\" sl ON sl.\"SlotId\" = s.\"SlotId\" " +
         "WHERE f.\"CreatedAt\" >= @from AND f.\"CreatedAt\" < @to " +
-        "AND f.\"Type\" IN (@fee, @refund, @adjust) " +
+        "AND f.\"Type\" IN (@fee, @monthlyFee, @refund, @adjust) " +
         "AND (@staff IS NULL OR f.\"CreatedByUserId\" = @staff) " +
         "AND (@shift IS NULL OR f.\"ShiftId\" = @shift) " +
         "AND (@method IS NULL OR f.\"PaymentMethod\" = @method) " +
-        "AND (@sessionFiltered = 0 OR (s.\"SessionId\" IS NOT NULL AND " + SessionFilter + ")) ";
+        "AND (@sessionFiltered = 0 OR (s.\"SessionId\" IS NOT NULL AND " + SessionDimensions + ")) ";
 
     // Ngày theo giờ Việt Nam của thời điểm UTC
     private static readonly string FinancialDayVn = "CAST(DATEADD(hour, " + VietnamOffset + ", f.\"CreatedAt\") AS date)";

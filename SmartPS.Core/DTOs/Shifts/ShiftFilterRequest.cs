@@ -8,5 +8,6 @@ public class ShiftFilterRequest
     public DateTime? OpenedFromUtc { get; set; }
     public DateTime? OpenedToUtc { get; set; }
     public ShiftStatus? Status { get; set; }
+    internal bool LoadAllForReport { get; init; }
     public int Limit { get; set; } = 200;
 }

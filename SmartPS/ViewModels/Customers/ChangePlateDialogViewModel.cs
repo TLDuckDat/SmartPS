@@ -13,7 +13,7 @@ public class ChangePlateDialogViewModel : ViewModelBase
 {
     private readonly MonthlyTicket _ticket;
     private Vehicle? _selectedNewVehicle;
-    private string _reason = "Đổi phương tiện / biển số";
+    private string _reason = AppText.Get("Str_UI_PlateReason");
     private string? _errorMessage;
 
     public event Action<bool>? RequestClose;
@@ -76,13 +76,13 @@ public class ChangePlateDialogViewModel : ViewModelBase
     {
         if (SelectedNewVehicle == null)
         {
-            ErrorMessage = "Vui lòng chọn phương tiện mới để gán cho vé.";
+            ErrorMessage = AppText.Get("Str_UI_SelectVehicle");
             return false;
         }
 
         if (SelectedNewVehicle.VehicleId == _ticket.VehicleId)
         {
-            ErrorMessage = "Phương tiện mới trùng với phương tiện hiện tại của vé.";
+            ErrorMessage = AppText.Get("Str_UI_SameVehicle");
             return false;
         }
 
@@ -101,7 +101,7 @@ public class ChangePlateDialogViewModel : ViewModelBase
         return new ChangePlateRequest(
             TicketId,
             SelectedNewVehicle!.VehicleId,
-            string.IsNullOrWhiteSpace(Reason) ? "Đổi phương tiện / biển số" : Reason.Trim()
+            string.IsNullOrWhiteSpace(Reason) ? AppText.Get("Str_UI_PlateReason") : Reason.Trim()
         );
     }
 }

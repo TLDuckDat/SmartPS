@@ -30,6 +30,10 @@ public class TransactionsViewModel : ViewModelBase
     private readonly List<PaymentHistoryItem> _allPayments = new();
     private readonly List<FinancialTransaction> _allFinancialTransactions = new();
     private readonly List<Shift> _allShifts = new();
+    private Dictionary<int, FinancialTransaction> _feeBySession = new();
+    private ILookup<int, PaymentHistoryItem> _paymentBySession = Enumerable.Empty<PaymentHistoryItem>().ToLookup(p => p.SessionId);
+
+    public bool CanViewAllShifts => _permissionService.HasPermission(Permissions.ShiftReview);
 
     private decimal _totalRevenue;
     public decimal TotalRevenue
@@ -324,33 +328,35 @@ public class TransactionsViewModel : ViewModelBase
 
             var fromUtc = ToVietnamDateStartUtc(FromDate);
             var toUtc = ToVietnamDateEndUtc(ToDate);
+            int? staffId = CanViewAllShifts ? null : userId;
+            OnPropertyChanged(nameof(CanViewAllShifts));
             var shiftTask = _shiftService.GetShiftHistoryAsync(new ShiftFilterRequest
             {
-                UserId = userId,
+                UserId = staffId,
                 OpenedFromUtc = fromUtc,
                 OpenedToUtc = toUtc,
-                Limit = 500
+                LoadAllForReport = true
             });
             var sessionsTask = _gateControlService.GetSessionsHistoryAsync(new ParkingSessionHistoryFilterRequest
             {
-                UserId = userId,
+                UserId = staffId,
                 FromUtc = fromUtc,
                 ToUtc = toUtc,
-                Limit = 1000
+                LoadAllForReport = true
             });
             var paymentsTask = _paymentService.GetPaymentHistoryAsync(new PaymentHistoryFilterRequest
             {
-                CheckoutUserId = userId,
+                CheckoutUserId = staffId,
                 FromUtc = fromUtc,
                 ToUtc = toUtc,
-                Limit = 500
+                LoadAllForReport = true
             });
             var financialTask = _shiftService.GetTransactionsAsync(new FinancialTransactionFilterRequest
             {
-                CreatedByUserId = userId,
+                CreatedByUserId = staffId,
                 FromUtc = fromUtc,
                 ToUtc = toUtc,
-                Limit = 1000
+                LoadAllForReport = true
             });
 
             await Task.WhenAll(shiftTask, sessionsTask, paymentsTask, financialTask);
@@ -360,9 +366,11 @@ public class TransactionsViewModel : ViewModelBase
             var payments = await paymentsTask;
             var financialTransactions = await financialTask;
 
+            if (_authService.CurrentUser?.UserId != userId || (staffId == null && !CanViewAllShifts))
+                return;
+
             _allSessions.Clear();
             _allSessions.AddRange(sessions);
-            _allSessions.Sort((a, b) => b.CheckInTime.CompareTo(a.CheckInTime));
 
             _allShifts.Clear();
             _allShifts.AddRange(shifts);
@@ -373,46 +381,33 @@ public class TransactionsViewModel : ViewModelBase
             _allFinancialTransactions.Clear();
             _allFinancialTransactions.AddRange(financialTransactions);
 
-            // Cập nhật số liệu thống kê tài chính
-            TotalTransactions = _allSessions.Count;
-            CompletedTransactions = _allSessions.Count(s => s.Status == SessionStatus.Completed);
-            ActiveTransactions = _allSessions.Count(s => s.Status == SessionStatus.Active);
+            _feeBySession = financialTransactions
+                .Where(t => t.Type == FinancialTransactionType.ParkingFee && t.ParkingSessionId.HasValue)
+                .ToDictionary(t => t.ParkingSessionId!.Value);
+            _paymentBySession = payments.ToLookup(p => p.SessionId);
 
-            TotalRevenue = _allSessions.Where(s => s.Status == SessionStatus.Completed).Sum(s => s.TotalFee);
-            CashRevenue = _allSessions.Where(s => s.Status == SessionStatus.Completed && s.PaymentMethod == PaymentMethod.Cash).Sum(s => s.TotalFee);
-            VietQrRevenue = _allSessions.Where(s => s.Status == SessionStatus.Completed && s.PaymentMethod == PaymentMethod.VietQR).Sum(s => s.TotalFee);
-
-            TotalElectronicPayments = _allPayments.Count;
-            PaidElectronicPayments = _allPayments.Count(p => p.Status == PaymentStatus.Paid);
-
-            try
+            var currentStaffId = _selectedStaffFilter;
+            StaffOptions.Clear();
+            StaffOptions.Add(new LookupOption(null, AppText.Get("Str_Common_All")));
+            if (CanViewAllShifts)
             {
-                var users = await _authService.GetUsersAsync();
-                var currentStaffId = _selectedStaffFilter;
-                StaffOptions.Clear();
-                StaffOptions.Add(new LookupOption(null, AppText.Get("Str_Common_All")));
-                foreach (var u in users)
-                {
+                var staff = shifts.Select(s => s.OpenedByUser)
+                    .Concat(financialTransactions.Select(t => t.CreatedByUser))
+                    .OfType<SmartPS.Models.Auth.User>()
+                    .DistinctBy(u => u.UserId)
+                    .OrderBy(u => u.FullName);
+                foreach (var u in staff)
                     StaffOptions.Add(new LookupOption(u.UserId, u.FullName));
-                }
-                SelectedStaffOption = StaffOptions.FirstOrDefault(o => o.Id == currentStaffId) ?? StaffOptions.FirstOrDefault();
             }
-            catch { }
+            SelectedStaffOption = StaffOptions.FirstOrDefault(o => o.Id == currentStaffId) ?? StaffOptions.First();
 
-            try
-            {
-                var currentShiftId = _selectedShiftFilter;
-                ShiftOptions.Clear();
-                ShiftOptions.Add(new LookupOption(null, AppText.Get("Str_Common_All")));
-                foreach (var sh in shifts)
-                {
-                    ShiftOptions.Add(new LookupOption(sh.ShiftId, $"{sh.DisplayCode} ({(sh.OpenedByUser?.FullName ?? "N/A")})"));
-                }
-                SelectedShiftOption = ShiftOptions.FirstOrDefault(o => o.Id == currentShiftId) ?? ShiftOptions.FirstOrDefault();
-            }
-            catch { }
+            var currentShiftId = _selectedShiftFilter;
+            ShiftOptions.Clear();
+            ShiftOptions.Add(new LookupOption(null, AppText.Get("Str_Common_All")));
+            foreach (var sh in shifts)
+                ShiftOptions.Add(new LookupOption(sh.ShiftId, $"{sh.DisplayCode} ({sh.OpenedByUser?.FullName ?? "N/A"})"));
+            SelectedShiftOption = ShiftOptions.FirstOrDefault(o => o.Id == currentShiftId) ?? ShiftOptions.First();
 
-            ApplyFilters();
         }
         catch (Exception ex)
         {
@@ -421,6 +416,7 @@ public class TransactionsViewModel : ViewModelBase
         finally
         {
             IsLoading = false;
+            ApplyFilters();
         }
     }
 
@@ -436,7 +432,7 @@ public class TransactionsViewModel : ViewModelBase
             paymentId = id;
         }
 
-        if (paymentId <= 0) return;
+        if (paymentId <= 0 || !_allPayments.Any(p => p.PaymentId == paymentId)) return;
 
         try
         {
@@ -525,6 +521,20 @@ public class TransactionsViewModel : ViewModelBase
         }
     }
 
+    public void RefreshLocalization()
+    {
+        foreach (var options in new[] { StaffOptions, ShiftOptions })
+        {
+            if (options.Count == 0) continue;
+            var current = options == StaffOptions ? SelectedStaffFilter : SelectedShiftFilter;
+            options[0] = new LookupOption(null, AppText.Get("Str_Common_All"));
+            if (current != null) continue;
+            if (options == StaffOptions) SelectedStaffOption = options[0];
+            else SelectedShiftOption = options[0];
+        }
+        ApplyFilters();
+    }
+
     private void ClearFilters()
     {
         SearchKeyword = string.Empty;
@@ -538,11 +548,14 @@ public class TransactionsViewModel : ViewModelBase
 
     private void ApplyFilters()
     {
+        if (IsLoading) return;
         var kw = SearchKeyword?.Trim().ToUpperInvariant() ?? string.Empty;
 
         FilteredShifts.Clear();
         foreach (var shift in _allShifts)
         {
+            if (SelectedStaffFilter.HasValue && shift.OpenedByUserId != SelectedStaffFilter) continue;
+            if (SelectedShiftFilter.HasValue && shift.ShiftId != SelectedShiftFilter) continue;
             var item = new ShiftHistoryItemViewModel(shift, _localizationService);
             if (!string.IsNullOrEmpty(kw) &&
                 !item.ShiftCode.ToUpperInvariant().Contains(kw) &&
@@ -559,6 +572,24 @@ public class TransactionsViewModel : ViewModelBase
         }
 
         // 1. Lọc Sessions
+        var shiftIds = _allShifts.Where(s => SelectedStatusFilter switch
+        {
+            "Locked" => s.Status == ShiftStatus.Locked,
+            "Reviewed" => s.Status == ShiftStatus.Reviewed,
+            "Active" => s.Status == ShiftStatus.Active,
+            _ => true
+        }).Select(s => s.ShiftId).ToHashSet();
+        bool MatchesShift(int? id) =>
+            (!SelectedShiftFilter.HasValue || id == SelectedShiftFilter) &&
+            (SelectedStatusFilter is not ("Locked" or "Reviewed" or "Active") ||
+             (id.HasValue && shiftIds.Contains(id.Value)));
+        bool MatchesMethod(PaymentMethod? method) => SelectedPaymentFilter switch
+        {
+            "Cash" => method == PaymentMethod.Cash,
+            "VietQR" => method == PaymentMethod.VietQR,
+            "Card" => method == PaymentMethod.Card,
+            _ => true
+        };
         FilteredSessions.Clear();
         foreach (var s in _allSessions)
         {
@@ -584,28 +615,17 @@ public class TransactionsViewModel : ViewModelBase
             {
                 continue;
             }
-            if (SelectedStatusFilter == "Locked" || SelectedStatusFilter == "Reviewed")
+            if (!MatchesMethod(s.PaymentMethod)) continue;
+            if (_feeBySession.TryGetValue(s.SessionId, out var fee))
             {
-                continue;
+                if (!MatchesShift(fee.ShiftId) || (SelectedStaffFilter.HasValue && fee.CreatedByUserId != SelectedStaffFilter)) continue;
             }
-
-            if (SelectedPaymentFilter == "Cash" && s.PaymentMethod != PaymentMethod.Cash)
+            else if (SelectedShiftFilter.HasValue || SelectedStatusFilter is "Locked" or "Reviewed")
             {
-                continue;
+                if (!_paymentBySession[s.SessionId].Any(p => MatchesShift(p.ShiftId) &&
+                    (!SelectedStaffFilter.HasValue || p.CheckoutUserId == SelectedStaffFilter))) continue;
             }
-            if (SelectedPaymentFilter == "VietQR" && s.PaymentMethod != PaymentMethod.VietQR)
-            {
-                continue;
-            }
-
-            if (SelectedStaffFilter.HasValue && s.CreatedByUserId != SelectedStaffFilter.Value)
-            {
-                continue;
-            }
-            if (SelectedShiftFilter.HasValue && !s.Payments.Any(p => p.ShiftId == SelectedShiftFilter.Value))
-            {
-                continue;
-            }
+            else if (SelectedStaffFilter.HasValue && s.CreatedByUserId != SelectedStaffFilter) continue;
 
             FilteredSessions.Add(s);
         }
@@ -633,33 +653,9 @@ public class TransactionsViewModel : ViewModelBase
             {
                 continue;
             }
-            if (SelectedStatusFilter is "Active" or "Parked" or "Locked" or "Reviewed")
-            {
-                // Payments không có trạng thái Đang đỗ
-                continue;
-            }
-            if (SelectedStatusFilter == "Locked" || SelectedStatusFilter == "Reviewed")
-            {
-                continue;
-            }
-
-            if (SelectedPaymentFilter == "Cash" && p.PaymentMethod != PaymentMethod.Cash)
-            {
-                continue;
-            }
-            if (SelectedPaymentFilter == "VietQR" && p.PaymentMethod != PaymentMethod.VietQR)
-            {
-                continue;
-            }
-
-            if (SelectedStaffFilter.HasValue && p.CheckoutUserId != SelectedStaffFilter.Value)
-            {
-                continue;
-            }
-            if (SelectedShiftFilter.HasValue && p.ShiftId != SelectedShiftFilter.Value)
-            {
-                continue;
-            }
+            if (SelectedStatusFilter == "Parked") continue;
+            if (!MatchesMethod(p.PaymentMethod) || !MatchesShift(p.ShiftId)) continue;
+            if (SelectedStaffFilter.HasValue && p.CheckoutUserId != SelectedStaffFilter) continue;
 
             FilteredPayments.Add(p);
         }
@@ -670,13 +666,25 @@ public class TransactionsViewModel : ViewModelBase
             if (!string.IsNullOrEmpty(kw) &&
                 !transaction.TransactionCode.ToUpperInvariant().Contains(kw) &&
                 !(transaction.ParkingSession?.LicensePlate?.ToUpperInvariant().Contains(kw) ?? false) &&
+                !(transaction.ParkingSession?.TicketCode?.ToUpperInvariant().Contains(kw) ?? false) &&
                 !(transaction.ReferenceCode?.ToUpperInvariant().Contains(kw) ?? false)) continue;
-            if (SelectedPaymentFilter == "Cash" && transaction.PaymentMethod != PaymentMethod.Cash) continue;
-            if (SelectedPaymentFilter == "VietQR" && transaction.PaymentMethod != PaymentMethod.VietQR) continue;
-            if (SelectedStaffFilter.HasValue && transaction.CreatedByUserId != SelectedStaffFilter.Value) continue;
-            if (SelectedShiftFilter.HasValue && transaction.ShiftId != SelectedShiftFilter.Value) continue;
-            FilteredFinancialTransactions.Add(new ShiftTransactionItemViewModel(transaction));
+            if (SelectedStatusFilter is "Pending" or "Parked") continue;
+            if (!MatchesMethod(transaction.PaymentMethod) || !MatchesShift(transaction.ShiftId)) continue;
+            if (SelectedStaffFilter.HasValue && transaction.CreatedByUserId != SelectedStaffFilter) continue;
+            FilteredFinancialTransactions.Add(new ShiftTransactionItemViewModel(transaction, _localizationService));
         }
+
+        TotalTransactions = FilteredSessions.Count;
+        CompletedTransactions = FilteredSessions.Count(s => s.Status == SessionStatus.Completed);
+        ActiveTransactions = FilteredSessions.Count(s => s.Status == SessionStatus.Active);
+        TotalElectronicPayments = FilteredPayments.Count;
+        var fees = FilteredFinancialTransactions.Select(row => row.Transaction)
+            .Where(t => t.Type is FinancialTransactionType.ParkingFee or FinancialTransactionType.MonthlyTicketFee)
+            .ToList();
+        PaidElectronicPayments = fees.Count(t => t.PaymentMethod == PaymentMethod.VietQR && t.Amount > 0);
+        TotalRevenue = fees.Sum(t => t.Amount);
+        CashRevenue = fees.Where(t => t.PaymentMethod == PaymentMethod.Cash).Sum(t => t.Amount);
+        VietQrRevenue = fees.Where(t => t.PaymentMethod == PaymentMethod.VietQR).Sum(t => t.Amount);
     }
 
     private static DateTime? ToVietnamDateStartUtc(DateTime? date)

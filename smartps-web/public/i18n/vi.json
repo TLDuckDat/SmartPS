@@ -649,6 +649,7 @@
     }
   },
   "errors": {
+    "Shift": { "Required": "Bạn cần mở ca trực trên ứng dụng desktop trước khi thực hiện thao tác này." },
     "Auth": {
       "InvalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng.",
       "LockedOut": "Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau.",

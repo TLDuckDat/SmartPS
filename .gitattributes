@@ -3,3 +3,8 @@ smartps-web/openapi/** linguist-generated=true
 smartps-web/package-lock.json linguist-generated=true
 **/Migrations/*.Designer.cs linguist-generated=true
 **/Migrations/*ModelSnapshot.cs linguist-generated=true
+
+# Giữ mã nguồn trong Git, chỉ loại khỏi thống kê ngôn ngữ trên GitHub
+*.sql linguist-detectable=false
+*.scss linguist-detectable=false
+*.ps1 linguist-detectable=false

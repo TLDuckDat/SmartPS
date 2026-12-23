@@ -308,14 +308,14 @@ public class SettingsViewModel : ViewModelBase
         if (_backupService is null || !CanManage) return;
 
         var defaultName = $"SmartPS_Backup_{DateTime.Now:yyyyMMdd_HHmmss}.bak";
-        string? targetPath = _fileDialogService?.ShowSaveFileDialog("SQL Server Backup (*.bak)|*.bak", defaultName, "Chọn nơi lưu tệp sao lưu cơ sở dữ liệu");
+        string? targetPath = _fileDialogService?.ShowSaveFileDialog("SQL Server Backup (*.bak)|*.bak", defaultName, AppText.Get("Str_UI_ChooseBackup"));
         if (targetPath is null && _fileDialogService is null)
         {
             var dlg = new Microsoft.Win32.SaveFileDialog
             {
                 FileName = defaultName,
                 Filter = "SQL Server Backup (*.bak)|*.bak",
-                Title = "Chọn nơi lưu tệp sao lưu cơ sở dữ liệu"
+                Title = AppText.Get("Str_UI_ChooseBackup")
             };
             if (dlg.ShowDialog() == true)
             {
@@ -326,18 +326,18 @@ public class SettingsViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(targetPath)) return;
 
         IsBackupBusy = true;
-        BackupStatusMessage = "Đang sao lưu và kiểm tra toàn vẹn cơ sở dữ liệu...";
+        BackupStatusMessage = AppText.Get("Str_UI_BackingUp");
         try
         {
             var result = await _backupService.BackupAsync(targetPath);
             BackupStatusMessage = result.Message;
             if (result.Success)
             {
-                _dialogService.ShowSuccess(result.Message, "Sao lưu cơ sở dữ liệu");
+                _dialogService.ShowSuccess(result.Message, AppText.Get("Str_UI_BackupDb"));
             }
             else
             {
-                _dialogService.ShowError(result.Message, "Sao lưu thất bại");
+                _dialogService.ShowError(result.Message, AppText.Get("Str_UI_BackupFailed"));
             }
         }
         finally
@@ -352,31 +352,30 @@ public class SettingsViewModel : ViewModelBase
 
         var sourcePath = _dialogService.ShowOpenFileDialog(
             "SQL Server Backup (*.bak)|*.bak|All Files (*.*)|*.*",
-            "Chọn tệp sao lưu cơ sở dữ liệu để khôi phục");
+            AppText.Get("Str_UI_ChooseRestore"));
         if (string.IsNullOrWhiteSpace(sourcePath)) return;
 
         var confirmed = _dialogService.ShowConfirm(
-            $"Bạn có chắc chắn muốn KHÔI PHỤC toàn bộ cơ sở dữ liệu từ tệp:\n{sourcePath}\n\n" +
-            "CẢNH BÁO: Mọi dữ liệu phát sinh sau thời điểm tạo bản sao lưu này sẽ bị ghi đè. Hãy chắc chắn bạn đã sao lưu bản hiện tại trước khi tiếp tục.",
-            "Xác nhận khôi phục cơ sở dữ liệu",
-            "Khôi phục ngay",
-            "Hủy bỏ");
+            AppText.Get("Str_UI_ConfirmRestore", sourcePath),
+            AppText.Get("Str_UI_RestoreTitle"),
+            AppText.Get("Str_UI_RestoreNow"),
+            AppText.Get("Str_Btn_Cancel"));
         if (!confirmed) return;
 
         IsBackupBusy = true;
-        BackupStatusMessage = "Đang kiểm tra tệp sao lưu và tiến hành khôi phục cơ sở dữ liệu...";
+        BackupStatusMessage = AppText.Get("Str_UI_Restoring");
         try
         {
             var result = await _backupService.RestoreAsync(sourcePath);
             BackupStatusMessage = result.Message;
             if (result.Success)
             {
-                _dialogService.ShowSuccess(result.Message, "Khôi phục cơ sở dữ liệu");
+                _dialogService.ShowSuccess(result.Message, AppText.Get("Str_UI_RestoreDb"));
                 await LoadDataAsync();
             }
             else
             {
-                _dialogService.ShowError(result.Message, "Khôi phục thất bại");
+                _dialogService.ShowError(result.Message, AppText.Get("Str_UI_RestoreFailed"));
             }
         }
         finally

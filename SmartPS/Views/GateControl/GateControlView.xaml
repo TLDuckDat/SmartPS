@@ -1,5 +1,6 @@
 <UserControl x:Class="SmartPS.Views.GateControl.GateControlView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:loc="clr-namespace:SmartPS.Services.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -397,8 +398,11 @@
                                 <TextBlock Text="{DynamicResource Str_GateUi_VehicleType}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                 <ComboBox ItemsSource="{Binding VehicleTypes}"
                                           SelectedItem="{Binding InSelectedVehicleType}"
-                                          DisplayMemberPath="TypeName"
-                                          Height="34" FontSize="12.5"/>
+                                          Height="34" FontSize="12.5">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{loc:LocalizedValue TypeName}"/></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
                             </StackPanel>
 
                             <!-- Ô đỗ đề xuất -->
@@ -755,7 +759,7 @@
 
                         <DataGrid.Columns>
                             <!-- Mã vé -->
-                            <DataGridTextColumn Header="{DynamicResource Str_GateUi_ColTicket}" Binding="{Binding TicketCode}" Width="Auto" MinWidth="130">
+                            <DataGridTextColumn Header="{loc:LocalizedText Str_GateUi_ColTicket}" Binding="{Binding TicketCode}" Width="Auto" MinWidth="130">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -767,7 +771,7 @@
                             </DataGridTextColumn>
 
                             <!-- Biển số xe -->
-                            <DataGridTextColumn Header="{DynamicResource Str_GateUi_ColPlate}" Binding="{Binding LicensePlate}" Width="Auto" MinWidth="110">
+                            <DataGridTextColumn Header="{loc:LocalizedText Str_GateUi_ColPlate}" Binding="{Binding LicensePlate}" Width="Auto" MinWidth="110">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -779,7 +783,7 @@
                             </DataGridTextColumn>
 
                             <!-- Loại phương tiện -->
-                            <DataGridTextColumn Header="{DynamicResource Str_GateUi_ColVehicleType}" Binding="{Binding VehicleType.TypeName}" Width="Auto" MinWidth="95">
+                            <DataGridTextColumn Header="{loc:LocalizedText Str_GateUi_ColVehicleType}" Binding="{loc:LocalizedValue VehicleType.TypeName}" Width="Auto" MinWidth="95">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -790,7 +794,7 @@
                             </DataGridTextColumn>
 
                             <!-- Vị trí ô đỗ -->
-                            <DataGridTextColumn Header="{DynamicResource Str_GateUi_ColSlot}" Binding="{Binding Slot.SlotCode}" Width="Auto" MinWidth="70">
+                            <DataGridTextColumn Header="{loc:LocalizedText Str_GateUi_ColSlot}" Binding="{Binding Slot.SlotCode}" Width="Auto" MinWidth="70">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -802,7 +806,7 @@
                             </DataGridTextColumn>
 
                             <!-- Thời gian vào (chính xác theo giờ máy trạm địa phương) -->
-                            <DataGridTextColumn Header="{DynamicResource Str_GateUi_ColCheckIn}" Binding="{Binding CheckInTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="Auto" MinWidth="150">
+                            <DataGridTextColumn Header="{loc:LocalizedText Str_GateUi_ColCheckIn}" Binding="{Binding CheckInTimeLocal, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Width="Auto" MinWidth="150">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -813,7 +817,7 @@
                             </DataGridTextColumn>
 
                             <!-- Thời lượng đã gửi trong bãi -->
-                            <DataGridTextColumn Header="{DynamicResource Str_GateUi_ColDuration}" Binding="{Binding DurationDisplay}" Width="Auto" MinWidth="120">
+                            <DataGridTextColumn Header="{loc:LocalizedText Str_GateUi_ColDuration}" Binding="{Binding DurationDisplay}" Width="Auto" MinWidth="120">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -825,7 +829,7 @@
                             </DataGridTextColumn>
 
                             <!-- Phân loại khách hàng -->
-                            <DataGridTemplateColumn Header="{DynamicResource Str_GateUi_ColCustomer}" Width="*" MinWidth="200">
+                            <DataGridTemplateColumn Header="{loc:LocalizedText Str_GateUi_ColCustomer}" Width="*" MinWidth="200">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
@@ -1077,15 +1081,15 @@
                                 <Border Width="400" Background="White" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,20">
                                     <StackPanel>
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="Biển số xe:" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
+                                            <TextBlock Text="{DynamicResource Str_UI_GatePlate}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                                             <TextBlock Text="{Binding MatchedSession.LicensePlate}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"/>
                                         </Grid>
                                         <Grid Margin="0,0,0,8">
-                                            <TextBlock Text="Số tiền đã thu:" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
+                                            <TextBlock Text="{DynamicResource Str_UI_Collected}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                                             <TextBlock Text="{Binding VietQrAmountFormatted}" FontSize="20" FontWeight="Bold" Foreground="#15803D" HorizontalAlignment="Right"/>
                                         </Grid>
                                         <Grid>
-                                            <TextBlock Text="Mã tham chiếu:" FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
+                                            <TextBlock Text="{DynamicResource Str_UI_Reference}" FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
                                             <TextBlock Text="{Binding VietQrTransactionReference}" FontSize="12" FontFamily="Consolas" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
                                         </Grid>
                                     </StackPanel>

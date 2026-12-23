@@ -10,5 +10,6 @@ public sealed class PaymentHistoryFilterRequest
     public DateTime? FromUtc { get; init; }
     public DateTime? ToUtc { get; init; }
     public PaymentStatus? Status { get; init; }
+    internal bool LoadAllForReport { get; init; }
     public int Limit { get; init; } = 200;
 }

@@ -238,6 +238,7 @@ public class CustomersViewModel : ViewModelBase
 
     private void OnLanguageChanged()
     {
+        foreach (var item in _allCustomers) item.RefreshLocalization();
         var (customerSort, householdSort, ticketSort) = (SelectedCustomerSortIndex, SelectedHouseholdSortIndex, SelectedTicketSortIndex);
         OnPropertyChanged(nameof(CustomerSortOptions));
         OnPropertyChanged(nameof(HouseholdSortOptions));
@@ -393,7 +394,7 @@ public class CustomersViewModel : ViewModelBase
             .Select(t => new ExpiringTicketExportRow(
                 t.TicketCode,
                 t.Customer?.FullName ?? "—",
-                t.Customer?.Household?.ApartmentCode ?? "Khách ngoài",
+                t.Customer?.Household?.ApartmentCode ?? AppText.Get("Str_Customers_ItemExternal"),
                 t.Customer?.PhoneNumber ?? string.Empty,
                 t.RegisteredLicensePlate,
                 t.VehicleType?.TypeName ?? "—",
@@ -403,13 +404,13 @@ public class CustomersViewModel : ViewModelBase
 
         if (expiring.Count == 0)
         {
-            _dialogService.ShowInfo("Hiện không có vé tháng nào sắp hết hạn trong 15 ngày tới.");
+            _dialogService.ShowInfo(AppText.Get("Str_UI_NoExpiry"));
             return;
         }
 
         var defaultName = $"VeThangSapHetHan_{DateTime.Now:yyyyMMdd_HHmm}.{(isPdf ? "pdf" : "xlsx")}";
         var filter = isPdf ? "PDF (*.pdf)|*.pdf" : "Excel (*.xlsx)|*.xlsx";
-        var title = isPdf ? "Xuất danh sách vé sắp hết hạn (PDF / In)" : "Xuất danh sách vé sắp hết hạn (Excel)";
+        var title = isPdf ? AppText.Get("Str_UI_PdfTitle") : AppText.Get("Str_UI_ExcelTitle");
 
         string? filePath = _fileDialogService?.ShowSaveFileDialog(filter, defaultName, title);
         if (filePath is null && _fileDialogService is null)
@@ -437,7 +438,7 @@ public class CustomersViewModel : ViewModelBase
             await _expiringExportService.ExportExcelAsync(expiring, filePath);
         }
 
-        _dialogService.ShowSuccess($"Đã xuất danh sách {expiring.Count} vé sắp hết hạn tới:\n{filePath}");
+        _dialogService.ShowSuccess(AppText.Get("Str_UI_ExpirySuccess", expiring.Count, filePath));
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(filePath) { UseShellExecute = true });
@@ -739,8 +740,16 @@ public class CustomersViewModel : ViewModelBase
         }
     }
 
+    private async Task<bool> CheckTicketShiftAsync()
+    {
+        if (await _ticketsService.HasActiveShiftAsync()) return true;
+        _dialogService.ShowWarning(AppText.Get("Msg_Ticket_OpenShift"));
+        return false;
+    }
+
     private async Task AddTicketAsync()
     {
+        if (!await CheckTicketShiftAsync()) return;
         try
         {
             var customers = await _customersService.GetCustomersAsync();
@@ -755,6 +764,7 @@ public class CustomersViewModel : ViewModelBase
             {
                 var req = vm.ToRequest();
                 var fee = vm.EstimatedFeePreview;
+                if (!await CheckTicketShiftAsync()) return;
                 var payMethod = req.PaymentMethod;
 
                 // Xử lý xác nhận thanh toán trước khi gọi Service
@@ -879,6 +889,7 @@ public class CustomersViewModel : ViewModelBase
 
     private async Task DeleteTicketAsync(object? parameter)
     {
+        if (!await CheckTicketShiftAsync()) return;
         var item = parameter as MonthlyTicket ?? SelectedTicket;
         if (item == null) return;
 
@@ -899,6 +910,7 @@ public class CustomersViewModel : ViewModelBase
 
     private async Task CancelTicketAsync(object? parameter)
     {
+        if (!await CheckTicketShiftAsync()) return;
         var item = parameter as MonthlyTicket ?? SelectedTicket;
         if (item == null) return;
 
@@ -918,6 +930,7 @@ public class CustomersViewModel : ViewModelBase
 
     private async Task ToggleTicketAsync(object? parameter)
     {
+        if (!await CheckTicketShiftAsync()) return;
         var item = parameter as MonthlyTicket ?? SelectedTicket;
         if (item == null) return;
 
@@ -943,6 +956,7 @@ public class CustomersViewModel : ViewModelBase
 
     private async Task RenewTicketAsync()
     {
+        if (!await CheckTicketShiftAsync()) return;
         if (SelectedTicket == null) return;
 
         try
@@ -957,6 +971,7 @@ public class CustomersViewModel : ViewModelBase
             {
                 var req = vm.ToRequest();
                 var fee = vm.EstimatedFee;
+                if (!await CheckTicketShiftAsync()) return;
                 var payMethod = req.PaymentMethod;
 
                 if (payMethod == PaymentMethod.Cash)
@@ -1007,12 +1022,13 @@ public class CustomersViewModel : ViewModelBase
 
     private async Task ChangePlateAsync(object? parameter)
     {
+        if (!await CheckTicketShiftAsync()) return;
         var ticket = parameter as MonthlyTicket ?? SelectedTicket;
         if (ticket == null) return;
 
         if (ticket.Status == MonthlyTicketStatus.Cancelled)
         {
-            _dialogService.ShowWarning("Vé này đã bị hủy, không thể đổi biển số.");
+            _dialogService.ShowWarning(AppText.Get("Str_UI_Cancelled"));
             return;
         }
 
@@ -1025,7 +1041,7 @@ public class CustomersViewModel : ViewModelBase
 
             if (available.Count == 0)
             {
-                _dialogService.ShowWarning("Khách hàng này không có phương tiện khác cùng loại phương tiện để chuyển vé sang. Vui lòng thêm phương tiện mới trước khi đổi biển.");
+                _dialogService.ShowWarning(AppText.Get("Str_UI_NoVehicle"));
                 return;
             }
 
@@ -1039,7 +1055,7 @@ public class CustomersViewModel : ViewModelBase
                 if (res.Success)
                 {
                     await LoadDataAsync();
-                    _dialogService.ShowSuccess("Đổi biển số cho vé tháng thành công.");
+                    _dialogService.ShowSuccess(AppText.Get("Str_UI_PlateChanged"));
                 }
                 else
                 {
