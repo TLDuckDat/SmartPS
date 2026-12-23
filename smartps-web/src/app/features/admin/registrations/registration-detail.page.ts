@@ -32,7 +32,7 @@ import { AppError, toAppError } from '../../../core/http/app-error';
 import { ErrorText } from '../../../core/http/error-text';
 import { FileDownload } from '../../../shared/files/file-download';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
-import { MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import { MoneyDuePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { AttachmentList } from '../../../shared/ui/attachment-list';
 import { statusTone } from '../../../shared/ui/status-tone';
@@ -63,7 +63,7 @@ const REJECT_REASONS = [
     RouterLink,
     TranslocoDirective,
     CatalogNamePipe,
-    MoneyPipe,
+    MoneyDuePipe,
     VnDateTimePipe,
     ListStatus,
     AttachmentList,

@@ -34,7 +34,7 @@
             <dd>{{ t('portal.tickets.months', { count: r.durationMonths }) }}</dd>
           }
           <dt>{{ t('common.amount') }}</dt>
-          <dd>{{ r.quotedAmount | money }}</dd>
+          <dd>{{ r.quotedAmount | moneyDue }}</dd>
           <dt>{{ t('admin.registrations.payment') }}</dt>
           <dd>{{ t('enums.PaymentPreference.' + r.paymentPreference) }}</dd>
           <dt>{{ t('admin.registrations.submittedAt') }}</dt>
@@ -171,7 +171,7 @@
         <section class="sps-card actions">
           <h2>{{ t('admin.registrations.counterPayment') }}</h2>
           <p>
-            {{ t('admin.registrations.counterPaymentIntro', { amount: (r.quotedAmount | money) }) }}
+            {{ t('admin.registrations.counterPaymentIntro', { amount: (r.quotedAmount | moneyDue) }) }}
           </p>
           <mat-radio-group
             class="pay-method"

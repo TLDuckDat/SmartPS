@@ -4,15 +4,15 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/d
 import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { TicketQr } from '../../api/models';
-import { MoneyPipe } from '../../shared/format/format.pipes';
+import { MoneyDuePipe } from '../../shared/format/format.pipes';
 
 @Component({
   selector: 'sps-ticket-qr-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatDialogModule, MatButtonModule, TranslocoDirective, MoneyPipe],
+  imports: [MatDialogModule, MatButtonModule, TranslocoDirective, MoneyDuePipe],
   template: `
     <ng-container *transloco="let t">
-      <h2 mat-dialog-title>VietQR · {{ qr.amount | money }}</h2>
+      <h2 mat-dialog-title>VietQR · {{ qr.amount | moneyDue }}</h2>
       <mat-dialog-content>
         @if (qr.demo) { <strong role="alert">{{ t('admin.registrations.demoQr') }}</strong> }
         <img [src]="qr.qrCodeDataUri" alt="VietQR" />

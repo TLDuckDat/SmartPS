@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ExchangeRateNote } from '../../shared/ui/exchange-rate-note';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SessionStore } from '../../core/auth/session.store';
 import { LanguageSwitcher } from '../../core/layout/language-switcher';
@@ -37,6 +38,7 @@ const TABS = [
     TranslocoDirective,
     LanguageSwitcher,
     ChatWidget,
+    ExchangeRateNote,
   ],
   template: `
     <ng-container *transloco="let t">
@@ -80,6 +82,7 @@ const TABS = [
       </div>
       <main class="content">
         <router-outlet />
+        <sps-exchange-rate-note />
       </main>
       <sps-chat-widget />
     </ng-container>

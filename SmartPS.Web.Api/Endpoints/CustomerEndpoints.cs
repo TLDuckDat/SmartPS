@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
+using SmartPS.Services.Localization;
 using SmartPS.Web.Api.Http;
 using SmartPS.Web.Api.Security;
 using SmartPS.Web.Application.Common.Paging;
@@ -22,6 +23,9 @@ internal static class CustomerEndpoints
     public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
     public sealed record LinkProfileRequest(LinkProofType ProofType, string Value);
+
+    /// <summary>Tỷ giá để hiển thị số tiền quy đổi: số VND cho 1 USD và 1 JPY.</summary>
+    public sealed record PublicExchangeRate(decimal VndPerUsd, decimal VndPerJpy, string Source, DateTimeOffset PublishedAt);
 
     public sealed record PublicConfig(string? CaptchaSiteKey, string PrivacyPolicyVersion, bool OnlinePaymentsEnabled, bool AllowPayAtCounter);
 
@@ -296,6 +300,12 @@ internal static class CustomerEndpoints
         publicApi.MapGet("/pricing", (PublicQueries q, CancellationToken ct) => q.GetPricingAsync(ct))
             .WithName("GetPublicPricing").RequireRateLimiting(RateLimitPolicies.PublicRead)
             .CacheOutput(p => p.Expire(TimeSpan.FromMinutes(1)));
+
+        // 204 khi máy chủ chưa lấy được tỷ giá lần nào: web hiển thị VND
+        publicApi.MapGet("/exchange-rate", Results<Ok<PublicExchangeRate>, NoContent> () => CurrencyRates.Current is { } rate
+                ? TypedResults.Ok(new PublicExchangeRate(rate.VndPerUsd, rate.VndPerJpy, rate.Source, rate.PublishedAt))
+                : TypedResults.NoContent())
+            .WithName("GetPublicExchangeRate").RequireRateLimiting(RateLimitPolicies.PublicRead);
 
         publicApi.MapPost("/lookup/session", async Task<Results<Ok<SessionLookupResult>, ProblemHttpResult>> (
                 LookupSessionQuery request, RequestValidator validator, PublicQueries q, CancellationToken ct) =>

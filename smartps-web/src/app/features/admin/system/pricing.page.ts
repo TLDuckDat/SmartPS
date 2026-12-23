@@ -14,6 +14,7 @@ import { getPricing, savePricing } from '../../../api/functions';
 import { PricingConfiguration, PricingRuleData } from '../../../api/models';
 import { ErrorText } from '../../../core/http/error-text';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
+import { ConvertedHintPipe } from '../../../shared/format/format.pipes';
 import { ActionRunner } from '../../../shared/ui/action-runner';
 import { ListStatus } from '../../../shared/ui/list-status';
 
@@ -45,7 +46,7 @@ const COLUMNS: readonly PriceKey[] = [
 @Component({
   selector: 'sps-pricing-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatButtonModule, TranslocoDirective, CatalogNamePipe, ListStatus],
+  imports: [FormsModule, MatButtonModule, TranslocoDirective, CatalogNamePipe, ConvertedHintPipe, ListStatus],
   template: `
     <ng-container *transloco="let t">
       <header class="sps-page-header">
@@ -92,6 +93,9 @@ const COLUMNS: readonly PriceKey[] = [
                           (rule.vehicleTypeName | catalogName) + ' – ' + t('admin.pricing.' + c)
                         "
                       />
+                      @if (c !== 'gracePeriodMinutes') {
+                        <small class="sps-muted">{{ rule[c] | convertedHint }}</small>
+                      }
                     </td>
                   }
                 </tr>
@@ -143,6 +147,12 @@ const COLUMNS: readonly PriceKey[] = [
         font: inherit;
         font-size: 0.88rem;
         text-align: right;
+      }
+      small {
+        display: block;
+        min-height: 1.2em;
+        font-size: 0.74rem;
+        white-space: nowrap;
       }
     }
     .max {

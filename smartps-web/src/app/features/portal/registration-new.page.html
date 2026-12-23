@@ -134,7 +134,7 @@
 
     @if (estimate(); as amount) {
       <p class="price">
-        {{ t('portal.registrations.estimate') }}: <strong>{{ amount | money }}</strong>
+        {{ t('portal.registrations.estimate') }}: <strong>{{ amount | moneyDue }}</strong>
       </p>
     }
     @if (value().type !== 'ChangePlate') {

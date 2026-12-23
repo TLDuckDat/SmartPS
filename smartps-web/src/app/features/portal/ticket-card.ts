@@ -49,7 +49,7 @@ import { statusTone } from '../../shared/ui/status-tone';
         <dt>{{ t('portal.tickets.package') }}</dt>
         <dd class="sps-tabular">
           {{ t('portal.tickets.months', { count: ticket().durationMonths }) }} ·
-          {{ ticket().monthlyPrice | money
+          {{ ticket().monthlyPrice | money: 'VND'
           }}<span class="sps-muted">{{ ticket().monthlyPrice | convertedHint }}</span>
         </dd>
       </dl>

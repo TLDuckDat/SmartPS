@@ -143,7 +143,7 @@ type LookupKind = 'session' | 'ticket';
                   @if (r.isMonthlyPass) {
                     {{ t('lookup.monthlyPass') }}
                   } @else {
-                    {{ r.fee | money }}
+                    {{ r.fee | money: 'VND' }}
                     <span class="conv-hint">{{ r.fee | convertedHint }}</span>
                   }
                 </dd>

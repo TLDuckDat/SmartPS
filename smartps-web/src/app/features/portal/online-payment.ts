@@ -15,7 +15,7 @@ import { getRegistrationPayment, startRegistrationPayment } from '../../api/func
 import { OnlinePaymentInfo } from '../../api/models';
 import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
-import { MoneyPipe } from '../../shared/format/format.pipes';
+import { MoneyDuePipe } from '../../shared/format/format.pipes';
 
 const POLL_MS = 5_000;
 const POLL_LIMIT = 120;
@@ -27,7 +27,7 @@ const POLL_LIMIT = 120;
 @Component({
   selector: 'sps-online-payment',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, TranslocoDirective, MoneyPipe],
+  imports: [MatButtonModule, TranslocoDirective, MoneyDuePipe],
   template: `
     <section *transloco="let t" class="sps-card pay">
       <h2>{{ t('portal.payment.title') }}</h2>
@@ -42,7 +42,7 @@ const POLL_LIMIT = 120;
           />
         }
         <p>
-          {{ t('portal.payment.amount') }}: <strong>{{ p.amount | money }}</strong>
+          {{ t('portal.payment.amount') }}: <strong>{{ p.amount | moneyDue }}</strong>
         </p>
         @if (p.checkoutUrl) {
           <a mat-stroked-button [href]="p.checkoutUrl" target="_blank" rel="noopener noreferrer">

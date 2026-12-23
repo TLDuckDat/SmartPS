@@ -63,6 +63,8 @@
     }
   },
   "common": {
+    "rateNote": "Converted at 1 {{code}} = {{rate}} VND ({{source}}, {{time}}), for reference only. Actual billing is settled in VND.",
+    "rateUnavailable": "The exchange rate is not available yet, so amounts are shown in VND.",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "continue": "Continue",
@@ -223,8 +225,7 @@
       "groupMonthly": "Monthly passes",
       "freeTag": "Free",
       "saveBadge": "Best value",
-      "currencyLabel": "Display currency",
-      "rateNote": "Converted prices are for reference only (1 USD ≈ 25,500 VND · 1 JPY ≈ 165 VND). Actual billing is settled in VND."
+      "currencyLabel": "Display currency"
     },
     "stepsHeading": "How SmartPS works",
     "stepsSubtitle": "Three simple steps from gate entry to payment.",

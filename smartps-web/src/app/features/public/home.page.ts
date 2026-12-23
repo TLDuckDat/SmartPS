@@ -17,6 +17,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
 import { DisplayCurrency, defaultCurrencyForLang } from '../../shared/format/format';
 import { MoneyPipe } from '../../shared/format/format.pipes';
+import { ExchangeRateNote } from '../../shared/ui/exchange-rate-note';
 import { SpsIcon, SpsIconName } from '../../shared/ui/icon';
 import { ListStatus } from '../../shared/ui/list-status';
 
@@ -42,6 +43,7 @@ interface ShowcaseItem {
     TranslocoDirective,
     CatalogNamePipe,
     MoneyPipe,
+    ExchangeRateNote,
     ListStatus,
     SpsIcon,
   ],
@@ -248,17 +250,17 @@ interface ShowcaseItem {
                     <div class="price-group">{{ t('home.price.groupHourly') }}</div>
                     <dl class="price-list">
                       <dt>{{ t('home.price.block4h') }}</dt>
-                      <dd [class.free]="price.block4hPrice === 0" [title]="price.block4hPrice | money">
+                      <dd [class.free]="price.block4hPrice === 0" [title]="price.block4hPrice | money: 'VND'">
                         {{ price.block4hPrice | money: currency() }}
                       </dd>
                       <dt>{{ t('home.price.daily') }}</dt>
-                      <dd [class.free]="price.dailyPrice === 0" [title]="price.dailyPrice | money">
+                      <dd [class.free]="price.dailyPrice === 0" [title]="price.dailyPrice | money: 'VND'">
                         {{ price.dailyPrice | money: currency() }}
                       </dd>
                       <dt>{{ t('home.price.overnight') }}</dt>
                       <dd
                         [class.free]="price.overnightSurcharge === 0"
-                        [title]="price.overnightSurcharge | money"
+                        [title]="price.overnightSurcharge | money: 'VND'"
                       >
                         {{ price.overnightSurcharge | money: currency() }}
                       </dd>
@@ -271,14 +273,14 @@ interface ShowcaseItem {
                       <dt>{{ t('home.price.monthly1') }}</dt>
                       <dd
                         [class.free]="price.monthly1Price === 0"
-                        [title]="price.monthly1Price | money"
+                        [title]="price.monthly1Price | money: 'VND'"
                       >
                         {{ price.monthly1Price | money: currency() }}
                       </dd>
                       <dt>{{ t('home.price.monthly3') }}</dt>
                       <dd
                         [class.free]="price.monthly3Price === 0"
-                        [title]="price.monthly3Price | money"
+                        [title]="price.monthly3Price | money: 'VND'"
                       >
                         {{ price.monthly3Price | money: currency() }}
                       </dd>
@@ -291,7 +293,7 @@ interface ShowcaseItem {
                       <dd
                         class="best-val"
                         [class.free]="price.monthly6Price === 0"
-                        [title]="price.monthly6Price | money"
+                        [title]="price.monthly6Price | money: 'VND'"
                       >
                         {{ price.monthly6Price | money: currency() }}
                       </dd>
@@ -300,9 +302,7 @@ interface ShowcaseItem {
                 </article>
               }
             </div>
-            @if (currency() !== 'VND') {
-              <p class="sps-rate-note">{{ t('home.price.rateNote') }}</p>
-            }
+            <sps-exchange-rate-note [currency]="currency()" />
           }
         </div>
       </section>

@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../api/api';
 import { getMyRegistrations } from '../../api/functions';
-import { MoneyPipe, VnDateTimePipe } from '../../shared/format/format.pipes';
+import { MoneyDuePipe, VnDateTimePipe } from '../../shared/format/format.pipes';
 import { ListStatus } from '../../shared/ui/list-status';
 import { statusTone } from '../../shared/ui/status-tone';
 
@@ -12,7 +12,7 @@ import { statusTone } from '../../shared/ui/status-tone';
 @Component({
   selector: 'sps-portal-registrations-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, RouterLink, TranslocoDirective, MoneyPipe, VnDateTimePipe, ListStatus],
+  imports: [MatButtonModule, RouterLink, TranslocoDirective, MoneyDuePipe, VnDateTimePipe, ListStatus],
   template: `
     <ng-container *transloco="let t">
       <div class="sps-page-header">
@@ -43,7 +43,7 @@ import { statusTone } from '../../shared/ui/status-tone';
                 @if (r.quotedAmount > 0) {
                   <div class="row">
                     <span>{{ t('portal.tickets.months', { count: r.durationMonths }) }}</span>
-                    <strong>{{ r.quotedAmount | money }}</strong>
+                    <strong>{{ r.quotedAmount | moneyDue }}</strong>
                   </div>
                 }
               </a>

@@ -15,7 +15,7 @@ import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
 import { FileDownload } from '../../shared/files/file-download';
 import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
-import { MoneyPipe, VnDateTimePipe } from '../../shared/format/format.pipes';
+import { MoneyDuePipe, VnDateTimePipe } from '../../shared/format/format.pipes';
 import { ListStatus } from '../../shared/ui/list-status';
 import { statusTone } from '../../shared/ui/status-tone';
 import { PublicConfigStore } from '../../core/public-config';
@@ -34,7 +34,7 @@ import { AttachmentList } from '../../shared/ui/attachment-list';
     RouterLink,
     TranslocoDirective,
     CatalogNamePipe,
-    MoneyPipe,
+    MoneyDuePipe,
     VnDateTimePipe,
     ListStatus,
     OnlinePayment,
@@ -77,7 +77,7 @@ import { AttachmentList } from '../../shared/ui/attachment-list';
               <dd>{{ t('portal.tickets.months', { count: r.durationMonths }) }}</dd>
             }
             <dt>{{ t('common.amount') }}</dt>
-            <dd>{{ r.quotedAmount | money }}</dd>
+            <dd>{{ r.quotedAmount | moneyDue }}</dd>
             <dt>{{ t('admin.registrations.submittedAt') }}</dt>
             <dd>{{ r.submittedAt | vnDateTime }}</dd>
             @if (r.reviewNote) {

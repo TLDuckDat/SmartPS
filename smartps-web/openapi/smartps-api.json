@@ -1766,6 +1766,29 @@
         }
       }
     },
+    "/api/v1/public/exchange-rate": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "GetPublicExchangeRate",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicExchangeRate"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/public/lookup/session": {
       "post": {
         "tags": [
@@ -6284,6 +6307,33 @@
             "type": "boolean"
           }
         }
+      },
+      "PublicExchangeRate": {
+        "required": [
+          "vndPerUsd",
+          "vndPerJpy",
+          "source",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "vndPerUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "vndPerJpy": {
+            "type": "number",
+            "format": "double"
+          },
+          "source": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Tỷ giá để hiển thị số tiền quy đổi: số VND cho 1 USD và 1 JPY."
       },
       "PublicPrice": {
         "required": [

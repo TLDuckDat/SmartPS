@@ -36,7 +36,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
 import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
-import { MoneyPipe } from '../../shared/format/format.pipes';
+import { MoneyDuePipe } from '../../shared/format/format.pipes';
 import { personNameValidator } from '../../shared/credential-normalize';
 
 const LINKED_TYPES: readonly RegistrationType[] = ['NewTicket', 'Renew', 'ChangePlate'];
@@ -79,7 +79,7 @@ function identityValidator(control: AbstractControl): ValidationErrors | null {
     MatSelectModule,
     TranslocoDirective,
     CatalogNamePipe,
-    MoneyPipe,
+    MoneyDuePipe,
   ],
   templateUrl: './registration-new.page.html',
   styles: `

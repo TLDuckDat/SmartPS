@@ -9,6 +9,8 @@ import { OverviewDailyRevenuePoint, OverviewHourlyPoint } from '../../../api/mod
 import { SessionStore } from '../../../core/auth/session.store';
 import { RealtimeService } from '../../../core/realtime/realtime.service';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
+import { ExchangeRates } from '../../../shared/format/exchange-rates';
+import { formatShortMoney } from '../../../shared/format/format';
 import { DurationPipe, MoneyPipe, VnDatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { SpsIcon } from '../../../shared/ui/icon';
 import { ListStatus } from '../../../shared/ui/list-status';
@@ -577,6 +579,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
 export class DashboardPage {
   private readonly api = inject(Api);
   protected readonly realtime = inject(RealtimeService);
+  private readonly rates = inject(ExchangeRates);
 
   protected readonly staff = inject(SessionStore).staff;
   protected readonly columns = ['plate', 'type', 'checkIn', 'duration', 'fee', 'status'];
@@ -611,10 +614,6 @@ export class DashboardPage {
   }
 
   protected shortMoney(value: number, lang: string): string {
-    if (lang === 'ja' && value >= 10_000) return `${Math.round(value / 10_000)}万`;
-    if (value >= 1_000_000)
-      return `${(value / 1_000_000).toFixed(1)}${lang === 'vi' ? 'tr' : 'M'}`;
-    if (value >= 1_000) return `${Math.round(value / 1_000)}k`;
-    return `${value}`;
+    return formatShortMoney(value, lang, this.rates.vndPer());
   }
 }

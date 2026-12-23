@@ -99,6 +99,8 @@ internal static partial class WebApiHosting
         services.AddOutputCache();
         services.AddOptions<Jobs.JobOptions>().Bind(builder.Configuration.GetSection(Jobs.JobOptions.SectionName));
         services.AddHostedService<Jobs.PortalJobs>();
+        services.AddHttpClient(SmartPS.Services.Currency.ExchangeRateClient.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
+        services.AddHostedService<Jobs.ExchangeRateJob>();
         services.AddSignalR();
         services.AddSingleton<OperationsHubTracker>();
         services.AddOptions<RealtimeOptions>().Bind(builder.Configuration.GetSection(RealtimeOptions.SectionName));

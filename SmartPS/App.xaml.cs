@@ -223,7 +223,7 @@ public partial class App : Application
         services.AddSingleton<SmartPS.Services.Preferences.IUserPreferencesStore>(preferences);
         services.AddSingleton(localization);
         services.AddSingleton<ILocalizationService>(localization);
-        services.AddHttpClient(SmartPS.Services.Currency.ExchangeRateService.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddHttpClient(SmartPS.Services.Currency.ExchangeRateClient.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddSingleton(sp => new SmartPS.Services.Currency.ExchangeRateService(sp.GetRequiredService<System.Net.Http.IHttpClientFactory>(), localization));
         services.AddSingleton<SmartPS.Services.Audio.IAudioAlertService, SmartPS.Services.Audio.SystemAudioAlertService>();
         services.AddSingleton<SmartPS.Services.OcrLisencePlate.IOcrLicensePlateService, SmartPS.Services.OcrLisencePlate.LicensePlateOcrService>();

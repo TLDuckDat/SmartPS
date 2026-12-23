@@ -63,6 +63,8 @@
     }
   },
   "common": {
+    "rateNote": "1 {{code}} = {{rate}} VND（{{source}}、{{time}}）で換算した参考表示です。実際のお支払いは VND 建てとなります。",
+    "rateUnavailable": "為替レートを取得できていないため、金額は VND で表示しています。",
     "signIn": "サインイン",
     "signOut": "サインアウト",
     "continue": "続行",
@@ -223,8 +225,7 @@
       "groupMonthly": "月極プラン",
       "freeTag": "無料",
       "saveBadge": "お得",
-      "currencyLabel": "表示通貨",
-      "rateNote": "換算価格は参考表示です（1 USD ≈ 25,500 VND · 1 JPY ≈ 165 VND）。実際のお支払いは VND 建てとなります。"
+      "currencyLabel": "表示通貨"
     },
     "stepsHeading": "ご利用の流れ",
     "stepsSubtitle": "入庫から決済までのシンプルな3ステップ。",

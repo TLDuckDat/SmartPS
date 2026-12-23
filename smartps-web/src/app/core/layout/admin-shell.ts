@@ -10,6 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 import { Api } from '../../api/api';
 import { countPendingRegistrations } from '../../api/functions';
+import { ExchangeRateNote } from '../../shared/ui/exchange-rate-note';
 import { SpsIcon, SpsIconName } from '../../shared/ui/icon';
 import { ADMIN_AREAS, PERMISSIONS } from '../auth/permissions';
 import { SessionStore } from '../auth/session.store';
@@ -52,6 +53,7 @@ const NAV_ICONS: Readonly<Record<string, SpsIconName>> = {
     TranslocoDirective,
     LanguageSwitcher,
     SpsIcon,
+    ExchangeRateNote,
   ],
   templateUrl: './admin-shell.html',
   styleUrl: './admin-shell.scss',

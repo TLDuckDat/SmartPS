@@ -63,6 +63,8 @@
     }
   },
   "common": {
+    "rateNote": "Quy đổi theo tỷ giá 1 {{code}} = {{rate}} ₫ ({{source}}, {{time}}), chỉ để tham khảo. Thanh toán thực tế luôn bằng VND.",
+    "rateUnavailable": "Chưa lấy được tỷ giá nên số tiền đang hiển thị bằng VND.",
     "signIn": "Đăng nhập",
     "signOut": "Đăng xuất",
     "continue": "Tiếp tục",
@@ -223,8 +225,7 @@
       "groupMonthly": "Gói vé tháng",
       "freeTag": "Miễn phí",
       "saveBadge": "Tiết kiệm",
-      "currencyLabel": "Đơn vị tiền tệ",
-      "rateNote": "Giá quy đổi mang tính tham khảo (1 USD ≈ 25.500 ₫ · 1 JPY ≈ 165 ₫). Thanh toán thực tế luôn quyết toán bằng VND."
+      "currencyLabel": "Đơn vị tiền tệ"
     },
     "stepsHeading": "Quy trình gửi xe thông minh",
     "stepsSubtitle": "Ba bước đơn giản từ lúc vào cổng đến khi thanh toán.",

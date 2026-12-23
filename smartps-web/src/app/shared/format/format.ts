@@ -4,12 +4,8 @@ export const VIETNAM_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 
 export type DisplayCurrency = 'VND' | 'USD' | 'JPY';
 
-/** Tỉ giá quy đổi tham khảo từ VND (thanh toán thực tế luôn quyết toán bằng VND). */
-export const REFERENCE_EXCHANGE_RATES: Readonly<Record<DisplayCurrency, number>> = {
-  VND: 1,
-  USD: 25_500,
-  JPY: 165,
-};
+/** Số VND cho 1 đơn vị tiền, lấy từ máy chủ; null khi chưa có tỷ giá (thanh toán thực tế luôn bằng VND). */
+export type VndRates = Readonly<Record<Exclude<DisplayCurrency, 'VND'>, number>> | null;
 
 export function defaultCurrencyForLang(lang: string): DisplayCurrency {
   if (lang === 'en') {
@@ -36,12 +32,14 @@ export function formatMoney(
   value: number | null | undefined,
   lang = 'vi',
   currency: DisplayCurrency = 'VND',
+  rates: VndRates = null,
 ): string {
   if (value === null || value === undefined) {
     return '—';
   }
 
-  if (currency === 'VND') {
+  // Chưa có tỷ giá thì hiển thị VND, không đoán số quy đổi
+  if (currency === 'VND' || !rates) {
     return new Intl.NumberFormat(locale(lang), {
       style: 'currency',
       currency: 'VND',
@@ -49,7 +47,7 @@ export function formatMoney(
     }).format(value);
   }
 
-  const converted = value / REFERENCE_EXCHANGE_RATES[currency];
+  const converted = value / rates[currency];
   if (currency === 'USD') {
     return new Intl.NumberFormat(locale(lang), {
       style: 'currency',
@@ -64,6 +62,26 @@ export function formatMoney(
     currency: 'JPY',
     maximumFractionDigits: 0,
   }).format(Math.round(converted));
+}
+
+/** Số tiền rút gọn cho nhãn biểu đồ: 3.0tr (VND), US$114, ￥1.9万. */
+export function formatShortMoney(value: number, lang: string, rates: VndRates): string {
+  const currency = defaultCurrencyForLang(lang);
+  if (currency !== 'VND' && rates) {
+    return new Intl.NumberFormat(locale(lang), {
+      style: 'currency',
+      currency,
+      notation: 'compact',
+      maximumFractionDigits: value / rates[currency] < 1_000 ? 0 : 1,
+    }).format(value / rates[currency]);
+  }
+  if (lang === 'ja' && value >= 10_000) {
+    return `${Math.round(value / 10_000)}万`;
+  }
+  if (value >= 1_000_000) {
+    return `${(value / 1_000_000).toFixed(1)}${lang === 'vi' ? 'tr' : 'M'}`;
+  }
+  return value >= 1_000 ? `${Math.round(value / 1_000)}k` : String(value);
 }
 
 export function formatDateTime(

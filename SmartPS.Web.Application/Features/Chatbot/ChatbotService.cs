@@ -7,6 +7,7 @@ using SmartPS.Data;
 using SmartPS.Models.Parking;
 using SmartPS.Models.Portal;
 using SmartPS.Services.Common;
+using SmartPS.Services.Localization;
 using SmartPS.Web.Application.Features.Admin.Tickets;
 using SmartPS.Web.Application.Features.Portal;
 using SmartPS.Web.Application.Features.Public;
@@ -68,6 +69,16 @@ public sealed partial class ChatbotService(
     private readonly record struct Ctx(ChatLang Lang, ChatbotContent Content)
     {
         public string T(string vi, string en, string ja) => Lang.Pick(vi, en, ja);
+
+        /// <summary>Giá thu thật là VND; câu trả lời tiếng Anh, Nhật kèm số quy đổi khi đã có tỷ giá.</summary>
+        public string Money(decimal value)
+        {
+            var vnd = ChatbotService.Money(value);
+            var code = Lang.Pick("VND", "USD", "JPY");
+            return CurrencyRates.VndPer(code) is not { } rate ? vnd
+                : code == "USD" ? string.Create(CultureInfo.InvariantCulture, $"{vnd} (≈ ${value / rate:N2})")
+                : string.Create(CultureInfo.InvariantCulture, $"{vnd}（約¥{value / rate:N0}）");
+        }
     }
 
     public async Task<ChatReply> AskAsync(int? accountId, AskChatbotQuery query, CancellationToken ct)
@@ -325,12 +336,12 @@ public sealed partial class ChatbotService(
         Add("Mất thẻ", c.LostCardGuide);
         if (c.LostDayCardFee > 0)
         {
-            Add("Phí làm lại thẻ ngày/lượt", Money(c.LostDayCardFee));
+            Add("Phí làm lại thẻ ngày/lượt", x.Money(c.LostDayCardFee));
         }
 
         if (c.LostMonthlyCardFee > 0)
         {
-            Add("Phí làm lại thẻ tháng", Money(c.LostMonthlyCardFee));
+            Add("Phí làm lại thẻ tháng", x.Money(c.LostMonthlyCardFee));
         }
 
         Add("Ghi chú thẻ tháng", c.LostMonthlyCardNote);
@@ -347,15 +358,21 @@ public sealed partial class ChatbotService(
         sb.AppendLine("- Cổng cư dân (web) có các mục: Tổng quan, Vé tháng, Đơn đăng ký, Xe của tôi, Lịch sử gửi xe, Thông báo, Tài khoản. Tạo tài khoản bằng email và xác minh mã OTP. Quên mật khẩu: dùng mục Quên mật khẩu ở trang đăng nhập. Gia hạn vé tháng: đăng nhập cổng cư dân, mục Vé tháng, chọn Gia hạn. Đổi biển số của vé tháng: đăng nhập cổng cư dân, mục Vé tháng, chọn Đổi biển số rồi gửi đơn. Đăng ký vé tháng cho xe khác: gửi đơn đăng ký vé tháng mới và nhập biển số xe đó.");
         sb.AppendLine("- Hình thức thanh toán tại bãi: tiền mặt hoặc chuyển khoản/quét mã VietQR.");
         sb.AppendLine("- Miễn phí vài phút đầu theo bảng giá bên dưới. Giá theo khung 4 giờ nhưng tối đa bằng giá theo ngày cho mỗi chu kỳ 24 giờ.");
+        if (x.Lang != ChatLang.Vi)
+        {
+            sb.AppendLine("- Khi nêu số tiền, ghi đúng cả số VND lẫn số quy đổi trong ngoặc ngay sau nó như trong tài liệu; không tự quy đổi.");
+        }
+
         sb.AppendLine(await PricingTextAsync(x, ct));
-        sb.AppendLine(PriceByDuration(await publicQueries.GetPricingAsync(ct)));
+        sb.AppendLine(PriceByDuration(await publicQueries.GetPricingAsync(ct), x.Money));
         sb.AppendLine(await AvailabilityTextAsync(x, ct));
         return sb.ToString();
     }
 
     /// <summary>Tiền gửi tính sẵn theo thời gian (cùng công thức PricingEngine) để AI chỉ tra, không tự làm phép tính.</summary>
-    internal static string PriceByDuration(IReadOnlyList<PublicPrice> prices)
+    internal static string PriceByDuration(IReadOnlyList<PublicPrice> prices, Func<decimal, string>? money = null)
     {
+        money ??= Money;
         const int blockHours = 4;
         var sb = new StringBuilder("TIỀN GỬI THEO THỜI GIAN (khách không có vé tháng):");
         foreach (var p in prices)
@@ -366,7 +383,7 @@ public sealed partial class ChatbotService(
                 var amount = hours / blockHours * p.Block4hPrice;
                 var last = amount >= p.DailyPrice || hours == 24;
                 var from = hours == blockHours ? string.Empty : $"trên {hours - blockHours} giờ ";
-                sb.Append("; ").Append(from).Append("đến ").Append(last ? 24 : hours).Append(" giờ: ").Append(Money(Math.Min(amount, p.DailyPrice)));
+                sb.Append("; ").Append(from).Append("đến ").Append(last ? 24 : hours).Append(" giờ: ").Append(money(Math.Min(amount, p.DailyPrice)));
                 if (last)
                 {
                     break;
@@ -375,9 +392,9 @@ public sealed partial class ChatbotService(
 
             // Mỗi chu kỳ 24 giờ trọn vẹn = 6 khung, không vượt giá ngày
             var day = Math.Min(24 / blockHours * p.Block4hPrice, p.DailyPrice);
-            sb.Append("; đủ 2 ngày: ").Append(Money(2 * day)).Append("; đủ 3 ngày: ").Append(Money(3 * day)).Append("; đủ 7 ngày: ").Append(Money(7 * day));
+            sb.Append("; đủ 2 ngày: ").Append(money(2 * day)).Append("; đủ 3 ngày: ").Append(money(3 * day)).Append("; đủ 7 ngày: ").Append(money(7 * day));
             sb.Append(p.OvernightSurcharge > 0
-                ? $"; cộng thêm {Money(p.OvernightSurcharge)} mỗi lần qua mốc 0 giờ."
+                ? $"; cộng thêm {money(p.OvernightSurcharge)} mỗi lần qua mốc 0 giờ."
                 : "; không có phụ phí qua đêm.");
         }
 
@@ -415,7 +432,7 @@ public sealed partial class ChatbotService(
         if (fee > 0)
         {
             sb.Append(x.T("Phí làm lại ", "Reissue fee for ", "再発行手数料（")).Append(cardName)
-                .Append(x.T(" là ", ": ", "）：")).Append(Money(fee)).Append(x.T(". ", ". ", "。"));
+                .Append(x.T(" là ", ": ", "）：")).Append(x.Money(fee)).Append(x.T(". ", ". ", "。"));
         }
 
         if (!string.IsNullOrWhiteSpace(note))
@@ -438,12 +455,12 @@ public sealed partial class ChatbotService(
 
         if (c.LostDayCardFee > 0)
         {
-            sb.Append(x.T("Phí làm lại thẻ ngày là ", "Day card reissue fee: ", "日額カード再発行手数料：")).Append(Money(c.LostDayCardFee)).Append(x.T(". ", ". ", "。"));
+            sb.Append(x.T("Phí làm lại thẻ ngày là ", "Day card reissue fee: ", "日額カード再発行手数料：")).Append(x.Money(c.LostDayCardFee)).Append(x.T(". ", ". ", "。"));
         }
 
         if (c.LostMonthlyCardFee > 0)
         {
-            sb.Append(x.T("Phí làm lại thẻ tháng là ", "Monthly card reissue fee: ", "月極カード再発行手数料：")).Append(Money(c.LostMonthlyCardFee)).Append(x.T(". ", ". ", "。"));
+            sb.Append(x.T("Phí làm lại thẻ tháng là ", "Monthly card reissue fee: ", "月極カード再発行手数料：")).Append(x.Money(c.LostMonthlyCardFee)).Append(x.T(". ", ". ", "。"));
         }
 
         if (!string.IsNullOrWhiteSpace(c.LostMonthlyCardNote))
@@ -536,12 +553,12 @@ public sealed partial class ChatbotService(
             var grace = p.GracePeriodMinutes.ToString(Vi);
             sb.Append("\n• ").Append(name).Append(": ");
             sb.Append(x.T(
-                $"mỗi 4 giờ {Money(p.Block4hPrice)}, theo ngày {Money(p.DailyPrice)}, vé tháng 1/3/6 tháng {Money(p.Monthly1Price)} / {Money(p.Monthly3Price)} / {Money(p.Monthly6Price)}, miễn phí {grace} phút đầu",
-                $"{Money(p.Block4hPrice)} per 4 hours, {Money(p.DailyPrice)} per day, monthly pass 1/3/6 months {Money(p.Monthly1Price)} / {Money(p.Monthly3Price)} / {Money(p.Monthly6Price)}, first {grace} minutes free",
-                $"4時間ごと {Money(p.Block4hPrice)}、1日 {Money(p.DailyPrice)}、月極券 1/3/6か月 {Money(p.Monthly1Price)} / {Money(p.Monthly3Price)} / {Money(p.Monthly6Price)}、最初の{grace}分無料"));
+                $"mỗi 4 giờ {x.Money(p.Block4hPrice)}, theo ngày {x.Money(p.DailyPrice)}, vé tháng 1/3/6 tháng {x.Money(p.Monthly1Price)} / {x.Money(p.Monthly3Price)} / {x.Money(p.Monthly6Price)}, miễn phí {grace} phút đầu",
+                $"{x.Money(p.Block4hPrice)} per 4 hours, {x.Money(p.DailyPrice)} per day, monthly pass 1/3/6 months {x.Money(p.Monthly1Price)} / {x.Money(p.Monthly3Price)} / {x.Money(p.Monthly6Price)}, first {grace} minutes free",
+                $"4時間ごと {x.Money(p.Block4hPrice)}、1日 {x.Money(p.DailyPrice)}、月極券 1/3/6か月 {x.Money(p.Monthly1Price)} / {x.Money(p.Monthly3Price)} / {x.Money(p.Monthly6Price)}、最初の{grace}分無料"));
             if (p.OvernightSurcharge > 0)
             {
-                sb.Append(x.T(", phụ phí qua đêm ", ", overnight surcharge ", "、夜間割増 ")).Append(Money(p.OvernightSurcharge));
+                sb.Append(x.T(", phụ phí qua đêm ", ", overnight surcharge ", "、夜間割増 ")).Append(x.Money(p.OvernightSurcharge));
             }
 
             sb.Append(x.T(".", ".", "。"));
