@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../api/api';
 import { getMyRegistrations } from '../../api/functions';
-import { MoneyDuePipe, VnDateTimePipe } from '../../shared/format/format.pipes';
+import { MoneyDuePipe, PlatePipe, VnDateTimePipe } from '../../shared/format/format.pipes';
 import { ListStatus } from '../../shared/ui/list-status';
 import { statusTone } from '../../shared/ui/status-tone';
 
@@ -13,6 +13,7 @@ import { statusTone } from '../../shared/ui/status-tone';
   selector: 'sps-portal-registrations-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatButtonModule,
     RouterLink,
     TranslocoDirective,
@@ -44,7 +45,7 @@ import { statusTone } from '../../shared/ui/status-tone';
                   }}</span>
                 </div>
                 <div class="row sps-muted">
-                  <span>{{ t('enums.RegistrationType.' + r.type) }} · {{ r.licensePlate }}</span>
+                  <span>{{ t('enums.RegistrationType.' + r.type) }} · {{ r.licensePlate | plate }}</span>
                   <span>{{ r.submittedAt | vnDateTime }}</span>
                 </div>
                 @if (r.quotedAmount > 0) {

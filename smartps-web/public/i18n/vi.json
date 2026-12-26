@@ -736,6 +736,8 @@
       "NotFound": "Không tìm thấy thông báo."
     },
     "Registration": {
+      "Quota": "Đã hết suất vé tháng hoặc chưa đủ điều kiện mua vé.",
+      "PriceChanged": "Nhóm giá đã thay đổi. Hãy chọn yêu cầu bổ sung để khách nộp lại và cập nhật giá.",
       "SamePlate": "Biển số mới trùng với biển số hiện tại của vé. Vui lòng nhập biển số khác.",
       "Disabled": "Hiện chưa nhận đơn đăng ký online.",
       "NotLinked": "Hãy liên kết hồ sơ ở bãi xe trước, hoặc đăng ký với tư cách khách mới.",

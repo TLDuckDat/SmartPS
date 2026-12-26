@@ -28,6 +28,7 @@ public enum ChatIntent
     Goodbye,
     Identity,
     Acknowledge,
+    ChangePlate,
 }
 
 /// <summary>Nhận diện ý định theo từ khoá (không dùng AI): bỏ dấu, chữ thường rồi so khớp cụm từ.</summary>
@@ -43,6 +44,8 @@ public static class ChatIntentDetector
         (ChatIntent.LostDayCard, ["mat the ngay", "mat ve ngay", "mat the luot", "mat ve luot"]),
         (ChatIntent.LostMonthlyCard, ["mat the thang", "mat ve thang", "cap lai the thang", "lam lai the thang", "cap lai ve thang"]),
         (ChatIntent.LostCard, ["mat the", "mat ve", "thay the", "cap lai the", "lost", "なくし", "紛失"]),
+        // Trước ý hỏi giá: "đổi biển số có tốn phí không" là hỏi về biển số. Chữ Nhật viết theo dạng đã bỏ dấu đục (ナンバー → ナンハー)
+        (ChatIntent.ChangePlate, ["doi bien", "doi lai bien", "thay bien", "cap nhat bien", "sua bien so", "hoi bien so", "hoi ve bien so", "change plate", "change my plate", "change the plate", "change license plate", "change my license plate", "change licence plate", "ナンハー変更", "ナンハーを変更", "ナンハーの変更"]),
         (ChatIntent.MyTicketExpiry, ["toi co ve", "toi da co ve", "toi co mua ve", "co ve thang chua", "kiem tra ve", "kiem tra xem toi", "ve thang cua minh", "ve cua minh", "toi con ve", "ve toi con han", "ve toi het han", "my pass"]),
         (ChatIntent.MyYesterdaySessions, ["hom qua", "xe vao luc", "xe ra luc", "xe toi vao", "xe toi ra", "luot gui", "vao luc may gio", "ra luc may gio", "vao may gio", "ra may gio"]),
         (ChatIntent.MyQuota, ["han muc", "con may xe", "duoc may xe", "duoc may chiec", "toi da", "bao nhieu xe", "so xe cua ho", "xe cua ho"]),

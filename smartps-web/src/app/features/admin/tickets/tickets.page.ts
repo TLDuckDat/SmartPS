@@ -11,7 +11,7 @@ import { Api } from '../../../api/api';
 import { searchMonthlyTickets } from '../../../api/functions';
 import { MonthlyTicketStatus, TicketListItem } from '../../../api/models';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
-import { MoneyPipe, VnDatePipe } from '../../../shared/format/format.pipes';
+import { MoneyPipe, PlatePipe, VnDatePipe } from '../../../shared/format/format.pipes';
 import { injectListQuery, toNumber } from '../../../shared/ui/list-query';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { statusTone } from '../../../shared/ui/status-tone';
@@ -25,6 +25,7 @@ const EXPIRING_DAYS = 7;
   selector: 'sps-tickets-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
@@ -90,7 +91,7 @@ const EXPIRING_DAYS = 7;
             </ng-container>
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let tk" class="sps-mono">{{ tk.licensePlate }}</td>
+              <td mat-cell *matCellDef="let tk" class="sps-mono">{{ tk.licensePlate | plate }}</td>
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>

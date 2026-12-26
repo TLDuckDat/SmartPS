@@ -15,7 +15,7 @@ import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
 import { FileDownload } from '../../shared/files/file-download';
 import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
-import { MoneyDuePipe, VnDateTimePipe } from '../../shared/format/format.pipes';
+import { MoneyDuePipe, PlatePipe, VnDateTimePipe } from '../../shared/format/format.pipes';
 import { ListStatus } from '../../shared/ui/list-status';
 import { statusTone } from '../../shared/ui/status-tone';
 import { PublicConfigStore } from '../../core/public-config';
@@ -27,6 +27,7 @@ import { AttachmentList } from '../../shared/ui/attachment-list';
   selector: 'sps-portal-registration-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     FormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -67,7 +68,7 @@ import { AttachmentList } from '../../shared/ui/attachment-list';
             <dt>{{ t('admin.registrations.type') }}</dt>
             <dd>{{ t('enums.RegistrationType.' + r.type) }}</dd>
             <dt>{{ t('common.plate') }}</dt>
-            <dd>{{ r.licensePlate }} · {{ r.vehicleTypeName | catalogName }}</dd>
+            <dd>{{ r.licensePlate | plate }} · {{ r.vehicleTypeName | catalogName }}</dd>
             @if (r.existingTicketCode) {
               <dt>{{ t('admin.registrations.ticket') }}</dt>
               <dd class="sps-mono">{{ r.existingTicketCode }}</dd>

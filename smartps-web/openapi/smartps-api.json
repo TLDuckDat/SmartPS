@@ -4343,7 +4343,8 @@
           "Thanks",
           "Goodbye",
           "Identity",
-          "Acknowledge"
+          "Acknowledge",
+          "ChangePlate"
         ]
       },
       "ChatQuestion": {

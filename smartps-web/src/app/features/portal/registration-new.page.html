@@ -58,7 +58,7 @@
         <mat-select formControlName="ticketCode">
           @for (tk of renewableTickets(); track tk.ticketId) {
             <mat-option [value]="tk.ticketCode"
-              >{{ tk.ticketCode }} · {{ tk.licensePlate }}</mat-option
+              >{{ tk.ticketCode }} · {{ tk.licensePlate | plate }}</mat-option
             >
           }
         </mat-select>
@@ -76,7 +76,7 @@
             <mat-option [value]="null">{{ t('portal.registrations.newVehicle') }}</mat-option>
             @for (v of vehicles.value(); track v.vehicleId) {
               <mat-option [value]="v.vehicleId"
-                >{{ v.licensePlate }} · {{ v.vehicleTypeName | catalogName }}</mat-option
+                >{{ v.licensePlate | plate }} · {{ v.vehicleTypeName | catalogName }}</mat-option
               >
             }
           </mat-select>

@@ -26,7 +26,7 @@ import { SessionStore } from '../../../core/auth/session.store';
 import { AppError, toAppError } from '../../../core/http/app-error';
 import { ErrorText } from '../../../core/http/error-text';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
-import { MoneyPipe, VnDatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import { MoneyPipe, PlatePipe, VnDatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { ReportsApi } from './reports.api';
 
@@ -46,6 +46,7 @@ const GROUPS: readonly ReportCustomerGroup[] = ['All', 'Resident', 'MonthlyPass'
   selector: 'sps-reports-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     OpenDatePicker,
     DecimalPipe,
     ReactiveFormsModule,

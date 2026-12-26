@@ -22,7 +22,12 @@ import { CustomerType, SessionListItem, SessionStatus } from '../../../api/model
 import { RealtimeService } from '../../../core/realtime/realtime.service';
 import { addDays, todayInVietnam } from '../../../shared/format/format';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
-import { DurationPipe, MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import {
+  DurationPipe,
+  MoneyPipe,
+  PlatePipe,
+  VnDateTimePipe,
+} from '../../../shared/format/format.pipes';
 import { injectListQuery, toNumber } from '../../../shared/ui/list-query';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { statusTone } from '../../../shared/ui/status-tone';
@@ -36,6 +41,7 @@ const CUSTOMER_TYPES: readonly CustomerType[] = ['Resident', 'External'];
   selector: 'sps-sessions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     OpenDatePicker,
     MatButtonModule,
     MatFormFieldModule,
@@ -122,7 +128,7 @@ const CUSTOMER_TYPES: readonly CustomerType[] = ['Resident', 'External'];
             </ng-container>
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let s" class="sps-mono">{{ s.licensePlate }}</td>
+              <td mat-cell *matCellDef="let s" class="sps-mono">{{ s.licensePlate | plate }}</td>
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>

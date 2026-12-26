@@ -19,7 +19,7 @@ import { Api } from '../../../api/api';
 import { getIncidents, reportIncident, resolveIncident } from '../../../api/functions';
 import { IncidentInfo, IncidentType } from '../../../api/models';
 import { IncidentStatus } from '../../../api/models';
-import { VnDateTimePipe } from '../../../shared/format/format.pipes';
+import { PlatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { injectListQuery } from '../../../shared/ui/list-query';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { statusTone } from '../../../shared/ui/status-tone';
@@ -31,6 +31,7 @@ const STATUSES: readonly IncidentStatus[] = ['Open', 'Resolved'];
   selector: 'sps-incidents-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatButtonModule,
     MatFormFieldModule,
     MatSelectModule,
@@ -79,7 +80,7 @@ const STATUSES: readonly IncidentStatus[] = ['Open', 'Resolved'];
             </ng-container>
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let i" class="sps-mono">{{ i.licensePlate ?? '—' }}</td>
+              <td mat-cell *matCellDef="let i" class="sps-mono">{{ (i.licensePlate | plate) || '—' }}</td>
             </ng-container>
             <ng-container matColumnDef="description">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.incidents.description') }}</th>

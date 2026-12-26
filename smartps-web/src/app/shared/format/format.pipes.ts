@@ -8,6 +8,7 @@ import {
   formatDateTime,
   formatDuration,
   formatMoney,
+  formatPlate,
 } from './format';
 
 /** Pipe không thuần (impure) để định dạng lại khi đổi ngôn ngữ; chi phí nhỏ vì chỉ dùng Intl. */
@@ -85,5 +86,13 @@ export class VnDatePipe extends LocalizedPipe implements PipeTransform {
 export class DurationPipe implements PipeTransform {
   transform(fromUtc: string, toUtc: string | null): string {
     return formatDuration(fromUtc, toUtc);
+  }
+}
+
+/** Biển số viết theo một kiểu thống nhất (51K-572.78). */
+@Pipe({ name: 'plate' })
+export class PlatePipe implements PipeTransform {
+  transform(value: string | null | undefined): string {
+    return formatPlate(value);
   }
 }

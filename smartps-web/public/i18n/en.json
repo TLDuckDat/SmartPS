@@ -736,6 +736,8 @@
       "NotFound": "Notification not found."
     },
     "Registration": {
+      "Quota": "No monthly passes are left for this group, or the applicant is not eligible.",
+      "PriceChanged": "The price group has changed. Request more information so the customer can resubmit at the updated price.",
       "SamePlate": "The new plate is the same as the ticket’s current plate. Please enter a different plate.",
       "Disabled": "Online applications are not open at the moment.",
       "NotLinked": "Link your parking profile first, or apply as a new customer.",

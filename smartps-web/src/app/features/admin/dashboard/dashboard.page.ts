@@ -11,7 +11,13 @@ import { RealtimeService } from '../../../core/realtime/realtime.service';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { ExchangeRates } from '../../../shared/format/exchange-rates';
 import { formatShortMoney } from '../../../shared/format/format';
-import { DurationPipe, MoneyPipe, VnDatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import {
+  DurationPipe,
+  MoneyPipe,
+  PlatePipe,
+  VnDatePipe,
+  VnDateTimePipe,
+} from '../../../shared/format/format.pipes';
 import { SpsIcon } from '../../../shared/ui/icon';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { statusTone } from '../../../shared/ui/status-tone';
@@ -21,6 +27,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
   selector: 'sps-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatButtonModule,
     MatTableModule,
     RouterLink,
@@ -199,7 +206,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
                   <li>
                     <div class="exp-main">
                       <strong>{{ tk.customerName }}</strong>
-                      <span class="sps-mono">{{ tk.licensePlate }}</span>
+                      <span class="sps-mono">{{ tk.licensePlate | plate }}</span>
                       @if (tk.apartmentCode) {
                         <span class="sps-muted">· {{ tk.apartmentCode }}</span>
                       }
@@ -257,7 +264,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
                 @for (ov of d.overdueSessions48h; track ov.sessionId) {
                   <li>
                     <div class="exp-main">
-                      <strong class="sps-mono">{{ ov.licensePlate }}</strong>
+                      <strong class="sps-mono">{{ ov.licensePlate | plate }}</strong>
                       <span>{{ ov.vehicleTypeName | catalogName }}</span>
                       @if (ov.slotCode) {
                         <span class="sps-muted">· {{ ov.slotCode }}</span>
@@ -319,7 +326,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
           <table mat-table [dataSource]="d.recentSessions">
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let s" class="sps-mono">{{ s.licensePlate }}</td>
+              <td mat-cell *matCellDef="let s" class="sps-mono">{{ s.licensePlate | plate }}</td>
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>

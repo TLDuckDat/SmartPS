@@ -36,7 +36,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { AppError, toAppError } from '../../core/http/app-error';
 import { ErrorText } from '../../core/http/error-text';
 import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
-import { MoneyDuePipe } from '../../shared/format/format.pipes';
+import { MoneyDuePipe, PlatePipe } from '../../shared/format/format.pipes';
 import { personNameValidator } from '../../shared/credential-normalize';
 
 const LINKED_TYPES: readonly RegistrationType[] = ['NewTicket', 'Renew', 'ChangePlate'];
@@ -71,6 +71,7 @@ function identityValidator(control: AbstractControl): ValidationErrors | null {
   selector: 'sps-portal-registration-new-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatButtonToggleModule,

@@ -44,6 +44,7 @@ import {
 import {
   DurationPipe,
   MoneyPipe,
+  PlatePipe,
   VnDatePipe,
   VnDateTimePipe,
 } from '../../../shared/format/format.pipes';
@@ -55,6 +56,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
   selector: 'sps-customer-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatButtonModule,
     MatTableModule,
     RouterLink,
@@ -122,7 +124,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
           <table mat-table [dataSource]="d.vehicles">
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let v" class="sps-mono">{{ v.licensePlate }}</td>
+              <td mat-cell *matCellDef="let v" class="sps-mono">{{ v.licensePlate | plate }}</td>
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.vehicleType') }}</th>
@@ -170,7 +172,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
             </ng-container>
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let tk" class="sps-mono">{{ tk.licensePlate }}</td>
+              <td mat-cell *matCellDef="let tk" class="sps-mono">{{ tk.licensePlate | plate }}</td>
             </ng-container>
             <ng-container matColumnDef="period">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.tickets.period') }}</th>
@@ -236,7 +238,7 @@ import { statusTone } from '../../../shared/ui/status-tone';
           <table mat-table [dataSource]="d.recentSessions">
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let s" class="sps-mono">{{ s.licensePlate }}</td>
+              <td mat-cell *matCellDef="let s" class="sps-mono">{{ s.licensePlate | plate }}</td>
             </ng-container>
             <ng-container matColumnDef="checkIn">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.sessions.checkIn') }}</th>

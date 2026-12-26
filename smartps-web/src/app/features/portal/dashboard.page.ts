@@ -14,7 +14,7 @@ import { Api } from '../../api/api';
 import { getPortalAvailability, getPortalDashboard } from '../../api/functions';
 import { ZoneAvailability } from '../../api/models';
 import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
-import { VnDateTimePipe } from '../../shared/format/format.pipes';
+import { PlatePipe, VnDateTimePipe } from '../../shared/format/format.pipes';
 import { SpsIcon, SpsIconName } from '../../shared/ui/icon';
 import { ListStatus } from '../../shared/ui/list-status';
 import { TicketCard } from './ticket-card';
@@ -31,6 +31,7 @@ type ZoneState = 'open' | 'low' | 'full';
   selector: 'sps-portal-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     ExitTicketPanel,
     MatButtonModule,
     RouterLink,
@@ -245,7 +246,7 @@ type ZoneState = 'open' | 'low' | 'full';
             <ul class="in-lot">
               @for (s of d.vehiclesInLot; track s.sessionId) {
                 <li class="sps-card">
-                  <strong class="sps-mono">{{ s.licensePlate }}</strong>
+                  <strong class="sps-mono">{{ s.licensePlate | plate }}</strong>
                   <span class="sps-muted sps-tabular">
                     {{ t('portal.dashboard.since', { time: (s.checkInTime | vnDateTime) }) }}
                   </span>

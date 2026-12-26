@@ -7,12 +7,13 @@ import { RealtimeService } from '../../../core/realtime/realtime.service';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
 import { SpsIcon } from '../../../shared/ui/icon';
 import { ListStatus } from '../../../shared/ui/list-status';
+import { PlatePipe } from '../../../shared/format/format.pipes';
 
 /** Sơ đồ bãi chỉ đọc: mỗi khu một lưới ô đỗ, màu theo trạng thái (trống / có xe / bảo trì). */
 @Component({
   selector: 'sps-parking-map-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, TranslocoDirective, CatalogNamePipe, ListStatus, SpsIcon],
+  imports: [PlatePipe, MatButtonModule, TranslocoDirective, CatalogNamePipe, ListStatus, SpsIcon],
   template: `
     <ng-container *transloco="let t">
       <header class="sps-page-header">
@@ -61,7 +62,7 @@ import { ListStatus } from '../../../shared/ui/list-status';
               >
                 <span class="code sps-tabular">{{ slot.slotCode }}</span>
                 @if (slot.currentLicensePlate) {
-                  <span class="plate">{{ slot.currentLicensePlate }}</span>
+                  <span class="plate">{{ slot.currentLicensePlate | plate }}</span>
                 }
               </li>
             }

@@ -9,6 +9,7 @@ import { CatalogNamePipe } from '../../shared/format/catalog-name.pipe';
 import {
   ConvertedHintPipe,
   MoneyPipe,
+  PlatePipe,
   VnDatePipe,
   VnDateTimePipe,
 } from '../../shared/format/format.pipes';
@@ -20,6 +21,7 @@ import { statusTone } from '../../shared/ui/status-tone';
   selector: 'sps-ticket-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatButtonModule,
     RouterLink,
     TranslocoDirective,
@@ -36,7 +38,7 @@ import { statusTone } from '../../shared/ui/status-tone';
         <div>
           <div class="code sps-mono">{{ ticket().ticketCode }}</div>
           <div class="plate">
-            {{ ticket().licensePlate }} · {{ ticket().vehicleTypeName | catalogName }}
+            {{ ticket().licensePlate | plate }} · {{ ticket().vehicleTypeName | catalogName }}
           </div>
         </div>
         <span class="sps-chip" [class]="tone(ticket().status)">
@@ -82,7 +84,7 @@ import { statusTone } from '../../shared/ui/status-tone';
                     <span class="sps-muted">→ {{ h.newEndDate | vnDate }}</span>
                   }
                   @if (h.newLicensePlate) {
-                    <span class="sps-muted">→ {{ h.newLicensePlate }}</span>
+                    <span class="sps-muted">→ {{ h.newLicensePlate | plate }}</span>
                   }
                   @if (h.amount > 0) {
                     <span class="amount">{{ h.amount | money }}</span>

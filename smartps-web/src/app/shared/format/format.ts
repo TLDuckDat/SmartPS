@@ -149,3 +149,21 @@ export function addDays(isoDate: string, days: number): string {
   const date = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, (day ?? 1) + days));
   return date.toISOString().slice(0, 10);
 }
+
+/**
+ * Biển số Việt Nam theo một kiểu thống nhất để hiển thị: 51K-572.78 (ô tô), 81P4-679.46 (xe máy), 59F1-2345 (biển 4 số).
+ * Không nhận ra kiểu biển thì trả lại nguyên văn; dữ liệu gốc và việc so khớp không đổi.
+ */
+export function formatPlate(raw: string | null | undefined): string {
+  const text = (raw ?? '').trim().toUpperCase();
+  const compact = text.replace(/[^A-Z0-9]/g, '');
+  // Người gõ đã tách sê-ri ("59F1-2345") thì theo đúng chỗ tách, vì viết liền dễ nhầm với biển ô tô 5 số
+  const split = /^(\d{2})[-.\s]*([A-Z]{1,2}\d?|[A-Z]\d)[-.\s]+(\d{3}[.\s]?\d{2}|\d{4})$/.exec(text);
+  const match = split ?? /^(\d{2})([A-Z]{1,2}|[A-Z]\d|[A-Z]{2}\d)(\d{5})$/.exec(compact);
+  if (!match) {
+    return text;
+  }
+  const digits = match[3].replace(/\D/g, '');
+  const number = digits.length === 5 ? `${digits.slice(0, 3)}.${digits.slice(3)}` : digits;
+  return `${match[1]}${match[2]}-${number}`;
+}

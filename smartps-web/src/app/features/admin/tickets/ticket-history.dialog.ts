@@ -6,7 +6,12 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../../api/api';
 import { getMonthlyTicketHistory } from '../../../api/functions';
 import { TicketListItem } from '../../../api/models';
-import { MoneyPipe, VnDatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import {
+  MoneyPipe,
+  PlatePipe,
+  VnDatePipe,
+  VnDateTimePipe,
+} from '../../../shared/format/format.pipes';
 import { ListStatus } from '../../../shared/ui/list-status';
 
 /** Lịch sử một vé tháng: cấp, gia hạn, đổi biển, khoá/mở khoá, huỷ – ai làm, khi nào, lý do. */
@@ -14,6 +19,7 @@ import { ListStatus } from '../../../shared/ui/list-status';
   selector: 'sps-ticket-history-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatButtonModule,
     MatDialogModule,
     MatTableModule,
@@ -50,7 +56,7 @@ import { ListStatus } from '../../../shared/ui/list-status';
                 <td mat-cell *matCellDef="let h">
                   @if (h.oldLicensePlate || h.newLicensePlate) {
                     <div class="sps-mono">
-                      {{ h.oldLicensePlate ?? '—' }} → {{ h.newLicensePlate ?? '—' }}
+                      {{ (h.oldLicensePlate | plate) || '—' }} → {{ (h.newLicensePlate | plate) || '—' }}
                     </div>
                   }
                   @if (h.newEndDate) {

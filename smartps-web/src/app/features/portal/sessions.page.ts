@@ -6,7 +6,12 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Api } from '../../api/api';
 import { getMyParkingSessions } from '../../api/functions';
-import { DurationPipe, MoneyPipe, VnDateTimePipe } from '../../shared/format/format.pipes';
+import {
+  DurationPipe,
+  MoneyPipe,
+  PlatePipe,
+  VnDateTimePipe,
+} from '../../shared/format/format.pipes';
 import { injectListQuery, toNumber } from '../../shared/ui/list-query';
 import { ListStatus } from '../../shared/ui/list-status';
 import { statusTone } from '../../shared/ui/status-tone';
@@ -16,6 +21,7 @@ import { statusTone } from '../../shared/ui/status-tone';
   selector: 'sps-portal-sessions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     OpenDatePicker,
     MatFormFieldModule,
     MatInputModule,
@@ -60,7 +66,7 @@ import { statusTone } from '../../shared/ui/status-tone';
           @for (s of page.items; track s.sessionId) {
             <li class="sps-card">
               <div class="row">
-                <strong>{{ s.licensePlate }}</strong>
+                <strong>{{ s.licensePlate | plate }}</strong>
                 <span class="sps-chip" [class]="tone(s.status)">{{
                   t('enums.SessionStatus.' + s.status)
                 }}</span>

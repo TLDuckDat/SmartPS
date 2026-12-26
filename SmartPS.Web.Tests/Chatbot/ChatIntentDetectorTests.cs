@@ -25,6 +25,12 @@ public sealed class ChatIntentDetectorTests
     [InlineData("hộ tôi còn mấy xe được đăng ký", ChatIntent.MyQuota)]
     [InlineData("hôm qua xe tôi vào lúc mấy giờ", ChatIntent.MyYesterdaySessions)]
     [InlineData("bên mình đang tuyển dụng không", ChatIntent.Careers)]
+    [InlineData("đổi biển số có tốn phí ko", ChatIntent.ChangePlate)]
+    [InlineData("mình hỏi biển số, kh phải giá vé", ChatIntent.ChangePlate)]
+    [InlineData("đổi biển số xe bao nhiêu tiền", ChatIntent.ChangePlate)]
+    [InlineData("How much to change my license plate?", ChatIntent.ChangePlate)]
+    [InlineData("ナンバー変更はいくらですか", ChatIntent.ChangePlate)]
+    [InlineData("đăng ký vé tháng bằng biển số", ChatIntent.RegisterTicket)]
     public void DetectRoutesKnownQuestionsToTheRightIntent(string message, ChatIntent expected)
     {
         Assert.Equal(expected, ChatIntentDetector.Detect(message));

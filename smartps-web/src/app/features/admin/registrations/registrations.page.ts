@@ -10,7 +10,7 @@ import { Api } from '../../../api/api';
 import { searchRegistrations } from '../../../api/functions';
 import { AdminRegistrationItem, RegistrationStatus } from '../../../api/models';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
-import { MoneyPipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import { MoneyPipe, PlatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { injectListQuery, toNumber } from '../../../shared/ui/list-query';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { statusTone } from '../../../shared/ui/status-tone';
@@ -32,6 +32,7 @@ export const REGISTRATION_STATUSES: readonly RegistrationStatus[] = [
   selector: 'sps-registrations-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatFormFieldModule,
     MatInputModule,
     MatPaginatorModule,
@@ -96,7 +97,7 @@ export const REGISTRATION_STATUSES: readonly RegistrationStatus[] = [
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
               <td mat-cell *matCellDef="let r">
-                {{ r.licensePlate }} · {{ r.vehicleTypeName | catalogName }}
+                {{ r.licensePlate | plate }} · {{ r.vehicleTypeName | catalogName }}
               </td>
             </ng-container>
             <ng-container matColumnDef="amount">

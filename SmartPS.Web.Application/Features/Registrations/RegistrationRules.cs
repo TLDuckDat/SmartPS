@@ -28,6 +28,9 @@ public static class RegistrationErrors
 
     public static Error Validation(string code, string message) => Error.Validation(code, message);
 
+    /// <summary>Hết suất/không đủ điều kiện mua vé tháng – kèm lý do cụ thể từ <c>MonthlyQuota</c> để màn hình hiển thị.</summary>
+    public static Error Quota(string reason) => Error.Validation("Registration.Quota", reason) with { Detail = reason };
+
     public static Error Transition() => Error.Conflict(InvalidTransition, "The application is not in a state that allows this action.");
 
     public static Error NotFoundError() => Error.NotFound(NotFound, "The application does not exist.");
@@ -75,7 +78,7 @@ public static class RegistrationRules
         if (quote is null)
             return RegistrationErrors.Validation(RegistrationErrors.NoPrice, "No monthly price is configured for this vehicle type.");
         var policy = await MonthlyQuota.EvaluateAsync(db, request.VehicleTypeId, request.CustomerId, request.ExistingTicketId, now, ct, request);
-        if (policy.Error != null) return RegistrationErrors.Validation("Registration.Quota", policy.Error);
+        if (policy.Error != null) return RegistrationErrors.Quota(policy.Error);
         request.IsWaitlisted = policy.Wait;
         request.QuotaHouseholdId = policy.Household;
         request.PriceGroup = policy.Group;

@@ -20,6 +20,15 @@ export class ErrorText {
       return error.detail;
     }
 
+    // Lý do hết suất vé tháng do server gửi bằng tiếng Việt; ngôn ngữ khác dùng câu dịch chung
+    if (
+      error.code === 'Registration.Quota' &&
+      error.detail &&
+      this.transloco.getActiveLang() === 'vi'
+    ) {
+      return error.detail;
+    }
+
     if (error.code === VALIDATION) {
       const firstField = Object.values(error.fields).flat()[0];
       return firstField ? this.forCode(firstField, VALIDATION) : this.forCode(VALIDATION);

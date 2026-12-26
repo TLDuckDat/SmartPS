@@ -211,6 +211,13 @@ public sealed partial class ChatbotService(
             case ChatIntent.Pricing:
                 return Reply(await PricingTextAsync(x, ct),
                     new ChatAction(x.T("Xem bảng giá", "View price list", "料金表を見る"), "/#pricing-heading"));
+            case ChatIntent.ChangePlate:
+                return Reply(
+                    x.T(
+                        "Dạ, đổi biển số cho vé tháng được miễn phí ạ. Bạn đăng nhập cổng cư dân, vào mục Vé tháng, chọn Đổi biển số rồi gửi đơn nhé.",
+                        "Changing the plate on a monthly pass is free of charge. Sign in to the resident portal, open Monthly passes, choose Change plate and submit the request.",
+                        "月極券のナンバー変更は無料です。住民ポータルにログインし、月極券の画面でナンバー変更を選んで申請してください。"),
+                    new ChatAction(x.T("Vé tháng của tôi", "My monthly passes", "自分の月極券"), "/portal/tickets"));
             case ChatIntent.Availability:
                 return Reply(await AvailabilityTextAsync(x, ct));
             case ChatIntent.Contact:
@@ -355,7 +362,7 @@ public sealed partial class ChatbotService(
         // Quy tắc tính cước lấy từ PricingEngine (không bịa): bãi nhận gửi xe qua đêm
         sb.AppendLine("- Bãi có nhận giữ xe qua đêm. Cách tính cước: chia thành các chu kỳ 24 giờ kể từ lúc vào; mỗi chu kỳ tính theo số khung 4 giờ nhân giá khung nhưng không vượt giá theo ngày; "
             + "mỗi lần xe ở qua mốc 0 giờ thì cộng phụ phí qua đêm nếu bảng giá có quy định phụ phí này. Vé tháng còn hạn thì không tính tiền phần trong hạn. Giá cụ thể xem bảng giá bên dưới.");
-        sb.AppendLine("- Cổng cư dân (web) có các mục: Tổng quan, Vé tháng, Đơn đăng ký, Xe của tôi, Lịch sử gửi xe, Thông báo, Tài khoản. Tạo tài khoản bằng email và xác minh mã OTP. Quên mật khẩu: dùng mục Quên mật khẩu ở trang đăng nhập. Gia hạn vé tháng: đăng nhập cổng cư dân, mục Vé tháng, chọn Gia hạn. Đổi biển số của vé tháng: đăng nhập cổng cư dân, mục Vé tháng, chọn Đổi biển số rồi gửi đơn. Đăng ký vé tháng cho xe khác: gửi đơn đăng ký vé tháng mới và nhập biển số xe đó.");
+        sb.AppendLine("- Cổng cư dân (web) có các mục: Tổng quan, Vé tháng, Đơn đăng ký, Xe của tôi, Lịch sử gửi xe, Thông báo, Tài khoản. Tạo tài khoản bằng email và xác minh mã OTP. Quên mật khẩu: dùng mục Quên mật khẩu ở trang đăng nhập. Gia hạn vé tháng: đăng nhập cổng cư dân, mục Vé tháng, chọn Gia hạn. Đổi biển số của vé tháng (miễn phí): đăng nhập cổng cư dân, mục Vé tháng, chọn Đổi biển số rồi gửi đơn. Đăng ký vé tháng cho xe khác: gửi đơn đăng ký vé tháng mới và nhập biển số xe đó.");
         sb.AppendLine("- Hình thức thanh toán tại bãi: tiền mặt hoặc chuyển khoản/quét mã VietQR.");
         sb.AppendLine("- Miễn phí vài phút đầu theo bảng giá bên dưới. Giá theo khung 4 giờ nhưng tối đa bằng giá theo ngày cho mỗi chu kỳ 24 giờ.");
         if (x.Lang != ChatLang.Vi)

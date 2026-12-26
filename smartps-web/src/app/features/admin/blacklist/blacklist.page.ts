@@ -18,7 +18,7 @@ import {
   toggleBlacklist,
 } from '../../../api/functions';
 import { BlacklistItem } from '../../../api/models';
-import { VnDateTimePipe } from '../../../shared/format/format.pipes';
+import { PlatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { injectListQuery, toNumber } from '../../../shared/ui/list-query';
 import { ListStatus } from '../../../shared/ui/list-status';
 
@@ -27,6 +27,7 @@ import { ListStatus } from '../../../shared/ui/list-status';
   selector: 'sps-blacklist-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     MatButtonModule,
     MatCheckboxModule,
     MatFormFieldModule,
@@ -76,7 +77,7 @@ import { ListStatus } from '../../../shared/ui/list-status';
           <table mat-table [dataSource]="page.items">
             <ng-container matColumnDef="plate">
               <th mat-header-cell *matHeaderCellDef>{{ t('common.plate') }}</th>
-              <td mat-cell *matCellDef="let b" class="sps-mono">{{ b.licensePlate }}</td>
+              <td mat-cell *matCellDef="let b" class="sps-mono">{{ b.licensePlate | plate }}</td>
             </ng-container>
             <ng-container matColumnDef="reason">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.blacklist.reason') }}</th>

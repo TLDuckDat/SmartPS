@@ -191,7 +191,7 @@ public sealed class AdminRegistrations(
                     {
                         var policy = await MonthlyQuota.EvaluateAsync(db, request.VehicleTypeId, request.CustomerId, request.ExistingTicketId, now, ct, request);
                         if (policy.Error != null || policy.Wait)
-                            return Error.Validation("Registration.Quota", policy.Error ?? "Đang chờ suất ưu tiên");
+                            return RegistrationErrors.Quota(policy.Error ?? "Đang chờ suất ưu tiên");
                         if (request.PriceGroup != null && request.PriceGroup != policy.Group)
                             return Error.Validation("Registration.PriceChanged", "Nhóm giá đã thay đổi. Chọn yêu cầu bổ sung để khách nộp lại và cập nhật giá.");
                         request.IsWaitlisted = false;

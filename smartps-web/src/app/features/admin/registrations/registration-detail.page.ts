@@ -32,7 +32,7 @@ import { AppError, toAppError } from '../../../core/http/app-error';
 import { ErrorText } from '../../../core/http/error-text';
 import { FileDownload } from '../../../shared/files/file-download';
 import { CatalogNamePipe } from '../../../shared/format/catalog-name.pipe';
-import { MoneyDuePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
+import { MoneyDuePipe, PlatePipe, VnDateTimePipe } from '../../../shared/format/format.pipes';
 import { ListStatus } from '../../../shared/ui/list-status';
 import { AttachmentList } from '../../../shared/ui/attachment-list';
 import { statusTone } from '../../../shared/ui/status-tone';
@@ -54,6 +54,7 @@ const REJECT_REASONS = [
   selector: 'sps-registration-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlatePipe,
     FormsModule,
     MatButtonModule,
     MatRadioModule,
