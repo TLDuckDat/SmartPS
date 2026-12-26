@@ -2,6 +2,10 @@ namespace SmartPS.Models.Parking;
 
 public class ParkingSettings
 {
+    public int ExternalMaxTickets { get; set; } = 1;
+    public int ExtraPricePercent { get; set; } = 150;
+    public int ExternalPricePercent { get; set; } = 200;
+    public string? TicketPortalUrl { get; set; }
     public int SettingsId { get; set; }
     public int DefaultMaxVehiclesPerHousehold { get; set; } = 2;
 

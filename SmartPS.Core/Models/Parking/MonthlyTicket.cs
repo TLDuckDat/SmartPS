@@ -5,6 +5,8 @@ namespace SmartPS.Models.Parking;
 
 public class MonthlyTicket
 {
+    public string? PriceGroup { get; set; }
+    public int AppliedPercent { get; set; } = 100;
     public int TicketId { get; set; }
     public string TicketCode { get; set; } = string.Empty; // Mã vé tháng
 

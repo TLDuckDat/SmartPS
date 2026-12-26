@@ -101,7 +101,12 @@ export const REGISTRATION_STATUSES: readonly RegistrationStatus[] = [
             </ng-container>
             <ng-container matColumnDef="amount">
               <th mat-header-cell *matHeaderCellDef class="sps-num">{{ t('common.amount') }}</th>
-              <td mat-cell *matCellDef="let r" class="sps-num">{{ r.quotedAmount | money }}</td>
+              <td mat-cell *matCellDef="let r" class="sps-num">
+                {{ r.quotedAmount | money }} · {{ r.appliedPercent }}%
+                @if (r.isWaitlisted) {
+                  <strong>Chờ suất</strong>
+                }
+              </td>
             </ng-container>
             <ng-container matColumnDef="submitted">
               <th mat-header-cell *matHeaderCellDef>{{ t('admin.registrations.submittedAt') }}</th>

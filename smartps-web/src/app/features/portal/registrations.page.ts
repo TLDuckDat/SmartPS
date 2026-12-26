@@ -12,7 +12,14 @@ import { statusTone } from '../../shared/ui/status-tone';
 @Component({
   selector: 'sps-portal-registrations-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, RouterLink, TranslocoDirective, MoneyDuePipe, VnDateTimePipe, ListStatus],
+  imports: [
+    MatButtonModule,
+    RouterLink,
+    TranslocoDirective,
+    MoneyDuePipe,
+    VnDateTimePipe,
+    ListStatus,
+  ],
   template: `
     <ng-container *transloco="let t">
       <div class="sps-page-header">
@@ -43,7 +50,10 @@ import { statusTone } from '../../shared/ui/status-tone';
                 @if (r.quotedAmount > 0) {
                   <div class="row">
                     <span>{{ t('portal.tickets.months', { count: r.durationMonths }) }}</span>
-                    <strong>{{ r.quotedAmount | moneyDue }}</strong>
+                    <strong>{{ r.quotedAmount | moneyDue }} · {{ r.appliedPercent }}%</strong>
+                    @if (r.isWaitlisted) {
+                      <strong>Chờ suất</strong>
+                    }
                   </div>
                 }
               </a>

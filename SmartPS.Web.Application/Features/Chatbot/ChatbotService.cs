@@ -683,7 +683,8 @@ public sealed partial class ChatbotService(
             return new ChatReply(name, x.T("Chưa có thông tin hạn mức xe của hộ.", "There is no vehicle limit information for the household yet.", "世帯の車両枠の情報がまだありません。"), [], false);
         }
 
-        var count = await db.Vehicles.CountAsync(v => v.IsActive && db.Customers.Any(c => c.CustomerId == v.OwnerCustomerId && c.HouseholdId == household.HouseholdId), ct);
+        var count = await db.MonthlyTickets.CountAsync(t => t.Customer!.HouseholdId == household.HouseholdId &&
+            (t.Status == MonthlyTicketStatus.Active || t.Status == MonthlyTicketStatus.Suspended) && t.EndDate > DateTime.UtcNow, ct);
         var left = Math.Max(max.Value - count, 0);
         var apt = household.ApartmentCode;
         return new ChatReply(name,

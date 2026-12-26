@@ -39,7 +39,7 @@ public sealed record SubmitRegistrationCommand(
 
 public sealed record RegistrationSummary(
     string RequestCode, RegistrationType Type, RegistrationStatus Status, string LicensePlate, string VehicleTypeName,
-    int DurationMonths, decimal QuotedAmount, DateTime SubmittedAt, DateTime? ExpiresAt);
+    int DurationMonths, decimal QuotedAmount, DateTime SubmittedAt, DateTime? ExpiresAt, bool IsWaitlisted = false, int AppliedPercent = 100);
 
 public sealed record RegistrationDetail(
     string RequestCode, RegistrationType Type, RegistrationStatus Status, string LicensePlate, string VehicleTypeName,
@@ -136,20 +136,11 @@ public sealed class SubmitRegistrationHandler(
             return RegistrationErrors.Validation(RegistrationErrors.DuplicateOpen, "There is already an open application for this vehicle or ticket.");
         }
 
-        if (request.Type != RegistrationType.ChangePlate)
-        {
-            var quote = await RegistrationRules.QuoteAsync(db, request.VehicleTypeId, request.DurationMonths, ct);
-            if (quote is null)
-            {
-                return RegistrationErrors.Validation(RegistrationErrors.NoPrice, "No monthly price is configured for this vehicle type.");
-            }
-
-            (request.QuotedAmount, request.PricingPolicyVersionId) = quote.Value;
-        }
-
         var autoApproved = false;
-        await using (var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+        await using (var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct))
         {
+            if (await RegistrationRules.ApplyMonthlyQuoteAsync(db, request, now, ct) is { } error)
+                return error;
             request.RequestCode = await DocumentCodes.NextAsync(
                 db.RegistrationRequests.Select(r => r.RequestCode), DocumentCodes.DailyPrefix(DocumentCodes.Registration, now), 4, ct);
             db.RegistrationRequests.Add(request);
@@ -157,7 +148,7 @@ public sealed class SubmitRegistrationHandler(
             await audit.AppendAsync(db, RegistrationAudit.Entry(AuditActions.RegistrationSubmitted, request,
                 CustomerAccounts.Actor(account, account.Email), new { request.Type, request.QuotedAmount, request.DurationMonths }), ct);
 
-            if (preference != PaymentPreference.Deferred && await CanAutoApproveAsync(db, request, settings, now, ct)
+            if (!request.IsWaitlisted && preference != PaymentPreference.Deferred && await CanAutoApproveAsync(db, request, settings, now, ct)
                 && request.AutoApprove(now, TimeSpan.FromHours(settings.PaymentHoldHours)) is null)
             {
                 autoApproved = true;
@@ -316,7 +307,7 @@ public sealed class PortalRegistrations(IDbContextFactory<SmartPsDbContext> dbFa
             .OrderByDescending(r => r.SubmittedAt)
             .Take(50)
             .Select(r => new RegistrationSummary(r.RequestCode, r.Type, r.Status, r.LicensePlate, r.VehicleType!.TypeName,
-                r.DurationMonths, r.QuotedAmount, r.SubmittedAt, r.ExpiresAt))
+                r.DurationMonths, r.QuotedAmount, r.SubmittedAt, r.ExpiresAt, r.IsWaitlisted && r.Status == RegistrationStatus.Submitted, r.AppliedPercent))
             .ToListAsync(ct);
     }
 
@@ -353,8 +344,11 @@ public sealed class PortalRegistrations(IDbContextFactory<SmartPsDbContext> dbFa
             return RegistrationErrors.Transition();
         }
 
-        await using (var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+        await using (var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct))
         {
+            if (action == AuditActions.RegistrationResubmitted &&
+                await RegistrationRules.ApplyMonthlyQuoteAsync(db, request, now, ct) is { } error)
+                return error;
             await db.SaveChangesAsync(ct);
             await audit.AppendAsync(db, RegistrationAudit.Entry(action, request,
                 CustomerAccounts.Actor(request.CustomerAccount, request.CustomerAccount!.Email)), ct);

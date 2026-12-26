@@ -1431,6 +1431,74 @@
         }
       }
     },
+    "/api/v1/portal/sessions/{id}/exit-qr": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "GenerateExitQr",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExitTicket"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/sessions/{id}/hold": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "operationId": "LockMyVehicle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExitTicket"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/portal/me": {
       "get": {
         "tags": [
@@ -1723,6 +1791,39 @@
         }
       }
     },
+    "/api/v1/public/receive-ticket": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "ReceiveParkingTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveTicket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExitTicket"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/public/config": {
       "get": {
         "tags": [
@@ -1845,6 +1946,80 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/exit-security/{id}/approve": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "ApproveExitException",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/exit-security/{id}/unlock": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "UnlockExit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "409": {
+            "description": "Conflict"
           }
         }
       }
@@ -3828,6 +4003,15 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "isWaitlisted": {
+            "type": "boolean",
+            "default": false
+          },
+          "appliedPercent": {
+            "type": "integer",
+            "format": "int32",
+            "default": 100
           }
         }
       },
@@ -4719,6 +4903,38 @@
           }
         }
       },
+      "ExitTicket": {
+        "required": [
+          "plate",
+          "entered",
+          "vehicleType",
+          "png",
+          "expires"
+        ],
+        "type": "object",
+        "properties": {
+          "plate": {
+            "type": "string"
+          },
+          "entered": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vehicleType": {
+            "type": "string"
+          },
+          "png": {
+            "type": "string"
+          },
+          "expires": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ExpiringTicketSummary": {
         "required": [
           "ticketId",
@@ -5499,6 +5715,36 @@
           "maxVehiclesPerHousehold": {
             "type": "integer",
             "format": "int32"
+          },
+          "externalMaxTickets": {
+            "type": "integer",
+            "format": "int32",
+            "default": 1
+          },
+          "extraPricePercent": {
+            "type": "integer",
+            "format": "int32",
+            "default": 150
+          },
+          "externalPricePercent": {
+            "type": "integer",
+            "format": "int32",
+            "default": 200
+          },
+          "ticketPortalUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quotas": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TypeQuota"
+            }
           }
         }
       },
@@ -6413,6 +6659,17 @@
         },
         "description": "Admin xác nhận lại bằng mật khẩu + mã TOTP của chính mình trước thao tác nhạy cảm (PLAN 5.6)."
       },
+      "ReceiveTicket": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
       "RecoveryCodesResponse": {
         "required": [
           "recoveryCodes"
@@ -6674,6 +6931,15 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "isWaitlisted": {
+            "type": "boolean",
+            "default": false
+          },
+          "appliedPercent": {
+            "type": "integer",
+            "format": "int32",
+            "default": 100
           }
         }
       },
@@ -7282,6 +7548,17 @@
           }
         }
       },
+      "SecurityReview": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "SessionDetail": {
         "required": [
           "session",
@@ -7392,6 +7669,14 @@
               "null",
               "string"
             ]
+          },
+          "locked": {
+            "type": "boolean",
+            "default": false
+          },
+          "awaitingApproval": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -8263,6 +8548,32 @@
           "lastCheckInUtc": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "TypeQuota": {
+        "required": [
+          "id",
+          "name",
+          "monthly",
+          "external"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "monthly": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "external": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

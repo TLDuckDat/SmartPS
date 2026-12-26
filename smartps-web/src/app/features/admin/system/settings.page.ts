@@ -63,6 +63,44 @@ import { ListStatus } from '../../../shared/ui/list-status';
               formControlName="maxVehiclesPerHousehold"
             />
           </mat-form-field>
+          <mat-form-field>
+            <mat-label>Web nhận vé QR (HTTPS)</mat-label>
+            <input matInput formControlName="ticketPortalUrl" type="url" />
+          </mat-form-field>
+          <mat-form-field
+            ><mat-label>Vé / khách ngoài</mat-label>
+            <input matInput type="number" formControlName="externalMaxTickets"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>Giá xe dư (%)</mat-label>
+            <input matInput type="number" formControlName="extraPricePercent"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>Giá khách ngoài (%)</mat-label>
+            <input matInput type="number" formControlName="externalPricePercent"
+          /></mat-form-field>
+          @for (q of quotas(); track q.id) {
+            <mat-form-field
+              ><mat-label>{{ q.name }} · vé tháng (%)</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                max="100"
+                [value]="q.monthly"
+                (input)="q.monthly = $any($event.target).valueAsNumber"
+            /></mat-form-field>
+            <mat-form-field
+              ><mat-label>{{ q.name }} · khách ngoài (%)</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                [max]="q.monthly"
+                [value]="q.external"
+                (input)="q.external = $any($event.target).valueAsNumber"
+            /></mat-form-field>
+          }
         </section>
         <section class="sps-card">
           <h2>{{ t('admin.settings.portal') }}</h2>
@@ -118,10 +156,15 @@ export class SettingsPage {
 
   protected readonly settings = resource({ loader: () => this.api.invoke(getSettings) });
   protected readonly actions = new ActionRunner(() => this.settings.reload());
+  protected readonly quotas = signal<import('../../../api/models/type-quota').TypeQuota[]>([]);
   protected readonly saved = signal(false);
   protected readonly form = inject(NonNullableFormBuilder).group({
     overstayThresholdHours: [48, [Validators.required, Validators.min(1), Validators.max(720)]],
     maxVehiclesPerHousehold: [2, [Validators.required, Validators.min(1), Validators.max(20)]],
+    ticketPortalUrl: [''],
+    externalMaxTickets: [1, [Validators.required, Validators.min(1)]],
+    extraPricePercent: [150, [Validators.required, Validators.min(100)]],
+    externalPricePercent: [200, [Validators.required, Validators.min(100)]],
     allowOnlineRegistration: [true],
     autoApproveRenewals: [true],
     allowPayAtCounter: [true],
@@ -132,7 +175,12 @@ export class SettingsPage {
     effect(() => {
       const s = this.settings.value();
       if (s) {
-        this.form.reset({ ...s.operational, ...s.portal });
+        this.quotas.set(structuredClone(s.operational.quotas ?? []));
+        this.form.reset({
+          ...s.operational,
+          ticketPortalUrl: s.operational.ticketPortalUrl ?? '',
+          ...s.portal,
+        });
       }
     });
   }
@@ -144,6 +192,11 @@ export class SettingsPage {
         this.api.invoke(saveSettings, {
           body: {
             operational: {
+              quotas: this.quotas(),
+              ticketPortalUrl: v.ticketPortalUrl,
+              externalMaxTickets: v.externalMaxTickets,
+              extraPricePercent: v.extraPricePercent,
+              externalPricePercent: v.externalPricePercent,
               overstayThresholdHours: v.overstayThresholdHours,
               maxVehiclesPerHousehold: v.maxVehiclesPerHousehold,
             },

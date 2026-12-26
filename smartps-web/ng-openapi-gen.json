@@ -4,5 +4,6 @@
   "output": "src/app/api",
   "removeStaleFiles": true,
   "indexFile": true,
+  "ignoreUnusedModels": false,
   "skipJsonSuffix": true
 }

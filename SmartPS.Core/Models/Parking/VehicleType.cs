@@ -1,7 +1,9 @@
-﻿namespace SmartPS.Models.Parking;
+namespace SmartPS.Models.Parking;
 
 public class VehicleType
 {
+    public int MonthlyPercent { get; set; } = 90;
+    public int ExternalPercent { get; set; } = 10;
     public int VehicleTypeId { get; set; }
     public string TypeName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;

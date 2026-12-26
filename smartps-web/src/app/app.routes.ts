@@ -4,6 +4,10 @@ import { customerGuard, customerGuestGuard, staffGuard } from './core/auth/guard
 /** Khu vực tải lười (lazy-load) theo ADR-009: công khai, đăng nhập khách/nhân viên, cổng khách, quản trị. */
 export const routes: Routes = [
   {
+    path: 'receive-ticket',
+    loadComponent: () => import('./features/exit-ticket').then(m => m.ReceiveTicketPage),
+  },
+  {
     path: 'login',
     canActivate: [customerGuestGuard],
     loadComponent: () =>

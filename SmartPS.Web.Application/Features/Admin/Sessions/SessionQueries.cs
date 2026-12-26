@@ -25,7 +25,7 @@ public sealed record SessionListItem(
     SessionStatus Status,
     bool IsMonthlyPass,
     CustomerType CustomerType,
-    string? CustomerName);
+    string? CustomerName, bool Locked = false, bool AwaitingApproval = false);
 
 public sealed record SessionPayment(int PaymentId, decimal Amount, PaymentMethod Method, PaymentStatus Status, DateTime CreatedAt, DateTime? PaidAt);
 
@@ -65,7 +65,7 @@ public sealed class SessionQueries(IDbContextFactory<SmartPsDbContext> dbFactory
         s.Status,
         s.IsMonthlyPass,
         s.CustomerType,
-        s.Customer != null ? s.Customer.FullName : null);
+        s.Customer != null ? s.Customer.FullName : null, s.SecurityHold != null, s.RequestedBy != null && s.ApprovedBy == null);
 
     public async Task<Result<PagedResult<SessionListItem>>> SearchAsync(SearchSessionsQuery query, CancellationToken ct)
     {

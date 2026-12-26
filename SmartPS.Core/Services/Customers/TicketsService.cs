@@ -58,6 +58,13 @@ public class TicketsService : ITicketsService
         Status = t.Status.ToString()
     };
 
+    public async Task<MonthlyDecision> QuotePolicyAsync(int type, int customerId, int? ticketId, CancellationToken ct = default)
+    {
+        await DemandAsync(ct);
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        return await MonthlyQuota.EvaluateAsync(db, type, customerId, ticketId, DateTime.UtcNow, ct);
+    }
+
     public async Task<decimal?> CalculateTicketFeeAsync(int vehicleTypeId, int durationMonths, CancellationToken ct = default)
     {
         await DemandAsync(ct);
@@ -180,7 +187,11 @@ public class TicketsService : ITicketsService
             }
 
             // Tự động tính cước từ PricingRules (không hardcode giá)
+            var decision = await MonthlyQuota.EvaluateAsync(db, vehicle.VehicleTypeId, request.CustomerId, null, DateTime.UtcNow, ct);
+            if (decision.Error != null || decision.Wait)
+                return OperationResult.Fail(OperationError.Validation, decision.Error ?? "Hết suất. Vui lòng đăng ký danh sách chờ trên Web.");
             var fee = await CalculateTicketFeeCoreAsync(db, vehicle.VehicleTypeId, request.DurationMonths, ct);
+            if (fee.HasValue) fee = decision.Price(fee.Value);
             if (request.ConfirmedAmount.HasValue && request.ConfirmedAmount != fee)
                 return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_PriceChanged"));
             if (fee is > 0 && request.PaymentMethod is not (PaymentMethod.Cash or PaymentMethod.VietQR or PaymentMethod.Card))
@@ -197,6 +208,7 @@ public class TicketsService : ITicketsService
                 RegisteredLicensePlate = vehicle.LicensePlate,
                 VehicleTypeId = vehicle.VehicleTypeId,
                 DurationMonths = request.DurationMonths,
+                PriceGroup = decision.Group, AppliedPercent = decision.Percent,
                 MonthlyPrice = fee.Value,
                 StartDate = now,
                 EndDate = now.AddMonths(request.DurationMonths),
@@ -281,7 +293,11 @@ public class TicketsService : ITicketsService
             }
 
             // Tự động tính cước từ PricingRules (không hardcode giá)
+            var decision = await MonthlyQuota.EvaluateAsync(db, ticket.VehicleTypeId, ticket.CustomerId, ticket.TicketId, DateTime.UtcNow, ct);
+            if (decision.Error != null || decision.Wait)
+                return OperationResult.Fail(OperationError.Validation, decision.Error ?? "Hết suất. Vui lòng đăng ký danh sách chờ trên Web.");
             var fee = await CalculateTicketFeeCoreAsync(db, ticket.VehicleTypeId, request.AddedMonths, ct);
+            if (fee.HasValue) fee = decision.Price(fee.Value);
             if (request.ConfirmedAmount.HasValue && request.ConfirmedAmount != fee)
                 return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Ticket_PriceChanged"));
             if (fee is > 0 && request.PaymentMethod is not (PaymentMethod.Cash or PaymentMethod.VietQR or PaymentMethod.Card))
@@ -305,6 +321,8 @@ public class TicketsService : ITicketsService
                 ticket.Status = MonthlyTicketStatus.Active;
             }
             ticket.DurationMonths += request.AddedMonths;
+            ticket.PriceGroup = decision.Group;
+            ticket.AppliedPercent = decision.Percent;
             ticket.MonthlyPrice += fee.Value;
 
             var history = new MonthlyTicketHistory

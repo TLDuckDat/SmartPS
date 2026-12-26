@@ -372,20 +372,6 @@ public class CustomersService : ICustomersService
                     return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_VehicleExists", normPlate));
                 }
 
-                if (request.HouseholdId.HasValue)
-                {
-                    var h = await db.Households.FirstOrDefaultAsync(x => x.HouseholdId == request.HouseholdId.Value, ct);
-                    var settings = await db.ParkingSettings.FirstOrDefaultAsync(ct);
-                    int max = h?.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
-                    int current = await db.Vehicles.CountAsync(v =>
-                        v.OwnerCustomer != null &&
-                        v.OwnerCustomer.HouseholdId == request.HouseholdId.Value &&
-                        v.IsActive, ct);
-                    if (current >= max)
-                    {
-                        return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_HouseholdLimitAdd", max));
-                    }
-                }
             }
 
             var customer = new Customer

@@ -1,3 +1,4 @@
+import { approveExitException, unlockExit } from '../../../api/functions';
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -64,6 +65,11 @@ import { statusTone } from '../../../shared/ui/status-tone';
             <dd>{{ d.createdBy ?? '—' }}</dd>
           </dl>
 
+          @if (d.session.locked || d.session.awaitingApproval) {
+            <button mat-button (click)="review(!!d.session.locked)">
+              {{ d.session.locked ? 'Xe đang khóa • Gỡ khóa' : 'Duyệt ngoại lệ 5 phút' }}
+            </button>
+          }
           @if (feeBreakdown(); as breakdown) {
             <h3>{{ t('admin.sessions.feeBreakdown') }}</h3>
             <pre class="breakdown">{{ breakdown }}</pre>
@@ -116,6 +122,18 @@ import { statusTone } from '../../../shared/ui/status-tone';
   `,
 })
 export class SessionDetailDialog {
+  protected async review(unlock: boolean) {
+    const reason = prompt('Xác nhận đã đối chiếu giấy tờ và ảnh xe vào. Nhập lý do');
+    if (!reason?.trim()) return;
+    const params = { id: this.sessionId, body: { reason } };
+    try {
+      if (unlock) await this.api.invoke(unlockExit, params);
+      else await this.api.invoke(approveExitException, params);
+      this.detail.reload();
+    } catch {
+      alert('Không thể xử lý. Kiểm tra quyền quản lý và trạng thái yêu cầu.');
+    }
+  }
   private readonly api = inject(Api);
   private readonly sessionId = inject<number>(MAT_DIALOG_DATA);
 

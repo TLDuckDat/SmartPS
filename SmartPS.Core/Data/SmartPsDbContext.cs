@@ -75,6 +75,8 @@ public class SmartPsDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<ParkingSession>().Property(s => s.ExitTokenHash).HasMaxLength(64);
+        modelBuilder.Entity<ParkingSession>().HasIndex(s => s.ExitTokenHash).IsUnique().HasFilter("[ExitTokenHash] IS NOT NULL");
         modelBuilder.UseCollation(DatabaseCollation);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SmartPsDbContext).Assembly);
         SmartPS.Data.Configurations.Payment.PaymentConfiguration.Configure(modelBuilder);

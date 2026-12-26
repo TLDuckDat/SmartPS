@@ -18,7 +18,7 @@ public sealed class GeminiClientTests
 
         /// <summary>Phần chữ của yêu cầu sau khi giải mã JSON (tiếng Việt bị escape \uXXXX trong thân gốc).</summary>
         public string DecodedText => Body is null ? string.Empty : string.Concat(
-            System.Text.Json.JsonDocument.Parse(Body).RootElement.EnumerateObject().SelectMany(Texts));
+            System.Text.Json.JsonElement.Parse(Body).EnumerateObject().SelectMany(Texts));
 
         private static IEnumerable<string> Texts(System.Text.Json.JsonProperty p) => Flatten(p.Value);
 

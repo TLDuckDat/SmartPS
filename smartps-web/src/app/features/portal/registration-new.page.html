@@ -134,7 +134,7 @@
 
     @if (estimate(); as amount) {
       <p class="price">
-        {{ t('portal.registrations.estimate') }}: <strong>{{ amount | moneyDue }}</strong>
+        {{ t('portal.registrations.estimate') }}: <strong>{{ amount | moneyDue }}</strong> · Giá gốc. Giá theo nhóm cư dân hoặc khách ngoài sẽ hiển thị trong đơn trước khi thanh toán.
       </p>
     }
     @if (value().type !== 'ChangePlate') {

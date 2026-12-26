@@ -1,3 +1,4 @@
+using SmartPS.Services.Customers;
 using System.Data;
 using System.Security.Cryptography;
 using FluentValidation;
@@ -23,7 +24,7 @@ public sealed record SearchRegistrationsQuery(RegistrationStatus? Status, string
 
 public sealed record AdminRegistrationItem(
     string RequestCode, RegistrationType Type, RegistrationStatus Status, string ApplicantName, string LicensePlate,
-    string VehicleTypeName, decimal QuotedAmount, PaymentPreference PaymentPreference, DateTime SubmittedAt, DateTime? ExpiresAt);
+    string VehicleTypeName, decimal QuotedAmount, PaymentPreference PaymentPreference, DateTime SubmittedAt, DateTime? ExpiresAt, bool IsWaitlisted = false, int AppliedPercent = 100);
 
 public sealed record AdminRegistrationDetail(
     RegistrationDetail Request,
@@ -115,11 +116,11 @@ public sealed class AdminRegistrations(
         }
 
         return await source
-            .OrderBy(r => Pending.Contains(r.Status) ? 0 : 1).ThenByDescending(r => r.SubmittedAt).ThenByDescending(r => r.RequestId)
+            .OrderBy(r => Pending.Contains(r.Status) ? 0 : 1).ThenBy(r => r.PriceGroup == "Resident" ? 0 : r.PriceGroup == "Extra" ? 1 : 2).ThenBy(r => r.SubmittedAt).ThenBy(r => r.RequestId)
             .Select(r => new AdminRegistrationItem(
                 r.RequestCode, r.Type, r.Status,
                 r.Customer != null ? r.Customer.FullName : r.ApplicantFullName ?? r.CustomerAccount!.DisplayName,
-                r.LicensePlate, r.VehicleType!.TypeName, r.QuotedAmount, r.PaymentPreference, r.SubmittedAt, r.ExpiresAt))
+                r.LicensePlate, r.VehicleType!.TypeName, r.QuotedAmount, r.PaymentPreference, r.SubmittedAt, r.ExpiresAt, r.IsWaitlisted && r.Status == RegistrationStatus.Submitted, r.AppliedPercent))
             .ToPagedResultAsync(page, ct);
     }
 
@@ -186,6 +187,16 @@ public sealed class AdminRegistrations(
             switch (command.Decision)
             {
                 case ReviewDecision.Approve:
+                    if (request.Type != RegistrationType.ChangePlate)
+                    {
+                        var policy = await MonthlyQuota.EvaluateAsync(db, request.VehicleTypeId, request.CustomerId, request.ExistingTicketId, now, ct, request);
+                        if (policy.Error != null || policy.Wait)
+                            return Error.Validation("Registration.Quota", policy.Error ?? "Đang chờ suất ưu tiên");
+                        if (request.PriceGroup != null && request.PriceGroup != policy.Group)
+                            return Error.Validation("Registration.PriceChanged", "Nhóm giá đã thay đổi. Chọn yêu cầu bổ sung để khách nộp lại và cập nhật giá.");
+                        request.IsWaitlisted = false;
+                        request.QuotaHouseholdId = policy.Household;
+                    }
                     if (request.QuotedAmount == 0 && await ShiftAccounting.FindActiveShiftAsync(db, userId, ct) is null)
                         return Error.Validation("Shift.Required", "Open your shift first.");
 

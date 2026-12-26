@@ -56,10 +56,8 @@ public class VehiclesService : IVehiclesService
 
         var settings = await db.ParkingSettings.AsNoTracking().FirstOrDefaultAsync(ct);
         var max = household.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
-        var current = await db.Vehicles.AsNoTracking().CountAsync(v =>
-            v.OwnerCustomer != null &&
-            v.OwnerCustomer.HouseholdId == householdId &&
-            v.IsActive, ct);
+        var current = await db.MonthlyTickets.CountAsync(t => t.Customer!.HouseholdId == householdId &&
+            (t.Status == MonthlyTicketStatus.Active || t.Status == MonthlyTicketStatus.Suspended) && t.EndDate > DateTime.UtcNow, ct);
 
         return new HouseholdVehicleQuotaStatus(household.HouseholdId, household.ApartmentCode, current, max);
     }
@@ -72,11 +70,9 @@ public class VehiclesService : IVehiclesService
         var settings = await db.ParkingSettings.FirstOrDefaultAsync(ct);
         int max = household.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
 
-        int current = await db.Vehicles.CountAsync(v =>
-            v.OwnerCustomer != null &&
-            v.OwnerCustomer.HouseholdId == householdId &&
-            v.IsActive &&
-            (excludeVehicleId == null || v.VehicleId != excludeVehicleId), ct);
+        int current = await db.MonthlyTickets.CountAsync(t => t.Customer!.HouseholdId == householdId &&
+            (t.Status == MonthlyTicketStatus.Active || t.Status == MonthlyTicketStatus.Suspended) &&
+            t.EndDate > DateTime.UtcNow && t.VehicleId != excludeVehicleId, ct);
 
         return current < max;
     }
@@ -143,19 +139,6 @@ public class VehiclesService : IVehiclesService
             if (plateExists)
             {
                 return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_VehicleExists", normPlate));
-            }
-
-            // Kiểm tra quota hộ gia đình bên trong transaction để tránh race condition
-            if (customer.HouseholdId.HasValue)
-            {
-                var canAdd = await CheckVehicleLimitCoreAsync(db, customer.HouseholdId.Value, null, ct);
-                if (!canAdd)
-                {
-                    var h = await db.Households.FirstOrDefaultAsync(x => x.HouseholdId == customer.HouseholdId.Value, ct);
-                    var settings = await db.ParkingSettings.FirstOrDefaultAsync(ct);
-                    int max = h?.MaxVehicles ?? settings?.DefaultMaxVehiclesPerHousehold ?? 2;
-                    return OperationResult.Fail(OperationError.Validation, AppText.Get("Msg_Customers_HouseholdLimit", max));
-                }
             }
 
             var vehicle = new Vehicle

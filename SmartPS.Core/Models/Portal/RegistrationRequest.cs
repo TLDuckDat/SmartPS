@@ -77,6 +77,10 @@ public class RegistrationRequest
 
     /// <summary>Phiên bản bảng giá đang áp dụng lúc gửi đơn (null nếu bảng giá chưa từng được lưu phiên bản).</summary>
     public int? PricingPolicyVersionId { get; set; }
+    public bool IsWaitlisted { get; set; }
+    public string? PriceGroup { get; set; }
+    public int AppliedPercent { get; set; } = 100;
+    public int? QuotaHouseholdId { get; set; }
     public decimal QuotedAmount { get; set; }
     public PaymentPreference PaymentPreference { get; set; } = PaymentPreference.AtCounter;
     public string? CustomerNote { get; set; }

@@ -16,6 +16,7 @@ public interface ITicketsService
     Task<IReadOnlyList<MonthlyTicket>> GetTicketsAsync(string? keyword = null, bool onlyExpiringSoon = false, CancellationToken ct = default);
     Task<IReadOnlyList<MonthlyTicketHistory>> GetTicketHistoriesAsync(int ticketId, CancellationToken ct = default);
     Task<IReadOnlyList<PricingRule>> GetPricingRulesAsync(CancellationToken ct = default);
+    Task<MonthlyDecision> QuotePolicyAsync(int type, int customerId, int? ticketId, CancellationToken ct = default);
     Task<decimal?> CalculateTicketFeeAsync(int vehicleTypeId, int durationMonths, CancellationToken ct = default);
     Task<OperationResult> IssueTicketAsync(IssueTicketRequest request, CancellationToken ct = default);
     Task<OperationResult> RenewTicketAsync(RenewTicketRequest request, CancellationToken ct = default);

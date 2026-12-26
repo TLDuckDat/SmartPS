@@ -56,6 +56,11 @@ public class SettingsViewModel : ViewModelBase
         set => SetProperty(ref _overstayThresholdHours, value);
     }
 
+    public int ExternalMaxTickets { get; set; }
+    public int ExtraPricePercent { get; set; }
+    public int ExternalPricePercent { get; set; }
+    public string? TicketPortalUrl { get; set; }
+    public IReadOnlyList<TypeQuota> Quotas { get; set; } = [];
     private int _maxVehiclesPerHousehold;
     public int MaxVehiclesPerHousehold
     {
@@ -212,6 +217,16 @@ public class SettingsViewModel : ViewModelBase
         var settings = await _settingsService.GetOperationalSettingsAsync();
         OverstayThresholdHours = settings.OverstayThresholdHours;
         MaxVehiclesPerHousehold = settings.MaxVehiclesPerHousehold;
+        ExternalMaxTickets = settings.ExternalMaxTickets;
+        ExtraPricePercent = settings.ExtraPricePercent;
+        ExternalPricePercent = settings.ExternalPricePercent;
+        TicketPortalUrl = settings.TicketPortalUrl;
+        Quotas = settings.Quotas ?? [];
+        OnPropertyChanged(nameof(ExternalMaxTickets));
+        OnPropertyChanged(nameof(ExtraPricePercent));
+        OnPropertyChanged(nameof(ExternalPricePercent));
+        OnPropertyChanged(nameof(TicketPortalUrl));
+        OnPropertyChanged(nameof(Quotas));
 
         _lastDatabaseStatus = await _settingsService.GetDatabaseStatusAsync();
         IsDatabaseOnline = _lastDatabaseStatus.IsOnline;
@@ -264,7 +279,7 @@ public class SettingsViewModel : ViewModelBase
     private async Task SaveAsync()
     {
         var result = await _settingsService.UpdateOperationalSettingsAsync(
-            new OperationalSettings(OverstayThresholdHours, MaxVehiclesPerHousehold));
+            new OperationalSettings(OverstayThresholdHours, MaxVehiclesPerHousehold, ExternalMaxTickets, ExtraPricePercent, ExternalPricePercent, TicketPortalUrl, Quotas));
 
         if (result.Success)
         {

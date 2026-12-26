@@ -6,6 +6,17 @@ namespace SmartPS.Models.Parking;
 
 public class ParkingSession
 {
+    public string? SecurityHold { get; set; }
+    public DateTime? LockedAtUtc { get; set; }
+    public string? ExitTokenHash { get; set; }
+    public bool IsClaimToken { get; set; }
+    public DateTime? TokenExpiresUtc { get; set; }
+    public int FailedScans { get; set; }
+    public DateTime? RetryAfterUtc { get; set; }
+    public string? ExceptionReason { get; set; }
+    public int? RequestedBy { get; set; }
+    public int? ApprovedBy { get; set; }
+    public DateTime? ApprovalExpiresUtc { get; set; }
     public int SessionId { get; set; }
     public string TicketCode { get; set; } = string.Empty; // Mã thẻ hoặc chuỗi sinh QR
     public string LicensePlate { get; set; } = string.Empty; // Biển số xe

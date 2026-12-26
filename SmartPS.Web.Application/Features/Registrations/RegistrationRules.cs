@@ -1,3 +1,4 @@
+using SmartPS.Services.Customers;
 using Microsoft.EntityFrameworkCore;
 using SmartPS.Data;
 using SmartPS.Models.Parking;
@@ -67,6 +68,23 @@ public static class RegistrationRules
     /// Giá vé tháng theo bảng giá hiện hành – cùng công thức với cấp vé tại quầy (TicketsService); kèm phiên bản bảng giá
     /// mới nhất của loại xe để đối chiếu sau này.
     /// </summary>
+    public static async Task<Error?> ApplyMonthlyQuoteAsync(SmartPsDbContext db, RegistrationRequest request, DateTime now, CancellationToken ct)
+    {
+        if (request.Type == RegistrationType.ChangePlate) return null;
+        var quote = await QuoteAsync(db, request.VehicleTypeId, request.DurationMonths, ct);
+        if (quote is null)
+            return RegistrationErrors.Validation(RegistrationErrors.NoPrice, "No monthly price is configured for this vehicle type.");
+        var policy = await MonthlyQuota.EvaluateAsync(db, request.VehicleTypeId, request.CustomerId, request.ExistingTicketId, now, ct, request);
+        if (policy.Error != null) return RegistrationErrors.Validation("Registration.Quota", policy.Error);
+        request.IsWaitlisted = policy.Wait;
+        request.QuotaHouseholdId = policy.Household;
+        request.PriceGroup = policy.Group;
+        request.AppliedPercent = policy.Percent;
+        request.QuotedAmount = policy.Price(quote.Value.Amount);
+        request.PricingPolicyVersionId = quote.Value.VersionId;
+        return null;
+    }
+
     public static async Task<(decimal Amount, int? VersionId)?> QuoteAsync(
         SmartPsDbContext db, int vehicleTypeId, int months, CancellationToken ct)
     {
@@ -210,7 +228,8 @@ public static class RegistrationRules
         }
 
         var limit = household.MaxVehicles ?? (await SettingsAsync(db, ct)).DefaultMaxVehiclesPerHousehold;
-        var current = await db.Vehicles.CountAsync(v => v.IsActive && v.OwnerCustomer!.HouseholdId == household.HouseholdId, ct);
+        var current = await db.MonthlyTickets.CountAsync(t => t.Customer!.HouseholdId == household.HouseholdId &&
+            (t.Status == MonthlyTicketStatus.Active || t.Status == MonthlyTicketStatus.Suspended) && t.EndDate > DateTime.UtcNow, ct);
         return current + 1 > limit;
     }
 }

@@ -926,22 +926,49 @@ public class GateControlService : IGateControlService
 
                 // Phí luôn do máy chủ tính lại bằng công thức và bảng giá hiện hành; số tiền từ máy trạm bị bỏ qua.
                 var checkOutTime = DateTime.UtcNow;
+                var error = NormalizePlate(request.ObservedPlate) != NormalizePlate(session.LicensePlate)
+                    ? "Cần biển số trùng khớp"
+                    : ExitSecurity.Verify(session, request.ExitCode?.Trim(), checkOutTime, request.ActorUserId);
+                if (error != null)
+                {
+                    await _auditService.AppendAsync(db, new AuditEntry("Exit.Denied", AuditOutcome.Denied,
+                        "ParkingSession", session.SessionId.ToString(), new { error, request.ActorUserId }), cancellationToken);
+                    await db.SaveChangesAsync(cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                    return new GateCheckOutResult { Message = error };
+                }
+                var paid = await db.Payments.SingleOrDefaultAsync(p => p.SessionId == session.SessionId &&
+                    p.Status == Models.Payment.PaymentStatus.Paid, cancellationToken);
+                if (paid == null && await db.Payments.AnyAsync(p => p.SessionId == session.SessionId &&
+                    (p.Status == Models.Payment.PaymentStatus.Pending || p.Status == Models.Payment.PaymentStatus.Created), cancellationToken))
+                    return new GateCheckOutResult { Message = "Cần xác nhận hoặc hủy giao dịch đang chờ" };
+                var approver = session.ApprovedBy;
+                var requestedBy = session.RequestedBy;
+                ExitSecurity.Revoke(session);
                 var pricing = await PricingContextResolver.ResolveAsync(db, session, checkOutTime, MemoryPricingRulesSnapshot(), cancellationToken);
                 var feeResult = _feeCalculator.CalculateFee(session, pricing.Policy, checkOutTime, pricing.MonthlyPass, pricing.IsOverQuota);
-                var serverFee = feeResult.TotalFee;
-                var method = serverFee <= 0 ? PaymentMethod.Free : request.PaymentMethod;
+                var serverFee = paid?.Amount ?? feeResult.TotalFee;
+                var method = paid != null ? PaymentMethod.VietQR : serverFee <= 0 ? PaymentMethod.Free : request.PaymentMethod;
+                if (request.Automatic && paid == null && serverFee > 0)
+                    return new GateCheckOutResult { Message = "Cần xác nhận thu tiền trước khi xuất bãi" };
                 if (serverFee < 0 || (serverFee > 0 && method == PaymentMethod.Free))
                     return new GateCheckOutResult { Success = false, Message = AppText.Get("Msg_GateSvc_InvalidPayment") };
-                if (serverFee > 0 && method == PaymentMethod.VietQR)
+                if (paid == null && serverFee > 0 && method == PaymentMethod.VietQR)
                     return new GateCheckOutResult { Success = false, Message = AppText.Get("Msg_GateSvc_QrMustUseGateway") };
 
-                await ShiftAccounting.AddParkingFeeAsync(db, shift, request.ActorUserId,
-                    session.SessionId, method, serverFee, null, cancellationToken);
+                if (paid == null)
+                {
+                    await ShiftAccounting.AddParkingFeeAsync(db, shift, request.ActorUserId,
+                        session.SessionId, method, serverFee, null, cancellationToken);
+                }
                 session.CheckOutTime = checkOutTime;
                 session.CheckOutImagePath = archivedOutImage ?? request.CheckOutImagePath;
                 session.TotalFee = serverFee;
-                session.PricingPolicyVersionId = feeResult.PolicyVersionId;
-                session.FeeBreakdownJson = feeResult.FeeBreakdownJson;
+                if (paid == null)
+                {
+                    session.PricingPolicyVersionId = feeResult.PolicyVersionId;
+                    session.FeeBreakdownJson = feeResult.FeeBreakdownJson;
+                }
                 session.PaymentMethod = method;
                 session.Status = SessionStatus.Completed;
                 if (session.Slot != null)
@@ -960,6 +987,7 @@ public class GateControlService : IGateControlService
                         SessionId = session.SessionId,
                         LicensePlate = session.LicensePlate,
                         TicketCode = session.TicketCode,
+                        approver, requestedBy, request.ActorUserId, request.Automatic,
                         Fee = serverFee,
                         PaymentMethod = method.ToString(),
                         ShiftId = shift.ShiftId

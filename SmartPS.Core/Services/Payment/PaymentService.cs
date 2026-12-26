@@ -24,7 +24,6 @@ public class PaymentService : IPaymentService
     private readonly IAuditService _audit;
     private readonly IPermissionService _permissions;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IGateControlService? _gateControlService;
     private readonly SemaphoreSlim _webhookLock = new(1, 1);
 
     public PaymentService(
@@ -44,7 +43,6 @@ public class PaymentService : IPaymentService
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _permissions = permissions ?? throw new ArgumentNullException(nameof(permissions));
         _currentUser = currentUser ?? throw new ArgumentNullException(nameof(currentUser));
-        _gateControlService = gateControlService;
     }
 
     public async Task<PaymentCreationResult> CreatePaymentAsync(
@@ -78,6 +76,8 @@ public class PaymentService : IPaymentService
             return FailCreate(AppText.Get("Msg_Payment_SessionNotActive"));
         }
 
+        if (await db.Payments.AnyAsync(p => p.SessionId == session.SessionId && p.Status == PaymentStatus.Paid, cancellationToken))
+            return FailCreate("Đã thu tiền. Hãy xác minh QR lấy xe.");
         var now = DateTime.UtcNow;
         var pricing = await Pricing.PricingContextResolver.ResolveAsync(db, session, now, null, cancellationToken);
         var fee = _feeCalculator.CalculateFee(session, pricing.Policy, now, pricing.MonthlyPass, pricing.IsOverQuota);
@@ -386,19 +386,13 @@ public class PaymentService : IPaymentService
                 bool paid;
                 await using (var dbTx = await _audit.BeginAuditedTransactionAsync(db, System.Data.IsolationLevel.Serializable, cancellationToken))
                 {
-                    paid = await TryMarkPaidAndCheckoutAsync(db, payment, tx, "gatewayVerify", cancellationToken);
+                    paid = await RecordPaymentAsync(db, payment, tx, "gatewayVerify", cancellationToken);
                     await db.SaveChangesAsync(cancellationToken);
                     await dbTx.CommitAsync(cancellationToken);
                 }
 
                 if (paid)
                 {
-                    var session = await db.ParkingSessions.Include(s => s.Slot)
-                        .FirstOrDefaultAsync(s => s.SessionId == payment.SessionId, cancellationToken);
-                    if (session != null)
-                    {
-                        _gateControlService?.NotifySessionCompleted(session);
-                    }
                     PaymentLog.Event("PaymentPaid", $"Payment #{payment.PaymentId} confirmed by gateway verify");
                 }
             }
@@ -540,19 +534,13 @@ public class PaymentService : IPaymentService
             bool paid;
             await using (var dbTx = await _audit.BeginAuditedTransactionAsync(db, System.Data.IsolationLevel.Serializable, cancellationToken))
             {
-                paid = await TryMarkPaidAndCheckoutAsync(db, payment, tx, "manualConfirm", cancellationToken);
+                paid = await RecordPaymentAsync(db, payment, tx, "manualConfirm", cancellationToken);
                 await db.SaveChangesAsync(cancellationToken);
                 await dbTx.CommitAsync(cancellationToken);
             }
 
             if (paid)
             {
-                var session = await db.ParkingSessions.Include(s => s.Slot)
-                    .FirstOrDefaultAsync(s => s.SessionId == payment.SessionId, cancellationToken);
-                if (session != null)
-                {
-                    _gateControlService?.NotifySessionCompleted(session);
-                }
                 PaymentLog.Event("PaymentPaid", $"Payment #{payment.PaymentId} confirmed received by cashier (User #{actorUserId})");
             }
         }
@@ -860,7 +848,7 @@ public class PaymentService : IPaymentService
             };
         }
 
-        // Sau khi đã nhả khoá: ghi log tệp và thông báo hoàn tất phiên
+        // Ghi nhật ký sau khi nhả khóa giao dịch thanh toán
         foreach (var (eventName, message) in run.Events)
         {
             PaymentLog.Event(eventName, message);
@@ -868,19 +856,7 @@ public class PaymentService : IPaymentService
 
         if (run.PaidPayment != null)
         {
-            var session = await db.ParkingSessions
-                .Include(s => s.Slot)
-                .FirstOrDefaultAsync(s => s.SessionId == run.PaidPayment.SessionId, cancellationToken);
-            if (session != null)
-            {
-                _gateControlService?.NotifySessionCompleted(session);
-            }
-
             PaymentLog.Event("PaymentPaid", $"Payment #{run.PaidPayment.PaymentId} ref {run.PaidReference}");
-            if (run.CheckoutCompleted)
-            {
-                PaymentLog.Event("PaymentCheckoutCompleted", $"Session {run.PaidPayment.SessionId} completed after payment #{run.PaidPayment.PaymentId}");
-            }
         }
 
         return result;
@@ -891,7 +867,7 @@ public class PaymentService : IPaymentService
         public List<(string Name, string Message)> Events { get; } = new();
         public Models.Payment.Payment? PaidPayment { get; set; }
         public string? PaidReference { get; set; }
-        public bool CheckoutCompleted { get; set; }
+
     }
 
     private sealed record WebhookPreVerify(PaymentGatewayVerifyResult? Result, Exception? Error);
@@ -1099,7 +1075,7 @@ public class PaymentService : IPaymentService
             return new WebhookProcessResult { Accepted = true, HttpStatusCode = 200, Message = webhook.ErrorMessage };
         }
 
-        var checkoutCompleted = await TryMarkPaidAndCheckoutAsync(db, payment, paymentTx, "webhook", cancellationToken);
+        await RecordPaymentAsync(db, payment, paymentTx, "webhook", cancellationToken);
         if (!string.IsNullOrWhiteSpace(parsed.GatewayTransactionId))
         {
             paymentTx.GatewayTransactionId = parsed.GatewayTransactionId;
@@ -1112,13 +1088,13 @@ public class PaymentService : IPaymentService
 
         run.PaidPayment = payment;
         run.PaidReference = paymentTx.TransactionReference;
-        run.CheckoutCompleted = checkoutCompleted;
+
 
         return new WebhookProcessResult
         {
             Accepted = true,
             PaymentPaid = true,
-            CheckoutCompleted = checkoutCompleted,
+            CheckoutCompleted = false,
             HttpStatusCode = 200,
             Message = "Thanh toán hợp lệ, đã hoàn tất phiên gửi xe."
         };
@@ -1237,7 +1213,7 @@ public class PaymentService : IPaymentService
         return tx;
     }
 
-    private async Task<bool> TryMarkPaidAndCheckoutAsync(
+    private async Task<bool> RecordPaymentAsync(
         SmartPsDbContext db,
         Models.Payment.Payment payment,
         PaymentTransaction paymentTx,
@@ -1254,10 +1230,10 @@ public class PaymentService : IPaymentService
         paymentTx.CompletedAt = paidAt;
         paymentTx.UpdatedAt = paidAt;
 
-        return await CompleteParkingSessionAsync(db, payment, source, cancellationToken);
+        return await PostPaymentAsync(db, payment, source, cancellationToken);
     }
 
-    private async Task<bool> CompleteParkingSessionAsync(
+    private async Task<bool> PostPaymentAsync(
         SmartPsDbContext db,
         Models.Payment.Payment payment,
         string source,
@@ -1290,36 +1266,12 @@ public class PaymentService : IPaymentService
         await ShiftAccounting.AddParkingFeeAsync(db, shift, payment.CheckoutUserId!.Value,
             session.SessionId, PaymentMethod.VietQR, payment.Amount, reference, cancellationToken);
 
-        session.CheckOutTime = DateTime.UtcNow;
-        session.TotalFee = payment.Amount;
-        session.PaymentMethod = PaymentMethod.VietQR;
-        session.Status = SessionStatus.Completed;
-        if (!string.IsNullOrWhiteSpace(payment.CheckoutImagePath))
-        {
-            session.CheckOutImagePath = payment.CheckoutImagePath;
-        }
-
-        if (session.Slot != null)
-        {
-            session.Slot.Status = SlotStatus.Available;
-            session.Slot.CurrentLicensePlate = null;
-        }
-        else if (session.SlotId.HasValue)
-        {
-            var slot = await db.ParkingSlots.FindAsync(new object[] { session.SlotId.Value }, cancellationToken);
-            if (slot != null)
-            {
-                slot.Status = SlotStatus.Available;
-                slot.CurrentLicensePlate = null;
-            }
-        }
-
         // Người thu tiền là người tạo VietQR, không phải người dùng đang đăng nhập (webhook không có phiên đăng nhập)
         var checkoutUser = await db.Users.AsNoTracking()
             .Include(u => u.Role)
             .FirstOrDefaultAsync(u => u.UserId == payment.CheckoutUserId!.Value, cancellationToken);
         await _audit.AppendAsync(db, new AuditEntry(
-            AuditActions.ParkingCheckOut,
+            "Payment.Received",
             AuditOutcome.Success,
             "ParkingSession",
             session.SessionId.ToString(),

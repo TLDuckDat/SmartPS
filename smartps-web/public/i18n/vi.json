@@ -396,7 +396,7 @@
     "households": {
       "title": "Hộ dân",
       "apartment": "Mã căn hộ",
-      "maxVehicles": "Số xe tối đa",
+      "maxVehicles": "Định mức ưu đãi",
       "residents": "Thành viên",
       "vehicles": "Xe đang đăng ký"
     },
@@ -523,7 +523,7 @@
         "TicketNotRenewable": "Vé đang tạm khoá hoặc đã huỷ – không gia hạn online",
         "IdentityMatchesExistingCustomer": "CCCD trùng với một khách đã có – vé sẽ gắn vào hồ sơ đó",
         "PhoneMatchesExistingCustomer": "SĐT trùng với một khách đã có – kiểm tra có phải cùng người",
-        "HouseholdQuotaExceeded": "Vượt số xe tối đa của hộ",
+        "HouseholdQuotaExceeded": "Vượt định mức vé tháng ưu đãi của hộ",
         "DuplicateOpenRequest": "Có đơn khác đang mở cho cùng xe/vé"
       },
       "issued": "Đã cấp/gia hạn vé {{ticket}}.",
@@ -566,7 +566,7 @@
       "cancelTicket": "Huỷ vé",
       "noHousehold": "Không thuộc hộ nào",
       "addHousehold": "Thêm hộ dân",
-      "maxVehicles": "Số xe tối đa",
+      "maxVehicles": "Định mức ưu đãi",
       "deleteHouseholdConfirm": "Xoá hộ {{code}}?",
       "addBlacklist": "Thêm vào danh sách đen",
       "deleteBlacklistConfirm": "Xoá {{plate}} khỏi danh sách đen?",
@@ -618,7 +618,7 @@
       "monthly3Price": "Vé 3 tháng",
       "monthly6Price": "Vé 6 tháng",
       "gracePeriodMinutes": "Phút miễn phí",
-      "maxVehicles": "Số xe tối đa mỗi hộ"
+      "maxVehicles": "Định mức ưu đãi mỗi hộ"
     },
     "settings": {
       "operational": "Vận hành",

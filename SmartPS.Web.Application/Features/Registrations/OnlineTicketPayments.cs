@@ -207,7 +207,7 @@ public sealed class OnlineTicketPayments(
         var now = clock.GetUtcNow().UtcDateTime;
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         RegistrationRequest request;
-        await using (var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.ReadCommitted, ct))
+        await using (var tx = await audit.BeginAuditedTransactionAsync(db, IsolationLevel.Serializable, ct))
         {
             var payment = await db.TicketPayments.Include(p => p.Request).ThenInclude(r => r!.CustomerAccount)
                 .FirstAsync(p => p.TicketPaymentId == paymentId, ct);

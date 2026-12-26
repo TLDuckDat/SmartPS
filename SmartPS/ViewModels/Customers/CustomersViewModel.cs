@@ -763,7 +763,14 @@ public class CustomersViewModel : ViewModelBase
             if (dlg.ShowDialog() == true)
             {
                 var req = vm.ToRequest();
-                var fee = vm.EstimatedFeePreview;
+                var policy = await _ticketsService.QuotePolicyAsync(vm.SelectedVehicle!.VehicleTypeId, req.CustomerId, null);
+                if (policy.Error != null || policy.Wait)
+                {
+                    _dialogService.ShowWarning(policy.Error ?? "Hết suất. Vui lòng đăng ký danh sách chờ trên Web.");
+                    return;
+                }
+                var fee = policy.Price(vm.EstimatedFeePreview);
+                req = req with { ConfirmedAmount = fee };
                 if (!await CheckTicketShiftAsync()) return;
                 var payMethod = req.PaymentMethod;
 
@@ -970,7 +977,14 @@ public class CustomersViewModel : ViewModelBase
             if (dlg.ShowDialog() == true)
             {
                 var req = vm.ToRequest();
-                var fee = vm.EstimatedFee;
+                var policy = await _ticketsService.QuotePolicyAsync(SelectedTicket.VehicleTypeId, SelectedTicket.CustomerId, SelectedTicket.TicketId);
+                if (policy.Error != null || policy.Wait)
+                {
+                    _dialogService.ShowWarning(policy.Error ?? "Hết suất. Vui lòng đăng ký danh sách chờ trên Web.");
+                    return;
+                }
+                var fee = policy.Price(vm.EstimatedFee);
+                req = req with { ConfirmedAmount = fee };
                 if (!await CheckTicketShiftAsync()) return;
                 var payMethod = req.PaymentMethod;
 

@@ -44,7 +44,10 @@ internal static class TicketQrEndpoints
         }
 
         if (type is null) return Invalid();
+        var policy = await tickets.QuotePolicyAsync(type.Value, body.CustomerId, body.TicketId, ct);
+        if (policy.Wait || policy.Error != null) return Error.Validation("Ticket.Quota", policy.Error ?? "Hết suất").ToProblem();
         var fee = await tickets.CalculateTicketFeeAsync(type.Value, body.DurationMonths, ct);
+        if (fee.HasValue) fee = policy.Price(fee.Value);
         return Render(fee, qr, config, env);
     }
 

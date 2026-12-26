@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xml:space="preserve"
+<ResourceDictionary xml:space="preserve"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
@@ -818,8 +818,8 @@
     <sys:String x:Key="Str_GateUi_QrAccountName">CHỦ TÀI KHOẢN:</sys:String>
     <sys:String x:Key="Str_GateUi_QrContent">NỘI DUNG CHUYỂN KHOẢN:</sys:String>
     <sys:String x:Key="Str_GateUi_QrSuccessTitle">THANH TOÁN THÀNH CÔNG!</sys:String>
-    <sys:String x:Key="Str_GateUi_QrSuccessDesc">Đã nhận đủ tiền gửi xe. Cổng làn ra đã mở cho xe đi.</sys:String>
-    <sys:String x:Key="Str_GateUi_QrCompleteBtn">Hoàn tất và đón xe tiếp theo</sys:String>
+    <sys:String x:Key="Str_GateUi_QrSuccessDesc">Đã ghi nhận tiền. Cần xác minh quyền lấy xe trước khi mở cổng.</sys:String>
+    <sys:String x:Key="Str_GateUi_QrCompleteBtn">Tiếp tục xác minh xe ra</sys:String>
     <sys:String x:Key="Str_GateUi_QrCopy">Sao chép</sys:String>
     <sys:String x:Key="Str_GateUi_QrConfirmReceived">Xác nhận đã nhận tiền</sys:String>
     <sys:String x:Key="Str_GateUi_QrOpenBrowser">Mở trang thanh toán trên trình duyệt</sys:String>
@@ -1144,8 +1144,8 @@
     <sys:String x:Key="Str_SetUi_ParamsTitle">THÔNG SỐ VẬN HÀNH</sys:String>
     <sys:String x:Key="Str_SetUi_Overstay">Số giờ tối đa trước khi tính là gửi quá hạn</sys:String>
     <sys:String x:Key="Str_SetUi_OverstayHint">· Nút Quét xe quá hạn ở màn Sự cố sẽ lập biên bản cho xe gửi lâu hơn số giờ này.</sys:String>
-    <sys:String x:Key="Str_SetUi_MaxVehicles">Số xe tối đa mỗi hộ gia đình</sys:String>
-    <sys:String x:Key="Str_SetUi_MaxVehiclesHint">· Áp dụng khi đăng ký phương tiện cho hộ cư dân.</sys:String>
+    <sys:String x:Key="Str_SetUi_MaxVehicles">Định mức ưu đãi theo căn hộ</sys:String>
+    <sys:String x:Key="Str_SetUi_MaxVehiclesHint">· Số vé tháng hưởng giá ưu đãi trong mỗi hộ.</sys:String>
     <sys:String x:Key="Str_SetUi_Save">Lưu thay đổi</sys:String>
     <sys:String x:Key="Str_SetUi_AuditNote">Mọi thay đổi đều được ghi vào nhật ký hệ thống.</sys:String>
     <sys:String x:Key="Str_SetUi_StatusTitle">TÌNH TRẠNG HỆ THỐNG</sys:String>
@@ -1329,7 +1329,7 @@
     <sys:String x:Key="Msg_GateUi_QrNotConfigured">Chưa bật thanh toán chuyển khoản. Vui lòng liên hệ quản trị viên.</sys:String>
     <sys:String x:Key="Msg_GateUi_QrConnecting">Đang tạo mã QR thanh toán...</sys:String>
     <sys:String x:Key="Msg_GateUi_QrWaiting">Đang chờ khách quét mã QR và chuyển khoản...</sys:String>
-    <sys:String x:Key="Msg_GateUi_QrPaidOpening">Đã nhận tiền chuyển khoản! Đang mở cổng...</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrPaidOpening">Đã nhận tiền • xác minh QR lấy xe</sys:String>
     <sys:String x:Key="Msg_GateUi_OutPaidQr">Xe ra thành công · Biển số {0} · Đã chuyển khoản {1:N0} đ</sys:String>
     <sys:String x:Key="Msg_GateUi_QrConfirmed">Đã xác nhận nhận tiền chuyển khoản!</sys:String>
     <sys:String x:Key="Msg_GateUi_OutPaid">Xe ra thành công · Biển số {0} · Đã thu {1:N0} đ</sys:String>
@@ -1900,10 +1900,10 @@
     <sys:String x:Key="Str_UI_ExpirySuccess">Đã xuất danh sách {0} vé sắp hết hạn tới {1}.</sys:String>
     <sys:String x:Key="Str_UI_PlateReason">Đổi phương tiện / biển số</sys:String>
     <sys:String x:Key="Str_UI_Ignored">Bỏ qua các cột không nhận ra trong tệp: {0}</sys:String>
-    <sys:String x:Key="Str_UI_Quota">Hộ {0} đã đăng ký {1}/{2} xe.</sys:String>
-    <sys:String x:Key="Str_UI_QuotaFull">Hộ {0} đã đăng ký {1}/{2} xe. Xe thêm mới sẽ bị chặn hoặc tính giá vượt định mức.</sys:String>
-    <sys:String x:Key="Str_UI_QuotaOver">Hộ {0} đã đăng ký {1}/{2} xe. Xe thêm mới sẽ vượt hạn mức.</sys:String>
-    <sys:String x:Key="Str_UI_QuotaLeft">Hộ {0} đã đăng ký {1}/{2} xe, còn {3} suất.</sys:String>
+    <sys:String x:Key="Str_UI_Quota">Hộ {0} đã dùng {1}/{2} suất ưu đãi.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaFull">Hộ {0} đã dùng {1}/{2} suất ưu đãi. Vé tiếp theo tính giá vượt định mức.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaOver">Hộ {0} đã dùng {1}/{2} suất ưu đãi. Vẫn được thêm xe.</sys:String>
+    <sys:String x:Key="Str_UI_QuotaLeft">Hộ {0} đã dùng {1}/{2} suất ưu đãi, còn {3} suất.</sys:String>
     <sys:String x:Key="Str_UI_BackupPath">Vui lòng chọn đường dẫn lưu tệp sao lưu (.bak).</sys:String>
     <sys:String x:Key="Str_UI_DbName">Không xác định được tên cơ sở dữ liệu trong chuỗi kết nối.</sys:String>
     <sys:String x:Key="Str_UI_BackupOk">Đã sao lưu và kiểm tra tệp của cơ sở dữ liệu {0} ({1:0.00} MB).</sys:String>

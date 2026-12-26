@@ -1,3 +1,6 @@
+using SmartPS.Services.GateControl;
+using SmartPS.Services.Authorization;
+using SmartPS.Constants;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 using SmartPS.Services.Localization;
@@ -20,6 +23,8 @@ namespace SmartPS.Web.Api.Endpoints;
 /// </summary>
 internal static class CustomerEndpoints
 {
+    public sealed record ReceiveTicket(string Code);
+    public sealed record SecurityReview(string Reason);
     public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
     public sealed record LinkProfileRequest(LinkProofType ProofType, string Value);
@@ -40,7 +45,31 @@ internal static class CustomerEndpoints
         MapAuth(api.MapGroup("/auth/customer").WithTags("Customer auth"));
         MapPortal(api.MapGroup("/portal").RequireAuthorization(Policies.Customer).WithTags("Portal"));
         MapPublic(api.MapGroup("/public").AllowAnonymous().WithTags("Public"));
+        var security = api.MapGroup("/admin/exit-security").RequireAuthorization(Policies.AdminPortal,
+            Policies.Permission(Permissions.IncidentManage)).WithTags("Admin");
+        security.MapPost("/{id:int}/approve", async (int id, SecurityReview body, ExitSecurity service, ICurrentUserContext staff, CancellationToken ct) =>
+        {
+            return await ReviewExitAsync(id, ExitAction.Approve, body, service, staff, ct);
+        }).WithName("ApproveExitException");
+        security.MapPost("/{id:int}/unlock", async (int id, SecurityReview body, ExitSecurity service, ICurrentUserContext staff, CancellationToken ct) =>
+        {
+            return await ReviewExitAsync(id, ExitAction.Unlock, body, service, staff, ct);
+        }).WithName("UnlockExit");
         return api;
+    }
+
+    private static async Task<Results<NoContent, Conflict>> ReviewExitAsync(int id, ExitAction action, SecurityReview body,
+        ExitSecurity service, ICurrentUserContext staff, CancellationToken ct)
+    {
+        try
+        {
+            await service.ActAsync(staff.User!.UserId, id, action, body.Reason, ct);
+            return TypedResults.NoContent();
+        }
+        catch (InvalidOperationException)
+        {
+            return TypedResults.Conflict();
+        }
     }
 
     private static void MapAuth(RouteGroupBuilder auth)
@@ -216,6 +245,10 @@ internal static class CustomerEndpoints
 
     private static void MapPortal(RouteGroupBuilder portal)
     {
+        portal.MapPost("/sessions/{id:int}/exit-qr", (HttpContext context, int id, ExitSecurity service, CancellationToken ct)
+            => OwnerAction(context, id, service, false, ct)).WithName("GenerateExitQr").RequireRateLimiting(RateLimitPolicies.PortalWrite);
+        portal.MapPost("/sessions/{id:int}/hold", (HttpContext context, int id, ExitSecurity service, CancellationToken ct)
+            => OwnerAction(context, id, service, true, ct)).WithName("LockMyVehicle");
         portal.MapGet("/me", (HttpContext context, PortalQueries q, CancellationToken ct)
                 => ForAccountAsync(context, accountId => q.GetProfileAsync(accountId, ct)))
             .WithName("GetPortalProfile");
@@ -291,8 +324,24 @@ internal static class CustomerEndpoints
         return result.IsSuccess ? TypedResults.NoContent() : result.Error.ToProblem();
     }
 
+    private static async Task<Results<Ok<ExitTicket>, NotFound>> OwnerAction(HttpContext context, int id,
+        ExitSecurity service, bool hold, CancellationToken ct)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        if (!CustomerPrincipal.TryGetAccountId(context.User, out var account)) return TypedResults.NotFound();
+        var ticket = await service.OwnerAsync(account, id, hold, ct);
+        return ticket == null ? TypedResults.NotFound() : TypedResults.Ok(ticket);
+    }
+
     private static void MapPublic(RouteGroupBuilder publicApi)
     {
+        publicApi.MapPost("/receive-ticket", async Task<Results<Ok<ExitTicket>, NotFound>>
+            (HttpContext context, ReceiveTicket request, ExitSecurity service, CancellationToken ct) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            var ticket = await service.RedeemAsync(request.Code, ct);
+            return ticket == null ? TypedResults.NotFound() : TypedResults.Ok(ticket);
+        }).WithName("ReceiveParkingTicket").RequireRateLimiting(RateLimitPolicies.PublicRead);
         publicApi.MapGet("/config", async (IOptions<CaptchaOptions> captcha, SmartPS.Web.Application.Abstractions.IPaymentAvailability payments, PublicQueries q, CancellationToken ct)
                 => TypedResults.Ok(new PublicConfig(captcha.Value.Enabled ? captcha.Value.SiteKey : null, "2026-11", payments.OnlineEnabled, await q.AllowPayAtCounterAsync(ct))))
             .WithName("GetPublicConfig").RequireRateLimiting(RateLimitPolicies.PublicRead);

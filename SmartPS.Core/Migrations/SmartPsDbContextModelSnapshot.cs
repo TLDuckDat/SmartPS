@@ -499,6 +499,9 @@ namespace SmartPS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TicketId"));
 
+                    b.Property<int>("AppliedPercent")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -518,6 +521,9 @@ namespace SmartPS.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PriceGroup")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RegisteredLicensePlate")
                         .IsRequired()
@@ -643,6 +649,12 @@ namespace SmartPS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SessionId"));
 
+                    b.Property<DateTime?>("ApprovalExpiresUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ApprovedBy")
+                        .HasColumnType("int");
+
                     b.Property<string>("CheckInImagePath")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -668,8 +680,21 @@ namespace SmartPS.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(1);
 
+                    b.Property<string>("ExceptionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExitTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("FailedScans")
+                        .HasColumnType("int");
+
                     b.Property<string>("FeeBreakdownJson")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsClaimToken")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsMonthlyPass")
                         .ValueGeneratedOnAdd()
@@ -681,6 +706,9 @@ namespace SmartPS.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<DateTime?>("LockedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("PaymentMethod")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -688,6 +716,15 @@ namespace SmartPS.Migrations
 
                     b.Property<int?>("PricingPolicyVersionId")
                         .HasColumnType("int");
+
+                    b.Property<int?>("RequestedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RetryAfterUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SecurityHold")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("SlotId")
                         .HasColumnType("int");
@@ -701,6 +738,9 @@ namespace SmartPS.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("TokenExpiresUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal>("TotalFee")
                         .ValueGeneratedOnAdd()
@@ -716,6 +756,10 @@ namespace SmartPS.Migrations
                     b.HasIndex("CheckInTime");
 
                     b.HasIndex("CheckOutTime");
+
+                    b.HasIndex("ExitTokenHash")
+                        .IsUnique()
+                        .HasFilter("[ExitTokenHash] IS NOT NULL");
 
                     b.HasIndex("LicensePlate");
 
@@ -769,6 +813,15 @@ namespace SmartPS.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(2);
 
+                    b.Property<int>("ExternalMaxTickets")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExternalPricePercent")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExtraPricePercent")
+                        .HasColumnType("int");
+
                     b.Property<int>("OverstayThresholdHours")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -776,6 +829,9 @@ namespace SmartPS.Migrations
 
                     b.Property<int>("PaymentHoldHours")
                         .HasColumnType("int");
+
+                    b.Property<string>("TicketPortalUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("SettingsId");
 
@@ -1068,6 +1124,12 @@ namespace SmartPS.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("ExternalPercent")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MonthlyPercent")
+                        .HasColumnType("int");
 
                     b.Property<string>("TypeName")
                         .IsRequired()
@@ -1631,6 +1693,9 @@ namespace SmartPS.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
+                    b.Property<int>("AppliedPercent")
+                        .HasColumnType("int");
+
                     b.Property<bool>("AutoApproved")
                         .HasColumnType("bit");
 
@@ -1668,6 +1733,9 @@ namespace SmartPS.Migrations
                         .HasColumnType("char(4)")
                         .IsFixedLength();
 
+                    b.Property<bool>("IsWaitlisted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LicensePlate")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1676,11 +1744,17 @@ namespace SmartPS.Migrations
                     b.Property<byte>("PaymentPreference")
                         .HasColumnType("tinyint");
 
+                    b.Property<string>("PriceGroup")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("PricingPolicyVersionId")
                         .HasColumnType("int");
 
                     b.Property<Guid>("PublicId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("QuotaHouseholdId")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("QuotedAmount")
                         .HasPrecision(18, 2)

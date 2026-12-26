@@ -3,7 +3,10 @@ using SmartPS.Services.Common;
 namespace SmartPS.Services.Settings;
 
 /// <summary>Tham số vận hành chỉnh được trên màn Cài đặt hệ thống (bảng ParkingSettings).</summary>
-public sealed record OperationalSettings(int OverstayThresholdHours, int MaxVehiclesPerHousehold)
+public sealed record TypeQuota(int Id, string Name, int Monthly, int External);
+public sealed record OperationalSettings(int OverstayThresholdHours, int MaxVehiclesPerHousehold,
+    int ExternalMaxTickets = 1, int ExtraPricePercent = 150, int ExternalPricePercent = 200,
+    string? TicketPortalUrl = null, IReadOnlyList<TypeQuota>? Quotas = null)
 {
     public const int MinOverstayHours = 1;
     public const int MaxOverstayHours = 720;

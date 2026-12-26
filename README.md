@@ -171,3 +171,9 @@ SmartPS/
 - Commit theo dạng Conventional Commits, ví dụ `feat(customers): ...`, `fix(pricing): ...`.
 - Trước khi tạo pull request: `dotnet build SmartPS.slnx` không lỗi và `smartps-web` pass `npm run lint` + `npm run build`.
 - Không commit `appsettings.local.json`, khoá PayOS, chuỗi kết nối máy cá nhân, file tài liệu nội bộ (`.pdf`, `.doc*`, `.md` ngoài `README.md`), khoá mã hoá (`.keys`) hay file mã khôi phục MFA.
+
+## Vé tháng và xác minh xe ra bằng QR
+
+WPF và Web phải dùng cùng cơ sở dữ liệu đã áp dụng migration `20261226154948_ExitAndMonthlyPolicy`. Cập nhật đồng bộ các máy trạm. Vào Cài đặt, nhập URL HTTPS của cổng khách mà điện thoại truy cập được, kiểm tra các tỷ lệ theo loại xe và cấu hình đầu đọc gửi Enter sau mã QR. Nếu bỏ trống địa chỉ Web, quầy sử dụng vé giấy.
+
+Khách lượt quét mã nhận vé trên màn hình cổng, lưu PNG và xuất trình ảnh khi ra. Vé tháng dùng QR động trong mục xe đang gửi. Nhân viên kiểm tra mã ở cả chế độ tự động và thủ công. Khi có sự cố, khóa phiên và chuyển quản lý xác minh.

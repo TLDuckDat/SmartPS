@@ -1,3 +1,4 @@
+import { ExitTicketPanel } from '../exit-ticket';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -30,6 +31,7 @@ type ZoneState = 'open' | 'low' | 'full';
   selector: 'sps-portal-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExitTicketPanel,
     MatButtonModule,
     RouterLink,
     TranslocoDirective,
@@ -247,6 +249,7 @@ type ZoneState = 'open' | 'low' | 'full';
                   <span class="sps-muted sps-tabular">
                     {{ t('portal.dashboard.since', { time: (s.checkInTime | vnDateTime) }) }}
                   </span>
+                  <sps-exit-ticket [id]="s.sessionId" [monthly]="s.isMonthlyPass" [locked]="s.locked ?? false"/>
                   @if (s.slotCode) {
                     <span class="sps-chip brand sps-mono">{{ s.slotCode }}</span>
                   }

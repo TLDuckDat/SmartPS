@@ -1,3 +1,4 @@
+using SmartPS.Services.Customers;
 using Microsoft.EntityFrameworkCore;
 using SmartPS.Data;
 using SmartPS.Models.Parking;
@@ -21,6 +22,11 @@ public static class OnlineTicketFulfillment
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(request);
 
+        if (request.Type != RegistrationType.ChangePlate && request.PriceGroup != null)
+        {
+            var policy = await MonthlyQuota.EvaluateAsync(db, request.VehicleTypeId, request.CustomerId, request.ExistingTicketId, now, ct, request);
+            if (policy.Error != null || policy.Wait || policy.Household != request.QuotaHouseholdId) return (null, "Registration.Quota");
+        }
         var blocking = (await RegistrationRules.RunChecksAsync(db, request, now, ct))
             .FirstOrDefault(c => c.Level == RegistrationCheckLevel.Blocking);
         if (blocking is not null)
@@ -119,6 +125,7 @@ public static class OnlineTicketFulfillment
             RegisteredLicensePlate = vehicle.LicensePlate,
             VehicleTypeId = vehicle.VehicleTypeId,
             DurationMonths = request.DurationMonths,
+            PriceGroup = request.PriceGroup, AppliedPercent = request.AppliedPercent,
             MonthlyPrice = request.QuotedAmount,
             StartDate = now,
             EndDate = now.AddMonths(request.DurationMonths),
@@ -153,6 +160,8 @@ public static class OnlineTicketFulfillment
         // Chỉ vé Active/Expired được gia hạn (ADR-014) – kiểm tra ở RunChecksAsync; vé hết hạn hoạt động lại
         ticket.Status = MonthlyTicketStatus.Active;
         ticket.DurationMonths += request.DurationMonths;
+        ticket.PriceGroup = request.PriceGroup;
+        ticket.AppliedPercent = request.AppliedPercent;
         ticket.MonthlyPrice += request.QuotedAmount;
 
         db.MonthlyTicketHistories.Add(History(ticket, TicketHistoryAction.Renew, request, staffUserId, paymentMethod, now, h =>

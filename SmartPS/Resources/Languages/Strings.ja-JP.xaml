@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xml:space="preserve"
+<ResourceDictionary xml:space="preserve"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
@@ -818,8 +818,8 @@
     <sys:String x:Key="Str_GateUi_QrAccountName">口座名義:</sys:String>
     <sys:String x:Key="Str_GateUi_QrContent">送金メモ:</sys:String>
     <sys:String x:Key="Str_GateUi_QrSuccessTitle">お支払い完了！</sys:String>
-    <sys:String x:Key="Str_GateUi_QrSuccessDesc">VietQRでの入金を確認しました。出庫ゲートが開きました。</sys:String>
-    <sys:String x:Key="Str_GateUi_QrCompleteBtn">完了＆次の車両へ</sys:String>
+    <sys:String x:Key="Str_GateUi_QrSuccessDesc">入金済みです。出場前に受取コードを確認してください。</sys:String>
+    <sys:String x:Key="Str_GateUi_QrCompleteBtn">出場確認に進む</sys:String>
     <sys:String x:Key="Str_GateUi_QrCopy">コピー</sys:String>
     <sys:String x:Key="Str_GateUi_QrConfirmReceived">入金を確認しました</sys:String>
     <sys:String x:Key="Str_GateUi_QrOpenBrowser">ブラウザで支払いページを開く</sys:String>
@@ -1144,8 +1144,8 @@
     <sys:String x:Key="Str_SetUi_ParamsTitle">運用パラメーター</sys:String>
     <sys:String x:Key="Str_SetUi_Overstay">長時間駐車のしきい値（時間）</sys:String>
     <sys:String x:Key="Str_SetUi_OverstayHint">· インシデント画面の「長時間駐車をスキャン」がこの時間を超えた車両を報告します。</sys:String>
-    <sys:String x:Key="Str_SetUi_MaxVehicles">世帯あたりの最大台数</sys:String>
-    <sys:String x:Key="Str_SetUi_MaxVehiclesHint">· 住民世帯の車両登録時に適用されます。</sys:String>
+    <sys:String x:Key="Str_SetUi_MaxVehicles">世帯別の優待枠</sys:String>
+    <sys:String x:Key="Str_SetUi_MaxVehiclesHint">· 世帯別の優待月極券数。</sys:String>
     <sys:String x:Key="Str_SetUi_Save">変更を保存</sys:String>
     <sys:String x:Key="Str_SetUi_AuditNote">変更は監査ログに記録されます（SETTINGS_UPDATE）。</sys:String>
     <sys:String x:Key="Str_SetUi_StatusTitle">システム状態</sys:String>
@@ -1329,7 +1329,7 @@
     <sys:String x:Key="Msg_GateUi_QrNotConfigured">VietQR 決済サービスが設定されていません。</sys:String>
     <sys:String x:Key="Msg_GateUi_QrConnecting">QR コード作成のため決済ゲートウェイに接続中...</sys:String>
     <sys:String x:Key="Msg_GateUi_QrWaiting">支払いを待っています... VietQR コードを読み取ってください。</sys:String>
-    <sys:String x:Key="Msg_GateUi_QrPaidOpening">VietQR の支払いを確認しました！ 出口ゲートを開いています...</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrPaidOpening">入金済み • 出場QRを確認</sys:String>
     <sys:String x:Key="Msg_GateUi_OutPaidQr">[出場完了] ナンバー: {0} | VietQR 支払済み: {1:MV}</sys:String>
     <sys:String x:Key="Msg_GateUi_QrConfirmed">VietQR で支払いを確認しました！</sys:String>
     <sys:String x:Key="Msg_GateUi_OutPaid">[出場完了] ナンバー: {0} | 支払済み: {1:MV}</sys:String>
@@ -1900,10 +1900,10 @@
     <sys:String x:Key="Str_UI_ExpirySuccess">期限間近の定期券 {0} 件を {1} に出力しました。</sys:String>
     <sys:String x:Key="Str_UI_PlateReason">車両・ナンバーの変更</sys:String>
     <sys:String x:Key="Str_UI_Ignored">認識できない列をスキップしました：{0}</sys:String>
-    <sys:String x:Key="Str_UI_Quota">世帯 {0} の登録台数は {1}/{2} 台です。</sys:String>
-    <sys:String x:Key="Str_UI_QuotaFull">世帯 {0} の登録台数は {1}/{2} 台です。追加車両は登録できないか、超過料金がかかります。</sys:String>
-    <sys:String x:Key="Str_UI_QuotaOver">世帯 {0} の登録台数は {1}/{2} 台です。追加すると上限を超えます。</sys:String>
-    <sys:String x:Key="Str_UI_QuotaLeft">世帯 {0} の登録台数は {1}/{2} 台です。残り {3} 台です。</sys:String>
+    <sys:String x:Key="Str_UI_Quota">世帯 {0} は優待枠 {1}/{2} を使用中。</sys:String>
+    <sys:String x:Key="Str_UI_QuotaFull">世帯 {0} は優待枠 {1}/{2} を使用中。追加は割増料金です。</sys:String>
+    <sys:String x:Key="Str_UI_QuotaOver">世帯 {0} は優待枠 {1}/{2} を使用中。車両追加は可能です。</sys:String>
+    <sys:String x:Key="Str_UI_QuotaLeft">世帯 {0} は優待枠 {1}/{2} を使用中。残り {3}。</sys:String>
     <sys:String x:Key="Str_UI_BackupPath">バックアップファイル（.bak）の保存先を選択してください。</sys:String>
     <sys:String x:Key="Str_UI_DbName">接続文字列にデータベース名がありません。</sys:String>
     <sys:String x:Key="Str_UI_BackupOk">データベース {0} のバックアップ（{1:0.00} MB）を作成し、検証しました。</sys:String>

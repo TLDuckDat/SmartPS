@@ -33,7 +33,10 @@ public sealed class SystemSettingsService : ISystemSettingsService
         {
             await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
             var settings = await db.ParkingSettings.AsNoTracking().OrderBy(s => s.SettingsId).FirstOrDefaultAsync(cancellationToken) ?? defaults;
-            return new OperationalSettings(settings.OverstayThresholdHours, settings.DefaultMaxVehiclesPerHousehold);
+            var quotas = await db.VehicleTypes.OrderBy(x => x.VehicleTypeId)
+                .Select(x => new TypeQuota(x.VehicleTypeId, x.TypeName, x.MonthlyPercent, x.ExternalPercent)).ToListAsync(cancellationToken);
+            return new OperationalSettings(settings.OverstayThresholdHours, settings.DefaultMaxVehiclesPerHousehold,
+                settings.ExternalMaxTickets, settings.ExtraPricePercent, settings.ExternalPricePercent, settings.TicketPortalUrl, quotas);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -58,6 +61,11 @@ public sealed class SystemSettingsService : ISystemSettingsService
             return OperationResult.Fail(OperationError.PermissionDenied, ex.Message);
         }
 
+        if (settings.ExternalMaxTickets < 1 || settings.ExtraPricePercent < 100 || settings.ExternalPricePercent < 100 ||
+            settings.Quotas?.Any(q => q.Monthly is < 0 or > 100 || q.External < 0 || q.External > q.Monthly) == true ||
+            (!string.IsNullOrWhiteSpace(settings.TicketPortalUrl) && (!Uri.TryCreate(settings.TicketPortalUrl, UriKind.Absolute, out var uri)
+             || uri.Scheme != "https" || uri.Query != "" || uri.Fragment != "" || uri.UserInfo != "")))
+            return OperationResult.Fail(OperationError.Validation, "Kiểm tra URL HTTPS, giới hạn khách và tỷ lệ giá, suất theo loại xe.");
         if (settings.OverstayThresholdHours is < OperationalSettings.MinOverstayHours or > OperationalSettings.MaxOverstayHours)
             return OperationResult.Fail(OperationError.Validation,
                 AppText.Get("Msg_SetSvc_OverstayRange", OperationalSettings.MinOverstayHours, OperationalSettings.MaxOverstayHours));
@@ -77,12 +85,20 @@ public sealed class SystemSettingsService : ISystemSettingsService
                     db.ParkingSettings.Add(row);
                 }
 
-                var before = new OperationalSettings(row.OverstayThresholdHours, row.DefaultMaxVehiclesPerHousehold);
-                if (before == settings && row.SettingsId != 0)
+                var types = await db.VehicleTypes.ToListAsync(cancellationToken);
+                var before = new OperationalSettings(row.OverstayThresholdHours, row.DefaultMaxVehiclesPerHousehold,
+                    row.ExternalMaxTickets, row.ExtraPricePercent, row.ExternalPricePercent, row.TicketPortalUrl,
+                    types.Select(x => new TypeQuota(x.VehicleTypeId, x.TypeName, x.MonthlyPercent, x.ExternalPercent)).ToList());
+                foreach (var q in settings.Quotas ?? [])
                 {
-                    return OperationResult.Ok();
+                    var type = types.Single(x => x.VehicleTypeId == q.Id);
+                    type.MonthlyPercent = q.Monthly;
+                    type.ExternalPercent = q.External;
                 }
-
+                row.ExternalMaxTickets = settings.ExternalMaxTickets;
+                row.ExtraPricePercent = settings.ExtraPricePercent;
+                row.ExternalPricePercent = settings.ExternalPricePercent;
+                row.TicketPortalUrl = settings.TicketPortalUrl?.Trim();
                 row.OverstayThresholdHours = settings.OverstayThresholdHours;
                 row.DefaultMaxVehiclesPerHousehold = settings.MaxVehiclesPerHousehold;
                 await db.SaveChangesAsync(cancellationToken);
@@ -94,8 +110,8 @@ public sealed class SystemSettingsService : ISystemSettingsService
                     row.SettingsId.ToString(),
                     new
                     {
-                        Before = new { before.OverstayThresholdHours, before.MaxVehiclesPerHousehold },
-                        After = new { settings.OverstayThresholdHours, settings.MaxVehiclesPerHousehold }
+                        Before = before,
+                        After = settings
                     }), cancellationToken);
                 await db.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);

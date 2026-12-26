@@ -415,6 +415,7 @@
                         </Grid>
 
                         <!-- Hàng Nút Thao Tác Làn Vào -->
+                        <CheckBox Content="In vé QR giấy cho khách lượt" IsChecked="{Binding PaperTicket}" Margin="0,4"/>
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -667,6 +668,28 @@
                             </Grid>
                         </Border>
 
+                        <DockPanel Margin="0,0,0,5">
+                            <TextBlock Text="QR lấy xe" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Text="{Binding ExitCode,UpdateSourceTrigger=PropertyChanged}" MaxLength="64" ToolTip="Quét mã và nhấn Enter">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding ScanExitCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </DockPanel>
+                        <Expander Header="Khóa khẩn cấp / mất mã" Margin="0,0,0,5">
+                            <StackPanel>
+                                <TextBlock Text="{Binding MatchedSession.ExceptionReason}" TextWrapping="Wrap"/>
+                                <TextBox Text="{Binding IncidentReason,UpdateSourceTrigger=PropertyChanged}" MaxLength="300" ToolTip="Lý do và kết quả xác minh"/>
+                                <WrapPanel>
+                                    <Button Content="Khóa xe" Command="{Binding HoldCommand}"/>
+                                    <Button Content="Mất mã" Command="{Binding LostCommand}"/>
+                                    <Button Content="Duyệt 5 phút" Command="{Binding ApproveCommand}"/>
+                                    <Button Content="Cấp lại vé giấy" Command="{Binding ReissueCommand}"/>
+                                    <Button Content="Gỡ khóa" Command="{Binding UnlockCommand}"/>
+                                    <Button Content="Ra theo phê duyệt" Command="{Binding ExceptionExitCommand}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Expander>
                         <!-- Hàng Nút Thao Tác Làn Ra -->
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
@@ -758,6 +781,12 @@
                               SelectionMode="Single">
 
                         <DataGrid.Columns>
+                            <DataGridTextColumn Header="Khóa an ninh" Binding="{Binding SecurityHold}" Width="Auto" MaxWidth="170">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#B42318"/><Setter Property="FontWeight" Value="Bold"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Ngoại lệ" Binding="{Binding ExceptionReason}" Width="Auto" MaxWidth="150"/>
                             <!-- Mã vé -->
                             <DataGridTextColumn Header="{loc:LocalizedText Str_GateUi_ColTicket}" Binding="{Binding TicketCode}" Width="Auto" MinWidth="130">
                                 <DataGridTextColumn.ElementStyle>

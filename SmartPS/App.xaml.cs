@@ -235,6 +235,7 @@ public partial class App : Application
         services.AddTransient<LoginViewModel>();
         services.AddTransient<DashboardViewModel>();
         services.AddTransient<SmartPS.ViewModels.Overview.OverviewViewModel>();
+        services.AddTransient<SmartPS.Services.GateControl.ExitSecurity>();
         services.AddTransient<SmartPS.ViewModels.GateControl.GateControlViewModel>();
         services.AddTransient<SmartPS.ViewModels.ParkingMap.ParkingMapViewModel>();
         services.AddTransient<SmartPS.ViewModels.Customers.CustomersViewModel>();

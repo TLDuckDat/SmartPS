@@ -394,6 +394,7 @@ public class GateControlViewModel : ViewModelBase
         {
             if (SetProperty(ref _matchedSession, value))
             {
+                ExitCode = "";
                 EvaluatePlateMatch();
             }
         }
@@ -511,7 +512,7 @@ public class GateControlViewModel : ViewModelBase
     public bool IsBarrierOutOpen
     {
         get => _isBarrierOutOpen;
-        set => SetProperty(ref _isBarrierOutOpen, value);
+        private set => SetProperty(ref _isBarrierOutOpen, value);
     }
 
     private bool _isOutOcrBusy;
@@ -655,7 +656,88 @@ public class GateControlViewModel : ViewModelBase
     public AsyncRelayCommand QuickTestOutCommand { get; }
     public AsyncRelayCommand RunOutOcrCommand { get; }
     public AsyncRelayCommand ConfirmCheckOutCommand { get; }
-    public RelayCommand ToggleBarrierOutCommand { get; }
+    private readonly ExitSecurity? _security;
+    private string _exitCode = "";
+    public string ExitCode
+    {
+        get => _exitCode;
+        set { if (SetProperty(ref _exitCode, value)) ConfirmCheckOutCommand?.RaiseCanExecuteChanged(); }
+    }
+    public string IncidentReason { get; set; } = "";
+    public bool PaperTicket { get; set; }
+    public AsyncRelayCommand ScanExitCommand { get; }
+    public AsyncRelayCommand HoldCommand { get; }
+    public AsyncRelayCommand ReissueCommand { get; }
+    public AsyncRelayCommand LostCommand { get; }
+    public AsyncRelayCommand ApproveCommand { get; }
+    public AsyncRelayCommand UnlockCommand { get; }
+    public AsyncRelayCommand ExceptionExitCommand { get; }
+
+    private async Task SecurityAction(ExitAction action)
+    {
+        if (_security == null || MatchedSession is not { } session) return;
+        if (action is ExitAction.Approve or ExitAction.Unlock &&
+            !_dialogService.ShowYesNo($"Đã kiểm tra giấy tờ, ảnh vào và quyền sử dụng xe {session.LicensePlate}?", "Xác minh chủ xe")) return;
+        try
+        {
+            var ticket = await _security.ActAsync(_authService.CurrentUser?.UserId ?? 0, session.SessionId, action, IncidentReason);
+            if (ticket != null && !DisplayTicket(ticket)) throw new InvalidOperationException("Chưa in vé QR");
+            ExitCode = "";
+            OutStatusMessage = "Đã ghi nhận • " + session.LicensePlate;
+            await LoadActiveSessionsAsync();
+        }
+        catch (Exception e) { _dialogService.ShowWarning(e.Message); }
+    }
+
+    private static bool DisplayTicket(ExitTicket ticket)
+    {
+        var bitmap = new BitmapImage();
+        using var stream = new MemoryStream(Convert.FromBase64String(ticket.Png));
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        bitmap.EndInit();
+        var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(20) };
+        var slip = new System.Windows.Controls.StackPanel { Background = Brushes.White };
+        slip.Children.Add(new System.Windows.Controls.TextBlock {
+            Text = $"SmartPS   {ticket.Plate}   {ticket.Entered.ToLocalTime():dd/MM HH:mm}", Foreground = Brushes.Black,
+            HorizontalAlignment = HorizontalAlignment.Center });
+        slip.Children.Add(new System.Windows.Controls.Image { Source = bitmap, Width = 290, Height = 290 });
+        panel.Children.Add(slip);
+        var dialog = new Window { Owner = Application.Current.MainWindow, Content = panel, Title = "Vé gửi xe",
+            SizeToContent = SizeToContent.WidthAndHeight, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        var button = new System.Windows.Controls.Button { Padding = new Thickness(10) };
+        if (ticket.Expires == null)
+        {
+            button.Content = "In vé QR • giữ phiếu bên người";
+            button.Click += (_, _) =>
+            {
+                try
+                {
+                    var printer = new System.Windows.Controls.PrintDialog();
+                    if (printer.ShowDialog() == true)
+                    {
+                        printer.PrintVisual(slip, "SmartPS");
+                        dialog.DialogResult = true;
+                    }
+                }
+                catch (Exception e) { MessageBox.Show(e.Message); }
+            };
+        }
+        else
+        {
+            button.Content = $"Quét trước {ticket.Expires.Value.ToLocalTime():HH:mm:ss} • Lưu ảnh rồi đóng";
+            button.Click += (_, _) => dialog.DialogResult = true;
+        }
+        panel.Children.Add(button);
+        if (ticket.Expires != null)
+        {
+            var paper = new System.Windows.Controls.Button { Content = "Không quét được • chuyển sang vé giấy", Padding = new Thickness(8) };
+            paper.Click += (_, _) => dialog.DialogResult = false;
+            panel.Children.Add(paper);
+        }
+        return dialog.ShowDialog() == true;
+    }
 
     public AsyncRelayCommand RefreshActiveSessionsCommand { get; }
 
@@ -679,7 +761,7 @@ public class GateControlViewModel : ViewModelBase
         IAudioAlertService? audioAlertService = null,
         IPaymentService? paymentService = null,
         IUserPreferencesStore? preferences = null,
-        IOcrFeedbackService? ocrFeedbackService = null)
+        IOcrFeedbackService? ocrFeedbackService = null, ExitSecurity? security = null)
     {
         _preferences = preferences;
         _ocrFeedbackService = ocrFeedbackService;
@@ -700,9 +782,6 @@ public class GateControlViewModel : ViewModelBase
         _vietQrStatusText = _localizationService.GetString("Str_GateUi_QrCreatingStatus");
         RefreshPaymentMethodOptions();
         _localizationService.LanguageChanged += OnLanguageChanged;
-
-        // Lắng nghe sự kiện kết thúc phiên gửi xe (qua Webhook hoặc thanh toán)
-        _gateControlService.SessionCompleted += OnSessionCompleted;
 
         // Timer polling kiểm tra trạng thái thanh toán VietQR
         _vietQrPollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
@@ -743,8 +822,18 @@ public class GateControlViewModel : ViewModelBase
         SelectOutImageCommand = new RelayCommand(ExecuteSelectOutImage);
         QuickTestOutCommand = new AsyncRelayCommand(ExecuteQuickTestOutAsync);
         RunOutOcrCommand = new AsyncRelayCommand(ExecuteRunOutOcrAsync);
-        ConfirmCheckOutCommand = new AsyncRelayCommand(ExecuteConfirmCheckOutAsync, () => _permissionService.HasPermission(Permissions.ParkingCheckOut));
-        ToggleBarrierOutCommand = new RelayCommand(() => IsBarrierOutOpen = !IsBarrierOutOpen);
+        ConfirmCheckOutCommand = new AsyncRelayCommand(ExecuteConfirmCheckOutAsync, () => ExitCode.Length == 64 && _permissionService.HasPermission(Permissions.ParkingCheckOut));
+        _security = security;
+        ScanExitCommand = new AsyncRelayCommand(async () =>
+        {
+            if (IsAutoModeEnabled && ExitCode.Length == 64) await PerformCheckOutAsync(true);
+        });
+        HoldCommand = new AsyncRelayCommand(() => SecurityAction(ExitAction.Lock));
+        ReissueCommand = new AsyncRelayCommand(() => SecurityAction(ExitAction.Reissue));
+        LostCommand = new AsyncRelayCommand(() => SecurityAction(ExitAction.Request));
+        ApproveCommand = new AsyncRelayCommand(() => SecurityAction(ExitAction.Approve), () => _permissionService.HasPermission(Permissions.IncidentManage));
+        UnlockCommand = new AsyncRelayCommand(() => SecurityAction(ExitAction.Unlock), () => _permissionService.HasPermission(Permissions.IncidentManage));
+        ExceptionExitCommand = new AsyncRelayCommand(ExecuteConfirmCheckOutAsync, () => _permissionService.HasPermission(Permissions.ParkingCheckOut));
 
         // Commands Thanh Toán VietQR
         CancelVietQrPaymentCommand = new AsyncRelayCommand(ExecuteCancelVietQrPaymentAsync);
@@ -1171,6 +1260,30 @@ public class GateControlViewModel : ViewModelBase
                 InStatusMessage = LiveText.Compose($"{InStatusMessage} | ⚠ {warning}");
             }
 
+            if (result.Session is { IsMonthlyPass: false } entered)
+            {
+                try
+                {
+                    var slip = await _security!.ActAsync(request.CreatedByUserId ?? 0, entered.SessionId,
+                        PaperTicket ? ExitAction.Paper : ExitAction.Claim, "");
+                    var delivered = DisplayTicket(slip!);
+                    if (slip!.Expires != null)
+                    {
+                        if (await _security.HasReceivedAsync(entered.SessionId)) delivered = true;
+                        else
+                        {
+                            var paper = await _security.ActAsync(request.CreatedByUserId ?? 0, entered.SessionId, ExitAction.Paper, "");
+                            delivered = DisplayTicket(paper!);
+                        }
+                    }
+                    if (!delivered) throw new InvalidOperationException("Chưa in vé QR");
+                }
+                catch (Exception e)
+                {
+                    _dialogService.ShowError("Đã lưu phiên nhưng chưa giao vé. Cần xử lý tại quầy. " + e.Message);
+                    return false;
+                }
+            }
             // Mở barrier làn vào 3 giây
             IsBarrierInOpen = true;
             _barrierInTimer.Stop();
@@ -1299,28 +1412,8 @@ public class GateControlViewModel : ViewModelBase
 
                 OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutRecognized", OutPlateText, OutConfidenceFormatted, OutProcessingTimeMs);
 
-                // NẾU BẬT CHẾ ĐỘ TỰ ĐỘNG:
-                // 1. Có phí: luôn dừng chờ nhân viên thu tiền và bấm xác nhận, bất kể phương thức thanh toán.
-                // 2. Phí 0đ: chỉ vé tháng tự ra; khách vãng lai luôn chờ nhân viên bấm xác nhận.
-                if ((isAutoTrigger || IsAutoModeEnabled) && MatchedSession != null)
-                {
-                    if (CalculatedFee > 0)
-                    {
-                        OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAwaitingPayment", OutPlateText, CalculatedFee);
-                        return false;
-                    }
-
-                    if (!IsMonthlyTicketOut)
-                    {
-                        OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAwaitingConfirm", OutPlateText);
-                        return false;
-                    }
-
-                    OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutAutoCompleting", OutPlateText);
-                    await Task.Delay(200); // Đệm mượt
-                    var checkOutSuccess = await PerformCheckOutAsync(silent: true);
-                    return checkOutSuccess;
-                }
+                if (MatchedSession != null)
+                    OutStatusMessage = MatchedSession.SecurityHold == null ? "Chờ quét QR lấy xe" : "XE ĐANG KHÓA • " + MatchedSession.SecurityHold;
                 return true;
             }
             else
@@ -1474,7 +1567,7 @@ public class GateControlViewModel : ViewModelBase
         }
 
         // Nếu đã có biển số OCR thì bắt buộc phải khớp với biển số lúc vào.
-        if (!string.IsNullOrWhiteSpace(OutPlateText) && IsPlateMatched != true)
+        if (string.IsNullOrWhiteSpace(OutPlateText) || IsPlateMatched != true)
         {
             var message = _localizationService.GetString("Msg_GateUi_PlateMismatchBlock", sessionSnapshot.LicensePlate, OutPlateText);
             OutStatusMessage = LiveText.Compose($"🔴 [{_localizationService.GetString("Str_GateUi_TagOutDenied")}] {message}");
@@ -1485,13 +1578,29 @@ public class GateControlViewModel : ViewModelBase
         var inTimeStr = sessionSnapshot.CheckInTimeLocal.ToString("dd/MM/yyyy HH:mm:ss");
         var durationStr = DurationFormatted;
 
-        if (SelectedPaymentMethod == PaymentMethod.VietQR && CalculatedFee > 0 && !IsMonthlyTicketOut)
+        var observed = OutPlateText;
+        var scanned = ExitCode;
+        if (CalculatedFee > 0 && _security != null && (SelectedPaymentMethod == PaymentMethod.VietQR || silent))
         {
-            return await InitiateVietQrPaymentAsync(silent);
+            var check = await _security.BeforePaymentAsync(sessionSnapshot.SessionId, _authService.CurrentUser?.UserId ?? 0, scanned);
+            if (MatchedSession != sessionSnapshot || observed != OutPlateText || scanned != ExitCode) return false;
+            if (check.Error != null)
+            {
+                OutStatusMessage = check.Error;
+                return false;
+            }
+            if (!check.Paid)
+            {
+                if (SelectedPaymentMethod == PaymentMethod.VietQR) return await InitiateVietQrPaymentAsync(silent);
+                OutStatusMessage = "Xác nhận đã thu tiền để cho xe ra";
+                return false;
+            }
         }
+        if (silent && !IsAutoModeEnabled) return false;
 
         var request = new GateCheckOutRequest
         {
+            ObservedPlate = observed, ExitCode = scanned, Automatic = silent,
             SessionId = sessionSnapshot.SessionId,
             ActorUserId = _authService.CurrentUser?.UserId ?? 0,
             CheckOutImagePath = OutAnnotatedImagePath ?? OutImagePath,
@@ -1676,34 +1785,6 @@ public class GateControlViewModel : ViewModelBase
     private string _outReadyDefault = string.Empty;
     private string _visitorBadgeDefault = string.Empty;
 
-    private void OnSessionCompleted(object? sender, ParkingSession session)
-    {
-        if (session == null) return;
-
-        Application.Current?.Dispatcher?.InvokeAsync(async () =>
-        {
-            if (MatchedSession != null && MatchedSession.SessionId == session.SessionId)
-            {
-                if (IsVietQrModalOpen)
-                {
-                    _vietQrPollTimer.Stop();
-                    IsVietQrPaidSuccess = true;
-                    VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrPaidOpening");
-
-                    IsBarrierOutOpen = true;
-                    _barrierOutTimer.Stop();
-                    _barrierOutTimer.Start();
-                    PlayNotificationSound();
-
-                    OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutPaidQr", session.LicensePlate, session.TotalFee);
-
-                    }
-            }
-
-            await LoadActiveSessionsAsync();
-        });
-    }
-
     private async void OnVietQrPollTick(object? sender, EventArgs e)
     {
         if (!IsVietQrModalOpen || VietQrPaymentId <= 0 || _paymentService == null)
@@ -1731,14 +1812,11 @@ public class GateControlViewModel : ViewModelBase
                 IsVietQrPaidSuccess = true;
                 VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrPaidOpening");
 
-                IsBarrierOutOpen = true;
-                _barrierOutTimer.Stop();
-                _barrierOutTimer.Start();
-                PlayNotificationSound();
+
 
                 if (MatchedSession != null)
                 {
-                    OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutPaid", MatchedSession.LicensePlate, status.Amount);
+                    OutStatusMessage = _localizationService.GetString("Msg_GateUi_QrPaidOpening");
                 }
 
                 await LoadActiveSessionsAsync();
@@ -1769,14 +1847,11 @@ public class GateControlViewModel : ViewModelBase
                 _vietQrPollTimer.Stop();
                 IsVietQrPaidSuccess = true;
                 VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrConfirmed");
-                IsBarrierOutOpen = true;
-                _barrierOutTimer.Stop();
-                _barrierOutTimer.Start();
-                PlayNotificationSound();
+
 
                 if (MatchedSession != null)
                 {
-                    OutStatusMessage = _localizationService.GetString("Msg_GateUi_OutPaid", MatchedSession.LicensePlate, status.Amount);
+                    OutStatusMessage = _localizationService.GetString("Msg_GateUi_QrPaidOpening");
                 }
 
                 await LoadActiveSessionsAsync();
@@ -1807,10 +1882,7 @@ public class GateControlViewModel : ViewModelBase
             _vietQrPollTimer.Stop();
             IsVietQrPaidSuccess = true;
             VietQrStatusText = _localizationService.GetString("Msg_GateUi_QrGatewayPaid");
-            IsBarrierOutOpen = true;
-            _barrierOutTimer.Stop();
-            _barrierOutTimer.Start();
-            PlayNotificationSound();
+
 
             await LoadActiveSessionsAsync();
         }
@@ -1853,17 +1925,10 @@ public class GateControlViewModel : ViewModelBase
         IsVietQrPaidSuccess = false;
         IsVietQrLoading = false;
 
-        MatchedSession = null;
-        OutPlateText = string.Empty;
-        OutImagePath = null;
-        OutAnnotatedImagePath = null;
-        OutCropImagePath = null;
-        IsPlateMatched = null;
-        DurationFormatted = string.Empty;
-        CalculatedFee = 0;
-        FeeDetails = string.Empty;
         VietQrImageSource = null;
         VietQrPaymentId = 0;
+        OutStatusMessage = "Đã nhận tiền • xác nhận QR lấy xe";
+        if (IsAutoModeEnabled && ExitCode.Length == 64) ScanExitCommand.Execute(null);
     }
 
     private static void CopyToClipboard(string text)
