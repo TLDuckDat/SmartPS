@@ -46,6 +46,7 @@
     <PackageReference Include="OpenTK" NoWarn="NU1701" />
     <PackageReference Include="OpenTK.GLWpfControl" NoWarn="NU1701" />
     <PackageReference Include="SkiaSharp.Views.WPF" NoWarn="NU1701" />
+    <PackageReference Include="ZXing.Net" />
   </ItemGroup>
 
 </Project>

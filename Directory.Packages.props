@@ -26,6 +26,7 @@
     <PackageVersion Include="OpenTK" Version="3.3.1" />
     <PackageVersion Include="OpenTK.GLWpfControl" Version="3.3.0" />
     <PackageVersion Include="QRCoder" Version="1.8.0" />
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
     <PackageVersion Include="QuestPDF" Version="2026.9.1" />
     <PackageVersion Include="SkiaSharp" Version="3.119.0" />
     <PackageVersion Include="SkiaSharp.Views.WPF" Version="3.119.0" />

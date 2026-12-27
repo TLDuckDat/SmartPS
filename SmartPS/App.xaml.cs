@@ -311,6 +311,11 @@ public partial class App : Application
         // 6. Tỷ giá để đổi đơn vị tiền theo ngôn ngữ
         ServiceProvider.GetRequiredService<SmartPS.Services.Currency.ExchangeRateService>().Start();
 
+        // Trang mã lấy xe để demo: chỉ chạy khi cấu hình DemoCodes:Folder
+        SmartPS.Services.GateControl.DemoCodes.Folder = configuration["DemoCodes:Folder"];
+        var demoCodesFactory = ServiceProvider.GetRequiredService<IDbContextFactory<SmartPsDbContext>>();
+        _ = Task.Run(() => SmartPS.Services.GateControl.DemoCodes.RunAsync(demoCodesFactory, CancellationToken.None));
+
         // 7. Khởi tạo và hiển thị màn hình Đăng nhập
         var loginView = ServiceProvider.GetRequiredService<LoginView>();
         loginView.ViewModel.SetInitialDbStatus(dbConnected);

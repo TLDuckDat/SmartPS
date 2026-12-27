@@ -177,3 +177,20 @@ SmartPS/
 WPF và Web phải dùng cùng cơ sở dữ liệu đã áp dụng migration `20261226154948_ExitAndMonthlyPolicy`. Cập nhật đồng bộ các máy trạm. Vào Cài đặt, nhập URL HTTPS của cổng khách mà điện thoại truy cập được, kiểm tra các tỷ lệ theo loại xe và cấu hình đầu đọc gửi Enter sau mã QR. Nếu bỏ trống địa chỉ Web, quầy sử dụng vé giấy.
 
 Khách lượt quét mã nhận vé trên màn hình cổng, lưu PNG và xuất trình ảnh khi ra. Vé tháng dùng QR động trong mục xe đang gửi. Nhân viên kiểm tra mã ở cả chế độ tự động và thủ công. Khi có sự cố, khóa phiên và chuyển quản lý xác minh.
+
+Ở làn ra có thể quét mã, dán mã hoặc bấm **Chọn ảnh QR** để chọn ảnh vé đã lưu. App hiện biển số của mã và so với xe đã chọn hoặc ảnh xe ra, không khớp thì không cho ra.
+
+### Trang mã lấy xe để demo
+
+Để thử làn ra mà không có máy quét, chạy từ thư mục gốc:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/demo-qr.ps1
+```
+
+Lệnh này mở app và trang `demo_qr/Ma_lay_xe.html`. Xe mới tự hiện trong trang sau vài giây, kèm nút chép mã và ảnh QR lưu trong `demo_qr/qr`. Khi chưa có cổng web, để trống địa chỉ Web trong Cài đặt hoặc chọn in vé QR giấy cho khách lượt.
+
+- Mỗi máy có dữ liệu và mã riêng. Mã của máy này không dùng được trên máy khác, trừ khi dùng chung cơ sở dữ liệu.
+- Xe đã vào bãi trước khi bật trang thì không có mã, vì hệ thống chỉ lưu dấu băm.
+- Muốn bật khi chạy app theo cách khác hoặc chạy web, đặt `DemoCodes:Folder` là đường dẫn thư mục trong cấu hình.
+- Trang chứa mã lấy xe dạng rõ. Tính năng mặc định tắt, chỉ dùng để demo, không bật ở bãi xe thật và không commit thư mục này.

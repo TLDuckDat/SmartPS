@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Mã lấy xe SmartPS</title><style>
+body{font:16px/1.5 "Segoe UI",Arial,sans-serif;margin:0;background:#f3f5f7;color:#142c42}header{position:sticky;top:0;z-index:1;background:#fff;padding:14px 24px;border-bottom:1px solid #d5dde4;display:flex;gap:12px;flex-wrap:wrap;align-items:center}h1{font-size:20px;margin:0 12px 0 0}input,select{font:inherit;padding:8px 12px;border:1px solid #9fb0bf;border-radius:8px}#tb{color:#52667a}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:20px 24px}article{background:#fff;border:1px solid #d5dde4;border-radius:12px;padding:12px}.xe{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#e6ebef}h2{margin:8px 0 0;font-size:22px}p{margin:4px 0}.f{font-size:14px;color:#52667a}
+button{width:100%;margin-top:8px;padding:10px;font:inherit;font-weight:600;border:0;border-radius:8px;background:#006b57;color:#fff;cursor:pointer}button.phu{background:#e8eef2;color:#142c42}details{margin-top:8px}details img{width:100%}</style>
+<header><h1>Mã lấy xe</h1><input id="q" placeholder="Tìm biển số" aria-label="Tìm biển số"><select id="l" aria-label="Loại xe"><option value="">Mọi loại xe</option><option value="2">Ô tô</option><option value="1">Xe máy</option></select><select id="t" aria-label="Trạng thái"><option value="do">Đang trong bãi</option><option value="ok">Có mã lấy xe</option><option value="ra">Đã ra</option><option value="">Tất cả</option></select><span id="tb" role="status">Đang đọc dữ liệu…</span></header><main></main><script>
+const $=i=>document.getElementById(i),M=document.querySelector('main'),n=s=>s.toUpperCase().replace(/[^0-9A-Z]/g,'');let ds=[],cu='';
+const LY={cho:'Khách chưa quét nhận vé nên chưa có mã.',khong:'Không có mã: vé cấp trước khi bật trang này, hoặc đã báo mất hay khóa xe.',thang:'Vé tháng: khách lấy mã trên web, mã đổi mỗi 60 giây.'};
+function el(t,o,...c){const e=Object.assign(document.createElement(t),o);e.append(...c);return e}
+async function chep(b,s){try{await navigator.clipboard.writeText(s)}catch{const t=el('textarea',{value:s});document.body.append(t);t.select();document.execCommand('copy');t.remove()}const c=b.textContent;b.textContent='Đã chép';setTimeout(()=>b.textContent=c,1500)}
+function ve(){const mo=new Set([...document.querySelectorAll('details[open]')].map(d=>d.dataset.v)),k=$('t').value;
+const x=ds.filter(d=>n(d.bien).includes(n($('q').value))&&(!$('l').value||d.loai==$('l').value)&&(!k||(k=='do'?d.tt!='ra':d.tt==k)));
+M.replaceChildren(...x.map(d=>{const a=el('article');if(d.src)a.append(el('img',{className:'xe',src:d.src,alt:'Ảnh xe '+d.bien,loading:'lazy'}));
+a.append(el('h2',{textContent:d.bien}),el('p',{textContent:[d.ten,d.o&&'ô '+d.o].filter(Boolean).join(', ')}),el('p',{textContent:'Vào '+d.vao}));
+if(d.ra)a.append(el('p',{textContent:'Đã ra '+d.ra}));a.append(el('p',{className:'f',textContent:'Vé '+d.ve}));
+if(d.ma){const b=el('button',{textContent:'Chép mã lấy xe'});b.onclick=()=>chep(b,d.ma);a.append(b)}else if(LY[d.tt])a.append(el('p',{className:'f',textContent:LY[d.tt]}));
+if(d.anh&&d.tt!='ra'){const b=el('button',{className:'phu',textContent:'Chép đường dẫn ảnh'});b.onclick=()=>chep(b,d.anh);a.append(b)}
+if(d.qr){const t=el('details',{open:mo.has(d.ve)},el('summary',{textContent:'Xem QR'}),el('img',{src:d.qr,alt:'QR lấy xe '+d.bien,loading:'lazy'}));t.dataset.v=d.ve;a.append(t)}return a}));
+$('tb').textContent=ds.filter(d=>d.tt!='ra').length+' xe trong bãi, '+ds.filter(d=>d.ma).length+' xe có mã. Tự cập nhật khi SmartPS đang chạy.'}
+function capNhat(d){const s=JSON.stringify(d);if(s!==cu){cu=s;ds=d;ve()}}
+function doc(){const s=el('script',{src:'du_lieu.js?'+Date.now()});s.onload=()=>s.remove();s.onerror=()=>{s.remove();if(!cu)$('tb').textContent='Chưa có dữ liệu. Hãy mở SmartPS với trang mã xe đã bật.'};document.body.append(s)}
+$('q').oninput=$('l').onchange=$('t').onchange=ve;doc();setInterval(doc,3000);
+</script></html>

@@ -55,6 +55,9 @@ appsettings.Local.json
 *.pfx
 *.publishsettings
 
+# Trang mã lấy xe khi demo (chứa mã dạng rõ)
+demo_qr/
+
 # Hệ điều hành (Windows / macOS / Linux)
 Thumbs.db
 ehthumbs.db

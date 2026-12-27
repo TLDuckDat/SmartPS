@@ -42,6 +42,8 @@ foreach (var (option, includePrivate) in new[] { ("--export-desktop-keys", false
 
 builder.ConfigureSmartPsWeb();
 builder.Services.AddScoped<SmartPS.Services.GateControl.ExitSecurity>();
+SmartPS.Services.GateControl.DemoCodes.Folder = builder.Configuration["DemoCodes:Folder"];
+builder.Services.AddHostedService<SmartPS.Web.Api.Jobs.DemoCodesJob>();
 var app = builder.Build();
 
 // "--migrate": áp dụng migrations + seed, mã hoá CCCD cũ còn dạng rõ, rồi thoát.

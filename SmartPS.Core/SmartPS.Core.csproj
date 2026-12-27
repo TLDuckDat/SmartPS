@@ -48,4 +48,8 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Services\GateControl\DemoCodes.html" LogicalName="SmartPS.DemoCodes.html" />
+  </ItemGroup>
+
 </Project>

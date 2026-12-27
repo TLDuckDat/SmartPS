@@ -1324,6 +1324,11 @@
     <sys:String x:Key="Msg_GateUi_CodeMismatch">QRコードは車両 {0} のもので、{1} ではありません。出庫できません。</sys:String>
     <sys:String x:Key="Msg_GateUi_CodePickVehicle">QRコードは車両 {0} のものです。一覧から車両を選択するか、出庫車両の写真を選択して照合してください。</sys:String>
     <sys:String x:Key="Msg_GateUi_CodeInvalid">QRコードが正しくないか、有効期限が切れています。</sys:String>
+    <sys:String x:Key="Str_GateUi_PickQr">QR画像を選択</sys:String>
+    <sys:String x:Key="Str_GateUi_PickQrTip">出庫QRコードのあるチケット画像を選択</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrNotFound">画像からQRコードを読み取れません。より鮮明な画像を選択してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrIsClaimLink">これは入庫時のチケット受取用コードで、出庫コードではありません。お客様が保存したチケット画像を選択してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrNotExitCode">この画像にはSmartPSの出庫コードが含まれていません。</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateOutMissing">出庫ナンバーがありません。QRコードを貼り付けるか、写真を選択するか、ナンバーを入力してください。</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedSession">ナンバー一致: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMismatchSession">警告: 入場ナンバー「{0}」と出場ナンバー「{1}」が異なります！</sys:String>

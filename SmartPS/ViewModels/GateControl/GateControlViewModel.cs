@@ -655,6 +655,7 @@ public class GateControlViewModel : ViewModelBase
     public RelayCommand ToggleBarrierInCommand { get; }
 
     public RelayCommand SelectOutImageCommand { get; }
+    public AsyncRelayCommand SelectExitQrCommand { get; }
     public AsyncRelayCommand QuickTestOutCommand { get; }
     public AsyncRelayCommand RunOutOcrCommand { get; }
     public AsyncRelayCommand ConfirmCheckOutCommand { get; }
@@ -939,6 +940,7 @@ public class GateControlViewModel : ViewModelBase
 
         // Commands Làn Ra
         SelectOutImageCommand = new RelayCommand(ExecuteSelectOutImage);
+        SelectExitQrCommand = new AsyncRelayCommand(ExecuteSelectExitQrAsync);
         QuickTestOutCommand = new AsyncRelayCommand(ExecuteQuickTestOutAsync);
         RunOutOcrCommand = new AsyncRelayCommand(ExecuteRunOutOcrAsync);
         ConfirmCheckOutCommand = new AsyncRelayCommand(ExecuteConfirmCheckOutAsync, () => ExitCode.Length == 64 && _permissionService.HasPermission(Permissions.ParkingCheckOut));
@@ -1447,6 +1449,37 @@ public class GateControlViewModel : ViewModelBase
     #endregion
 
     #region Làn Ra Methods & Auto Pipeline
+
+    /// <summary>Chọn ảnh vé đã lưu, đọc mã lấy xe trong ảnh rồi điền như khi quét.</summary>
+    private async Task ExecuteSelectExitQrAsync()
+    {
+        var path = _dialogService.ShowOpenFileDialog(title: _localizationService.GetString("Str_GateUi_PickQrTip"));
+        if (string.IsNullOrEmpty(path)) return;
+
+        string? text;
+        try
+        {
+            text = await Task.Run(() => QrImageReader.Read(path));
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or System.Runtime.InteropServices.COMException
+            or UnauthorizedAccessException or FileFormatException)
+        {
+            text = null;
+        }
+
+        var isCode = text is { Length: 64 } && text.All(Uri.IsHexDigit);
+        if (!isCode)
+        {
+            OutStatusMessage = _localizationService.GetString(text == null ? "Msg_GateUi_QrNotFound"
+                : text.Contains("/receive-ticket#", StringComparison.Ordinal) ? "Msg_GateUi_QrIsClaimLink" : "Msg_GateUi_QrNotExitCode");
+            _dialogService.ShowWarning(OutStatusMessage);
+            return;
+        }
+
+        // Chọn lại đúng ảnh cũ vẫn phải kiểm tra lại từ đầu
+        ExitCode = "";
+        ExitCode = text!.ToUpperInvariant();
+    }
 
     private void ExecuteSelectOutImage()
     {

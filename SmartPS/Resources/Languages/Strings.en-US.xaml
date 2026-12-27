@@ -1324,6 +1324,11 @@
     <sys:String x:Key="Msg_GateUi_CodeMismatch">The QR code belongs to {0}, not {1}. Check-out is blocked.</sys:String>
     <sys:String x:Key="Msg_GateUi_CodePickVehicle">The QR code belongs to {0}. Select the vehicle in the list or choose an exit photo to reconcile.</sys:String>
     <sys:String x:Key="Msg_GateUi_CodeInvalid">The QR code is incorrect or has expired.</sys:String>
+    <sys:String x:Key="Str_GateUi_PickQr">Choose QR image</sys:String>
+    <sys:String x:Key="Str_GateUi_PickQrTip">Choose a ticket image with the exit QR code</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrNotFound">No QR code could be read from the image. Choose a clearer one.</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrIsClaimLink">This is the ticket link shown at entry, not the exit code. Choose the ticket image the customer saved.</sys:String>
+    <sys:String x:Key="Msg_GateUi_QrNotExitCode">This image does not contain a SmartPS exit code.</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateOutMissing">No exit plate yet. Paste the exit QR code, choose a photo or type the plate.</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedSession">Plate matched: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMismatchSession">WARNING: entry plate '{0}' differs from exit plate '{1}'!</sys:String>

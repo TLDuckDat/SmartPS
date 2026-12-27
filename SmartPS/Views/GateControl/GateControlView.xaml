@@ -670,6 +670,12 @@
 
                         <DockPanel Margin="0,0,0,5">
                             <TextBlock Text="QR lấy xe" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}"
+                                    Height="32" Padding="10,0" Margin="6,0,0,0"
+                                    Command="{Binding SelectExitQrCommand}"
+                                    ToolTip="{DynamicResource Str_GateUi_PickQrTip}">
+                                <TextBlock Text="{DynamicResource Str_GateUi_PickQr}" FontSize="12"/>
+                            </Button>
                             <TextBox Text="{Binding ExitCode,UpdateSourceTrigger=PropertyChanged}" MaxLength="64" ToolTip="Quét mã và nhấn Enter">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="{Binding ScanExitCommand}"/>

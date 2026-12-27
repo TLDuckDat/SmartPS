@@ -117,6 +117,7 @@ public sealed class ExitSecurity(IDbContextFactory<SmartPsDbContext> factory, IA
                 .SetProperty(x => x.IsClaimToken, false).SetProperty(x => x.TokenExpiresUtc, (DateTime?)null), ct);
         if (changed != 1) return null;
         await tx.CommitAsync(ct);
+        DemoCodes.Save(s, token);
         return Ticket(s, token);
     }
 
@@ -158,6 +159,7 @@ public sealed class ExitSecurity(IDbContextFactory<SmartPsDbContext> factory, IA
         var s = await db.ParkingSessions.Include(x => x.VehicleType).SingleAsync(x => x.SessionId == id && x.Status == SessionStatus.Active, ct);
         if (s.SecurityHold != null && action != ExitAction.Unlock) throw new InvalidOperationException("Xe đang khóa • " + s.SecurityHold);
         ExitTicket? result = null;
+        string? issued = null;
         if (action is ExitAction.Claim or ExitAction.Paper)
         {
             if (s.IsMonthlyPass || (s.ExitTokenHash != null && !s.IsClaimToken) || s.RequestedBy != null ||
@@ -173,6 +175,7 @@ public sealed class ExitSecurity(IDbContextFactory<SmartPsDbContext> factory, IA
                 if (invalidated != 1) throw new InvalidOperationException("Mã đã được nhận");
             }
             var code = Issue(s, claim, DateTime.UtcNow);
+            if (!claim) issued = code;
             result = Ticket(s, claim ? url!.TrimEnd('/') + "/receive-ticket#" + code : code);
         }
         else
@@ -185,7 +188,8 @@ public sealed class ExitSecurity(IDbContextFactory<SmartPsDbContext> factory, IA
                     if (s.IsMonthlyPass || s.ApprovedBy == null || s.ApprovedBy == actor || s.ApprovalExpiresUtc == null ||
                         s.ApprovalExpiresUtc <= DateTime.UtcNow) throw new InvalidOperationException("Cần duyệt ngoại lệ còn hiệu lực cho vé lượt");
                     Revoke(s);
-                    result = Ticket(s, Issue(s, false, DateTime.UtcNow));
+                    issued = Issue(s, false, DateTime.UtcNow);
+                    result = Ticket(s, issued);
                     break;
                 case ExitAction.Unlock:
                     if (s.SecurityHold == null) throw new InvalidOperationException("Xe chưa khóa");
@@ -212,6 +216,7 @@ public sealed class ExitSecurity(IDbContextFactory<SmartPsDbContext> factory, IA
             id.ToString(), new { actor, reason, s.RequestedBy, s.ApprovedBy }), ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        if (issued != null) DemoCodes.Save(s, issued);
         return result;
     }
 }
