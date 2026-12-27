@@ -29,8 +29,22 @@ describe('Exit tickets', () => {
     expect(location.hash).toBe('');
     expect(invoke).toHaveBeenCalledExactlyOnceWith(receiveParkingTicket, { body: { code } });
     const link = fixture.nativeElement.querySelector('a');
-    expect(link.download).toBe('SmartPS.png');
+    expect(link.download).toBe('SmartPS-59X112345.png');
     expect(link.href).toBe('data:image/png;base64,AA==');
+  });
+
+  it('offers only sharing when the phone can share files', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { canShare: () => true, share });
+    history.replaceState(null, '', '/receive-ticket#' + 'B'.repeat(64));
+    invoke.mockResolvedValue({ plate: '51F76133', entered: '2026-12-27T03:00:00Z', png: 'AA==' });
+    const fixture = TestBed.createComponent(ReceiveTicketPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a')).toBeNull();
+    fixture.nativeElement.querySelector('button').click();
+    expect(share.mock.calls[0][0].files[0].name).toBe('SmartPS-51F76133.png');
+    vi.unstubAllGlobals();
   });
 
   it('does not submit a missing claim token', () => {

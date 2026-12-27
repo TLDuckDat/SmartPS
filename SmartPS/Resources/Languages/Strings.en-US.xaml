@@ -1319,7 +1319,12 @@
     <sys:String x:Key="Msg_GateUi_OutOcrError">Exit lane OCR error: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedNamed">Plate matched: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMismatchNamed">WARNING: entry plate '{0}' differs from exit plate '{1}'!</sys:String>
-    <sys:String x:Key="Msg_GateUi_SessionSelected">Vehicle {0} selected. Recognize the leaving vehicle's plate to reconcile.</sys:String>
+    <sys:String x:Key="Msg_GateUi_SessionSelected">Vehicle {0} selected. Paste its exit QR code or choose an exit photo to reconcile.</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeMatched">The QR code belongs to {0} and matches the selected vehicle.</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeMismatch">The QR code belongs to {0}, not {1}. Check-out is blocked.</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodePickVehicle">The QR code belongs to {0}. Select the vehicle in the list or choose an exit photo to reconcile.</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeInvalid">The QR code is incorrect or has expired.</sys:String>
+    <sys:String x:Key="Msg_GateUi_PlateOutMissing">No exit plate yet. Paste the exit QR code, choose a photo or type the plate.</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedSession">Plate matched: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMismatchSession">WARNING: entry plate '{0}' differs from exit plate '{1}'!</sys:String>
     <sys:String x:Key="Msg_GateUi_NoSessionToCheckOut">There is no valid parking session to check out.</sys:String>

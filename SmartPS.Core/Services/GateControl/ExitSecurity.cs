@@ -81,6 +81,19 @@ public sealed class ExitSecurity(IDbContextFactory<SmartPsDbContext> factory, IA
         return (paid, error);
     }
 
+    /// <summary>Biển số của lượt gửi ứng với mã lấy xe còn hiệu lực; null khi mã sai, đã thu hồi hoặc hết hạn.</summary>
+    public async Task<string?> FindPlateAsync(int actor, string code, CancellationToken ct = default)
+    {
+        await guard.DemandActorAsync(actor, Permissions.ParkingCheckOut, "ParkingSession", null, ct);
+        var hash = Hash(code.Trim().ToUpperInvariant());
+        var now = DateTime.UtcNow;
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db.ParkingSessions.AsNoTracking()
+            .Where(x => x.ExitTokenHash == hash && !x.IsClaimToken && x.Status == SessionStatus.Active &&
+                (x.TokenExpiresUtc == null || x.TokenExpiresUtc > now))
+            .Select(x => x.LicensePlate).SingleOrDefaultAsync(ct);
+    }
+
     public async Task<bool> HasReceivedAsync(int id)
     {
         await using var db = await factory.CreateDbContextAsync();

@@ -1319,7 +1319,12 @@
     <sys:String x:Key="Msg_GateUi_OutOcrError">出場レーン OCR エラー: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedNamed">ナンバー一致: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMismatchNamed">警告: 入場ナンバー「{0}」と出場ナンバー「{1}」が異なります！</sys:String>
-    <sys:String x:Key="Msg_GateUi_SessionSelected">車両 {0} を選択しました。照合のため出庫車両のナンバーを認識してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_SessionSelected">車両 {0} を選択しました。照合のため出庫QRコードを貼り付けるか、出庫車両の写真を選択してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeMatched">QRコードは車両 {0} のもので、選択した車両と一致します。</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeMismatch">QRコードは車両 {0} のもので、{1} ではありません。出庫できません。</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodePickVehicle">QRコードは車両 {0} のものです。一覧から車両を選択するか、出庫車両の写真を選択して照合してください。</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeInvalid">QRコードが正しくないか、有効期限が切れています。</sys:String>
+    <sys:String x:Key="Msg_GateUi_PlateOutMissing">出庫ナンバーがありません。QRコードを貼り付けるか、写真を選択するか、ナンバーを入力してください。</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedSession">ナンバー一致: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMismatchSession">警告: 入場ナンバー「{0}」と出場ナンバー「{1}」が異なります！</sys:String>
     <sys:String x:Key="Msg_GateUi_NoSessionToCheckOut">出庫できる有効な駐車セッションがありません。</sys:String>

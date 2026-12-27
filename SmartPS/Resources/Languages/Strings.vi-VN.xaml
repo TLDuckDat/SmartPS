@@ -1319,7 +1319,12 @@
     <sys:String x:Key="Msg_GateUi_OutOcrError">Không đọc được biển số xe ra. Vui lòng nhập tay.</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedNamed">Khớp biển số: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMismatchNamed">CẢNH BÁO: biển số lúc vào {0} khác biển số lúc ra {1}!</sys:String>
-    <sys:String x:Key="Msg_GateUi_SessionSelected">Đã chọn xe {0}. Hãy đọc biển số xe đang ra để đối chiếu.</sys:String>
+    <sys:String x:Key="Msg_GateUi_SessionSelected">Đã chọn xe {0}. Hãy dán mã QR lấy xe hoặc chọn ảnh xe ra để đối chiếu.</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeMatched">Mã QR đúng của xe {0}, khớp với xe đã chọn.</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeMismatch">Mã QR là của xe {0}, không phải xe {1}. Không thể cho ra.</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodePickVehicle">Mã QR của xe {0}. Hãy chọn xe trong danh sách hoặc chọn ảnh xe ra để đối chiếu.</sys:String>
+    <sys:String x:Key="Msg_GateUi_CodeInvalid">Mã QR không đúng hoặc đã hết hạn.</sys:String>
+    <sys:String x:Key="Msg_GateUi_PlateOutMissing">Chưa có biển số xe ra. Hãy dán mã QR lấy xe, chọn ảnh hoặc nhập biển số.</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMatchedSession">Khớp biển số: {0}</sys:String>
     <sys:String x:Key="Msg_GateUi_PlateMismatchSession">CẢNH BÁO: biển số lúc vào {0} khác biển số lúc ra {1}!</sys:String>
     <sys:String x:Key="Msg_GateUi_NoSessionToCheckOut">Chưa có xe hợp lệ để cho ra.</sys:String>

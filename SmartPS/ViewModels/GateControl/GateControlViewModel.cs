@@ -334,6 +334,7 @@ public class GateControlViewModel : ViewModelBase
         {
             if (SetProperty(ref _outPlateText, value) && !_suppressOutLaneSync)
             {
+                _isOutPlateFromCode = false;
                 _ = DebounceMatchSessionOutAsync(value);
             }
         }
@@ -394,7 +395,8 @@ public class GateControlViewModel : ViewModelBase
         {
             if (SetProperty(ref _matchedSession, value))
             {
-                ExitCode = "";
+                // Đã biết mã của xe nào thì giữ lại để đối chiếu với xe vừa chọn; mã chưa xác định thì bỏ
+                if (_codePlate == null) ExitCode = "";
                 EvaluatePlateMatch();
             }
         }
@@ -661,7 +663,78 @@ public class GateControlViewModel : ViewModelBase
     public string ExitCode
     {
         get => _exitCode;
-        set { if (SetProperty(ref _exitCode, value)) ConfirmCheckOutCommand?.RaiseCanExecuteChanged(); }
+        set
+        {
+            if (!SetProperty(ref _exitCode, value)) return;
+            ConfirmCheckOutCommand?.RaiseCanExecuteChanged();
+            _ = ResolveExitCodeAsync(value);
+        }
+    }
+
+    // Biển số ứng với mã lấy xe đang nhập; null khi chưa có mã hợp lệ
+    private string? _codePlate;
+    private bool _isOutPlateFromCode;
+    private int _exitCodeVersion;
+
+    /// <summary>
+    /// Mã lấy xe vừa nhập thuộc xe nào thì điền biển số đó vào làn ra rồi so với xe đã chọn. Biển số đã đọc từ ảnh hoặc nhập tay
+    /// không bị ghi đè. Chỉ có mã thì chưa đủ để cho ra: vẫn cần xe được chọn trong danh sách hoặc ảnh làn ra.
+    /// </summary>
+    private async Task ResolveExitCodeAsync(string code)
+    {
+        var version = ++_exitCodeVersion;
+        _codePlate = null;
+        if (_isOutPlateFromCode) SetOutPlateFromCode(string.Empty);
+        code = code.Trim();
+        if (_security == null || code.Length != 64) return;
+
+        try
+        {
+            var plate = await _security.FindPlateAsync(_authService.CurrentUser?.UserId ?? 0, code);
+            if (version != _exitCodeVersion) return;
+            if (plate == null)
+            {
+                OutStatusMessage = _localizationService.GetString("Msg_GateUi_CodeInvalid");
+                return;
+            }
+
+            _codePlate = plate;
+            if (string.IsNullOrWhiteSpace(OutPlateText)) SetOutPlateFromCode(plate);
+            ShowCodeResult();
+        }
+        catch (Exception ex)
+        {
+            if (version == _exitCodeVersion) OutStatusMessage = ex.Message;
+        }
+    }
+
+    /// <summary>Báo mã lấy xe có đúng của xe đang chọn (hoặc xe trong ảnh làn ra) hay không.</summary>
+    private void ShowCodeResult()
+    {
+        if (_codePlate == null) return;
+        if (MatchedSession == null)
+        {
+            OutStatusMessage = _localizationService.GetString("Msg_GateUi_CodePickVehicle", _codePlate);
+            return;
+        }
+
+        var isSameVehicle = IsCodeOf(MatchedSession);
+        OutStatusMessage = isSameVehicle
+            ? _localizationService.GetString("Msg_GateUi_CodeMatched", _codePlate)
+            : _localizationService.GetString("Msg_GateUi_CodeMismatch", _codePlate, MatchedSession.LicensePlate);
+        if (!isSameVehicle) _audioAlertService.PlayWarningAlert();
+    }
+
+    private bool IsCodeOf(ParkingSession session) => Normalize(_codePlate) == Normalize(session.LicensePlate);
+
+    private void SetOutPlateFromCode(string plate)
+    {
+        // Không để biển số lấy từ mã tự tìm ra lượt gửi, nếu không mã sẽ tự khớp với chính nó
+        _suppressOutLaneSync = true;
+        try { OutPlateText = plate; }
+        finally { _suppressOutLaneSync = false; }
+        _isOutPlateFromCode = plate.Length > 0;
+        EvaluatePlateMatch();
     }
     public string IncidentReason { get; set; } = "";
     public bool PaperTicket { get; set; }
@@ -689,7 +762,11 @@ public class GateControlViewModel : ViewModelBase
         catch (Exception e) { _dialogService.ShowWarning(e.Message); }
     }
 
-    private static bool DisplayTicket(ExitTicket ticket)
+    /// <summary>
+    /// Hiện vé QR. Với mã nhận vé bằng điện thoại (<paramref name="isReceived"/>), hộp thoại chỉ đóng được khi khách đã nhận vé
+    /// hoặc nhân viên chủ động chuyển sang vé giấy, tránh lỡ tay bấm X làm khách mất vé.
+    /// </summary>
+    private static bool DisplayTicket(ExitTicket ticket, Func<Task<bool>>? isReceived = null)
     {
         var bitmap = new BitmapImage();
         using var stream = new MemoryStream(Convert.FromBase64String(ticket.Png));
@@ -704,10 +781,20 @@ public class GateControlViewModel : ViewModelBase
             HorizontalAlignment = HorizontalAlignment.Center });
         slip.Children.Add(new System.Windows.Controls.Image { Source = bitmap, Width = 290, Height = 290 });
         panel.Children.Add(slip);
-        var dialog = new Window { Owner = Application.Current.MainWindow, Content = panel, Title = "Vé gửi xe",
+        // Lấy cửa sổ chủ trước khi tạo hộp thoại: sau đăng nhập MainWindow có thể trống và WPF sẽ gán chính hộp thoại mới vào đó
+        var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive)
+            ?? Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsVisible);
+        var dialog = new Window { Owner = owner, Content = panel, Title = "Vé gửi xe",
             SizeToContent = SizeToContent.WidthAndHeight, WindowStartupLocation = WindowStartupLocation.CenterOwner };
         var button = new System.Windows.Controls.Button { Padding = new Thickness(10) };
-        if (ticket.Expires == null)
+        var canClose = false;
+        void CloseWith(bool result)
+        {
+            canClose = true;
+            dialog.DialogResult = result;
+        }
+
+        if (ticket.Expires is not { } expires)
         {
             button.Content = "In vé QR • giữ phiếu bên người";
             button.Click += (_, _) =>
@@ -718,24 +805,56 @@ public class GateControlViewModel : ViewModelBase
                     if (printer.ShowDialog() == true)
                     {
                         printer.PrintVisual(slip, "SmartPS");
-                        dialog.DialogResult = true;
+                        CloseWith(true);
                     }
                 }
                 catch (Exception e) { MessageBox.Show(e.Message); }
             };
+            panel.Children.Add(button);
+            dialog.Closing += (_, e) => e.Cancel = !canClose && MessageBox.Show(dialog,
+                "Chưa in vé cho khách. Vẫn đóng?", "Vé gửi xe", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes;
+            return dialog.ShowDialog() == true;
         }
-        else
-        {
-            button.Content = $"Quét trước {ticket.Expires.Value.ToLocalTime():HH:mm:ss} • Lưu ảnh rồi đóng";
-            button.Click += (_, _) => dialog.DialogResult = true;
-        }
+
+        button.Content = $"Đang chờ khách quét • hết hạn {expires.ToLocalTime():HH:mm:ss}";
+        button.IsEnabled = false;
+        button.Click += (_, _) => CloseWith(true);
         panel.Children.Add(button);
-        if (ticket.Expires != null)
+        var paper = new System.Windows.Controls.Button { Content = "Không quét được • chuyển sang vé giấy", Padding = new Thickness(8) };
+        paper.Click += (_, _) => CloseWith(false);
+        panel.Children.Add(paper);
+
+        var checking = false;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += async (_, _) =>
         {
-            var paper = new System.Windows.Controls.Button { Content = "Không quét được • chuyển sang vé giấy", Padding = new Thickness(8) };
-            paper.Click += (_, _) => dialog.DialogResult = false;
-            panel.Children.Add(paper);
-        }
+            if (checking || isReceived == null) return;
+            checking = true;
+            try
+            {
+                if (await isReceived())
+                {
+                    timer.Stop();
+                    canClose = true;
+                    button.Content = "✓ Khách đã nhận vé • nhắc khách lưu ảnh rồi đóng";
+                    button.IsEnabled = true;
+                    paper.Visibility = Visibility.Collapsed;
+                }
+                else if (DateTime.UtcNow > expires)
+                {
+                    button.Content = "Mã đã hết hạn • chuyển sang vé giấy bên dưới";
+                }
+            }
+            catch (Exception e)
+            {
+                // Mất kết nối tạm thời: giữ hộp thoại và kiểm tra lại ở nhịp sau
+                System.Diagnostics.Debug.WriteLine($"[GateControl]: {e.Message}");
+            }
+            finally { checking = false; }
+        };
+        dialog.Closing += (_, e) => e.Cancel = !canClose;
+        dialog.Closed += (_, _) => timer.Stop();
+        timer.Start();
         return dialog.ShowDialog() == true;
     }
 
@@ -1266,7 +1385,7 @@ public class GateControlViewModel : ViewModelBase
                 {
                     var slip = await _security!.ActAsync(request.CreatedByUserId ?? 0, entered.SessionId,
                         PaperTicket ? ExitAction.Paper : ExitAction.Claim, "");
-                    var delivered = DisplayTicket(slip!);
+                    var delivered = DisplayTicket(slip!, () => _security.HasReceivedAsync(entered.SessionId));
                     if (slip!.Expires != null)
                     {
                         if (await _security.HasReceivedAsync(entered.SessionId)) delivered = true;
@@ -1385,6 +1504,7 @@ public class GateControlViewModel : ViewModelBase
             {
                 var plate = response.Plates.First();
                 OutPlateText = plate.PlateText;
+                _isOutPlateFromCode = false;
                 OutConfidence = plate.OcrConfidence > 0 ? plate.OcrConfidence : plate.DetectionConfidence;
                 OutProcessingTimeMs = response.TotalMilliseconds;
 
@@ -1414,6 +1534,7 @@ public class GateControlViewModel : ViewModelBase
 
                 if (MatchedSession != null)
                     OutStatusMessage = MatchedSession.SecurityHold == null ? "Chờ quét QR lấy xe" : "XE ĐANG KHÓA • " + MatchedSession.SecurityHold;
+                if (MatchedSession is not { SecurityHold: not null }) ShowCodeResult();
                 return true;
             }
             else
@@ -1550,6 +1671,8 @@ public class GateControlViewModel : ViewModelBase
         {
             OutStatusMessage = _localizationService.GetString("Msg_GateUi_PlateMismatchSession", session.LicensePlate, OutPlateText);
         }
+
+        ShowCodeResult();
     }
 
     private async Task ExecuteConfirmCheckOutAsync()
@@ -1566,8 +1689,22 @@ public class GateControlViewModel : ViewModelBase
             return false;
         }
 
-        // Nếu đã có biển số OCR thì bắt buộc phải khớp với biển số lúc vào.
-        if (string.IsNullOrWhiteSpace(OutPlateText) || IsPlateMatched != true)
+        if (string.IsNullOrWhiteSpace(OutPlateText))
+        {
+            OutStatusMessage = _localizationService.GetString("Msg_GateUi_PlateOutMissing");
+            if (!silent) _dialogService.ShowWarning(OutStatusMessage);
+            return false;
+        }
+
+        if (_codePlate != null && !IsCodeOf(sessionSnapshot))
+        {
+            OutStatusMessage = _localizationService.GetString("Msg_GateUi_CodeMismatch", _codePlate, sessionSnapshot.LicensePlate);
+            if (!silent) _dialogService.ShowWarning(OutStatusMessage);
+            return false;
+        }
+
+        // Biển số làn ra bắt buộc phải khớp với biển số lúc vào.
+        if (IsPlateMatched != true)
         {
             var message = _localizationService.GetString("Msg_GateUi_PlateMismatchBlock", sessionSnapshot.LicensePlate, OutPlateText);
             OutStatusMessage = LiveText.Compose($"🔴 [{_localizationService.GetString("Str_GateUi_TagOutDenied")}] {message}");
@@ -1646,6 +1783,8 @@ public class GateControlViewModel : ViewModelBase
                 _outLaneCts?.Cancel();
                 Interlocked.Increment(ref _outLaneVersion);
 
+                ExitCode = "";
+                _isOutPlateFromCode = false;
                 SelectedActiveSession = null;
                 MatchedSession = null;
                 OutPlateText = string.Empty;

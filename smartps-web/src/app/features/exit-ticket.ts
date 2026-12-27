@@ -4,6 +4,38 @@ import { Api } from '../api/api';
 import { generateExitQr, lockMyVehicle, receiveParkingTicket } from '../api/functions';
 import { ExitTicket } from '../api/models';
 
+/** Ghi biển số và giờ vào lên ảnh QR để khách tìm lại đúng vé trong thư viện ảnh. */
+async function labelledTicket(t: ExitTicket): Promise<string> {
+  const plain = 'data:image/png;base64,' + t.png;
+  try {
+    const qr = new Image();
+    qr.src = plain;
+    await qr.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 720;
+    canvas.height = 860;
+    const g = canvas.getContext('2d');
+    if (!g) return plain;
+    g.fillStyle = 'white';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(qr, 40, 180, 640, 640);
+    g.fillStyle = '#142c42';
+    g.textAlign = 'center';
+    g.font = 'bold 64px sans-serif';
+    g.fillText(t.plate, 360, 90);
+    g.font = '30px sans-serif';
+    const entered = new Intl.DateTimeFormat('vi-VN', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+      timeZone: 'Asia/Ho_Chi_Minh',
+    }).format(new Date(t.entered));
+    g.fillText(`SmartPS · Vé lấy xe · ${entered}`, 360, 145);
+    return canvas.toDataURL('image/png');
+  } catch {
+    return plain;
+  }
+}
+
 @Component({
   selector: 'sps-receive-ticket',
   imports: [DatePipe],
@@ -13,13 +45,21 @@ import { ExitTicket } from '../api/models';
       <h1>{{ t.plate }}</h1>
       <p>{{ t.vehicleType }} · {{ t.entered | date: 'dd/MM/yyyy HH:mm' : '+0700' }}</p>
       <img [src]="image()" alt="Mã QR lấy xe" />
-      <a [href]="image()" download="SmartPS.png">Lưu vé vào điện thoại</a>
-      @if (shareable()) {
-        <button (click)="share()">Chia sẻ / lưu ảnh</button>
-      }
-      <p>
-        Nếu không tải được, nhấn giữ ảnh hoặc chụp màn hình. Giữ mã bên người và xuất trình khi ra.
+      <p class="save">
+        <strong>Cách chắc nhất: chụp màn hình ngay bây giờ.</strong>
+        Đây là vé lấy xe, đưa cho nhân viên quét khi ra.
       </p>
+      @if (shareable()) {
+        <button type="button" class="primary" (click)="share()">Lưu ảnh vé</button>
+        <p>Bấm nút trên rồi chọn <strong>Lưu hình ảnh</strong> trong bảng chia sẻ.</p>
+      } @else {
+        <a [href]="image()" [download]="fileName()" (click)="hint.set(true)">Tải ảnh vé</a>
+      }
+      @if (hint()) {
+        <p role="status">
+          Không thấy ảnh trong thư viện? Hãy chụp màn hình, hoặc nhấn giữ ảnh QR rồi chọn Lưu ảnh.
+        </p>
+      }
     } @else {
       <p role="status">{{ message() }}</p>
     }
@@ -50,6 +90,14 @@ import { ExitTicket } from '../api/models';
     img {
       width: min(100%, 310px);
     }
+    .save {
+      background: #fff6dd;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .save strong {
+      display: block;
+    }
     a,
     button {
       display: block;
@@ -66,6 +114,12 @@ import { ExitTicket } from '../api/models';
       background: #eef7f4;
       color: #006b57;
     }
+    button.primary {
+      width: 100%;
+      font-size: 16px;
+      background: #006b57;
+      color: white;
+    }
   `,
 })
 export class ReceiveTicketPage {
@@ -73,9 +127,11 @@ export class ReceiveTicketPage {
   protected ticket = signal<ExitTicket | null>(null);
   protected message = signal('Đang nhận vé…');
   protected shareable = signal(false);
+  protected hint = signal(false);
+  protected image = signal('');
   private file?: File;
-  protected image() {
-    return 'data:image/png;base64,' + this.ticket()?.png;
+  protected fileName() {
+    return `SmartPS-${this.ticket()?.plate.replace(/[^0-9A-Za-z]/g, '') ?? ''}.png`;
   }
   constructor() {
     const code = location.hash.slice(1);
@@ -86,22 +142,23 @@ export class ReceiveTicketPage {
     }
     this.api
       .invoke(receiveParkingTicket, { body: { code } })
-      .then((t) => {
-        this.ticket.set(t);
-        this.file = new File(
-          [Uint8Array.from(atob(t.png), (c) => c.charCodeAt(0))],
-          'SmartPS.png',
-          { type: 'image/png' },
-        );
-        this.shareable.set(navigator.canShare?.({ files: [this.file] }) ?? false);
-      })
+      .then((t) => this.show(t))
       .catch(() =>
         this.message.set(
           'Không nhận được vé. Mã có thể đã dùng hoặc hết hạn. Vui lòng liên hệ nhân viên tại cổng.',
         ),
       );
   }
+  private async show(t: ExitTicket) {
+    this.image.set('data:image/png;base64,' + t.png);
+    this.ticket.set(t);
+    this.image.set(await labelledTicket(t));
+    const bytes = Uint8Array.from(atob(this.image().split(',')[1]), (c) => c.charCodeAt(0));
+    this.file = new File([bytes], this.fileName(), { type: 'image/png' });
+    this.shareable.set(navigator.canShare?.({ files: [this.file] }) ?? false);
+  }
   protected async share() {
+    this.hint.set(true);
     if (this.file) await navigator.share({ files: [this.file] }).catch(() => undefined);
   }
 }
